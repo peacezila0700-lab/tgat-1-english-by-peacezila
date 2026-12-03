@@ -170,14 +170,45 @@
   }
 
   /* ---- Layer 2: Optional Gemini Free Tier (Thai grammar + naturalness coach) ---- */
-  function callGeminiModel(model, apiKey, word, sentence) {
-    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+  /* ---- Layer 2 resilience (v55.4.1 hotfix): timeout · retry 429/408/5xx · สลับโมเดลเมื่อคิวเต็ม (503) ---- */
+  var GEMINI_MODELS = [
+    { id: 'gemini-3.8-flash', thinking: 'LOW' },
+    { id: 'gemini-4-hydrogen', thinking: 'LOW' },
+    { id: 'gemini-3.5-flash-lite', thinking: 'MINIMAL' },
+  ];
+  var GEMINI_TIMEOUT_MS = 20000, GEMINI_BUDGET_MS = 60000, GEMINI_MAX_ATTEMPTS = 2;
+  var geminiNoThinking = false;
+
+  function geminiFindModel(id) {
+    for (var i = 0; i < GEMINI_MODELS.length; i++) if (GEMINI_MODELS[i].id === id) return GEMINI_MODELS[i];
+    return GEMINI_MODELS[0];
+  }
+  function geminiSleep(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+  function geminiBackoff(attempt) { return 1000 * Math.pow(2, attempt) + Math.floor(Math.random() * 400); }
+  function geminiMessage(json) { return String((json && json.error && (json.error.message || json.error.status)) || ''); }
+  function geminiIsKeyProblem(status, json) {
+    if (status !== 400 && status !== 401 && status !== 403) return false;
+    return /api[\s_-]*key|key not valid|API_KEY_INVALID|API_KEY_EXPIRED|API_KEY_SERVICE_BLOCKED/i.test(geminiMessage(json));
+  }
+  function geminiClassify(status, json) {
+    if (geminiIsKeyProblem(status, json)) return 'fatal';
+    if (status === 408 || status === 429 || status >= 500) return 'transient';
+    if (status === 400 || status === 401 || status === 403 || status === 404) return 'unavailable';
+    return 'fatal';
+  }
+
+  function callGeminiModel(model, apiKey, word, sentence, timeoutMs, withThinking) {
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model.id) + ':generateContent';
+    var gen = { maxOutputTokens: 600, responseMimeType: 'application/json' };
+    if (withThinking && model.thinking) gen.thinkingConfig = { thinkingLevel: model.thinking };
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (_) {} }, timeoutMs) : 0;
     var prompt =
       'You are a friendly Thai TGAT1 English tutor. Check this student sentence using the target word "' + word + '".\n' +
       'Sentence: "' + sentence + '"\n' +
       'Reply strictly in JSON (no markdown fences) with keys:\n' +
       '{"ok": boolean, "thaiNote": "1-2 short Thai sentences explaining grammar/meaning errors or praising if correct", "better": "one natural, grammatically correct English sentence using the target word"}';
-    return fetch(url, {
+    var init = {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -185,10 +216,21 @@
       },
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.2, maxOutputTokens: 240, responseMimeType: 'application/json' },
+        generationConfig: gen,
       }),
-    }).then(function (r) {
-      return r.json().then(function (j) { return { status: r.status, ok: r.ok, json: j }; });
+    };
+    if (ctl) init.signal = ctl.signal;
+    return fetch(url, init).then(function (r) {
+      return r.json().then(function (j) { return { status: r.status, ok: r.ok, json: j }; }, function (err) {
+        if (err && err.name === 'AbortError') throw err; /* ถูกตัดเวลาระหว่างอ่าน body → ให้ถือเป็น timeout */
+        return { status: r.status, ok: r.ok, json: null };
+      });
+    }).then(function (res) {
+      if (timer) clearTimeout(timer);
+      return res;
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      throw err;
     });
   }
 
@@ -196,27 +238,22 @@
     var apiKey = getGeminiKey();
     if (!apiKey) return Promise.resolve({ ok: false, needKey: true });
     if (typeof fetch !== 'function') return Promise.resolve({ ok: false, error: 'เบราว์เซอร์ไม่รองรับ fetch' });
+    if (W.navigator && W.navigator.onLine === false) return Promise.resolve({ ok: false, error: 'ออฟไลน์อยู่' });
 
-    var prefModel = (function () { try { return (localStorage.getItem('tgat1_gemini_model_v1') || '').trim(); } catch (_) { return ''; } })() || 'gemini-3.8-flash';
-    return callGeminiModel(prefModel, apiKey, word, sentence).then(function (res) {
-      if (!res.ok && (res.status === 404 || res.status === 429)) {
-        return callGeminiModel('gemini-3.5-flash-lite', apiKey, word, sentence);
-      }
-      return res;
-    }).then(function (res) {
-      if (!res.ok && (res.status === 404 || res.status === 429)) {
-        return callGeminiModel('gemini-2.5-flash', apiKey, word, sentence);
-      }
-      return res;
-    }).then(function (res) {
-      if (!res.ok) {
-        var msg = (res.json && res.json.error && res.json.error.message) || ('HTTP ' + res.status);
-        return { ok: false, error: msg };
-      }
-      var raw = res.json && res.json.candidates && res.json.candidates[0] &&
-        res.json.candidates[0].content && res.json.candidates[0].content.parts &&
-        res.json.candidates[0].content.parts[0] && res.json.candidates[0].content.parts[0].text || '';
+    var pref = (function () { try { return (localStorage.getItem('tgat1_gemini_model_v1') || '').trim(); } catch (_) { return ''; } })();
+    var ids = [pref].concat(GEMINI_MODELS.map(function (m) { return m.id; })).filter(function (id, i, a) { return id && a.indexOf(id) === i; });
+    var models = ids.map(geminiFindModel);
+    var t0 = Date.now(), last = null;
+
+    function parseOk(res) {
+      var cand = res.json && res.json.candidates && res.json.candidates[0];
+      var parts = (cand && cand.content && cand.content.parts) || [];
+      var raw = parts.filter(function (p) { return p && !p.thought; }).map(function (p) { return p.text || ''; }).join('');
       var cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+      if (!cleaned) {
+        var why = cand && cand.finishReason;
+        return { ok: false, kind: 'unavailable', status: res.status, detail: 'ไม่มีคำตอบ' + (why ? ' (' + why + ')' : '') };
+      }
       try {
         var parsed = JSON.parse(cleaned);
         return {
@@ -228,9 +265,55 @@
       } catch (_) {
         return { ok: true, isGood: false, thaiNote: cleaned.slice(0, 260), better: '' };
       }
-    }).catch(function (e) {
-      return { ok: false, error: (e && e.message) || 'เชื่อมต่อ Gemini ไม่สำเร็จ' };
-    });
+    }
+
+    function attempt(model) {
+      var left = GEMINI_BUDGET_MS - (Date.now() - t0);
+      var timeoutMs = Math.max(4000, Math.min(GEMINI_TIMEOUT_MS, left));
+      var sentThinking = Boolean(model.thinking && !geminiNoThinking);
+      return callGeminiModel(model, apiKey, word, sentence, timeoutMs, sentThinking).then(function (res) {
+        if (res.ok) return parseOk(res);
+        return {
+          ok: false,
+          kind: geminiClassify(res.status, res.json),
+          keyProblem: geminiIsKeyProblem(res.status, res.json),
+          status: res.status,
+          detail: geminiMessage(res.json) || ('HTTP ' + res.status),
+          sentThinking: sentThinking,
+        };
+      }).catch(function (e) {
+        var aborted = Boolean(e && e.name === 'AbortError');
+        return { ok: false, kind: 'transient', status: 0, timedOut: aborted, detail: aborted ? 'หมดเวลาเชื่อมต่อ' : ((e && e.message) || 'เครือข่ายขัดข้อง') };
+      });
+    }
+
+    function fail() {
+      var s = last ? last.status : 0;
+      var msg;
+      if (last && last.keyProblem) msg = 'คีย์ Gemini ไม่ถูกต้องหรือถูกระงับ';
+      else if (s === 429) msg = 'เรียกเกินโควตา (429) รอสักครู่แล้วลองใหม่';
+      else if (s >= 500) msg = 'เซิร์ฟเวอร์ Gemini คิวเต็มชั่วคราว ลองใหม่อีกครั้ง';
+      else if (s === 0) msg = 'เชื่อมต่อเครือข่ายไม่สำเร็จ';
+      else msg = 'HTTP ' + s;
+      return { ok: false, error: msg + (last && last.detail ? ' · ' + last.detail : '') };
+    }
+
+    function step(mi, ai) {
+      if (mi >= models.length || Date.now() - t0 >= GEMINI_BUDGET_MS) return Promise.resolve(fail());
+      var model = models[mi];
+      return attempt(model).then(function (res) {
+        if (res.ok) return res;
+        last = res;
+        if (res.kind === 'fatal') return fail();
+        /* 400 ทั้งที่เพิ่งส่ง thinkingConfig ไป = API ไม่รับพารามิเตอร์นี้ → ปิดแล้วลองใหม่กับโมเดลเดิม */
+        if (res.status === 400 && res.sentThinking && !geminiNoThinking) { geminiNoThinking = true; return step(mi, ai); }
+        if (res.kind === 'transient' && !res.timedOut && ai + 1 < GEMINI_MAX_ATTEMPTS) {
+          return geminiSleep(geminiBackoff(ai)).then(function () { return step(mi, ai + 1); });
+        }
+        return step(mi + 1, 0);
+      });
+    }
+    return step(0, 0);
   }
 
   function speakText(txt) {

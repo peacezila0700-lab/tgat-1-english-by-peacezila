@@ -10,7 +10,17 @@ node tests/000-static-contract.mjs
 
 ---
 
-## 2) Playwright E2E & Visual Regression Tests (ต้องมี `playwright` ในเครื่อง)
+## 2) Ask-AI Resilience (ไม่ต้องลง Playwright — Node.js ล้วน · ไม่ใช้เน็ต)
+
+```bash
+node tests/480-askai-resilience.mjs
+```
+
+จำลอง Gemini API ด้วย fetch ปลอม + นาฬิกาปลอม เพื่อตรวจว่า: ทุกคำขอมี timeout (20 วิ/คำขอ · 60 วิ/คำถาม), 429/408/5xx/เครือข่าย ถูก retry แบบ backoff, โมเดลหลักคิวเต็ม (503) แล้วสลับไปโมเดลสำรองเอง, คีย์ผิดไม่ถูก retry, และปุ่ม "ทดสอบ" ในศูนย์ปรับแต่งกดซ้ำระหว่างรอไม่ได้
+
+---
+
+## 3) Playwright E2E & Visual Regression Tests (ต้องมี `playwright` ในเครื่อง)
 
 ```bash
 # เสิร์ฟแอปที่พอร์ต 8099 ก่อน

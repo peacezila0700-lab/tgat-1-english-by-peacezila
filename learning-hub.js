@@ -1003,7 +1003,7 @@ const AI_KEY='tgat1_ai_tutor_v1';
 const AI_PROVIDERS={
   /* P1-11: แต่ละเจ้ามี "โมเดลหลัก" + รายการสำรองที่ยัง active (อัปเดตปลายปี 2026) ถ้าโมเดลถูกยกเลิก API จะตอบ model_not_found แล้วระบบจะลองตัวถัดไปเอง */
   gemini:{label:'Google Gemini (Free · AQ/AIza Key)',url:'https://generativelanguage.googleapis.com/v1beta/models/',model:'gemini-3.8-flash',
-    models:['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-2.5-flash']},
+    models:['gemini-3.8-flash','gemini-4-hydrogen','gemini-3.5-flash-lite']},
   anthropic:{label:'Anthropic (Claude)',url:'https://api.anthropic.com/v1/messages',model:'claude-haiku-5-5',
     models:['claude-haiku-5-5','claude-sonnet-5-5','claude-haiku-4-5']},
   openai:{label:'OpenAI',url:'https://api.openai.com/v1/chat/completions',model:'gpt-4.1-mini',
@@ -1056,7 +1056,7 @@ async function aiCallOnce(p,c,model,prompt){
   try{
     let res,data;
     if((c.provider||'anthropic')==='gemini'){
-      res=await fetch(p.url+encodeURIComponent(model)+':generateContent',{method:'POST',signal:ctl&&ctl.signal,headers:{'content-type':'application/json','x-goog-api-key':c.key},body:JSON.stringify({systemInstruction:{parts:[{text:AI_SYSTEM_PROMPT}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.2,maxOutputTokens:700}})});
+      res=await fetch(p.url+encodeURIComponent(model)+':generateContent',{method:'POST',signal:ctl&&ctl.signal,headers:{'content-type':'application/json','x-goog-api-key':c.key},body:JSON.stringify({systemInstruction:{parts:[{text:AI_SYSTEM_PROMPT}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:1200}})});
       data=await res.json().catch(()=>({}));
       if(!res.ok){
         const why=String((data&&data.error&&data.error.message)||('HTTP '+res.status));
@@ -1082,6 +1082,7 @@ async function aiCallOnce(p,c,model,prompt){
     return ((data.choices||[])[0]||{}).message?.content?.trim()||'';
   }finally{clearTimeout(timer)}
 }
+const aiIsTransient=s=>{const n=Number(s)||0;return n===0||n===408||n===429||n>=500};
 async function aiCall(prompt){
   const c=aiCfg(),p=AI_PROVIDERS[c.provider||'anthropic'];if(!p||!c.key)throw new Error('ยังไม่ได้ตั้งค่า API key');
   if(W.navigator&&W.navigator.onLine===false)throw new Error('ออฟไลน์อยู่ ฟีเจอร์ AI ต้องใช้อินเทอร์เน็ต');
@@ -1089,12 +1090,16 @@ async function aiCall(prompt){
   let lastErr=null,tried=[];
   for(let i=0;i<models.length;i++){
     tried.push(models[i]);
-    try{
-      return await aiCallOnce(p,c,models[i],prompt);
-    }catch(e){
-      lastErr=e;
-      const retry=e&&aiIsModelError(e.status,e.data)&&i<models.length-1;
-      if(!retry)throw lastErr;
+    for(let a=0;a<2;a++){
+      try{
+        return await aiCallOnce(p,c,models[i],prompt);
+      }catch(e){
+        lastErr=e;
+        if(aiIsModelError(e.status,e.data))break;                                   /* โมเดลนี้ใช้ไม่ได้ → ไปตัวถัดไป */
+        if(!aiIsTransient(e.status))throw lastErr;                                  /* 400/401/403 ฯลฯ → ไม่ retry */
+        if(a===0&&e.name!=='AbortError'){await new Promise(r=>setTimeout(r,1000+Math.floor(Math.random()*400)));continue;}
+        break;                                                                      /* ลองซ้ำแล้วยังไม่ได้ หรือหมดเวลา → ไปตัวถัดไป */
+      }
     }
   }
   throw lastErr||new Error('เรียก AI ไม่สำเร็จ');

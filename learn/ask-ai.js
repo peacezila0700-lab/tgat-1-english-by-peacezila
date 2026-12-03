@@ -2,7 +2,9 @@
    - Works on every screen (auto-hides during timed Mock Exams so real test simulation stays clean).
    - Long-press / highlight any English word or sentence -> 1-tap "✨ แปล/ถาม AI" bar appears.
    - Shares the learner's own local Gemini key (tgat1_gemini_key_v1) with Sentence Studio & Learning Hub.
-   - Zero hardcoded secrets, 100% CSP-safe (no inline handlers), XSS-escaped, supports AQ. keys via x-goog-api-key. */
+   - Zero hardcoded secrets, 100% CSP-safe (no inline handlers), XSS-escaped, supports AQ. keys via x-goog-api-key.
+   - v55.4.1 hotfix: ทุกคำขอมี timeout · retry แบบ exponential backoff เมื่อเจอ 429/408/5xx · โมเดลหลักคิวเต็ม (503)
+     จะสลับไปโมเดลสำรองเองแทนที่จะล้มทันที · ไม่ส่ง temperature (รุ่นใหม่ไม่รับแล้ว) และขอ thinking ระดับต่ำเพื่อลดความช้า */
 (function () {
   'use strict';
   var W = window, D = document;
@@ -10,11 +12,20 @@
   var MODEL_STORE = 'tgat1_gemini_model_v1';
   if (W.TGAT1AskAI) return;
 
+  /* ---- resilience knobs ---- */
+  var REQUEST_TIMEOUT_MS = 20000;   /* สูงสุดต่อ 1 ครั้งที่ยิง */
+  var TOTAL_BUDGET_MS = 60000;      /* สูงสุดต่อ 1 คำถาม (ทุกโมเดลรวมกัน) */
+  var MAX_ATTEMPTS = 2;             /* ต่อโมเดล */
+  var BACKOFF_BASE_MS = 1000;
+  var MAX_OUTPUT_TOKENS = 900;      /* thinking tokens นับรวมในเพดานนี้ด้วย */
+
+  /* โมเดลที่ใช้ได้กับ Free Tier · thinking = ระดับการคิดที่ขอ (ลดทั้งความช้าและโควตา) */
   var MODELS = [
-    { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash (ฉลาดสุด · ฟรี)' },
-    { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (เร็วสุด · ฟรี)' },
-    { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (สำรอง)' },
+    { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash (ฉลาด · ฟรี)', thinking: 'LOW' },
+    { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (รุ่นใหม่ · ฟรี)', thinking: 'LOW' },
+    { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (เร็วสุด · ฟรี)', thinking: 'MINIMAL' },
   ];
+  var noThinking = false;           /* ถ้า API ปฏิเสธ thinkingConfig ให้ปิดไปเลยในรอบนี้ */
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -50,9 +61,38 @@
     } catch (_) { return false; }
   }
 
-  function callGemini(model, apiKey, prompt) {
-    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
-    return fetch(url, {
+  function findModel(id) {
+    for (var i = 0; i < MODELS.length; i++) if (MODELS[i].id === id) return MODELS[i];
+    return MODELS[0];
+  }
+  function sleep(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+  function backoffMs(attempt) {
+    return BACKOFF_BASE_MS * Math.pow(2, attempt) + Math.floor(Math.random() * 400);
+  }
+  function apiMessage(json) {
+    return String((json && json.error && (json.error.message || json.error.status)) || '');
+  }
+  function isKeyProblem(status, json) {
+    if (status !== 400 && status !== 401 && status !== 403) return false;
+    return /api[\s_-]*key|key not valid|API_KEY_INVALID|API_KEY_EXPIRED|API_KEY_SERVICE_BLOCKED/i.test(apiMessage(json));
+  }
+  /* 'transient' = ลองซ้ำ/สลับโมเดลได้ · 'unavailable' = โมเดลนี้ใช้ไม่ได้ สลับทันที · 'fatal' = หยุด */
+  function classify(status, json) {
+    if (isKeyProblem(status, json)) return 'fatal';
+    if (status === 408 || status === 429 || status >= 500) return 'transient';
+    if (status === 400 || status === 401 || status === 403 || status === 404) return 'unavailable';
+    return 'fatal';
+  }
+
+  function callGemini(model, apiKey, prompt, timeoutMs, withThinking) {
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model.id) + ':generateContent';
+    var gen = { maxOutputTokens: MAX_OUTPUT_TOKENS };
+    if (withThinking && model.thinking) gen.thinkingConfig = { thinkingLevel: model.thinking };
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (_) {} }, timeoutMs) : 0;
+    var init = {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -65,44 +105,106 @@
           }]
         },
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.25, maxOutputTokens: 480 },
+        generationConfig: gen,
       }),
-    }).then(function (r) {
-      return r.json().then(function (j) { return { status: r.status, ok: r.ok, json: j }; });
+    };
+    if (ctl) init.signal = ctl.signal;
+    return fetch(url, init).then(function (r) {
+      return r.json().then(function (j) { return { status: r.status, ok: r.ok, json: j }; }, function (err) {
+        if (err && err.name === 'AbortError') throw err; /* ถูกตัดเวลาระหว่างอ่าน body → ให้ถือเป็น timeout */
+        return { status: r.status, ok: r.ok, json: null };
+      });
+    }).then(function (res) {
+      if (timer) clearTimeout(timer);
+      return res;
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      throw err;
     });
+  }
+
+  function attempt(model, apiKey, prompt, t0) {
+    var left = TOTAL_BUDGET_MS - (Date.now() - t0);
+    var timeoutMs = Math.max(4000, Math.min(REQUEST_TIMEOUT_MS, left));
+    var sentThinking = Boolean(model.thinking && !noThinking);
+    return callGemini(model, apiKey, prompt, timeoutMs, sentThinking).then(function (res) {
+      if (res.ok) {
+        var cand = res.json && res.json.candidates && res.json.candidates[0];
+        var parts = (cand && cand.content && cand.content.parts) || [];
+        var text = parts.filter(function (p) { return p && !p.thought; }).map(function (p) { return p.text || ''; }).join('').trim();
+        if (text) return { ok: true, text: text, model: model.id };
+        var why = cand && cand.finishReason;
+        return { ok: false, kind: 'unavailable', status: res.status, detail: 'ไม่มีคำตอบ' + (why ? ' (' + why + ')' : ''), model: model.id, sentThinking: sentThinking };
+      }
+      return {
+        ok: false,
+        kind: classify(res.status, res.json),
+        keyProblem: isKeyProblem(res.status, res.json),
+        status: res.status,
+        detail: apiMessage(res.json) || ('HTTP ' + res.status),
+        model: model.id,
+        sentThinking: sentThinking,
+      };
+    }).catch(function (e) {
+      var aborted = Boolean(e && e.name === 'AbortError');
+      return {
+        ok: false,
+        kind: 'transient',
+        status: 0,
+        timedOut: aborted,
+        detail: aborted ? 'หมดเวลาเชื่อมต่อ' : ((e && e.message) || 'เครือข่ายขัดข้อง'),
+        model: model.id,
+      };
+    });
+  }
+
+  function failure(last, tried, outOfTime) {
+    var s = last ? last.status : 0;
+    var base;
+    if (last && last.keyProblem) base = 'คีย์ Gemini ไม่ถูกต้องหรือถูกระงับ — ตรวจคีย์ใน Google AI Studio อีกครั้ง';
+    else if (outOfTime) base = 'ใช้เวลานานผิดปกติ — ลองใหม่อีกครั้ง';
+    else if (s === 429) base = 'เรียกเกินโควตา (429) — รอสักครู่แล้วลองใหม่';
+    else if (s >= 500) base = 'เซิร์ฟเวอร์ Gemini คิวเต็มชั่วคราว — ลองใหม่อีกครั้ง';
+    else if (s === 400 || s === 401 || s === 403) base = 'คำขอถูกปฏิเสธ (HTTP ' + s + ') — ลองเปลี่ยนโมเดลหรือตรวจคีย์';
+    else if (s === 404) base = 'โมเดลที่เลือกใช้ไม่ได้กับคีย์นี้ — ลองเปลี่ยนโมเดล';
+    else if (s === 0) base = 'เชื่อมต่อเครือข่ายไม่สำเร็จ — ตรวจสัญญาณอินเทอร์เน็ต';
+    else base = 'เรียกโมเดลไม่สำเร็จ (HTTP ' + s + ')';
+    return { ok: false, error: base, detail: last ? last.detail : '', status: s, tried: tried.slice() };
   }
 
   function askGemini(prompt) {
     var apiKey = getKey();
     if (!apiKey) return Promise.resolve({ ok: false, needKey: true });
     if (typeof fetch !== 'function') return Promise.resolve({ ok: false, error: 'เบราว์เซอร์ไม่รองรับการเชื่อมต่อ' });
+    if (W.navigator && W.navigator.onLine === false) return Promise.resolve({ ok: false, error: 'ออฟไลน์อยู่ ฟีเจอร์ AI ต้องใช้อินเทอร์เน็ต' });
 
     var chosen = getModel();
-    var chain = [chosen].concat(MODELS.map(function (m) { return m.id; }).filter(function (id) { return id !== chosen; }));
+    var ids = [chosen].concat(MODELS.map(function (m) { return m.id; }).filter(function (id) { return id !== chosen; }));
+    var models = ids.map(findModel);
+    var t0 = Date.now(), tried = [], last = null;
 
-    function tryIdx(i) {
-      if (i >= chain.length) return Promise.resolve({ ok: false, error: 'เรียกโมเดลไม่สำเร็จ ลองตรวจคีย์อีกครั้ง' });
-      return callGemini(chain[i], apiKey, prompt).then(function (res) {
-        if (!res.ok && (res.status === 404 || res.status === 429) && i + 1 < chain.length) {
-          return tryIdx(i + 1);
+    function step(mi, ai) {
+      if (mi >= models.length || Date.now() - t0 >= TOTAL_BUDGET_MS) return Promise.resolve(failure(last, tried, Date.now() - t0 >= TOTAL_BUDGET_MS));
+      var model = models[mi];
+      if (tried.indexOf(model.id) < 0) tried.push(model.id);
+      return attempt(model, apiKey, prompt, t0).then(function (res) {
+        if (res.ok) return res;
+        last = res;
+        if (res.kind === 'fatal') return failure(last, tried, false);
+        /* 400 ทั้งที่เพิ่งส่ง thinkingConfig ไป = API ไม่รับพารามิเตอร์นี้ → ปิดแล้วลองใหม่กับโมเดลเดิม */
+        if (res.status === 400 && res.sentThinking && !noThinking) { noThinking = true; return step(mi, ai); }
+        if (res.kind === 'transient' && !res.timedOut && ai + 1 < MAX_ATTEMPTS) {
+          return sleep(backoffMs(ai)).then(function () { return step(mi, ai + 1); });
         }
-        if (!res.ok) {
-          var msg = (res.json && res.json.error && res.json.error.message) || ('HTTP ' + res.status);
-          return { ok: false, error: msg };
-        }
-        var text = res.json && res.json.candidates && res.json.candidates[0] &&
-          res.json.candidates[0].content && res.json.candidates[0].content.parts &&
-          res.json.candidates[0].content.parts[0] && res.json.candidates[0].content.parts[0].text || '';
-        return { ok: true, text: text.trim(), model: chain[i] };
+        return step(mi + 1, 0);
       });
     }
-    return tryIdx(0).catch(function (e) {
-      return { ok: false, error: (e && e.message) || 'เชื่อมต่อ Gemini ไม่สำเร็จ' };
-    });
+    return step(0, 0);
   }
 
   /* ---- UI Elements (Floating button, Selection Pill, Drawer Modal) ---- */
   var fab = null, selBar = null, drawer = null, lastSelected = '';
+  var askSeq = 0; /* กันผลลัพธ์ของคำถามเก่ามาทับของใหม่ */
 
   function ensureUI() {
     if (!D.body) return;
@@ -196,10 +298,13 @@
       out.textContent = 'ยังไม่ได้ใส่คีย์ Gemini — วางคีย์ AQ... ด้านบน 1 ครั้งก่อนนะ';
       return;
     }
-    out.innerHTML = '<p class="askai-loading">กำลังถาม Gemini…</p>';
+    var my = ++askSeq;
+    out.innerHTML = '<p class="askai-loading">กำลังถาม Gemini… (สูงสุด 1 นาที)</p>';
     askGemini(q).then(function (res) {
+      if (my !== askSeq) return; /* มีคำถามใหม่กว่าแล้ว ไม่ต้องทับ */
       if (!res.ok) {
-        out.innerHTML = '<p class="askai-err">เรียก AI ไม่สำเร็จ: ' + esc(res.error || 'ลองตรวจคีย์อีกครั้ง') + '</p>';
+        out.innerHTML = '<p class="askai-err">เรียก AI ไม่สำเร็จ: ' + esc(res.error || 'ลองตรวจคีย์อีกครั้ง') +
+          (res.detail ? ' <small>(' + esc(String(res.detail).slice(0, 160)) + ')</small>' : '') + '</p>';
         return;
       }
       var safeHtml = esc(res.text || '(ไม่มีคำตอบ)').replace(/\n/g, '<br>');
