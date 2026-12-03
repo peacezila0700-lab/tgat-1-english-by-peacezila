@@ -4,28 +4,88 @@
    - Shares the learner's own local Gemini key (tgat1_gemini_key_v1) with Sentence Studio & Learning Hub.
    - Zero hardcoded secrets, 100% CSP-safe (no inline handlers), XSS-escaped, supports AQ. keys via x-goog-api-key.
    - v55.4.1 hotfix: ทุกคำขอมี timeout · retry แบบ exponential backoff เมื่อเจอ 429/408/5xx · โมเดลหลักคิวเต็ม (503)
-     จะสลับไปโมเดลสำรองเองแทนที่จะล้มทันที · ไม่ส่ง temperature (รุ่นใหม่ไม่รับแล้ว) และขอ thinking ระดับต่ำเพื่อลดความช้า */
+     จะสลับไปโมเดลสำรองเองแทนที่จะล้มทันที · ไม่ส่ง temperature (รุ่นใหม่ไม่รับแล้ว) และขอ thinking ระดับต่ำเพื่อลดความช้า
+   - speed-up: คำตอบแสดงแบบ streaming ทีละคำ (ไม่ต้องรอคำตอบครบ) · โมเดลเริ่มต้นคือตัวเร็วสุด · สั่งตอบสั้น
+     · คำทักทายตอบจากเครื่องทันที · จำคำตอบที่เคยถามไว้ในเครื่อง · แสดงเวลาที่ใช้จริง */
 (function () {
   'use strict';
   var W = window, D = document;
   var KEY_STORE = 'tgat1_gemini_key_v1';
   var MODEL_STORE = 'tgat1_gemini_model_v1';
+  var CACHE_STORE = 'tgat1_askai_cache_v1';
   if (W.TGAT1AskAI) return;
 
   /* ---- resilience knobs ---- */
-  var REQUEST_TIMEOUT_MS = 20000;   /* สูงสุดต่อ 1 ครั้งที่ยิง */
+  var REQUEST_TIMEOUT_MS = 20000;   /* โหมดไม่ stream: สูงสุดต่อ 1 ครั้งที่ยิง */
+  var FIRST_TOKEN_MS = 12000;       /* stream: ถ้ายังไม่ได้คำแรกในเวลานี้ → ตัดแล้วสลับโมเดล */
+  var IDLE_MS = 15000;              /* stream: ข้อมูลหยุดไหลนานเกินนี้ → ตัด */
   var TOTAL_BUDGET_MS = 60000;      /* สูงสุดต่อ 1 คำถาม (ทุกโมเดลรวมกัน) */
   var MAX_ATTEMPTS = 2;             /* ต่อโมเดล */
   var BACKOFF_BASE_MS = 1000;
-  var MAX_OUTPUT_TOKENS = 900;      /* thinking tokens นับรวมในเพดานนี้ด้วย */
+  var MAX_OUTPUT_TOKENS = 900;      /* ค่าเริ่มต้นถ้าโมเดลไม่ได้กำหนดเอง · thinking tokens นับรวมในเพดานนี้ด้วย */
+  var CACHE_MAX = 40;               /* จำคำตอบล่าสุดไว้ในเครื่อง (เฉพาะเครื่องนี้) */
+  var CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
-  /* โมเดลที่ใช้ได้กับ Free Tier · thinking = ระดับการคิดที่ขอ (ลดทั้งความช้าและโควตา) */
+  /* โมเดลที่ใช้ได้กับ Free Tier · thinking = ระดับการคิดที่ขอ · maxTokens = เพดานคำตอบ (ยิ่งสั้น ยิ่งจบไว)
+     ลำดับในลิสต์ = ลำดับ fallback: ตัวเร็วสุดขึ้นก่อน */
   var MODELS = [
-    { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash (ฉลาด · ฟรี)', thinking: 'LOW' },
-    { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (รุ่นใหม่ · ฟรี)', thinking: 'LOW' },
-    { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (เร็วสุด · ฟรี)', thinking: 'MINIMAL' },
+    { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (เร็วสุด · ฟรี)', thinking: 'MINIMAL', maxTokens: 512 },
+    { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash (ฉลาดขึ้น · ช้ากว่า)', thinking: 'LOW', maxTokens: 900 },
+    { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (รุ่นใหม่ · ช้ากว่า)', thinking: 'LOW', maxTokens: 900 },
   ];
   var noThinking = false;           /* ถ้า API ปฏิเสธ thinkingConfig ให้ปิดไปเลยในรอบนี้ */
+
+  /* สั่งให้ตอบสั้น = โทเค็นน้อยลง = ใช้เวลาน้อยลง */
+  var SYSTEM_PROMPT = 'คุณคือพี่ติวภาษาอังกฤษ TGAT1 อธิบายเป็นภาษาไทยสั้น ๆ เข้าใจง่ายสำหรับนักเรียน ม.6 ' +
+    'ถ้าผู้ใช้ส่งคำศัพท์หรือประโยคภาษาอังกฤษมา ให้ตอบ 3 บรรทัด: 1) คำแปลไทยตรงบริบท 2) จุดแกรมม่า/สิ่งที่ออกสอบบ่อย 3) ตัวอย่าง 1 ประโยค ' +
+    'ตอบให้สั้นที่สุด ไม่เกิน 4 บรรทัด ไม่ต้องเกริ่นนำ ไม่ต้องสรุปท้าย ถ้าเป็นคำทักทายให้ทักทายสั้น ๆ';
+
+  /* คำทักทาย/คำขอบคุณภาษาไทย ตอบจากเครื่องทันที ไม่ต้องเสียเวลาเรียก AI
+     (เฉพาะคำไทยเท่านั้น — คำอังกฤษเดี่ยว ๆ เช่น hello, yes ต้องส่งให้ AI แปล เพราะผู้ใช้อาจถามความหมาย) */
+  var QUICK = [
+    { keys: ['สวัสดี', 'สวัสดีครับ', 'สวัสดีค่ะ', 'สวัสดีคะ', 'สวัสดีจ้า', 'สวัสดีฮะ', 'สวัสดีนะ', 'หวัดดี', 'หวัดดีครับ', 'หวัดดีค่ะ'],
+      text: 'สวัสดี 👋 พิมพ์คำศัพท์ ประโยค หรือข้อสงสัยภาษาอังกฤษมาได้เลย เช่น "คำนี้แปลว่าอะไร" หรือ "ทำไมประโยคนี้ใช้ tense นี้"' },
+    { keys: ['เป็นไง', 'เป็นไงบ้าง', 'สบายดีไหม', 'สบายดีมั้ย'],
+      text: 'สบายดี พร้อมช่วยติวภาษาอังกฤษเสมอ 🙂 มีคำศัพท์หรือประโยคไหนอยากให้ช่วยดูไหม' },
+    { keys: ['ขอบคุณ', 'ขอบคุณครับ', 'ขอบคุณค่ะ', 'ขอบคุณคะ', 'ขอบใจ', 'ขอบใจครับ', 'ขอบใจค่ะ'],
+      text: 'ยินดี 😊 ถ้ามีคำศัพท์หรือประโยคไหนสงสัยอีก พิมพ์มาได้เลย' },
+    { keys: ['โอเค', 'โอเคครับ', 'โอเคค่ะ', 'เค', 'ครับ', 'ค่ะ', 'คะ', 'จ้า', 'ได้', 'ได้ครับ', 'ได้ค่ะ', 'ใช่', 'ไม่', 'ไม่ใช่'],
+      text: 'รับทราบ 🙂 ถ้าอยากถามอะไรเพิ่ม พิมพ์มาได้เลย' },
+    { keys: ['ลาก่อน', 'บ๊ายบาย', 'บาย', 'ไปละ', 'ไปก่อน'],
+      text: 'ลาก่อน 👋 โชคดีกับการสอบ TGAT1 นะ' },
+  ];
+  function normalize(s) {
+    return String(s || '').toLowerCase().replace(/[\s\u200b.,!?;:()"'“”‘’\-–—~*_\/\\]+/g, '');
+  }
+  function quickReply(q) {
+    var n = normalize(q);
+    if (!n || n.length > 24) return '';
+    for (var i = 0; i < QUICK.length; i++) if (QUICK[i].keys.indexOf(n) >= 0) return QUICK[i].text;
+    return '';
+  }
+
+  /* ---- answer cache (เก็บเฉพาะในเครื่องนี้ ไม่ส่งขึ้นเซิร์ฟเวอร์) ---- */
+  function cacheKey(model, q) { return model + '|' + q.toLowerCase().replace(/\s+/g, ' '); }
+  function cacheRead() { try { return JSON.parse(localStorage.getItem(CACHE_STORE) || '{}') || {}; } catch (_) { return {}; } }
+  function cacheGet(model, q) {
+    try {
+      var e = cacheRead()[cacheKey(model, q)];
+      if (e && e.text && Date.now() - (e.ts || 0) < CACHE_TTL_MS) return e;
+    } catch (_) {}
+    return null;
+  }
+  function cachePut(model, q, text, modelId) {
+    try {
+      var all = cacheRead();
+      all[cacheKey(model, q)] = { text: text, model: modelId, ts: Date.now() };
+      var keys = Object.keys(all);
+      if (keys.length > CACHE_MAX) {
+        keys.sort(function (a, b) { return (all[a].ts || 0) - (all[b].ts || 0); });
+        for (var i = 0; i < keys.length - CACHE_MAX; i++) delete all[keys[i]];
+      }
+      localStorage.setItem(CACHE_STORE, JSON.stringify(all));
+    } catch (_) {}
+  }
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -86,53 +146,133 @@
     return 'fatal';
   }
 
-  function callGemini(model, apiKey, prompt, timeoutMs, withThinking) {
-    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model.id) + ':generateContent';
-    var gen = { maxOutputTokens: MAX_OUTPUT_TOKENS };
+  function buildRequest(model, apiKey, prompt, withThinking, stream) {
+    var gen = { maxOutputTokens: model.maxTokens || MAX_OUTPUT_TOKENS };
     if (withThinking && model.thinking) gen.thinkingConfig = { thinkingLevel: model.thinking };
-    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
-    var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (_) {} }, timeoutMs) : 0;
-    var init = {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey,
-      },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{
-            text: 'คุณคือพี่ติวภาษาอังกฤษ TGAT1 ที่อธิบายเป็นภาษาไทยชัดเจน กระชับ เข้าใจง่ายสำหรับนักเรียน ม.6 ถ้าผู้ใช้ส่งคำศัพท์หรือประโยคภาษาอังกฤษมา ให้บอก: 1) คำแปลไทยที่ตรงบริบท 2) โครงสร้างแกรมม่า/จุดที่ออกสอบบ่อยสั้นๆ 3) ตัวอย่างสั้นๆ 1 ประโยคถ้าช่วยจำได้ ตอบกระชับอ่านง่ายบนมือถือ'
-          }]
+    return {
+      url: 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model.id) +
+        (stream ? ':streamGenerateContent?alt=sse' : ':generateContent'),
+      init: {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
         },
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: gen,
-      }),
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: gen,
+        }),
+      },
     };
-    if (ctl) init.signal = ctl.signal;
-    return fetch(url, init).then(function (r) {
-      return r.json().then(function (j) { return { status: r.status, ok: r.ok, json: j }; }, function (err) {
-        if (err && err.name === 'AbortError') throw err; /* ถูกตัดเวลาระหว่างอ่าน body → ให้ถือเป็น timeout */
-        return { status: r.status, ok: r.ok, json: null };
+  }
+
+  function readJson(r) {
+    return r.json().then(function (j) { return { status: r.status, ok: r.ok, json: j }; }, function (err) {
+      if (err && err.name === 'AbortError') throw err; /* ถูกตัดเวลาระหว่างอ่าน body → ให้ถือเป็น timeout */
+      return { status: r.status, ok: r.ok, json: null };
+    });
+  }
+
+  /* อ่าน SSE จาก streamGenerateContent แล้วส่งข้อความทีละชิ้นให้ onDelta ทันทีที่โมเดลเขียนออกมา */
+  function readSse(r, onDelta, arm) {
+    var reader = r.body.getReader();
+    var dec = typeof TextDecoder === 'function' ? new TextDecoder() : null;
+    var buf = '', text = '', finish = '';
+    function pump() {
+      return reader.read().then(function (step) {
+        if (step.done) return { text: text, finishReason: finish };
+        var v = step.value;
+        buf += typeof v === 'string' ? v : (dec ? dec.decode(v, { stream: true }) : String.fromCharCode.apply(null, v));
+        var lines = buf.split(/\r?\n/);
+        buf = lines.pop() || ''; /* เศษที่ยังไม่ครบบรรทัด เก็บไว้รอชิ้นถัดไป */
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i];
+          if (line.slice(0, 5) !== 'data:') continue;
+          var payload = line.slice(5).trim();
+          if (!payload || payload === '[DONE]') continue;
+          var j;
+          try { j = JSON.parse(payload); } catch (_) { continue; }
+          if (j.error) {
+            var se = new Error(String((j.error && j.error.message) || 'stream error'));
+            se.partialText = text;
+            throw se;
+          }
+          var cand = j.candidates && j.candidates[0];
+          if (cand && cand.finishReason) finish = cand.finishReason;
+          var parts = (cand && cand.content && cand.content.parts) || [];
+          for (var k = 0; k < parts.length; k++) {
+            var p = parts[k];
+            if (!p || p.thought || !p.text) continue; /* ข้ามข้อความที่เป็นการคิด ไม่แสดงให้ผู้ใช้ */
+            text += p.text;
+            try { onDelta(p.text); } catch (_) {}
+          }
+        }
+        arm(IDLE_MS); /* ได้ข้อมูลแล้ว → ต่อเวลา */
+        return pump();
       });
-    }).then(function (res) {
-      if (timer) clearTimeout(timer);
-      return res;
-    }, function (err) {
-      if (timer) clearTimeout(timer);
+    }
+    return pump().then(function (out) { return out; }, function (err) {
+      err.partialText = text;
       throw err;
     });
   }
 
-  function attempt(model, apiKey, prompt, t0) {
+  /* opts: { timeoutMs, deadline, withThinking, onDelta } · มี onDelta = ขอคำตอบแบบ streaming */
+  function callGemini(model, apiKey, prompt, opts) {
+    var stream = typeof opts.onDelta === 'function';
+    var req = buildRequest(model, apiKey, prompt, opts.withThinking, stream);
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = 0;
+    function disarm() { if (timer) { clearTimeout(timer); timer = 0; } }
+    function arm(ms) {
+      disarm();
+      if (!ctl) return;
+      timer = setTimeout(function () { timer = 0; try { ctl.abort(); } catch (_) {} }, Math.max(1, Math.min(ms, opts.deadline - Date.now())));
+    }
+    arm(stream ? FIRST_TOKEN_MS : opts.timeoutMs);
+    var init = req.init;
+    if (ctl) init.signal = ctl.signal;
+    return fetch(req.url, init).then(function (r) {
+      if (!stream || !r.ok) {
+        return readJson(r).then(function (res) { disarm(); return res; }, function (err) { disarm(); throw err; });
+      }
+      if (!r.body || typeof r.body.getReader !== 'function') {
+        /* เบราว์เซอร์เก่าไม่รองรับการอ่าน stream → ขอใหม่แบบปกติ (ไม่ stream) แล้วแสดงผลทีเดียว */
+        disarm();
+        return callGemini(model, apiKey, prompt, { timeoutMs: opts.timeoutMs, deadline: opts.deadline, withThinking: opts.withThinking });
+      }
+      return readSse(r, opts.onDelta, arm).then(function (out) {
+        disarm();
+        return {
+          status: r.status,
+          ok: true,
+          streamed: true,
+          json: { candidates: [{ content: { parts: [{ text: out.text }] }, finishReason: out.finishReason }] },
+        };
+      }, function (err) { disarm(); throw err; });
+    }, function (err) { disarm(); throw err; });
+  }
+
+  function attempt(model, apiKey, prompt, t0, onDelta) {
     var left = TOTAL_BUDGET_MS - (Date.now() - t0);
     var timeoutMs = Math.max(4000, Math.min(REQUEST_TIMEOUT_MS, left));
     var sentThinking = Boolean(model.thinking && !noThinking);
-    return callGemini(model, apiKey, prompt, timeoutMs, sentThinking).then(function (res) {
+    return callGemini(model, apiKey, prompt, {
+      timeoutMs: timeoutMs,
+      deadline: t0 + TOTAL_BUDGET_MS,
+      withThinking: sentThinking,
+      onDelta: onDelta,
+    }).then(function (res) {
       if (res.ok) {
         var cand = res.json && res.json.candidates && res.json.candidates[0];
         var parts = (cand && cand.content && cand.content.parts) || [];
         var text = parts.filter(function (p) { return p && !p.thought; }).map(function (p) { return p.text || ''; }).join('').trim();
-        if (text) return { ok: true, text: text, model: model.id };
+        if (text) {
+          var out = { ok: true, text: text, model: model.id };
+          if (cand && cand.finishReason === 'MAX_TOKENS') out.truncated = true; /* ตอบไม่ครบเพราะชนเพดานความยาว */
+          return out;
+        }
         var why = cand && cand.finishReason;
         return { ok: false, kind: 'unavailable', status: res.status, detail: 'ไม่มีคำตอบ' + (why ? ' (' + why + ')' : ''), model: model.id, sentThinking: sentThinking };
       }
@@ -146,6 +286,8 @@
         sentThinking: sentThinking,
       };
     }).catch(function (e) {
+      var partial = ((e && e.partialText) || '').trim();
+      if (partial) return { ok: true, text: partial, model: model.id, truncated: true }; /* ได้คำตอบมาบางส่วนแล้ว เก็บไว้ให้ผู้ใช้ */
       var aborted = Boolean(e && e.name === 'AbortError');
       return {
         ok: false,
@@ -172,30 +314,45 @@
     return { ok: false, error: base, detail: last ? last.detail : '', status: s, tried: tried.slice() };
   }
 
-  function askGemini(prompt) {
+  /* onDelta = แสดงคำตอบทีละคำ (streaming) · onStatus = แจ้งสถานะตอนลองซ้ำ/สลับโมเดล · noCache = ไม่ใช้คำตอบที่จำไว้ (ปุ่มทดสอบ) */
+  function askGemini(prompt, onDelta, onStatus, noCache) {
+    var q = String(prompt || '').trim();
+    var quick = quickReply(q);
+    if (quick) return Promise.resolve({ ok: true, text: quick, model: 'local', instant: true });
     var apiKey = getKey();
     if (!apiKey) return Promise.resolve({ ok: false, needKey: true });
     if (typeof fetch !== 'function') return Promise.resolve({ ok: false, error: 'เบราว์เซอร์ไม่รองรับการเชื่อมต่อ' });
     if (W.navigator && W.navigator.onLine === false) return Promise.resolve({ ok: false, error: 'ออฟไลน์อยู่ ฟีเจอร์ AI ต้องใช้อินเทอร์เน็ต' });
 
     var chosen = getModel();
+    var hit = noCache ? null : cacheGet(chosen, q);
+    if (hit) {
+      if (typeof onDelta === 'function') { try { onDelta(hit.text); } catch (_) {} }
+      return Promise.resolve({ ok: true, text: hit.text, model: hit.model || chosen, cached: true });
+    }
     var ids = [chosen].concat(MODELS.map(function (m) { return m.id; }).filter(function (id) { return id !== chosen; }));
     var models = ids.map(findModel);
     var t0 = Date.now(), tried = [], last = null;
+    function say(kind) { if (typeof onStatus === 'function') { try { onStatus(kind); } catch (_) {} } }
 
     function step(mi, ai) {
       if (mi >= models.length || Date.now() - t0 >= TOTAL_BUDGET_MS) return Promise.resolve(failure(last, tried, Date.now() - t0 >= TOTAL_BUDGET_MS));
       var model = models[mi];
       if (tried.indexOf(model.id) < 0) tried.push(model.id);
-      return attempt(model, apiKey, prompt, t0).then(function (res) {
-        if (res.ok) return res;
+      return attempt(model, apiKey, q, t0, onDelta).then(function (res) {
+        if (res.ok) {
+          if (!res.truncated && !noCache) cachePut(chosen, q, res.text, res.model);
+          return res;
+        }
         last = res;
         if (res.kind === 'fatal') return failure(last, tried, false);
         /* 400 ทั้งที่เพิ่งส่ง thinkingConfig ไป = API ไม่รับพารามิเตอร์นี้ → ปิดแล้วลองใหม่กับโมเดลเดิม */
         if (res.status === 400 && res.sentThinking && !noThinking) { noThinking = true; return step(mi, ai); }
         if (res.kind === 'transient' && !res.timedOut && ai + 1 < MAX_ATTEMPTS) {
+          say('retry');
           return sleep(backoffMs(ai)).then(function () { return step(mi, ai + 1); });
         }
+        say('fallback');
         return step(mi + 1, 0);
       });
     }
@@ -287,30 +444,63 @@
     if (drawer) drawer.hidden = true;
   }
 
+  function removeEl(el) {
+    try { if (el && el.parentNode) el.parentNode.removeChild(el); else if (el && el.remove) el.remove(); } catch (_) {}
+  }
+
   function runAsk(text) {
     var out = D.getElementById('askAiOut');
     if (!out) return;
     var q = String(text || '').trim();
     if (!q) { out.textContent = 'พิมพ์คำถามหรือคำศัพท์ก่อนกดส่งนะ'; return; }
-    if (!getKey()) {
+    if (!getKey() && !quickReply(q)) {
       var cfg = drawer && drawer.querySelector('.askai-cfg');
       if (cfg) cfg.open = true;
       out.textContent = 'ยังไม่ได้ใส่คีย์ Gemini — วางคีย์ AQ... ด้านบน 1 ครั้งก่อนนะ';
       return;
     }
     var my = ++askSeq;
-    out.innerHTML = '<p class="askai-loading">กำลังถาม Gemini… (สูงสุด 1 นาที)</p>';
-    askGemini(q).then(function (res) {
+    var t0 = Date.now();
+    var acc = '', got = false;
+    out.textContent = '';
+    var load = D.createElement('p');
+    load.className = 'askai-loading';
+    load.textContent = 'กำลังถาม Gemini…';
+    var ans = D.createElement('div');
+    ans.className = 'askai-ans';
+    var meta = D.createElement('p');
+    meta.className = 'askai-meta';
+    out.appendChild(load);
+    out.appendChild(ans);
+    out.appendChild(meta);
+
+    function paint() { ans.innerHTML = esc(acc).replace(/\n/g, '<br>'); }
+    function onDelta(chunk) {
       if (my !== askSeq) return; /* มีคำถามใหม่กว่าแล้ว ไม่ต้องทับ */
+      got = true;
+      acc += chunk;
+      removeEl(load);
+      paint();
+    }
+    function onStatus(kind) {
+      if (my !== askSeq || got) return;
+      load.textContent = kind === 'retry' ? 'เซิร์ฟเวอร์ไม่ว่าง กำลังลองใหม่…' : 'โมเดลหลักไม่ว่าง กำลังสลับไปโมเดลสำรอง…';
+    }
+    askGemini(q, onDelta, onStatus).then(function (res) {
+      if (my !== askSeq) return;
+      removeEl(load);
       if (!res.ok) {
-        out.innerHTML = '<p class="askai-err">เรียก AI ไม่สำเร็จ: ' + esc(res.error || 'ลองตรวจคีย์อีกครั้ง') +
-          (res.detail ? ' <small>(' + esc(String(res.detail).slice(0, 160)) + ')</small>' : '') + '</p>';
+        out.textContent = '';
+        var p = D.createElement('p');
+        p.className = 'askai-err';
+        p.textContent = 'เรียก AI ไม่สำเร็จ: ' + (res.error || 'ลองตรวจคีย์อีกครั้ง') + (res.detail ? ' (' + String(res.detail).slice(0, 160) + ')' : '');
+        out.appendChild(p);
         return;
       }
-      var safeHtml = esc(res.text || '(ไม่มีคำตอบ)').replace(/\n/g, '<br>');
-      out.innerHTML =
-        '<div class="askai-ans">' + safeHtml + '</div>' +
-        '<p class="askai-meta">ตอบโดย ' + esc(res.model) + ' · AI อาจคลาดเคลื่อนได้ ให้ยึดเฉลยในข้อสอบเป็นหลัก</p>';
+      if (!got) { acc = res.text || '(ไม่มีคำตอบ)'; paint(); }
+      var secs = ((Date.now() - t0) / 1000).toFixed(1);
+      var how = res.instant ? 'ตอบจากเครื่องทันที' : res.cached ? 'คำตอบเดิมที่เคยถามแล้ว' : 'ตอบโดย ' + res.model + ' · AI อาจคลาดเคลื่อน ให้ยึดเฉลยเป็นหลัก';
+      meta.textContent = how + ' · ใช้เวลา ' + secs + ' วิ' + (res.truncated ? ' · คำตอบถูกตัดกลางคัน' : '');
     });
   }
 
@@ -410,6 +600,8 @@
     open: openDrawer,
     close: closeDrawer,
     ask: askGemini,
+    askStream: function (prompt, onDelta, onStatus) { return askGemini(prompt, onDelta, onStatus); },
+    clearCache: function () { try { localStorage.removeItem(CACHE_STORE); } catch (_) {} },
     models: MODELS,
     getModel: getModel,
     setModel: setModel,

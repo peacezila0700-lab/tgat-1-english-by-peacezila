@@ -193,8 +193,8 @@ console.log('=== v55.1.0 Features & UI-Preservation Tests ===');
   const { win } = makeDomStub();
   loadScript('learn/ask-ai.js', win);
   const ai = win.TGAT1AskAI;
-  ok('v55.4 AskAI exports open/close/ask/models with gemini-3.8-flash default',
-    Boolean(ai && ai.open && ai.ask && ai.getModel() === 'gemini-3.8-flash'));
+  ok('v55.4 AskAI exports open/close/ask/askStream/models with the fastest free model as default',
+    Boolean(ai && ai.open && ai.ask && ai.askStream && ai.getModel() === 'gemini-3.5-flash-lite'));
 
   const hub = fs.readFileSync('learning-hub.js', 'utf8');
   ok('v55.4 Learning Hub AI Tutor includes Gemini provider & shares tgat1_gemini_key_v1',

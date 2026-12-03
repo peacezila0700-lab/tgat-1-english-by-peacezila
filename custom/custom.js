@@ -50,7 +50,7 @@ function getGemKey(){try{return (localStorage.getItem('tgat1_gemini_key_v1')||''
 function setGemKey(v){try{var k=String(v||'').trim();if(k)localStorage.setItem('tgat1_gemini_key_v1',k);else localStorage.removeItem('tgat1_gemini_key_v1')}catch(e){}}
 var gemTestBusy=false; /* กันกดทดสอบซ้อนกันหลายคำขอ */
 function gemModelList(){try{if(W.TGAT1AskAI&&W.TGAT1AskAI.models&&W.TGAT1AskAI.models.length)return W.TGAT1AskAI.models}catch(e){}
-  return [{id:'gemini-3.8-flash',label:'Gemini 3.8 Flash (ฉลาด · ฟรี)'},{id:'gemini-4-hydrogen',label:'Gemini 4 Hydrogen (รุ่นใหม่ · ฟรี)'},{id:'gemini-3.5-flash-lite',label:'Gemini 3.5 Flash-Lite (เร็วสุด · ฟรี)'}]}
+  return [{id:'gemini-3.5-flash-lite',label:'Gemini 3.5 Flash-Lite (เร็วสุด · ฟรี)'},{id:'gemini-3.8-flash',label:'Gemini 3.8 Flash (ฉลาดขึ้น · ช้ากว่า)'},{id:'gemini-4-hydrogen',label:'Gemini 4 Hydrogen (รุ่นใหม่ · ช้ากว่า)'}]}
 function getGemModel(){var list=gemModelList();try{var m=(localStorage.getItem('tgat1_gemini_model_v1')||'').trim();if(m&&list.some(function(x){return x.id===m}))return m}catch(e){}return list[0].id}
 function setGemModel(v){try{localStorage.setItem('tgat1_gemini_model_v1',String(v||gemModelList()[0].id))}catch(e){}}
 function geminiSection(){
@@ -93,7 +93,7 @@ D.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target
           gemTestBusy=true;if(st4)st4.textContent='กำลังทดสอบเชื่อมต่อ Gemini… (สูงสุด 1 นาที)';
           var doneTest=function(){gemTestBusy=false;var b=D.querySelector('[data-cz-gem-test]');if(b)b.disabled=false};
           var btnT=t.closest('[data-cz-gem-test]');if(btnT)btnT.disabled=true;
-          W.TGAT1AskAI.ask('ตอบสั้นๆ ภาษาไทยว่า พร้อมติว TGAT1 แล้ว').then(function(r){var st5=D.getElementById('czGemStatus');if(st5)st5.textContent=r.ok?('✓ เชื่อมต่อสำเร็จ ('+r.model+'): '+r.text.slice(0,60)):('✕ เชื่อมต่อไม่สำเร็จ: '+(r.error||'ลองตรวจคีย์อีกครั้ง')+(r.detail?' · '+String(r.detail).slice(0,140):''));doneTest()},function(){var st6=D.getElementById('czGemStatus');if(st6)st6.textContent='✕ เชื่อมต่อไม่สำเร็จ: เกิดข้อผิดพลาดภายใน';doneTest()});return}
+          W.TGAT1AskAI.ask('ตอบสั้นๆ ภาษาไทยว่า พร้อมติว TGAT1 แล้ว',null,null,true).then(function(r){var st5=D.getElementById('czGemStatus');if(st5)st5.textContent=r.ok?('✓ เชื่อมต่อสำเร็จ ('+r.model+'): '+r.text.slice(0,60)):('✕ เชื่อมต่อไม่สำเร็จ: '+(r.error||'ลองตรวจคีย์อีกครั้ง')+(r.detail?' · '+String(r.detail).slice(0,140):''));doneTest()},function(){var st6=D.getElementById('czGemStatus');if(st6)st6.textContent='✕ เชื่อมต่อไม่สำเร็จ: เกิดข้อผิดพลาดภายใน';doneTest()});return}
       });
 D.addEventListener('change',function(e){var t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-cz-gem-model')){setGemModel(t.value);return}if(t.hasAttribute&&t.hasAttribute('data-cz-sw')){var k=t.getAttribute('data-cz-sw');set(k,typeof DEF[k]==='boolean'?t.checked:(t.checked?'on':'off'))}});
 D.addEventListener('input',function(e){var t=e.target;if(t.getAttribute&&t.getAttribute('data-cz-range')==='fontPx'){P.fontPx=+t.value;save(P);apply(P);var v=D.getElementById('czFsV');if(v)v.textContent=t.value}});
