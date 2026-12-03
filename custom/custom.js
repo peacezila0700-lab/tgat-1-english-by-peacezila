@@ -1,0 +1,97 @@
+/* v50 customization center: one place for everything the learner can change.
+   Stored in localStorage "tgat1_custom_v1" (this module) + existing keys it drives:
+   skin (TGAT1Skin), colour theme / dark mode (TGAT1Prefs, premium.js), motion level (TGAT1FX).
+   Settings: fontPx 14–24 · density compact|normal|comfy · mode light|dark|system · fx on|off · confetti on|off ·
+   sound on|off (short answer tones) · haptics on|off · readable · contrast · solid (no blur) · big (larger tap targets). */
+(function(){
+'use strict';
+var D=document,W=window,H=D.documentElement,KEY='tgat1_custom_v1';
+var DEF={fontPx:17,density:'normal',mode:'light',fx:'on',ambient:'off',confetti:'on',sound:'off',haptics:'off',fsrs:'on',readable:false,contrast:false,solid:false,big:false};
+function load(){var o={};try{o=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}var p={};for(var k in DEF)p[k]=(o[k]===undefined?DEF[k]:o[k]);
+  if(o.fontPx===undefined){try{var pr=W.TGAT1Prefs&&W.TGAT1Prefs.get();if(pr&&pr.fontSize)p.fontPx=+pr.fontSize}catch(e){}}
+  if(o.mode===undefined){try{var pr2=W.TGAT1Prefs&&W.TGAT1Prefs.get();if(pr2&&pr2.theme==='midnight')p.mode='dark'}catch(e){}}
+  p.fontPx=Math.max(14,Math.min(24,Math.round(+p.fontPx||17)));return p}
+function save(p){try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}}
+var MQ=W.matchMedia?W.matchMedia('(prefers-color-scheme: dark)'):null;
+function wantDark(p){return p.mode==='dark'||(p.mode==='system'&&MQ&&MQ.matches)}
+function attr(n,on,v){if(on)H.setAttribute(n,v===undefined?'1':v);else H.removeAttribute(n)}
+function apply(p){
+  H.style.setProperty('--p-font-size',p.fontPx+'px');H.style.setProperty('--cz-fs',p.fontPx+'px');attr('data-cz-fs',p.fontPx!==17,String(p.fontPx));
+  attr('data-cz-density',p.density!=='normal',p.density);attr('data-cz-readable',!!p.readable);attr('data-cz-contrast',!!p.contrast);attr('data-cz-solid',!!p.solid);attr('data-cz-big',!!p.big);
+  attr('data-cz-fx',p.fx==='off','off');attr('data-cz-ambient',p.ambient==='off'||p.fx==='off','off');attr('data-cz-confetti',p.confetti==='off'||p.fx==='off','off');
+  try{var pr=W.TGAT1Prefs&&W.TGAT1Prefs.get();if(pr){var dark=wantDark(p);var isDark=pr.theme==='midnight';if(dark!==isDark){var light=(function(){try{return localStorage.getItem('tgat1_custom_light_theme')||'daylight'}catch(e){return 'daylight'}})();W.TGAT1Prefs.setTheme(dark?'midnight':light)}}}catch(e){}
+  try{if(W.TGAT1FX&&p.fx==='off'&&W.TGAT1FX.motion()!=='off')W.TGAT1FX.setMotion('off');if(W.TGAT1Prefs&&p.fx==='off'){var pr3=W.TGAT1Prefs.get();if(pr3.animSpeed!=='0s')W.TGAT1Prefs.setAnimSpeed('0s')}}catch(e){}
+}
+var P=load();apply(P);
+if(MQ&&MQ.addEventListener)MQ.addEventListener('change',function(){if(P.mode==='system')apply(P)});
+function set(k,v){P[k]=v;
+  if(k==='fx'&&v==='on'){try{if(W.TGAT1FX&&W.TGAT1FX.motion()==='off')W.TGAT1FX.setMotion('');if(W.TGAT1Prefs&&W.TGAT1Prefs.get().animSpeed==='0s')W.TGAT1Prefs.setAnimSpeed('0.25s')}catch(e){}}
+  if(k==='fontPx'){try{if(W.TGAT1Prefs&&[15,17,19].indexOf(+v)>=0)W.TGAT1Prefs.setFontSize(+v)}catch(e){}}
+  save(P);apply(P);refresh()}
+
+/* ---- sound + haptics on answer (WebAudio tones, no files) ---- */
+var AC=null;function tone(ok){if(P.sound!=='on')return;try{if(W.TGAT1Sound&&W.TGAT1Sound.play(ok?'ok':'bad'))return}catch(e){}try{AC=AC||new (W.AudioContext||W.webkitAudioContext)();var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.connect(g);g.connect(AC.destination);
+  if(ok){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(880,t+.08)}else{o.frequency.setValueAtTime(240,t);o.frequency.setValueAtTime(200,t+.1)}
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.start(t);o.stop(t+.24)}catch(e){}}
+function buzz(ok){if(P.haptics!=='on'||!navigator.vibrate)return;try{navigator.vibrate(ok?12:[18,40,18])}catch(e){}}
+var OKC=/(^|\s)(ok|correct|is-correct|good)(\s|$)/,BADC=/(^|\s)(bad|wrong|is-wrong|no)(\s|$)/,last=0;
+function watchAnswers(){var app=D.getElementById('app');if(!app||!W.MutationObserver)return;new MutationObserver(function(ms){if(P.sound!=='on'&&P.haptics!=='on')return;var ok=null;
+  for(var i=0;i<ms.length;i++){var m=ms[i],e=m.target;if(m.type!=='attributes'||!e.classList)continue;if(!e.matches('.lh-opt,.vault-option,.opt,.qopt,.lh-fb'))continue;var c=e.className,o=m.oldValue||'';
+    if(OKC.test(c)&&!OKC.test(o))ok=ok===null?true:ok;else if(BADC.test(c)&&!BADC.test(o))ok=false}
+  if(ok!==null&&Date.now()-last>250){last=Date.now();tone(ok);buzz(ok)}}).observe(app,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
+  /* options rendered fresh with a result class (the Hub re-renders the card) */
+  new MutationObserver(function(ms){if(P.sound!=='on'&&P.haptics!=='on')return;for(var i=0;i<ms.length;i++){var ad=ms[i].addedNodes;for(var j=0;j<ad.length;j++){var n=ad[j];if(!n.querySelector)continue;var fb=n.matches&&n.matches('.lh-fb')?n:n.querySelector('.lh-fb');if(fb&&Date.now()-last>250){last=Date.now();var g=fb.classList.contains('good');tone(g);buzz(g);return}}}}).observe(app,{childList:true,subtree:true})}
+
+/* ---- panel ---- */
+function chip(k,v,label){return '<button type="button" class="cz-chip" data-cz="'+k+'" data-v="'+v+'" aria-pressed="'+(String(P[k])===String(v))+'">'+label+'</button>'}
+function sw(k,label,desc){return '<label class="cz-sw"><span><b>'+label+'</b>'+(desc?'<br><small>'+desc+'</small>':'')+'</span><input type="checkbox" data-cz-sw="'+k+'" '+((P[k]===true||P[k]==='on')?'checked':'')+'></label>'}
+
+function getGemKey(){try{return (localStorage.getItem('tgat1_gemini_key_v1')||'').trim()}catch(e){return ''}}
+function setGemKey(v){try{var k=String(v||'').trim();if(k)localStorage.setItem('tgat1_gemini_key_v1',k);else localStorage.removeItem('tgat1_gemini_key_v1')}catch(e){}}
+function getGemModel(){try{return (localStorage.getItem('tgat1_gemini_model_v1')||'').trim()||'gemini-3.8-flash'}catch(e){return 'gemini-3.8-flash'}}
+function setGemModel(v){try{localStorage.setItem('tgat1_gemini_model_v1',String(v||'gemini-3.8-flash'))}catch(e){}}
+function geminiSection(){
+  var has=!!getGemKey(),m=getGemModel();
+  var mods=[['gemini-3.8-flash','Gemini 3.8 Flash (ฉลาดสุด · ฟรี)'],['gemini-3.5-flash-lite','Gemini 3.5 Flash-Lite (เร็วสุด · ฟรี)'],['gemini-2.5-flash','Gemini 2.5 Flash (สำรอง)']];
+  return '<div class="cz-sec"><b>ผู้ช่วย AI (Gemini)</b><p class="cz-note" style="margin:4px 0 8px">'+(has?'✓ บันทึกคีย์ไว้ในเครื่องนี้แล้ว (จำไว้ตลอดจนกว่าจะกดลบ) · ใช้ได้ทั้งปุ่มถาม AI, แปลคำที่ลากคลุม, ตรวจแต่งประโยค และ Learning Hub':'วางคีย์ AQ... จาก Google AI Studio ครั้งเดียวเพื่อเปิดใช้ AI ทั่วทั้งแอป (เก็บเฉพาะในเครื่องนี้)')+'</p>'+
+    '<div class="cz-row" style="margin-bottom:8px"><select class="askai-sel" data-cz-gem-model="1" aria-label="เลือกโมเดล Gemini">'+mods.map(function(x){return '<option value="'+x[0]+'"'+(m===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div>'+
+    '<div class="cz-row" style="gap:6px"><input type="password" class="askai-in" id="czGemKeyIn" autocomplete="off" placeholder="'+(has?'วางคีย์ใหม่เพื่อเปลี่ยน (ของเดิมยังอยู่)':'วางคีย์ AQ... ที่นี่')+'" style="flex:1;min-width:160px">'+
+    '<button type="button" class="cz-chip" data-cz-gem-save="1">บันทึกคีย์</button>'+
+    (has?'<button type="button" class="cz-chip" data-cz-gem-test="1">ทดสอบ</button><button type="button" class="cz-chip" data-cz-gem-clear="1">ลบคีย์</button>':'')+
+    '</div><p class="cz-note" id="czGemStatus" aria-live="polite" style="margin-top:6px"></p></div>';
+}
+function colourThemes(){var pr={};try{pr=W.TGAT1Prefs.get()}catch(e){}var cur=pr.theme||'daylight';var T=[['daylight','Daylight Paper'],['noir','Noir Minimal'],['matcha','Matcha Focus']];
+  return '<div class="cz-sec"><b>โทนสีของธีม Studio</b><div class="cz-row">'+T.map(function(t){return '<button type="button" class="cz-chip" data-cz-light="'+t[0]+'" aria-pressed="'+(cur===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><p class="cz-note">ใช้ตอนโหมดสว่าง · โหมดมืดใช้ Midnight Navy</p></div>'}
+function html(){var skin=(W.TGAT1Skin&&W.TGAT1Skin.pickerHtml)?W.TGAT1Skin.pickerHtml():'';
+  return '<section class="st-card cz-panel" id="czPanel" aria-labelledby="czH"><div class="st-eyebrow">ศูนย์ปรับแต่ง</div><h2 id="czH" class="st-title" style="font-size:22px">ปรับหน้าตาและการใช้งานให้เหมาะกับตัวเอง</h2><p class="st-subtitle">ทุกค่าจำไว้ในเครื่องนี้ เปลี่ยนเมื่อไรก็ได้ ข้อมูลการเรียนไม่หาย</p>'+skin+
+  '<div class="cz-grid">'+
+  '<div class="cz-sec"><b>โหมดสี</b><div class="cz-row">'+chip('mode','light','สว่าง')+chip('mode','dark','มืด')+chip('mode','system','ตามเครื่อง')+'</div></div>'+
+  colourThemes()+
+  '<div class="cz-sec"><b>ขนาดตัวอักษร: <span id="czFsV">'+P.fontPx+'</span> px</b><div class="cz-range"><span aria-hidden="true" style="font-size:13px">ก</span><input type="range" min="14" max="24" step="1" value="'+P.fontPx+'" data-cz-range="fontPx" aria-label="ขนาดตัวอักษร"><span aria-hidden="true" style="font-size:22px">ก</span></div><div class="cz-prev">ตัวอย่าง: The library lends small packets of seeds to its members. · ห้องสมุดให้ยืมเมล็ดพันธุ์</div></div>'+
+  '<div class="cz-sec"><b>ความหนาแน่นของหน้าจอ</b><div class="cz-row">'+chip('density','compact','กระชับ (เลื่อนน้อย)')+chip('density','normal','ปกติ')+chip('density','comfy','โปร่ง')+'</div></div>'+
+  '<div class="cz-sec"><b>เอฟเฟกต์</b>'+sw('fx','แอนิเมชันและการเคลื่อนไหว','ปิดแล้วทุกอย่างนิ่ง เหมาะกับคนเวียนหัวหรือเครื่องช้า')+
+     '<div class="cz-row" style="margin:6px 0 8px">'+['full','calm'].map(function(v){var cur='';try{cur=W.TGAT1FX.motion()}catch(e){}return '<button type="button" class="cz-chip" data-cz-motion="'+v+'" aria-pressed="'+(cur===v)+'">'+(v==='full'?'เต็มที่':'นุ่มนวล')+'</button>'}).join('')+'</div>'+
+     sw('ambient','แอนิเมชันตกแต่งวนลูป','แสงวาบและลูกเล่นหมุน/ลอยบนการ์ด (ปิดไว้เพื่อโฟกัสตอนอ่าน)')+sw('confetti','คอนเฟตติเมื่อทำได้ดี')+sw('sound','เสียงตอนตอบถูก/ผิด','เสียงสั้น ๆ เบา ๆ')+sw('haptics','สั่นเบา ๆ ตอนตอบ','เฉพาะมือถือที่รองรับ')+'</div>'+
+  '<div class="cz-sec"><b>อ่านง่ายขึ้น</b>'+sw('readable','โหมดอ่านง่าย','ตัวอักษรไทยแบบมีหัว ระยะบรรทัดและตัวอักษรกว้างขึ้น')+sw('contrast','เพิ่มความคมของตัวอักษร')+sw('solid','ปิดพื้นหลังโปร่งแสง/เบลอ','ช่วยให้เครื่องเก่าลื่นขึ้น')+sw('big','ปุ่มใหญ่ขึ้น','กดง่ายบนมือถือ/แท็บเล็ต')+sw('fsrs','ทบทวนศัพท์อัจฉริยะ (FSRS)','คำนวณรอบทบทวนแม่นยำขึ้น ลดจำนวนรอบซ้ำโดยไม่ลืม')+'</div>'+
+  geminiSection()+'</div><div class="cz-row" style="margin-top:12px"><button type="button" class="cz-chip" data-cz-reset="1">คืนค่าเริ่มต้นทั้งหมด</button></div></section>'}
+function refresh(){var el=D.getElementById('czPanel');if(el){var y=W.scrollY;el.outerHTML=html();W.scrollTo(0,y)}}
+function cur(){try{return typeof STUDIO_PAGE!=='undefined'?STUDIO_PAGE:''}catch(e){return ''}}
+function hook(){var app=D.getElementById('app');if(!app||cur()!=='settings'||D.getElementById('czPanel'))return;var old=app.querySelector('.sk-picker');if(old)old.remove();var d=D.createElement('div');d.innerHTML=html();app.insertBefore(d.firstChild,app.firstChild)}
+D.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cz],[data-cz-light],[data-cz-motion],[data-cz-reset]');if(!b)return;
+  if(b.hasAttribute('data-cz'))set(b.getAttribute('data-cz'),b.getAttribute('data-v'));
+  else if(b.hasAttribute('data-cz-light')){var t=b.getAttribute('data-cz-light');try{localStorage.setItem('tgat1_custom_light_theme',t)}catch(_){}P.mode='light';save(P);try{W.TGAT1Prefs.setTheme(t)}catch(_){}refresh()}
+  else if(b.hasAttribute('data-cz-motion')){try{W.TGAT1FX.setMotion(b.getAttribute('data-cz-motion'));W.TGAT1Prefs.setAnimSpeed(b.getAttribute('data-cz-motion')==='calm'?'0.1s':'0.25s')}catch(_){}if(P.fx==='off')set('fx','on');else refresh()}
+  else if(b.hasAttribute('data-cz-reset')){P=JSON.parse(JSON.stringify(DEF));save(P);try{W.TGAT1FX.setMotion('');W.TGAT1Prefs.setAnimSpeed('0.25s');W.TGAT1Prefs.setFontSize(17);W.TGAT1Prefs.setTheme('daylight')}catch(_){}apply(P);refresh()}
+});
+D.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target:null;if(!t)return;
+        if(t.closest('[data-cz-gem-save]')){e.preventDefault();var inp=D.getElementById('czGemKeyIn'),st=D.getElementById('czGemStatus'),v=inp?inp.value.trim():'';if(!v){if(st)st.textContent='วางคีย์ AQ... ก่อนกดบันทึกนะ';return}setGemKey(v);refresh();var st2=D.getElementById('czGemStatus');if(st2)st2.textContent='✓ บันทึกคีย์ไว้ในเครื่องนี้แล้ว พร้อมใช้งานทุกหน้า!';return}
+        if(t.closest('[data-cz-gem-clear]')){e.preventDefault();setGemKey('');refresh();var st3=D.getElementById('czGemStatus');if(st3)st3.textContent='ลบคีย์ออกจากเครื่องนี้แล้ว';return}
+        if(t.closest('[data-cz-gem-test]')){e.preventDefault();var st4=D.getElementById('czGemStatus');if(st4)st4.textContent='กำลังทดสอบเชื่อมต่อ Gemini…';if(W.TGAT1AskAI&&W.TGAT1AskAI.ask){W.TGAT1AskAI.ask('ตอบสั้นๆ ภาษาไทยว่า พร้อมติว TGAT1 แล้ว').then(function(r){var st5=D.getElementById('czGemStatus');if(st5)st5.textContent=r.ok?('✓ เชื่อมต่อสำเร็จ ('+r.model+'): '+r.text.slice(0,60)):('✕ เชื่อมต่อไม่สำเร็จ: '+(r.error||'ลองตรวจคีย์อีกครั้ง'))})}return}
+      });
+D.addEventListener('change',function(e){var t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-cz-gem-model')){setGemModel(t.value);return}if(t.hasAttribute&&t.hasAttribute('data-cz-sw')){var k=t.getAttribute('data-cz-sw');set(k,typeof DEF[k]==='boolean'?t.checked:(t.checked?'on':'off'))}});
+D.addEventListener('input',function(e){var t=e.target;if(t.getAttribute&&t.getAttribute('data-cz-range')==='fontPx'){P.fontPx=+t.value;save(P);apply(P);var v=D.getElementById('czFsV');if(v)v.textContent=t.value}});
+var pend=false;function onMut(){if(pend)return;pend=true;(W.requestAnimationFrame||setTimeout)(function(){pend=false;hook()})}
+function start(){apply(P);var app=D.getElementById('app');if(app&&W.MutationObserver)new MutationObserver(onMut).observe(app,{childList:true});watchAnswers();hook()}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
+W.TGAT1Custom=Object.freeze({get:function(){return JSON.parse(JSON.stringify(P))},set:set,open:function(){try{W.studioNav('settings')}catch(e){}}});
+})();

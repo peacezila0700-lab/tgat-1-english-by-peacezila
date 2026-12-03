@@ -1,0 +1,1226 @@
+@layer base{/* ============================================================================
+   TGAT1 themes.css — v48.29.0  ·  ชั้นเชื่อม "ธีมที่เลือก" เข้ากับ "สีที่วาดจริง"
+   ----------------------------------------------------------------------------
+   ปัญหาเดิม (พบจาก QA 27 พ.ย. 2569):
+     แอปมี 4 ธีม (daylight / midnight / noir / matcha) แต่มีระบบสี 4 ชุดขนานกัน
+       tokens.css      --c-*      : ประกาศแค่ light + dark
+       app.css         --tp-*     : ประกาศแค่ light + dark  (157 selector)
+       ui-refresh.css  --ui-*     : ประกาศแค่ light + dark  (129 selector) + body!important
+       premium.css     --st-* และ --bg  : ประกาศครบ 4 ธีม แต่ไม่มีใครใช้ค่านี้วาด
+     premium.js แปลง 4 ธีม -> 2 สถานะ: midnight=dark, daylight/noir/matcha=light
+     ผลคือ noir กับ matcha ถูกยุบเป็น "light" แล้วได้พื้นขาวของ daylight
+     -> ผู้ใช้เลือก 4 ธีม แต่เห็นผลแค่ 2 แบบ
+
+   วิธีแก้ที่ต้นเหตุ (ไม่ใช่ shim):
+     ประกาศ mapping ครบทั้ง 4 ธีมให้ครบ "ทุกตระกูล token" ที่ถูกใช้จริง
+     ไฟล์นี้โหลดเป็นไฟล์สุดท้าย และ specificity :root[data-ui-theme=...] (0,2,0)
+     ชนะ :root (0,1,0) ของทุกไฟล์เดิม -> ไม่ต้องใช้ !important และไม่ต้องแก้ 246 selector
+     ธีมที่ 4 (midnight) ประกาศที่นี่ด้วยเพื่อให้ทั้งแอปใช้ palette เดียวกันจริงๆ
+
+   หลักการตั้งชื่อ:
+     bg       = พื้นหลังหน้า
+     surface  = การ์ด/แผง
+     ink      = ตัวอักษรหลัก
+     muted    = ตัวอักษรรอง
+     line     = เส้นขอบ/ตัวคั่น
+     accent   = สีเน้น (ปุ่ม/ลิงก์)
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   1 · DAYLIGHT — กระดาษอุ่น  editorial  (ค่าเริ่มต้น = สีของ premium.styleguide)
+   --------------------------------------------------------------------------- */
+
+:root[data-ui-theme="daylight"]{
+  --ui-bg:#F7F6F2;      --ui-text:#1E2433;   --ui-muted:#4B5568;
+  --ui-surface:#FFFFFF; --ui-line:#E7E8ED;   --ui-accent:#2B3A67;
+  --ui-accent-hover:#3A4C80; --ui-accent-soft:#EEF0F6;
+
+  --tp-paper:#F7F6F2;   --tp-card:#FFFFFF;   --tp-ink:#1E2433;
+  --tp-ink-2:#2B3447;   --tp-muted:#4B5568;  --tp-line:#E7E8ED;
+  --tp-navy:#121827;    --tp-violet:#5B4DA0; --tp-gold:#5C6470;
+  --tp-green:#216E5A;   --tp-red:#A83A44;
+
+  --c-bg:#F7F6F2;       --c-surface:#FFFFFF; --c-surface-2:#F8FAFC;
+  --c-surface-3:#F1F0EC;--c-ink:#1E2433;     --c-ink-2:#3F4D63;
+  --c-ink-3:#4B5568;    --c-line:#E7E8ED;
+
+  --bg:#F7F6F2;         --card:#FFFFFF;      --ink:#1E2433;
+  --mute:#4B5568;       --line:#E7E8ED;      --acc:#2B3A67;
+  --on:#FFFFFF;
+
+  --st-paper:#F7F6F2;   --st-white:#FFFFFF;  --st-ink:#1E2433;
+  --st-muted:#4B5568;   --st-line:#E7E8ED;
+
+  --p-glass-bg:rgba(255,255,255,.82);
+  color-scheme:light}
+
+/* ---------------------------------------------------------------------------
+   2 · MIDNIGHT — กรมท่าเข้ม (ธีมเดียวที่ทำงานถูกอยู่แล้วในเวอร์ชันก่อน)
+   คงค่าเดิมทุกตัวเพื่อไม่ให้หน้าตาเปลี่ยน
+   --------------------------------------------------------------------------- */
+
+:root[data-ui-theme="midnight"]{
+  --ui-bg:#0B1120;      --ui-text:#E6EDF8;   --ui-muted:#A9B9D4;
+  --ui-surface:#151F32; --ui-line:#243349;   --ui-accent:#2558C4;
+  --ui-accent-hover:#3268D6; --ui-accent-soft:#1C2942;
+
+  --tp-paper:#0B1120;   --tp-card:#151F32;   --tp-ink:#E6EDF8;
+  --tp-ink-2:#D9E2F1;   --tp-muted:#A9B9D4;  --tp-line:#243349;
+  --tp-navy:#0B1120;    --tp-violet:#A5A8FF; --tp-gold:#B5C3DA;
+  --tp-green:#4ADE80;   --tp-red:#F87171;
+
+  --c-bg:#0B1120;       --c-surface:#151F32; --c-surface-2:#1C2942;
+  --c-surface-3:#1C2942;--c-ink:#E6EDF8;     --c-ink-2:#D1DCF0;
+  --c-ink-3:#A9B9D4;    --c-line:#243349;
+
+  --bg:#0B1120;         --card:#151F32;      --ink:#E6EDF8;
+  --mute:#A9B9D4;       --line:#243349;      --acc:#2558C4;
+  --on:#FFFFFF;
+
+  --st-paper:#0B1120;   --st-white:#151F32;  --st-ink:#E6EDF8;
+  --st-muted:#A9B9D4;   --st-line:#243349;
+
+  --p-glass-bg:rgba(21,31,50,.82);
+  color-scheme:dark}
+
+/* ---------------------------------------------------------------------------
+   3 · NOIR — ขาวดำคมชัด (ธีมที่เคยพัง: ได้พื้นขาวของ daylight)
+   หมายเหตุ: premium.css เดิมประกาศ --line:#111111 ซึ่งเป็นสีเส้นขอบที่หนักเกินไป
+   เมื่อใช้เป็น border 121 จุดทั่วแอป จะได้เส้นดำทึบทั้งจอ
+   จึงใช้ rgba(17,17,17,.14) สำหรับ "เส้นขอบ" และเก็บ --st-line เข้มไว้ใช้กับ
+   ตัวอักษร/ไอคอนที่ต้องการความคมแบบ noir
+   --------------------------------------------------------------------------- */
+
+:root[data-ui-theme="noir"]{
+  --ui-bg:#FAFAFA;      --ui-text:#111111;   --ui-muted:#4D4D4D;
+  --ui-surface:#FFFFFF; --ui-line:#E4E4E4;   --ui-accent:#111111;
+  --ui-accent-hover:#333333; --ui-accent-soft:#F0F0F0;
+
+  --tp-paper:#FAFAFA;   --tp-card:#FFFFFF;   --tp-ink:#111111;
+  --tp-ink-2:#2E2E2E;   --tp-muted:#4D4D4D;  --tp-line:#E4E4E4;
+  --tp-navy:#111111;    --tp-violet:#4D4D4D; --tp-gold:#525252;
+  --tp-green:#156E34;   --tp-red:#B91C1C;
+
+  --c-bg:#FAFAFA;       --c-surface:#FFFFFF; --c-surface-2:#F5F5F5;
+  --c-surface-3:#EFEFEF;--c-ink:#111111;     --c-ink-2:#383838;
+  --c-ink-3:#4D4D4D;    --c-line:#E4E4E4;
+
+  --bg:#FAFAFA;         --card:#FFFFFF;      --ink:#111111;
+  --mute:#4D4D4D;       --line:#E4E4E4;      --acc:#111111;
+  --on:#FFFFFF;
+
+  --st-paper:#FAFAFA;   --st-white:#FFFFFF;  --st-ink:#111111;
+  --st-muted:#4D4D4D;   --st-line:#E4E4E4;
+
+  --p-glass-bg:rgba(250,250,250,.86);
+  color-scheme:light}
+
+/* ---------------------------------------------------------------------------
+   4 · MATCHA — เขียวชา (ธีมที่เคยพัง: ได้พื้นขาวของ daylight)
+   --------------------------------------------------------------------------- */
+
+:root[data-ui-theme="matcha"]{
+  --ui-bg:#F2F6F3;      --ui-text:#172B21;   --ui-muted:#41564A;
+  --ui-surface:#FFFFFF; --ui-line:#DCE7E0;   --ui-accent:#1B4332;
+  --ui-accent-hover:#2D5F4A; --ui-accent-soft:#E6EFE8;
+
+  --tp-paper:#F2F6F3;   --tp-card:#FFFFFF;   --tp-ink:#172B21;
+  --tp-ink-2:#25402F;   --tp-muted:#41564A;  --tp-line:#DCE7E0;
+  --tp-navy:#172B21;    --tp-violet:#41564A; --tp-gold:#525B4A;
+  --tp-green:#1B4332;   --tp-red:#A33A3A;
+
+  --c-bg:#F2F6F3;       --c-surface:#FFFFFF; --c-surface-2:#EDF3EF;
+  --c-surface-3:#E6EFE8;--c-ink:#172B21;     --c-ink-2:#324A3E;
+  --c-ink-3:#41564A;    --c-line:#DCE7E0;
+
+  --bg:#F2F6F3;         --card:#FFFFFF;      --ink:#172B21;
+  --mute:#41564A;       --line:#DCE7E0;      --acc:#1B4332;
+  --on:#FFFFFF;
+
+  --st-paper:#F2F6F3;   --st-white:#FFFFFF;  --st-ink:#172B21;
+  --st-muted:#41564A;   --st-line:#DCE7E0;
+
+  --p-glass-bg:rgba(255,255,255,.80);
+  color-scheme:light}
+
+/* ---------------------------------------------------------------------------
+   5 · แถบนำทางล่าง: ให้พื้นตามธีม ไม่ใช่ขาวตายตัว
+   (เดิม premium.css ให้ var(--st-white) ซึ่งในธีมสว่าง = ขาวทุกธีม)
+   --------------------------------------------------------------------------- */
+
+/* ---------------------------------------------------------------------------
+   6 · พื้นหลังหน้า: ให้ทั้ง 4 ธีมวาดจาก token เดียว
+   เดิม app.css มี body{background:var(--st-paper)!important} ซึ่งชนะ
+   ui-refresh.css ที่ตั้ง --ui-bg ไว้ -> ธีมสว่างทุกตัวจึงได้สีเดียวกัน
+   ไฟล์นี้โหลดสุดท้าย specificity :root[data-ui-theme] + !important = ชนะแน่นอน
+   --------------------------------------------------------------------------- */
+/* การ์ดทุกใบใช้ surface + line ของธีม */
+
+/* ---------------------------------------------------------------------------
+   7 · การ์ด KPI: ให้ label สูงเท่ากันทุกใบ ไม่ว่าข้อความจะห่อ 1 หรือ 2 บรรทัด
+   (หน้า Reading Trainer เดิม label "ชุดฝึกใหม่" ห่อ 1 บรรทัด แต่ "ชุดที่เคยฝึก"
+    ห่อ 2 บรรทัด ทำให้ตัวเลข KPI ไม่ตรงระดับกัน ดูไม่เรียบร้อย)
+   --------------------------------------------------------------------------- */
+
+.st-kpi{display:flex;flex-direction:column}
+
+.st-kpi-label{
+  min-height:2.6em;
+  display:flex;align-items:flex-start;
+  line-height:1.3}
+
+.st-kpi-value{margin-top:2px}
+
+.st-kpi-foot{margin-top:auto}
+
+/* ---------------------------------------------------------------------------
+   8 · Hero / Module hero: gradient ตามธีม
+   เดิมมี gradient น้ำเงิน-ม่วงตายตัว 3 ชุดใน .st-hero และ --module-accent
+   ที่ hardcode ไว้ (#6176ee / #a18af6) ทำให้ทุกหน้ามีแถบสีเดียวกันหมดไม่ว่าธีมไหน
+   ใช้ --ui-accent ของธีมเป็นฐาน แล้วไล่เฉดด้วย color-mix ให้ยังมีมิติ
+   --------------------------------------------------------------------------- */
+
+:root{
+  --hero-grad-1:var(--ui-accent);
+  --hero-grad-2:color-mix(in srgb,var(--ui-accent) 72%,#7c5cdc);
+  --hero-grad-3:color-mix(in srgb,var(--ui-accent) 52%,#a06bff)}
+
+:root[data-ui-theme="midnight"]{
+  --hero-grad-1:#1E2A45;
+  --hero-grad-2:#2C3E66;
+  --hero-grad-3:#3A5488}
+
+:root[data-ui-theme="noir"]{
+  --hero-grad-1:#161616;--hero-grad-2:#2A2A2A;--hero-grad-3:#3D3D3D}
+
+:root[data-ui-theme="matcha"]{
+  --hero-grad-1:#1B4332;--hero-grad-2:#2D5F4A;--hero-grad-3:#3E7A5F}
+
+:root[data-ui-theme="daylight"]{
+  --hero-grad-1:#2B3A67;--hero-grad-2:#3D4E80;--hero-grad-3:#55639A}
+
+:root[data-ui-theme] .module-hero{
+  --module-accent:var(--hero-grad-1);
+  --module-accent2:var(--hero-grad-3)}
+
+/* ---------------------------------------------------------------------------
+   9 · มิติของการ์ด: เงาที่เดิมอ่อนมาก (rgba(17,17,17,.04)) ทำให้การ์ดขาวบนพื้นขาว
+   แทบไม่มีขอบเขต ดูจืดและแบน — เพิ่มเงาแบบสองชั้นที่อ่านออกแต่ไม่หนัก
+   --------------------------------------------------------------------------- */
+
+:root[data-ui-theme]{
+  --card-shadow:0 1px 2px rgba(16,24,40,.05), 0 4px 14px rgba(16,24,40,.06);
+  --card-shadow-hover:0 2px 4px rgba(16,24,40,.06), 0 12px 28px rgba(16,24,40,.10)}
+
+:root[data-ui-theme="midnight"]{
+  --card-shadow:0 1px 2px rgba(0,0,0,.35), 0 6px 18px rgba(0,0,0,.30);
+  --card-shadow-hover:0 2px 6px rgba(0,0,0,.40), 0 14px 34px rgba(0,0,0,.40)}
+
+:root[data-ui-theme] .st-card,
+:root[data-ui-theme] .pf-card,
+:root[data-ui-theme] .ex-card,
+:root[data-ui-theme] .lh-card,
+:root[data-ui-theme] .v14-card{
+  transition:box-shadow .18s ease, transform .18s ease}
+
+/* ---------------------------------------------------------------------------
+   10 · ระยะห่างระหว่างป้ายกับข้อความ
+   พบจาก QA: ในสมุดข้อผิดพลาด <b>S01-Q008 · Question–Response</b> ตามด้วย
+   <span class="v14-badge">ผิด 2 ครั้ง</span> ชิดกันสนิท (พิกเซลเดียวกัน)
+   ทำให้อ่านเป็น "Question–Responseผิด 2 ครั้ง" ซึ่งอ่านยากมาก
+   แก้ที่ระดับองค์ประกอบ ไม่ต้องแก้ template 80 จุด
+   --------------------------------------------------------------------------- */
+
+.v14-question>b{margin-right:8px}
+
+.v14-question>.v14-badge{margin-left:6px}
+
+.v14-badge+.v14-badge{margin-left:6px}
+/* ภาษาไทยไม่มีช่องว่างระหว่างคำ เบราว์เซอร์จึงตัดบรรทัดแย่ -> เปิดการตัดคำไทย */
+:root[data-ui-theme] .v14-question,
+:root[data-ui-theme] .st-card,
+:root[data-ui-theme] .st-subtitle{
+  line-break:auto;
+  overflow-wrap:break-word;
+  word-break:normal}
+.v14-question p{margin:8px 0 6px}
+
+/* ป้าย "ผิด N ครั้ง" ไม่ควรห่อกลางคำ — ให้อยู่บรรทัดเดียวแล้วดันขึ้นบรรทัดใหม่ทั้งก้อน */
+
+.v14-question>.v14-badge,
+.v14-question>.v14-badge.warn{
+  white-space:nowrap;
+  display:inline-flex;
+  align-items:center;
+  vertical-align:middle}
+
+/* ---------------------------------------------------------------------------
+   11 · ขนาดเป้าสัมผัส (touch target)
+   ตรวจด้วย QA: ปุ่มจำนวนมากสูงเพียง 36px และปุ่มเสียง/ไอคอนเล็ก 30×30
+   เกณฑ์ที่แนะนำคือ 44×44 (WCAG 2.5.5 / Material) — บนแท็บเล็ตผู้ใช้กดพลาดบ่อย
+   ใช้ min-height ที่ปุ่มระดับปฏิบัติการ (ไม่แตะปุ่มที่ตั้งใจให้เล็กในเนื้อหา)
+   --------------------------------------------------------------------------- */
+/* ปุ่มไอคอนล้วน (ไม่มีข้อความ) ต้องมีพื้นที่แตะอย่างน้อย 44×44 ด้วย */
+/* ชิปตัวกรอง (ง่าย/กลาง/ยาก) — ให้สูงขึ้นแต่ยังกระชับ */
+:root[data-ui-theme] .st-chip,
+:root[data-ui-theme] .vf-chip,
+:root[data-ui-theme] [class*="-chip"]{
+  min-height:40px}
+
+/* ปุ่มที่ใช้เฉพาะไอคอน (มี aria-label แล้ว แต่ไม่มีข้อความ) — บังคับ 44×44 ให้กดง่าย
+   ครอบทั้งปุ่มเสียง ปุ่มติ๊กงาน และปุ่มไอคอนทั่วไปที่ความกว้างยังไม่ถึง 44 */
+
+:root[data-ui-theme] button[aria-label]{
+  min-width:44px}
+
+:root[data-ui-theme] .v16-check,
+:root[data-ui-theme] .st-audio-play{
+  align-items:center;
+  justify-content:center}
+/* ปุ่มข้อความสั้นมาก ("ล้าง") กว้างไม่ถึง 44px — เพิ่ม padding ขั้นต่ำ */
+:root[data-ui-theme] button{padding-inline:max(12px,env(safe-area-inset-left))}
+:root[data-ui-theme] button:not([class]){min-width:44px}
+/* ปุ่มลิงก์ '.st-link' ที่ข้อความสั้น ("ล้าง") — ยังต้องมีพื้นที่แตะ 44px แนวนอน */
+:root[data-ui-theme] .st-link{min-width:44px;padding-inline:10px}
+/* ===== 12 · Topbar brand (v48.30.0) =====
+   วัดจริง 390px: 'ENGLISH STUDIO' ต้องการ 94px แต่ได้ 78px -> ถูกตัดเป็น 'ENGLISH STUD'
+   สาเหตุ: brand-lockup มี padding 0 10px + gap 9px + ฝั่งขวา (XP+ตั้งค่า+โปรไฟล์) กิน 157px
+   themes.css โหลดท้ายสุด จึงเป็นที่เดียวที่ชนะกฎ 8 ข้อใน app.css/ui-refresh.css ได้โดยไม่ต้องสู้ specificity */
+
+/* ===== 13 · TABLET-FIRST · Android (v48.32.0) =====
+   ผู้ใช้หลัก = แท็บเล็ต Android (800×1280 / 1280×800 / 600×960, DPR 2)
+   วัดจริงที่ 800px: ข้อความ 11px = 157 จุด (ตัวอักษรสูง ~6px บนจอ DPR2)
+   ข้อความ 10px บนแท็บเล็ต = อ่านไม่ออกติดลม -> ดันขั้นต่ำเป็น 12px, 10px -> 12.5px สำหรับ kicker
+   ใช้ :where() (specificity 0) จึงชนะกฎปกติได้ด้วย !important แต่ไม่ทับ topbar 390px ที่ตั้งใจให้ 11px
+   themes.css โหลดท้ายสุด -> เป็นที่เดียวที่คุมทั้งแอปได้ */
+
+@media (min-width:431px){
+  /* kicker/eyebrow ตัวพิมพ์ใหญ่ระยะห่างแคบ — ให้ใหญ่กว่านิดเพื่อชดเชย */
+  /* ระยะบรรทัด: ข้อความไทยมีสระบน-ล่าง ต้องการ leading มากกว่าละติน */
+  /* ปุ่ม/ลิงก์/แท็บ: พื้นที่แตะขั้นต่ำ 44×44 ตาม Material/HIG สำหรับนิ้ว */
+  /* ปุ่มไอคอนเล็ก (มากกว่า/จุดสามจุด/ปิด) — รักษาขนาดภาพแต่ขยายพื้นที่แตะด้วย min-width */
+  /* ช่องกรอก: 16px กัน Chrome Android ซูมเองเมื่อโฟกัส */
+  /* ระยะห่างแนวตั้งระหว่างการ์ด: จอแท็บเล็ตสูงกว่า -> ไม่ต้องอัด */
+  html body #app .st-card{margin-bottom:14px}}
+
+/* ===== 14 · TABLET KPI cards (v48.32.0) =====
+   วัดจริง 800px: การ์ด KPI 4 ใบ กว้าง 165px แต่เนื้อในต้องการ 193px -> ตัวเลขกับป้ายถูกตัด
+   สาเหตุ: grid 4 คอลัมน์คงที่ที่ ≥768px + การ์ด padding 17px + ข้อความ 12.5px หลัง §13
+   แก้: ให้การ์ดยุบเป็น 2 คอลัมน์บนแท็บเล็ตแนวตั้ง (≥431px และ <1024px) — เนื้อในได้ ~2 เท่า */
+
+@media (min-width:431px) and (max-width:1023px){
+
+html body #app .dash-kpi{overflow:hidden}}
+
+/* ===== 15 · Bottom nav ไม่ทับเนื้อหาบนแท็บเล็ต (v48.32.0) =====
+   วัดจริง 800×1280: nav ลอยสูง 64px + bottom 12px = 76px แต่ .studio-main มี padding-bottom แค่ ~?
+   หน้าศัพท์ที่เลื่อนสุดแล้วแถวปุ่มยังถูก nav บัง -> ใช้ safe-area + ตัวแปรความสูงจริง
+   ค่า 96px เดิมพอสำหรับจอโทรศัพท์ แต่แท็บเล็ต nav สูงกว่า (ปุ่ม min-height 44 จาก §13) */
+
+@media (min-width:431px){
+
+:root{--tg-nav-h:76px}}
+
+/* ===== 17 · PHONE 390 — เก็บข้อความจิ๋วที่เหลือ (v48.33.0) =====
+   วัดจริง 390×844 DPR3: ข้อความ <12px เหลือ 45–199 จุด/หน้า (10px 16–64 จุด, 11px 13–170 จุด)
+   ข้อจำกัดจริงที่วัดได้: topbar กว้าง 390 = brand 120 + right 173 + hamburger 40 + gaps
+   -> 'ENGLISH STUDIO' ต้องการ 94px แต่มีที่ 81px ถ้าดันฟอนต์เป็น 12px จะถูกตัดอีก (เคยแก้มาแล้ว §12)
+   ทางออก: ซ่อนคำว่า STUDIO เฉพาะจอ ≤430px แล้วให้ 'ENGLISH' ได้ 12px เต็ม ๆ (กว้าง ~62px พอสบาย)
+   ส่วนเนื้อหาใน #app ดันได้เต็มที่ — ไม่ชน topbar */
+
+@media (max-width:430px){
+
+  /* เนื้อหา: ขั้นต่ำ 12px (เดิม 10–11px) — ตัวคั่นเฉพาะ element ที่มีข้อความ */
+
+  /* ระยะบรรทัดภาษาไทย (สระบน-ล่างชนกันที่ 10px) */
+  /* ปุ่ม ghost small 43px -> 44 */
+  /* topbar metric 11px -> 12px (ที่ว่างพอ: metric 73px) */}
+
+/* ===== 18 · PHONE 390 — เก็บเศษสุดท้าย (v48.33.0) =====
+   หลัง §17 เหลือ 9–18 จุด/หน้า ที่ยัง <12px (10px 6–15, 11px 3)
+   กลุ่มที่เหลือ: breadcrumb, bar-value ของกราฟ, footnote, se-label (settings), ป้าย bottom nav, footer */
+
+@media (max-width:430px){
+  /* .crumb ไม่ได้อยู่ใน #app (เป็นพี่น้องของ #app ใน .studio-main) จึงต้องเลือกจาก body */
+  /* hamburger 40x44 -> 44x44 (แตะง่ายขึ้น ไม่กระทบเค้าโครง) */}
+
+/* ===== 19 · Drop zone (v48.34.0) ===== */
+
+.tg-dropzone{position:fixed;inset:12px;border:3px dashed var(--acc,#5965d8);border-radius:18px;background:rgba(89,101,216,.10);display:grid;place-items:center;font-size:18px;font-weight:800;color:var(--acc,#5965d8);z-index:9999;pointer-events:none;text-align:center;padding:24px}
+
+/* ===== 20 · DARK THEME CONTRAST (v48.37.0) =====
+   impeccable scan (axe-core · เรนเดอร์จริง 800×1280 + 390×844 · 10 หน้า × 2 ธีม)
+   ธีมสว่างผ่านเกือบหมด (1 จุด/หน้า) · ธีมมืดเคยตก 2–46 จุด/หน้า — ไล่แก้ทีละคู่สีที่วัดได้จริง:
+     1) .topbar-title ถูกกฎธีมมืดเปลี่ยนเป็นเกือบขาว แต่ topbar พื้นขาว -> 1.1:1 (แก้ด้วย data-ui-theme ที่ถูกต้อง + กฎนี้)
+     2) .crumb / #studioCrumb จางบนพื้นเข้ม -> 2.5:1
+     3) ลิงก์/แท็บ active สี #6366f1 บนพื้นกรมท่า -> 3.69:1 (ต้อง >=4.5)
+     4) <b>/<small> ใน KPI พื้นครีม (การ์ดที่ยังไม่มืด) -> 1.07/1.85:1
+   * หมายเหตุ: กฎเหมารวม (กวาดทุก selector) เคยทำให้พังเพิ่ม — ที่นี่จึงระบุเฉพาะคู่ที่วัดแล้ว */
+/* topbar กลายเป็นกรมท่าในธีมมืด -> หัวข้อต้องสว่าง (#1c2941 เดิม = เข้มบนเข้ม 1.1:1) */
+/* 3) สีเน้นที่จมบนพื้นเข้ม -> ใช้โทนสว่างขึ้น (คงเอกลักษณ์ม่วง-น้ำเงินไว้) */
+/* 4) การ์ด KPI ที่พื้นยังสว่างในธีมมืด */
+/* KPI ที่พื้นเข้มจริง (การ์ดมืด) คืนเป็นสว่าง — เลือกจากการ์ดที่ไม่มีพื้นสว่าง */
+
+/* ===== 23 · DARK: 3 คลาสสุดท้าย (v48.37.0) — วัดจาก axe-core ทีละหน้า =====
+   vocab   : .v15-kpi small  #aebbd0 on #f3f6fb (พื้นสว่าง) -> เข้ม
+   analytics: .v16-skill b   #1c2941 on #17243a (พื้นเข้ม) -> สว่าง  |  .v16-skill ที่พื้นสว่าง -> เข้ม
+   hub     : .lh-countdown b #6366f1 on #17243a (พื้นเข้ม) -> สว่างขึ้น */
+/* analytics: การ์ดทักษะมีทั้งพื้นเข้มและพื้นสว่าง -> แยกด้วยพื้นจริงที่วัดได้ (f9fafc = สว่าง) */
+
+/* ===== 24 · DARK: สคริม/แถบนำทางล่าง (v48.37.0) =====
+   จากภาพจริงที่ 800×1280: การ์ดเนื้อหามืดแล้ว แต่แถบนำทางล่างยังมีพื้นขาวทึบ
+   ทำให้ตัวอักษรมืดของแท็บที่ไม่ active อ่านยาก และดูเหมือน "มีแถบขาวคาดขวาง"
+   แก้เฉพาะธีมมืด: พื้นแถบเป็นกรมท่าโปร่ง + ตัวอักษรสว่าง (คงไอคอนเดิม) */
+
+:root[data-theme="dark"] .studio-mobile-nav{
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+
+/* ===== 25 · DARK: การ์ดที่ใช้ var(--soft) ยังเป็นพื้นขาวในธีมมืด (v48.37.0) =====
+   ต้นเหตุจริง (เห็นจากภาพหน้า Vocabulary): .v15-kpi{background:var(--soft,#f3f6fb)}
+   ในธีมมืดยังเป็นพื้นสว่าง แต่ตัวเลข/ป้ายถูกกฎธีมมืดเปลี่ยนเป็นสีสว่าง -> จางหาย
+   แก้ที่ต้นเหตุ: นิยาม --soft ให้เข้มในธีมมืด (ใช้กับการ์ดทุกใบที่อิงตัวแปรนี้ ไม่ต้องไล่ selector) */
+
+:root[data-theme="dark"]{--soft:#1d2942;--soft-2:#22304c}
+
+/* ===== 26 · DARK: แผงที่ฮาร์ดโค้ดพื้นสว่าง #f9fafc (v48.37.0) =====
+   ต้นเหตุ: กฎรวม .v14-kpi,.v16-metric,.tg-ai-row,.tgat-safety-grid>div{background:#f9fafc!important}
+   ตั้งพื้นสว่างแบบตายตัว ธีมมืดจึงมี "การ์ดขาว" โผล่ทั้งหน้า (เห็นได้ในภาพ analytics)
+   แก้ที่ผิวเดียวกัน: ในธีมมืดให้พื้นเป็นกรมท่า + เส้นขอบเข้ม (ตัวอักษรสว่างอยู่แล้ว) */
+
+/* ===== 27 · LIGHT: ฟุตเตอร์ + หัวตารางยังจางกว่า AA (v48.37.0) =====
+   axe-core วัดได้: .studio-footer #6b7280 บน #f7f6f2 = 4.4:1 (ต้อง 4.5) และ
+   หัวตารางในหน้าศูนย์สอบ #69778e บน #f5f7fa = 4.3:1 — ขาดนิดเดียวแต่ทั้งหน้าโดนฟ้อง
+   เข้มขึ้นหนึ่งขั้นโดยไม่เปลี่ยนหน้าตา (เทาเดิม เข้มขึ้น 8%) */
+
+/* ===== 28 · REDUCED MOTION — ปิดอนิเมชันตกแต่งที่เล่นวนไม่หยุด (v48.37.0) =====
+   unslop static scan เจอ animation ... infinite 10 จุด (shine/pulse/aurora/spin)
+   บางตัวอยู่ในลูปตกแต่งที่ไม่ได้สื่อสถานะ -> ผู้ใช้ที่ตั้ง "ลดการเคลื่อนไหว" ควรได้พัก
+   หมายเหตุ: ไม่แตะ spinner/ตัวโหลด (สื่อสถานะจริง) — ปิดเฉพาะลูปตกแต่ง */
+
+/* ===== 29 · DARK: หน้า flashcard / reading-run (v48.37.1) =====
+   deep-scan 16 state เจอ 2 จุดที่ "ใช้งานไม่ได้จริง" ในธีมมืด (axe-core วัดที่ 800×1280):
+   1) .st-inline ฮาร์ดโค้ด background:#fff -> หัวข้อ .st-title (rgb 219,228,245) + eyebrow + subtitle
+      จมพื้นขาว = 1.12–1.94:1 ( obraz: ข้อความหายสนิท )
+   2) .st-flash-word เป็น #6366f1 บนการ์ด #17243a = 3.48:1 (ต่ำกว่า AA 4.5)
+   แก้ที่ต้นเหตุ ไม่ใช่ไล่ selector ปลายทาง */
+/* ต่อ §29: หน้า reading-run ใช้ .v382-quiz-head (พื้นขาวฮาร์ดโค้ด) ครอบหัวเรื่อง -> 1.27:1 */
+/* ต่อ §29: .v15-flash-detail (กล่องคำตอบบนการ์ด flashcard) พื้นขาวฮาร์ดโค้ด -> 1.12:1 */
+/* ต่อ §29: .vault-view (กรอบข้อสอบ/สปรินต์) พื้นขาวฮาร์ดโค้ด ครอบ progress + แถบสถานะ -> 1.12:1 */
+
+/* ===== 30 · TOPBAR STATUS CHIPS (v48.38.0) =====
+   หลักการที่ยึด (unslop pass 2/7/8): chip แบน ไม่มี gradient ไม่มี glow ไม่มี pill เรืองแสง
+   ใช้เส้น hairline + ตัวเลข tabular + ป้ายตัวเล็ก 2 ระดับ ไม่ใช่ "badge สีพาสเทลลอย"
+   ธีมสว่าง: ตัวอักษรเข้มบนพื้นโปร่ง / ธีมมืด: ตัวอักษรสว่างบนพื้นโปร่ง (คู่สีวัดแล้วผ่าน AA) */
+
+.studio-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+
+.topbar-main{min-width:0}
+
+.topbar-status{display:flex;align-items:center;gap:6px;flex:0 0 auto;min-width:0}
+/* ห้าม有任何กฎอื่นทำให้ chip ที่ซ่อนแล้วแสดงผลได้ */
+.tb-chip{display:inline-flex;flex:0 0 auto;align-items:center;gap:5px;height:28px;padding:0 9px;
+  border:1px solid var(--line,#e4e9f2);border-radius:8px;background:transparent;
+  font-size:12px;line-height:1;white-space:nowrap;color:#3d4a63}
+/* กฎรวมของโปรเจกต์ ([class*="-chip"]) บังคับ min-height:40px ให้ทุกชิป
+   ซึ่งลากชิปสถานะใน top bar ให้สูงเกินจำเป็น -> คืนค่าเฉพาะชิปนี้ (ต้องใช้ 3 คลาสให้ชนะ specificity) */
+.studio-topbar .topbar-status .tb-chip{min-height:0;max-height:none;height:28px}
+.tb-chip b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tb-ico{font-size:10px;line-height:1;color:#8a94a8}
+.tb-lbl{font-size:12px;color:#5d6a7e;white-space:nowrap}
+.tb-unit{font-size:12px;color:#5d6a7e;white-space:nowrap}
+.tb-streak .tb-ico{color:#c2703a}      /* ส้มไหม้ ไม่ใช่ม่วง-น้ำเงิน */      .tb-goal.is-done{border-color:#9bc7a8;color:#1f6b3e}      .tb-goal.is-done .tb-lbl{color:#1f6b3e}      .tb-streak.is-empty{opacity:.55}      .tb-off{border-style:dashed;color:#8a5a1e}      :root[data-theme="dark"] .tb-chip{color:#dbe4f5;border-color:#2f4060}      :root[data-theme="dark"] .tb-lbl,:root[data-theme="dark"] .tb-unit{color:#a9b8d6}      :root[data-theme="dark"] .tb-ico{color:#8fa0bd}      :root[data-theme="dark"] .tb-goal.is-done{border-color:#2f6b47;color:#8fd7a6}      :root[data-theme="dark"] .tb-goal.is-done .tb-lbl{color:#8fd7a6}      :root[data-theme="dark"] .tb-off{color:#e0b46a;border-color:#5a4a2c}      @media (max-width:430px){
+
+.tb-chip{padding:0 7px;height:26px}
+
+.tb-lbl,.tb-unit{display:none}   /* จอแคบ: เหลือแต่ตัวเลข + ไอคอน (อ่านรู้เรื่องด้วย title) */}
+
+/* ===== 31 · READER SCALE (v48.38.0) =====
+   บทอ่านต้องปรับขนาดได้และจำค่า (แบบ Medium/NYT) — ตัวแปร --reader-fs/--reader-lh ถูกตั้งจาก app.js
+   ใช้ !important เฉพาะจุดนี้เพราะต้องชนะกฎเดิมใน app.css ที่ล็อก 15–17px ไว้แบบ !important */
+
+.v382-passage-tools{display:inline-flex;align-items:center;gap:10px}
+
+.reader-scale{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--line,#e4e9f2);border-radius:8px;background:transparent}
+
+.reader-scale-btn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:26px;
+  border:0;border-radius:6px;background:transparent;color:#5a6a86;cursor:pointer;line-height:1;padding:0}
+
+.reader-scale-btn:hover{background:rgba(30,50,90,.07)}
+
+.reader-scale-btn.is-on{background:#1f2b45;color:#fff;font-weight:600}
+
+:root[data-theme="dark"] .reader-scale{border-color:#2f4060}
+
+:root[data-theme="dark"] .reader-scale-btn{color:#a9b8d6}
+
+:root[data-theme="dark"] .reader-scale-btn.is-on{background:#38507a;color:#fff}
+
+:root[data-theme="dark"] .reader-scale-btn:hover{background:rgba(255,255,255,.08)}
+
+@media (pointer:coarse){
+
+.reader-scale-btn{width:36px;height:32px}}
+
+/* ===== 32 · CONTINUE CARD (v48.38.0) =====
+   การ์ดเดียว ตอบคำถาม "ทำอะไรต่อ" — โทนเดียวกับ panel อื่น ไม่มี gradient/glow
+   ตัวเลขบทเป็น tabular เพื่อไม่ให้กระโดดเวลาเลขเปลี่ยน */
+/* specificity: ui-refresh.css ใส่ background ให้ .studio-content > :not(.st-hero) ด้วย !important
+   จึงต้องใช้ structural selector ที่เฉพาะเจาะจงกว่า (.studio-content > .cont-card) */
+/* การ์ดนี้อาจอยู่เป็นลูกโดยตรงของ .studio-content หรืออยู่ในการ์ด .dash-home ก็ได้ -> ครอบทั้งสองกรณี
+   (ต้องชนะ .studio-content > :not(.st-hero){background:#fff!important} ของ ui-refresh.css) */
+.studio-content>.cont-card,.dash-home .cont-card{display:flex;align-items:center;gap:16px;justify-content:space-between;
+  padding:16px 18px;margin:0 0 14px;border:1px solid var(--line,#e4e9f2);border-radius:14px}
+.cont-main{min-width:0}
+.cont-kicker{font-size:12px;letter-spacing:.03em;color:#5d6a7e;margin-bottom:3px}
+.cont-title{font-size:16px;font-weight:600;color:#1b2740;line-height:1.4}
+.cont-meta{font-size:12.5px;color:#5a6678;margin-top:4px}
+.cont-num{font-variant-numeric:tabular-nums;font-weight:600;color:#1b2740}
+.cont-num span{color:#5f6b7d;font-weight:400}
+.cont-btn{flex:0 0 auto;height:38px;padding:0 16px;border-radius:10px;border:1px solid #1f2b45;background:#1f2b45;
+  color:#fff;font-size:13.5px;font-weight:600;cursor:pointer}
+.cont-btn:hover{background:#2a3a5e}
+:root[data-theme="dark"] .cont-title,:root[data-theme="dark"] .cont-num{color:#e6ecf8}
+:root[data-theme="dark"] .cont-num span{color:#a9b8d6}
+:root[data-theme="dark"] .cont-meta{color:#a8b6d2}
+:root[data-theme="dark"] .cont-kicker{color:#93a2bd}
+:root[data-theme="dark"] .cont-btn{background:#3b5580;border-color:#4a6a9c}
+@media (max-width:430px){
+
+.cont-card{flex-direction:column;align-items:stretch;gap:12px;padding:14px}
+
+.cont-btn{width:100%}}
+
+/* ปุ่มรองใน cont-card: ข้อความลิงก์ ไม่ใช่ปุ่มทึบ (ไม่แข่งกับ CTA หลัก) */
+
+.cont-review{margin-top:9px;padding:0;border:0;background:transparent;color:#3a547f;font-size:12.5px;
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px;display:inline-flex;align-items:center}
+
+.cont-review:hover{color:#1f2b45}
+
+:root[data-theme="dark"] .cont-review{color:#9fb6dd}
+
+:root[data-theme="dark"] .cont-review:hover{color:#cfdcf3}
+
+/* ===== 33 · GLOBAL SEARCH (v48.38.0) ===== */
+
+.topbar-search{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;
+  margin-left:auto;margin-right:4px;border:1px solid var(--line,#e4e9f2);border-radius:9px;background:transparent;color:#4b5a75;cursor:pointer}
+
+.topbar-search:hover{background:rgba(30,50,90,.06);color:#1f2b45}
+
+:root[data-theme="dark"] .topbar-search{border-color:#2f4060;color:#b9c7e2}
+
+:root[data-theme="dark"] .topbar-search:hover{background:rgba(255,255,255,.08);color:#fff}
+
+.studio-topbar{flex-wrap:nowrap}
+
+.ss-wrap{padding:2px 2px 4px}
+
+.ss-title{font-size:19px;margin:2px 0 12px;color:#1b2740}
+
+.ss-input{width:100%;height:44px;padding:0 13px;border:1px solid #d8dfeb;border-radius:10px;background:#fff;
+  font-size:16px;color:#16233d}
+
+.ss-input:focus{outline:2px solid #4b6fae;outline-offset:1px;border-color:transparent}
+
+.ss-results{margin-top:12px;max-height:min(58vh,430px);overflow:auto;overscroll-behavior:contain}
+
+.ss-group{margin-bottom:14px}
+
+.ss-group-t{font-size:11px;letter-spacing:.04em;color:#7b8798;margin:0 0 5px}
+
+.ss-row{display:flex;flex-direction:column;gap:1px;width:100%;padding:9px 10px;border:0;border-radius:8px;
+  background:transparent;text-align:left;cursor:pointer}
+
+.ss-row:hover,.ss-row:focus-visible{background:rgba(30,50,90,.06)}
+
+.ss-row b{font-size:14.5px;font-weight:600;color:#16233d}
+
+.ss-row small{font-size:12.5px;color:#6b7688}
+
+.ss-hint{font-size:13px;color:#7b8798;margin:8px 0 0}
+
+:root[data-theme="dark"] .ss-title,:root[data-theme="dark"] .ss-row b{color:#e6ecf8}
+
+:root[data-theme="dark"] .ss-input{background:#16223a;border-color:#2c3d5c;color:#e6ecf8}
+
+:root[data-theme="dark"] .ss-row:hover,:root[data-theme="dark"] .ss-row:focus-visible{background:rgba(255,255,255,.07)}
+
+:root[data-theme="dark"] .ss-row small,:root[data-theme="dark"] .ss-hint,:root[data-theme="dark"] .ss-group-t{color:#a8b6d2}
+
+/* แผงค้นหา = command palette (แบบ Linear/Notion): ชิดบน ไม่กลางจอ และมีเงาให้เห็นขอบชัด */
+
+.ss-modal .st-modal-box{border:1px solid #dbe2ee}
+
+:root[data-theme="dark"] .ss-modal .st-modal-box{border-color:#2c3d5c}
+
+/* ===== 34 · UNDO BAR (v48.38.0) =====
+   แถบเดียว ลอยเหนือแถบนำทางล่าง อยู่ 6 วินาทีแล้วหายเอง ไม่ทับเนื้อหา
+   ระบุ [role="status"] ให้ specificity ชนะกฎกลางของโปรเจกต์ที่จัดตำแหน่ง [role] อื่นไว้ */
+
+.undo-bar[role="status"]{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));
+  z-index:120;display:flex;align-items:center;gap:12px;max-width:min(560px,calc(100vw - 24px));margin:0;
+  padding:10px 12px 10px 14px;border-radius:12px;background:#16223a;color:#eef3ff;
+  box-shadow:0 12px 34px rgba(12,22,44,.28);font-size:13px;line-height:1.4}
+
+.undo-bar[role="status"]>span{white-space:normal;overflow-wrap:anywhere;min-width:0}
+
+.undo-bar[role="status"]>button{white-space:nowrap}
+
+.undo-act{flex:0 0 auto;border:0;border-radius:8px;background:#3b5580;color:#fff;font-size:13px;font-weight:600;
+  padding:7px 12px;cursor:pointer;min-height:34px}
+
+.undo-act:hover{background:#46679b}
+
+@media (prefers-reduced-motion:no-preference){
+
+.undo-bar[role="status"]{animation:undoIn .14s ease-out}
+  @keyframes undoIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}}
+
+@media (min-width:801px){
+
+.undo-bar[role="status"]{bottom:24px}}
+/* จอแคบ: ให้แถบกว้างเต็มขอบแทนการบีบข้อความจนขึ้น 3 บรรทัด */
+@media (max-width:520px){
+
+.undo-bar[role="status"]{left:8px;right:8px;transform:none;max-width:none;bottom:calc(74px + env(safe-area-inset-bottom))}}
+
+/* ===== 35 · PHONE TOPBAR (v48.38.0) =====
+   เดิมชื่อหน้า 26px ทำให้ขึ้น 2 บรรทัด (วัดจริง: ต้องใช้ 260px แต่มีที่ 210px) แล้วดันแถบสูง 118px
+   ลดขนาดเฉพาะจอแคบ + จำกัด 1 บรรทัด แล้วให้ชื่อเต็มยังอ่านได้ผ่าน title/aria */
+
+@media (max-width:520px){
+
+.studio-topbar{row-gap:6px}
+
+.topbar-main{flex:1 1 auto}
+
+.topbar-title{line-height:1.28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+.crumb{font-size:10.5px}
+
+.topbar-status{gap:5px}}
+
+/* ===== 36 · HOME RESTRUCTURE (v48.38.1) =====
+   หน้าแรกเดิม: การ์ด KPI 4 ใบ (สูง ~600px) + hero ที่มีตัวเลขชุดเดียวกันซ้ำ + ป้ายซ้ำ
+   ใหม่: แถบสรุปวันนี้ (4 ค่า 1 บรรทัด) ใต้หัวแถบทันที แล้ว hero เตี้ยลง
+   ทุกค่ามีปลายทางกดได้ (แถว KPI เป็นลิงก์) — ข้อมูลเดิม ไม่มีระบบใหม่ */
+
+.today-strip{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:12px 16px;margin:0 0 12px;
+  border:1px solid var(--line,#e4e9f2);border-radius:12px;background:#fff}
+
+.ts-main{display:flex;align-items:baseline;gap:6px;padding-right:18px;border-right:1px solid #e8ecf3}
+
+.ts-k{font-size:12px;color:#5d6a7e}
+
+.ts-goal{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:#16233d;line-height:1}
+
+.ts-goal span{font-size:13px;color:#5f6b7d;font-weight:500}
+
+.ts-lbl{font-size:12px;color:#5d6a7e}
+
+.ts-item{display:flex;flex-direction:column;gap:1px}
+
+.ts-item b{font-size:15px;font-variant-numeric:tabular-nums;color:#16233d;font-weight:650;line-height:1.1}
+
+.ts-item b i{font-style:normal;font-size:12px;color:#5f6b7d;font-weight:500}
+
+.ts-item span{font-size:11.5px;color:#5d6a7e}
+/* ลิงก์ในแถบสรุป: ต้องแตะง่ายบนมือถือ (44px) และตัวอักษร ≥12px ตามเกณฑ์ของโปรเจกต์ */
+.ts-link{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-size:12.5px;
+  color:#3a547f;text-decoration:underline;text-underline-offset:3px}
+.ts-link:hover{color:#1f2b45}
+:root[data-theme="dark"] .today-strip{background:#16223a;border-color:#2c3d5c}
+:root[data-theme="dark"] .ts-main{border-right-color:#2c3d5c}
+:root[data-theme="dark"] .ts-k,:root[data-theme="dark"] .ts-lbl,:root[data-theme="dark"] .ts-item span{color:#a8b6d2}
+:root[data-theme="dark"] .ts-goal,:root[data-theme="dark"] .ts-item b{color:#eaf0ff}
+:root[data-theme="dark"] .ts-goal span,:root[data-theme="dark"] .ts-item b i{color:#93a2bd}
+/* ลิงก์ในแถบสรุปเป็นตัวอักษร 12.5px จึงต้องสว่างพอในธีมมืด (เดิมติดสีแบรนด์ #6366f1 = 4.21:1 ไม่ผ่าน AA) */
+/* ต้องชนะ ui-refresh.css ที่บังคับ a,.st-link{color:var(--ui-accent)!important}
+   จึงใช้ selector ของบรรพบุรุษ + !important เฉพาะในธีมมืด */
+
+/* แถบสถิติ (แทน KPI 4 ใบ) */
+
+.stat-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:4px 0 20px;
+  border:1px solid var(--line,#e4e9f2);border-radius:12px;background:#fff;overflow:hidden}
+
+.ss-cell{display:flex;flex-direction:column;gap:2px;padding:13px 15px;text-decoration:none;
+  border-right:1px solid #eef1f6;min-width:0}
+
+.ss-cell:last-child{border-right:0}
+
+.ss-cell:hover{background:rgba(30,50,90,.045)}
+
+.ss-cell b{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums;color:#16233d;line-height:1.15}
+
+.ss-cell b i{font-style:normal;font-size:12px;color:#5f6b7d;font-weight:500}
+
+.ss-cell span{font-size:11.5px;color:#5d6a7e;line-height:1.3}
+
+:root[data-theme="dark"] .stat-strip{background:#16223a;border-color:#2c3d5c}
+
+:root[data-theme="dark"] .ss-cell{border-right-color:#26344e}
+
+:root[data-theme="dark"] .ss-cell:hover{background:rgba(255,255,255,.05)}
+
+:root[data-theme="dark"] .ss-cell b{color:#eaf0ff}
+
+:root[data-theme="dark"] .ss-cell b i,:root[data-theme="dark"] .ss-cell span{color:#a3b1cd}
+
+/* hero เตี้ยลง + เกจย่อ (ขนาด/ระยะพอรับได้โดยไม่ต้องมี decorative orbit/ดาว) */
+
+.dash-hero-copy p{max-width:46ch}
+/* v48.38.1: ในการ์ด "ทำต่อจากเดิม" มีปุ่มหลักอยู่แล้ว และ Learning Hub เขียนปุ่ม hero ให้เรียก Hub เหมือนกัน
+   -> สองปุ่มทำงานซ้ำกัน เก็บไว้ปุ่มเดียว (hero ทำหน้าที่เป็นภาพรวม: ทักทาย + เกจคำศัพท์)
+   ไม่ได้ทำให้ hero "ตาย": ข้อมูลยังอ่านได้ และมีทางไปต่อ/แถบนำทางตลอด */
+body.lh-home-focus #app .dash-hero-copy{text-align:center}
+@media (max-width:640px){
+
+.stat-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+.ss-cell:nth-child(2){border-right:0}
+
+.ss-cell:nth-child(1),.ss-cell:nth-child(2){border-bottom:1px solid #eef1f6}
+
+:root[data-theme="dark"] .ss-cell:nth-child(1),:root[data-theme="dark"] .ss-cell:nth-child(2){border-bottom-color:#26344e}
+
+.today-strip{gap:14px;padding:11px 13px}
+
+.ts-main{border-right:0;padding-right:0;width:100%}
+
+.ts-link{margin-left:0}}
+
+/* ===== 37 · รวมการ์ดหน้าแรก (v48.38.1) =====
+   เดิมมี 2 การ์ดพูดเรื่องเดียวกัน (Learning Hub card + การ์ด "ทำต่อจากเดิม") ทำให้หน้าแรกสูงและดูซ้ำ
+   รวมเป็นการ์ดเดียวที่ยกข้อมูลสำคัญของการ์ดเดิมมา (จำนวนวันถึงวันสอบ / บทที่ค้าง / ทางไปแผนเต็ม) */
+
+.cont-links{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:2px}
+
+/* ===== 38 · ความยาวบรรทัดของบทอ่าน (v48.38.1) =====
+   วัดจริงบนแท็บเล็ต 800px: บทอ่านกว้าง 652px ที่ 17px = ~84 ตัวอักษร/บรรทัด
+   เกินช่วงที่อ่านสบาย (งานวิจัย/ไวยากรณ์การพิมพ์: 45–75, เป้าหมาย ~66; WCAG AAA จำกัด 80)
+   แก้ด้วยการจำกัดความกว้าง "เฉพาะย่อหน้าบทอ่าน" ที่ 68ch — การ์ดยังเต็มความกว้าง ไม่กระทบเลย์เอาต์ */
+/* ใช้ em ไม่ใช่ ch: 1ch = ความกว้างเลข "0" (~10px ที่ 17px) ซึ่งกว้างกว่าตัวอักษรเฉลี่ย (~7.8px)
+   ทำให้ 68ch ยังได้ ~87 ตัวอักษร/บรรทัด · 30em ที่ตัวอักษรเฉลี่ย 7.8px = ~65 ตัวอักษร/บรรทัด
+   และเมื่อผู้ใช้ขยายตัวอักษร CPL จะคงที่เพราะความกว้างโตตามขนาดฟอนต์ */
+.v382-passage-panel>p,.v382-passage-panel p,.st-reading-passage,.reading-passage{max-width:min(100%,30em)}
+
+/* ======================================================================
+   §39 · v48.38.3 — Analytics/Round-3: การ์ดสรุป, โน้ตคะแนนไม่ครบ, ตารางบาง, ป้ายคำศัพท์
+   ====================================================================== */
+
+/* (1) แถบสรุปบน Analytics — 3 บรรทัดที่คนเปิดหน้านี้ต้องการจริง */
+
+.an39-sum{margin:14px 0 18px}
+
+.an39-sum ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+
+.an39-sum li{display:flex;gap:10px;align-items:baseline;font-size:14.5px;line-height:1.6;color:var(--ui-ink,#1e2433)}
+
+.an39-sum li>b{flex:0 0 auto;font-variant-numeric:tabular-nums;font-size:15px;color:#0f2547}
+
+.an39-sum li>span{color:#4b586b}
+
+.an39-sum .an39-go{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-weight:600;color:#1f4fa3;text-decoration:none}
+
+.an39-sum .an39-go:hover{text-decoration:underline}
+
+[data-theme="dark"] .an39-sum li{color:#e6edf8}
+
+[data-theme="dark"] .an39-sum li>b{color:#eaf1fb}
+
+[data-theme="dark"] .an39-sum li>span{color:#a9b7c9}
+
+[data-theme="dark"] .an39-sum .an39-go{color:#a8c0e8}
+
+/* (2) โน้ต "คะแนน 100 ไม่ได้แปลว่าถูกทุกข้อ" */
+
+.v16-graded-sum{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:2px 0 12px;padding:10px 12px;border-radius:12px;background:#f4f7fd;border:1px solid #dfe7f4}
+
+.v16-graded-sum b{font-size:14px;color:#0f2547}
+
+.v16-graded-sum span{font-size:12.5px;line-height:1.55;color:#4b586b;max-width:52em}
+
+[data-theme="dark"] .v16-graded-sum{background:#141c2b;border-color:#25324a}
+
+[data-theme="dark"] .v16-graded-sum b{color:#eaf1fb}
+
+[data-theme="dark"] .v16-graded-sum span{color:#a9b7c9}
+
+/* (3) ตารางผลสอบ: โชว์แค่ 5 แถวล่าสุด + ปุ่มกาง (เดิมโชว์ 10 ซึ่งล้นจอ) */
+
+.ex39-more{margin-top:10px}
+
+.ex39-more>summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13.5px;font-weight:600;color:#1f4fa3;list-style:none}
+
+.ex39-more>summary::-webkit-details-marker{display:none}
+
+.ex39-more>summary::before{content:"▾";display:inline-block;transition:transform .15s}
+
+.ex39-more[open]>summary::before{transform:rotate(180deg)}
+
+[data-theme="dark"] .ex39-more>summary{color:#a8c0e8}
+
+/* (4) ป้ายสถานะคำบนการ์ดในคลังคำศัพท์ — เดิมข้อความจางกลืนกับพื้น */
+
+.st-word .sw39-tag{display:inline-flex;align-items:center;gap:4px;margin-top:5px;padding:2px 7px;border-radius:999px;font-style:normal;font-size:11.5px;font-weight:600;line-height:1.5;letter-spacing:0}
+
+.st-word .sw39-tag.known{background:#e8f4ec;color:#1c5c34}
+
+.st-word .sw39-tag.learning{background:#fff4e2;color:#7a4a00}
+
+.st-word .sw39-tag.due{background:#eef1fe;color:#26357f}
+
+.st-word .sw39-tag.new{background:#f1f4f8;color:#4b586b}
+
+.st-word .sw39-meta{font-style:normal;font-size:12px;color:#5f6b7d;margin-top:2px}
+
+[data-theme="dark"] .st-word .sw39-tag.known{background:#16301f;color:#9fe0b4}
+
+[data-theme="dark"] .st-word .sw39-tag.learning{background:#33260f;color:#f2cf8a}
+
+[data-theme="dark"] .st-word .sw39-tag.due{background:#1b2450;color:#b9c6ff}
+
+[data-theme="dark"] .st-word .sw39-tag.new{background:#1a2230;color:#a9b7c9}
+
+[data-theme="dark"] .st-word .sw39-meta{color:#a9b7c9}
+
+/* meta บนการ์ดคำศัพท์: เดิมห่อด้วย <em> ทำให้ได้พื้นสีเหมือนป้าย — ป้ายสถานะจริงจะแยกไม่ออก */
+
+.st-word .sw39-meta{display:block}}
+
+@layer priority{
+
+.studio-mobile-nav{
+  background:var(--p-glass-bg,var(--ui-surface));
+  border-color:var(--ui-line)}
+
+.studio-mobile-nav button{ color:var(--ui-muted); background:transparent}
+
+.studio-mobile-nav button.active{
+  background:var(--ui-accent-soft);
+  color:var(--ui-accent)}
+
+:root[data-ui-theme] body, :root[data-ui-theme] .studio-shell, :root[data-ui-theme] .studio-main{
+  background:var(--ui-bg);
+  background-image:none;
+  color:var(--ui-text)}
+
+:root[data-ui-theme] .studio-header{
+  background:var(--ui-surface);
+  border-color:var(--ui-line);
+  color:var(--ui-text)}
+
+:root[data-ui-theme] .st-card, :root[data-ui-theme] .pf-card, :root[data-ui-theme] .ex-card, :root[data-ui-theme] .lh-card, :root[data-ui-theme] .lh-q, :root[data-ui-theme] .v14-card, :root[data-ui-theme] .st-empty-state{
+  background:var(--ui-surface);
+  border-color:var(--ui-line)}
+
+:root[data-ui-theme] .st-hero{
+  background:linear-gradient(125deg,var(--hero-grad-1) 0%,var(--hero-grad-2) 55%,var(--hero-grad-3) 100%);
+  color:#fff;
+  border-color:rgba(255,255,255,.22);
+  box-shadow:0 22px 55px color-mix(in srgb,var(--hero-grad-1) 30%,transparent)}
+
+:root[data-ui-theme] .module-hero{
+  background:linear-gradient(125deg,var(--hero-grad-1) 0%,var(--hero-grad-2) 62%,var(--hero-grad-3) 100%);
+  color:#fff;
+  border-color:rgba(255,255,255,.2)}
+
+:root[data-ui-theme] .st-card, :root[data-ui-theme] .pf-card, :root[data-ui-theme] .ex-card, :root[data-ui-theme] .lh-card, :root[data-ui-theme] .v14-card{
+  box-shadow:var(--card-shadow)}
+
+:root[data-ui-theme] .st-card:hover, :root[data-ui-theme] .pf-card:hover, :root[data-ui-theme] .ex-card:hover{
+  box-shadow:var(--card-shadow-hover)}
+
+:root[data-ui-theme] button, :root[data-ui-theme] .st-btn, :root[data-ui-theme] .v14-btn, :root[data-ui-theme] .lh-opt, :root[data-ui-theme] .st-link, :root[data-ui-theme] [class*="btn"]{
+  min-height:44px}
+
+:root[data-ui-theme] .st-audio-play, :root[data-ui-theme] .lh-say, :root[data-ui-theme] .tg-icon-btn, :root[data-ui-theme] .st-icon-btn{
+  min-width:44px;
+  min-height:44px}
+
+:root[data-ui-theme] .v16-check, :root[data-ui-theme] .st-audio-play{
+  min-width:44px;
+  min-height:44px;
+  display:inline-flex}
+
+@media (max-width:430px){
+
+html body .studio-header{padding-left:8px;padding-right:8px}
+
+html body .studio-hamburger{width:40px;min-width:40px;height:40px;padding:0}
+
+html body .studio-header-left{flex:1 1 auto;min-width:0;gap:6px}
+
+html body .brand-lockup{padding:0;gap:7px;max-width:none;flex:0 1 auto;overflow:visible}
+
+html body .brand-lockup .brand-mark{flex:0 0 32px;width:32px;height:32px}
+
+html body .brand-lockup .brand-mark img{width:32px;height:32px}
+
+html body .brand-lockup>div{flex:0 0 auto;min-width:0;display:flex;flex-direction:column;justify-content:center}
+
+html body .brand-lockup b{font-size:10px;letter-spacing:0;line-height:1.25;white-space:nowrap;overflow:visible;text-overflow:clip}
+
+html body .studio-header .brand-lockup small{display:none}
+
+html body .studio-header-right{gap:6px}
+
+html body .top-metric{padding:0 7px;gap:5px}
+
+html body .top-metric b{font-size:11px}
+
+html body .top-metric span{display:none}}
+
+@media (min-width:431px){
+
+html body :where(#app,#studioShell,.studio-shell,.studio-main) :where(small,figcaption,caption,time,kbd,.st-word small,.st-word em,.st-kpi-foot):not(:empty){font-size:max(12px,1em)}
+
+html body :where(.st-eyebrow,.ex-eyebrow,.st-kpi-label,.st-kpi-foot,.st-subtitle,.t-muted,.muted,.dash-gauge-kicker,.dash-gauge-label){font-size:12.5px;line-height:1.35}
+
+html body :where(#app,#studioShell) p, html body :where(#app,#studioShell) li{line-height:1.62}
+
+html body #app button, html body #app a[href], html body #app [role="tab"], html body #app [role="button"], html body #app select, html body #app input[type="checkbox"]+label{
+    min-height:44px}
+
+html body #app button.st-icon-btn, html body #app button[aria-label]{min-width:44px}
+
+html body #app input, html body #app select, html body #app textarea{font-size:max(16px,1em)}}
+
+@media (min-width:431px) and (max-width:1023px){
+
+html body #app .dash-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+
+html body #app .dash-kpi{min-width:0}
+
+html body #app .dash-kpi b, html body #app .dash-kpi strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+html body #app .dash-kpi-action{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}}
+
+@media (min-width:431px){
+
+html body .studio-main{padding-bottom:calc(var(--tg-nav-h) + 40px + env(safe-area-inset-bottom))}
+
+html body .studio-main>*:last-child{margin-bottom:0}}
+
+@media (max-width:430px){
+
+html body .brand-lockup b{font-size:12px;letter-spacing:0;line-height:1.2}
+
+html body #app :where(p,small,label,li,td,th,blockquote,figcaption,em,time,code):not(:empty){font-size:max(12px,1em)}
+
+html body #app :where(.st-eyebrow,.ex-eyebrow,.st-kpi-label,.st-kpi-foot,.st-subtitle,.st-muted,.st-footer-note){font-size:12px}
+
+html body #app :where(.crumb,.crumb *){font-size:12px;letter-spacing:1.2px}
+
+html body #app .dash-gauge-count, html body #app .dash-gauge-kicker, html body #app .dash-gauge-label{font-size:12px}
+
+html body #app .dash-gauge-inner>strong{font-size:clamp(26px,7vw,34px);line-height:1.05}
+
+html body #app .st-btn{font-size:13px}
+
+html body #app .st-tab{font-size:12px;min-width:44px}
+
+html body #app p, html body #app li{line-height:1.6}
+
+html body #app .st-btn.small, html body #app .st-btn.ghost.small{min-width:44px;min-height:44px}
+
+html body .top-metric b{font-size:12px}}
+
+@media (max-width:430px){
+
+html body .crumb, html body .crumb span, html body .crumb b{font-size:12px;letter-spacing:1.2px}
+
+html body #app :where(.v16-bar-value,.v16-footnote,.se-label,.st-footer-note){font-size:12px}
+
+html body .studio-mobile-nav button{font-size:12px;line-height:1.15}
+
+html body .studio-mobile-nav button *{font-size:12px}
+
+html body .studio-footer{font-size:12px}
+
+html body .studio-footer *{font-size:12px}
+
+html body .studio-hamburger{width:44px;min-width:44px;height:44px}}
+
+@media (max-width:375px){
+
+html body .brand-lockup b{font-size:11px}}
+
+@media (max-width:340px){
+
+html body .brand-lockup b .brand-sub{display:none}}
+
+:root[data-ui-theme] .studio-hamburger{background:var(--ui-surface);border-color:var(--ui-line);color:var(--ui-text)}
+
+:root[data-ui-theme] .studio-hamburger span{background:currentColor}
+
+.tg-dropzone[hidden]{display:none}
+
+:root[data-theme="dark"] .topbar-title{color:#eef2fb}
+
+:root[data-theme="dark"] .crumb{color:#93a0b8}
+
+:root[data-theme="dark"] .crumb b, :root[data-theme="dark"] #studioCrumb{color:#a9b8ff}
+
+:root[data-theme="dark"] .st-link, :root[data-theme="dark"] .v16-time, :root[data-theme="dark"] .crumb span{color:#a5b4fc}
+
+:root[data-theme="dark"] .studio-mobile-nav button[aria-current="page"], :root[data-theme="dark"] .studio-mobile-nav button[aria-expanded]{color:#c7d2fe}
+
+:root[data-theme="dark"] .st-kpi b, :root[data-theme="dark"] .st-kpi strong, :root[data-theme="dark"] .st-kpi .st-kpi-value{color:#1c2941}
+
+:root[data-theme="dark"] .st-kpi small, :root[data-theme="dark"] .st-kpi .st-kpi-foot{color:#4b5568}
+
+:root[data-theme="dark"] .st-card.st-kpi:not(.st-kpi-light) b, :root[data-theme="dark"] .st-card.st-kpi:not(.st-kpi-light) .st-kpi-value{color:#eef2fb}
+
+:root[data-theme="dark"] .v16-skill b{color:#eef2fb}
+
+:root[data-theme="dark"] .lh-countdown b{color:#a5b4fc}
+
+:root[data-theme="dark"] .studio-mobile-nav{
+  background:rgba(17,27,45,.94);
+  border-color:#2a3a55}
+
+:root[data-theme="dark"] .studio-mobile-nav button{color:#c3cfe3}
+
+:root[data-theme="dark"] .studio-mobile-nav button[aria-current="page"], :root[data-theme="dark"] .studio-mobile-nav button.active{color:#e9efff;background:rgba(99,102,241,.22)}
+
+:root[data-theme="dark"] .studio-mobile-nav svg{stroke:currentColor}
+
+:root[data-theme="dark"] .v14-kpi, :root[data-theme="dark"] .v16-metric, :root[data-theme="dark"] .tg-ai-row, :root[data-theme="dark"] .tgat-safety-grid>div, :root[data-theme="dark"] .tg363-metrics>div{background:#1d2942;border-color:#2f4060}
+
+.studio-footer{color:#616a77}
+
+.studio-footer *{color:#616a77}
+
+thead th, .st-table th, .exam-table th{color:#5b6779}
+
+@media (prefers-reduced-motion:reduce){
+
+.st-page-sweep, .st-hero::after, .st-hero::before, .v17-pulse, .aurora, .st-shine{animation:none}
+
+.st-page-sweep{display:none}}
+
+/* v48.40.4: .st-inline is a flex layout wrapper — keep transparent so it never paints a dark stripe across .st-hero or cards */
+:root[data-theme="dark"] .st-hero .st-inline, :root[data-theme="dark"] .st-card .st-inline, :root[data-theme="dark"] .st-card .st-section-head{background:transparent;border-color:transparent;box-shadow:none}
+
+:root[data-theme="dark"] .st-flash-word{color:#a5b4fc}
+
+:root[data-theme="dark"] .v382-quiz-head{background:#17243a;border-color:#2c3d5c}
+
+:root[data-theme="dark"] .v15-flash-detail{background:#1d2942;border-color:#2c3d5c}
+
+:root[data-theme="dark"] .vault-view{background:#17243a;border-color:#2c3d5c}
+
+.tb-chip[hidden]{display:none}
+
+.st-reader, .v382-passage-panel>p, .v382-passage-panel p, .st-passage, .st-reading-passage, .st-reading-context, .st-card .st-reading-body{
+  font-size:var(--reader-fs,17px);
+  line-height:var(--reader-lh,1.9)}
+
+.studio-content>.cont-card, .dash-home .cont-card{background:#fff}
+
+:root[data-theme="dark"] .studio-content>.cont-card, :root[data-theme="dark"] .dash-home .cont-card{background:#16223a;border-color:#2c3d5c}
+
+.ss-modal{align-items:flex-start;padding-top:min(12vh,120px)}
+
+.ss-modal .st-modal-box{width:min(640px,100%);
+  box-shadow:0 24px 70px rgba(15,27,56,.22),0 2px 8px rgba(15,27,56,.08);padding:20px 20px 14px}
+
+:root[data-theme="dark"] .ss-modal .st-modal-box{box-shadow:0 24px 70px rgba(0,0,0,.5)}
+
+@media (max-width:430px){
+
+.ss-modal{padding-top:8vh}
+
+.ss-modal .st-modal-box{padding:16px;border-radius:16px}}
+
+@media (max-width:520px){
+
+.topbar-title{font-size:clamp(14.5px,4vw,17px);letter-spacing:-.25px}}
+
+:root[data-theme="dark"] .ss-input{background:#16223a;border-color:#3a4c6a;color:#edf2fb}
+:root[data-theme="dark"] .ss-input::placeholder{color:#8fa3c4}
+
+:root[data-theme="dark"] .studio-content .ts-link, :root[data-theme="dark"] .studio-content .cont-review{color:#a8c0e8}
+
+:root[data-theme="dark"] .studio-content .ts-link:hover, :root[data-theme="dark"] .studio-content .cont-review:hover{color:#cfe0ff}
+
+@media (min-width:640px){
+
+.dash-hero{min-height:0;padding:clamp(22px,3vw,30px)}}
+
+.dash-orbit, .dash-hero-star, .dash-grid-glow{display:none}
+
+.dash-hero h1{font-size:clamp(24px,3.4vw,31px);line-height:1.22}
+
+.dash-hero-copy p{font-size:13.5px;line-height:1.6}
+
+.dash-gauge{width:190px;height:190px}
+
+.dash-gauge strong{font-size:34px}
+
+.dash-gauge-inner span, .dash-gauge-inner div{font-size:11px}
+
+.dash-live-pill{font-size:10.5px}
+
+body.lh-home-focus #app .dash-hero-actions{display:none}
+
+#app>.lh-homecard{display:none}
+
+.st-word .sw39-meta{background:none;padding:0;border-radius:0;box-shadow:none}
+
+/* v48.40.4 — Light + Dark readability pack (H1, H2, H4, M2, L1 — zero !important) */
+#app .vault-hero .vault-set small,
+#app .vault-hero .vault-mode small,
+#app .vault-set small,
+#app .vault-mode small{color:#475569}
+:root[data-theme="dark"]{--st-soft:#1c2b46;--st-panel:#152137;--st-border:#283a59;--st-text:#eef3ff;--st-muted:#9fb1cf}
+:root[data-theme="dark"] #app .vault-set,
+:root[data-theme="dark"] #app .vault-mode{background:#1a2842;border-color:#2f4468;color:#eef3ff}
+:root[data-theme="dark"] #app .vault-set b,
+:root[data-theme="dark"] #app .vault-mode b{color:#f1f5ff}
+:root[data-theme="dark"] #app .vault-hero .vault-set small,
+:root[data-theme="dark"] #app .vault-hero .vault-mode small,
+:root[data-theme="dark"] #app .vault-set small,
+:root[data-theme="dark"] #app .vault-mode small{color:#a9bad8}
+:root[data-theme="dark"] #app .vault-set:hover,
+:root[data-theme="dark"] #app .vault-mode:hover{background:#223456;border-color:#4969a0}
+:root[data-theme="dark"] #app .vault-set.done{background:#15332a;border-color:#2f855a;color:#ecfdf5}
+:root[data-theme="dark"] #app .vault-set.done small{color:#a7f3d0}
+:root[data-theme="dark"] #app .st-phrase-context{background:#1c2c4a;border-color:#344c78;color:#f1f5ff}
+:root[data-theme="dark"] #app .st-phrase-context p{color:#f1f5ff}
+:root[data-theme="dark"] #app .v382-answer{background:#19263f;border-color:#2c3f60;color:#eef3ff}
+:root[data-theme="dark"] #app .v382-answer>span{background:#223454;color:#dce6f8}
+:root[data-theme="dark"] #app .v382-answer b{color:#eef3ff}
+:root[data-theme="dark"] #app .v382-answer:hover:not(:disabled){background:#213252;border-color:#5b8cff}
+:root[data-theme="dark"] #app .v382-answer:disabled:not(.is-correct):not(.is-wrong){opacity:.8;background:#162238;color:#b8c7e0}
+:root[data-theme="dark"] #app .v382-answer:disabled:not(.is-correct):not(.is-wrong) b{color:#b8c7e0}
+:root[data-theme="dark"] #app .v382-answer.is-correct,
+:root[data-theme="dark"] #app .opt.ok,
+:root[data-theme="dark"] #app .vault-option.ok,
+:root[data-theme="dark"] #app .vault-option.correct{background:#133529;border-color:#34d399;color:#ecfdf5;opacity:1}
+:root[data-theme="dark"] #app .v382-answer.is-correct :is(b,span,i),
+:root[data-theme="dark"] #app .vault-option.correct :is(b,span,i){color:#ecfdf5}
+:root[data-theme="dark"] #app .v382-answer.is-correct>span,
+:root[data-theme="dark"] #app .vault-option.correct .letter{background:#1c5240;color:#ecfdf5}
+:root[data-theme="dark"] #app .v382-answer.is-wrong,
+:root[data-theme="dark"] #app .opt.bad,
+:root[data-theme="dark"] #app .vault-option.bad,
+:root[data-theme="dark"] #app .vault-option.wrong{background:#3b1c24;border-color:#f87171;color:#fef2f2;opacity:1}
+:root[data-theme="dark"] #app .v382-answer.is-wrong :is(b,span,i),
+:root[data-theme="dark"] #app .vault-option.wrong :is(b,span,i){color:#fef2f2}
+:root[data-theme="dark"] #app .v382-answer.is-wrong>span,
+:root[data-theme="dark"] #app .vault-option.wrong .letter{background:#5c2835;color:#fef2f2}
+:root[data-theme="dark"] #app .vault-option:disabled:not(.correct):not(.wrong){opacity:.85;background:#162238;color:#c5d3ea}
+:root[data-theme="dark"] #app .vault-option:disabled:not(.correct):not(.wrong) .letter{background:#223454;color:#dce6f8}
+:root[data-theme="dark"] #app .v382-feedback{background:#1a2842;border-color:#2e4266;color:#eef3ff}
+:root[data-theme="dark"] #app .v382-feedback p{color:#c5d3ea}
+:root[data-theme="dark"] #app .pf-chip b{background:transparent;border:none;color:#eef3ff}
+
+/* v48.40.5 — Root-cause remediation pack (C2, C3, H1, H3, M1-M4, L1 — zero !important) */
+/* C2 + M4: Primary/Alt game .btn contrast across all 4 themes + vertical gap between stacked buttons */
+#app button.btn{background:var(--ui-accent);border:1px solid var(--ui-accent);color:#ffffff;font-weight:700;box-shadow:none}
+#app button.btn:hover{background:var(--ui-accent-hover);border-color:var(--ui-accent-hover)}
+#app button.btn.alt{background:var(--ui-surface);border:1px solid var(--ui-line);color:var(--ui-text)}
+#app button.btn + button.btn{margin-top:10px}
+#app .qk{padding:4px 2px;background:transparent;border:none;box-shadow:none;color:var(--st-muted)}
+#app .v382-quiz-head{padding:10px 4px;background:transparent;border:none;box-shadow:none}
+
+/* C3: Dark mode Vocab Game feedback boxes (.fb, .xw, .xm, .xe, .xs, .opt, .ans) */
+:root[data-theme="dark"] #app .fb{background:#152137;border-color:#2c3f60;color:#eef3ff}
+:root[data-theme="dark"] #app .fb.ok{border-color:#34d399}
+:root[data-theme="dark"] #app .fb.bad{border-color:#f87171}
+:root[data-theme="dark"] #app .fb b.h{color:#f3f7ff}
+:root[data-theme="dark"] #app :is(.xw,.xm,.xs){background:#1a2842;border-color:#2c3f60;color:#eef3ff}
+:root[data-theme="dark"] #app :is(.xw,.xm,.xs) :is(p,b,strong,div,span){color:#eef3ff}
+:root[data-theme="dark"] #app :is(.xm,.xs) .st-subtitle{color:#b4c3de}
+:root[data-theme="dark"] #app .xe{background:#111c30;border-color:#2c3f60;color:#eef3ff}
+:root[data-theme="dark"] #app .xe :is(div,p,b,strong,span){color:#e2ecff}
+:root[data-theme="dark"] #app .xe small,
+:root[data-theme="dark"] #app .xt{color:#b4c3de}
+:root[data-theme="dark"] #app .opt{background:#19263f;border-color:#2c3f60;color:#eef3ff}
+:root[data-theme="dark"] #app .opt:hover:not(:disabled){background:#213252;border-color:#5b8cff}
+:root[data-theme="dark"] #app .ans{background:#152137;border-color:#2c3f60;color:#eef3ff}
+:root[data-theme="dark"] #app .ans .mute{color:#a9b9d4}
+
+/* H1: Light-theme answered options stay full-opacity & WCAG AA readable */
+:root:not([data-theme="dark"]) #app .v382-answer:disabled,
+:root:not([data-theme="dark"]) #app .vault-option:disabled,
+:root:not([data-theme="dark"]) #app .st-action-card:disabled{opacity:1}
+:root:not([data-theme="dark"]) #app .v382-answer:disabled:not(.is-correct):not(.is-wrong),
+:root:not([data-theme="dark"]) #app .vault-option:disabled:not(.correct):not(.wrong){background:#f8fafc;border-color:#cbd5e1;color:#334155}
+:root:not([data-theme="dark"]) #app .vault-option:disabled:not(.correct):not(.wrong) .letter{background:#e2e8f0;color:#1e293b}
+:root:not([data-theme="dark"]) #app .v382-answer.is-correct,
+:root:not([data-theme="dark"]) #app .vault-option.correct{background:#ecfdf5;border-color:#15803d;color:#14532d;opacity:1}
+:root:not([data-theme="dark"]) #app .v382-answer.is-correct :is(b,span),
+:root:not([data-theme="dark"]) #app .vault-option.correct :is(b,span){color:#14532d}
+:root:not([data-theme="dark"]) #app .v382-answer.is-correct>span,
+:root:not([data-theme="dark"]) #app .vault-option.correct .letter{background:#bbf7d0;color:#14532d}
+:root:not([data-theme="dark"]) #app .v382-answer.is-wrong,
+:root:not([data-theme="dark"]) #app .vault-option.wrong{background:#fef2f2;border-color:#dc2626;color:#7f1d1d;opacity:1}
+:root:not([data-theme="dark"]) #app .v382-answer.is-wrong :is(b,span),
+:root:not([data-theme="dark"]) #app .vault-option.wrong :is(b,span){color:#7f1d1d}
+:root:not([data-theme="dark"]) #app .v382-answer.is-wrong>span,
+:root:not([data-theme="dark"]) #app .vault-option.wrong .letter{background:#fecaca;color:#7f1d1d}
+
+/* M1: Word detail modal polysemy badge & tags in Dark Mode */
+:root[data-theme="dark"] .st-poly-wrap{background:#18253e;border-color:#2b3e62}
+:root[data-theme="dark"] .st-poly-head{color:#a8c1ff}
+:root[data-theme="dark"] .st-poly-item{background:#131e33;border-color:#293c5e}
+:root[data-theme="dark"] .st-poly-item>div:first-child{color:#a8c1ff}
+:root[data-theme="dark"] .st-poly-index{background:#253d6e;color:#eef4ff}
+:root[data-theme="dark"] .st-poly-item p,
+:root[data-theme="dark"] .st-poly-example{color:#eef3ff}
+:root[data-theme="dark"] .st-poly-translation,
+:root[data-theme="dark"] .st-poly-note{color:#b4c3de}
+:root[data-theme="dark"] .st-modal .st-tag:not(.blue){color:#d5e2fa;background:#1f3050;border-color:#364e78}
+:root[data-theme="dark"] .st-modal .st-tag.blue{color:#ffffff;background:#2558c4;border-color:#2558c4}
+
+/* M2: Midnight Navy primary buttons & CTA contrast (>= 5.5:1) */
+:root[data-theme="dark"] #app .st-btn:not(.secondary):not(.ghost):not(.gold):not(.darkbtn),
+:root[data-theme="dark"] #app .v14-btn.primary,
+:root[data-theme="dark"] #app .st-tab.active{background:#2558c4;border-color:#2558c4;color:#ffffff}
+:root[data-theme="dark"] #app .st-btn:not(.secondary):not(.ghost):not(.gold):not(.darkbtn) :is(b,span),
+:root[data-theme="dark"] #app .st-btn.lh-cta{color:#ffffff}
+:root[data-theme="dark"] #app .st-btn.lh-cta small{color:#e6f0ff}
+
+/* M3: Hardcoded muted / eyebrow / tag / note / dark-hero elements raised to WCAG AA (>= 4.5:1) */
+#app .st-eyebrow,
+#app .st-subtitle,
+#app .st-kpi-label,
+#app .st-kpi-foot,
+#app .st-empty,
+#app .st-footer-note,
+#app .ex-note,
+#app .ex-stat small,
+#app .se-label,
+#app .v14-kpi small,
+#app .v382-reading-preview,
+#app .st-word small{color:var(--st-muted)}
+#app .pf-hero .pf-name{color:#ffffff}
+#app .pf-hero :is(.pf-meta,.st-eyebrow){color:#cbd5e1}
+#app .dash-gauge-inner .dash-gauge-count{color:#cbd5e1}
+:root:not([data-theme="dark"]) #app .tg-ai-tag{background:#e4eafc;color:#273b8a;border-color:#cbd5f5}
+:root:not([data-theme="dark"]) #app .st-word .sw39-meta{color:#3f4d8c}
+:root[data-theme="dark"] #app .st-word .sw39-meta{color:#a8bbf2}
+:root:not([data-theme="dark"]) #app .ex-badge{color:#15693b;background:#e6f7ee}
+:root:not([data-theme="dark"]) #app .st-tag:not(.blue){color:#2f3e6e}
+#app .st-tag.blue{color:#ffffff}
+:root[data-theme="dark"] #app .st-tag:not(.blue){color:#d5e2fa;background:#1f3050}
+:root:not([data-theme="dark"]) #app .v14-btn:not(.primary){color:var(--ui-text)}
+:root[data-theme="dark"] #app .v14-btn:not(.primary){color:#e2ecff;background:#1b2a47;border-color:#2f4468}
+:root[data-theme="dark"] #app summary small{color:#a9b9d4}
+
+/* L1: Minimum comfortable desktop typography (>= 11px) */
+html body .studio-header .brand-lockup small{font-size:11px}
+.top-metric b,
+#studioXP{font-size:12px}
+#app .dash-live-pill,
+#app .module-eyebrow,
+#app .v382-passage-heading span,
+#app .v382-passage-tools span{font-size:11px}
+#app .st-footer-note,
+#app .v16-footnote{font-size:11.5px}}/*  Unlayered accessibility / utility / inline-style overrides  */
+
+.ex39-hidden{display:none!important}

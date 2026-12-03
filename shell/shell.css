@@ -1,0 +1,130 @@
+/* v52 app shell (see shell.js): floating glass dock, soft tinted wallpaper, scroll-edge blur.
+   Glass is used only on the navigation layer (dock, its "more" popover, the offline pill); reading content stays on
+   solid cards. Never animates backdrop-filter. Falls back to solid surfaces without backdrop-filter support, with
+   "prefers-contrast: more", and with the customization center's "solid surfaces" switch (data-solid="1"). */
+:root{
+  --tg-glass-fill:rgb(255 255 255 / .64);--tg-glass-stroke:rgb(255 255 255 / .8);--tg-glass-blur:18px;--tg-glass-sat:180%;
+  --tg-glass-shadow:inset 0 1px 0 rgb(255 255 255 / .9),inset 0 -1px 0 rgb(15 23 42 / .05),0 0 0 .5px rgb(15 23 42 / .10),0 14px 34px -10px rgb(15 23 42 / .26),0 2px 6px rgb(15 23 42 / .06);
+  --tg-dk-ink:#1e293b;--tg-dk-sub:#334155;--tg-dk-glow:rgb(255 255 255 / .95);--tg-dk-sep:rgb(15 23 42 / .12);
+  --tg-tint-h:255;--tg-wall-base:#eef2f8;
+}
+html[data-theme="dark"]{
+  --tg-glass-fill:rgb(30 38 58 / .62);--tg-glass-stroke:rgb(255 255 255 / .13);
+  --tg-glass-shadow:inset 0 1px 0 rgb(255 255 255 / .14),0 0 0 .5px rgb(0 0 0 / .45),0 16px 38px -10px rgb(0 0 0 / .65);
+  --tg-dk-ink:#e8edf5;--tg-dk-sub:#cbd5e1;--tg-dk-glow:rgb(255 255 255 / .28);--tg-dk-sep:rgb(255 255 255 / .14);--tg-wall-base:#0b1120;
+}
+html[data-skin="101"]{--tg-glass-fill:rgb(255 250 240 / .7);--tg-dk-ink:#3a2c18;--tg-dk-sub:#4f3d24;--tg-dk-sep:rgb(58 44 24 / .16);--tg-tint-h:70}
+html[data-skin="101"][data-theme="dark"]{--tg-glass-fill:rgb(48 40 30 / .66);--tg-dk-ink:#f3e9d8;--tg-dk-sub:#e2d3ba;--tg-dk-sep:rgb(255 255 255 / .14)}
+
+/* ---------- glass material ---------- */
+.tg-glass{background:var(--tg-glass-fill);-webkit-backdrop-filter:blur(var(--tg-glass-blur)) saturate(var(--tg-glass-sat));backdrop-filter:blur(var(--tg-glass-blur)) saturate(var(--tg-glass-sat));border:1px solid var(--tg-glass-stroke);box-shadow:var(--tg-glass-shadow)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tg-glass{background:color-mix(in srgb,var(--tg-wall-base) 94%,transparent)}}
+html[data-solid="1"] .tg-glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--tg-wall-base) 96%,#fff)}
+html[data-solid="1"][data-theme="dark"] .tg-glass{background:#1a2233}
+@media (prefers-contrast:more){.tg-glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff;border:1.5px solid #334155}html[data-theme="dark"] .tg-glass{background:#111827;border-color:#cbd5e1}}
+
+/* ---------- the old menus are replaced by the dock ---------- */
+html[data-dock] :is(.studio-header,.studio-nav-panels,#studioNavBackdrop,.studio-mobile-nav,.mobile-more-menu,.studio-topbar,#skTop,#skNav){display:none!important}
+html[data-dock] body{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+html[data-dock] .studio-main{padding-top:max(20px,env(safe-area-inset-top))}
+html[data-dock] .studio-footer{margin-bottom:8px}
+
+/* ---------- dock ---------- */
+html[data-dock-hide] .tg-dockwrap{visibility:hidden;pointer-events:none;transform:translate(-50%,140%)}
+html[data-dock-hide][data-dock] body::after{display:none}
+.tg-dockwrap{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:10px;font-family:inherit}
+.tg-dock{display:flex;align-items:center;gap:2px;padding:6px;border-radius:999px}
+.tg-dk{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:64px;height:56px;min-height:0;padding:0;margin:0;border:0;border-radius:28px;background:transparent;color:var(--tg-dk-ink);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overflow:hidden;font:inherit}
+.tg-dk .tg-dock-ic,.tg-dk svg{width:23px;height:23px;flex:none;stroke-width:1.9}
+.tg-dk-l{font-size:12px;line-height:1.25;font-weight:600;letter-spacing:0;color:var(--tg-dk-sub);white-space:nowrap}
+/* touch glow: light spreads from the finger inside the glass, then fades (no colour stays behind) */
+.tg-dk::before{content:"";position:absolute;z-index:-1;left:var(--gx,50%);top:var(--gy,50%);width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:radial-gradient(closest-side,var(--tg-dk-glow),transparent);opacity:0;transform:scale(.3);pointer-events:none}
+.tg-dk.tg-glow::before{animation:tgGlow .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes tgGlow{0%{opacity:0;transform:scale(.3)}25%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(1.35)}}
+.tg-dk:hover{background:transparent}
+.tg-dk:focus{outline:none}
+.tg-dk:focus-visible{outline:2.5px solid #2563eb;outline-offset:-3px}
+html[data-theme="dark"] .tg-dk:focus-visible{outline-color:#93c5fd}
+.tg-dk-sep{width:1px;height:30px;margin:0 5px;background:var(--tg-dk-sep);flex:none}
+.tg-dock-search{width:68px;height:68px;border-radius:50%;color:var(--tg-dk-ink)}
+.tg-dock-search svg{width:25px;height:25px}
+.tg-dk-more{display:none}
+.tg-dk-dots{display:flex;gap:3px;height:23px;align-items:center}.tg-dk-dots i{width:5px;height:5px;border-radius:50%;background:currentColor}
+.tg-dock-more{position:absolute;right:0;bottom:calc(100% + 10px);display:flex;flex-direction:column;gap:2px;min-width:214px;padding:8px;border-radius:26px;transform-origin:85% 100%}
+.tg-dock-more[hidden]{display:none!important}
+.tg-dk-row{flex-direction:row;justify-content:flex-start;gap:14px;width:100%;height:50px;padding:0 14px;border-radius:18px}
+.tg-dk-row .tg-dk-l{font-size:16px;font-weight:600;color:var(--tg-dk-ink)}
+/* phones: five main tabs + "more" (reading, stats, profile, settings, search) */
+@media (max-width:640px){
+  .tg-dockwrap{bottom:calc(10px + env(safe-area-inset-bottom))}
+  .tg-dock .tg-dk-wide,.tg-dk-sep,.tg-dock-search{display:none}
+  .tg-dk-more{display:flex}
+  .tg-dk{width:57px;height:54px}
+  .tg-dk-l{font-size:11.5px}
+}
+@media (max-width:359px){.tg-dk{width:50px}.tg-dk-l{font-size:11px}}
+@media (min-width:641px){.tg-dock-more{display:none!important}}
+.tg-dock-more .tg-dk-row{width:100%;height:50px}
+
+/* ---------- scroll edge: content softly blurs as it slides under the dock ---------- */
+html[data-dock] body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(96px + env(safe-area-inset-bottom));z-index:65;pointer-events:none;
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  -webkit-mask-image:linear-gradient(to top,#000 35%,transparent);mask-image:linear-gradient(to top,#000 35%,transparent);
+  background:linear-gradient(to top,color-mix(in srgb,var(--tg-wall-base) 55%,transparent),transparent)}
+html[data-solid="1"][data-dock] body::after{-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* ---------- offline pill (moved out of the old top bar) ---------- */
+.tg-status{position:fixed;top:calc(10px + env(safe-area-inset-top));right:14px;z-index:70;pointer-events:none}
+.tg-status .tb-chip{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--tg-dk-ink);background:var(--tg-glass-fill);-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);border:1px solid var(--tg-glass-stroke);box-shadow:var(--tg-glass-shadow)}
+.tg-status .tb-chip[hidden]{display:none}
+.tg-status .tb-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:#d97706}
+
+/* ---------- soft tinted wallpaper behind the solid cards (Studio 103) ---------- */
+html[data-tg-page="vocab"]{--tg-tint-h:195}html[data-tg-page="exam"]{--tg-tint-h:285}html[data-tg-page="game"]{--tg-tint-h:40}
+html[data-tg-page="reading"]{--tg-tint-h:165}html[data-tg-page="analytics"]{--tg-tint-h:225}html[data-tg-page="grammar"]{--tg-tint-h:310}
+html:not([data-skin]) body{background:var(--tg-wall-base)}
+html:not([data-skin]) body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(60% 55% at 6% -8%,oklch(.925 .05 var(--tg-tint-h)) 0,transparent 70%),
+  radial-gradient(50% 50% at 104% 12%,oklch(.94 .04 calc(var(--tg-tint-h) - 50)) 0,transparent 70%),
+  radial-gradient(70% 60% at 60% 112%,oklch(.945 .035 calc(var(--tg-tint-h) + 40)) 0,transparent 70%),var(--tg-wall-base)}
+html:not([data-skin])[data-theme="dark"] body::before{background:
+  radial-gradient(60% 55% at 6% -8%,oklch(.32 .07 var(--tg-tint-h) / .6) 0,transparent 70%),
+  radial-gradient(50% 50% at 104% 12%,oklch(.29 .05 calc(var(--tg-tint-h) - 50) / .5) 0,transparent 70%),var(--tg-wall-base)}
+html:not([data-skin]) :is(.studio-shell,.studio-main){background:transparent!important}
+
+@media (prefers-reduced-motion:reduce){.tg-dk.tg-glow::before{animation:none}}
+html[data-cz-fx="off"] .tg-dk.tg-glow::before{animation:none}
+@media print{.tg-dockwrap,.tg-status{display:none!important}html[data-dock] body::after,html body::before{display:none}}
+
+/* toasts and banners sit above the dock instead of under it */
+html[data-dock]:not([data-dock-hide]) :is(.toast,.tgat-v18-update,.tgat-recovery-banner){bottom:calc(100px + env(safe-area-inset-bottom))!important}
+html[data-dock] .tg362-network{bottom:auto;top:calc(10px + env(safe-area-inset-top))}
+
+/* ---------- display type (v52.1): serif headings + serif numerals, reading text untouched ---------- */
+:root{--tg-display:'TGAT Display','Noto Serif Thai','IBM Plex Sans Thai',serif;--tg-num:'TGAT Numerals','IBM Plex Sans Thai',Georgia,serif}
+html #app :is(h1,h2,.st-title,.hm-next-t,.vault-title,.ex-title,.pf-name):not(:where(.lh-stem,.vault-question,.st-question-text,.v382-question-panel,.vault-qcard,.lh-opts,.rr) *):not(.lh-word,.lh-stem,.vault-question,.st-question-text){font-family:var(--tg-display);font-weight:700;letter-spacing:0;line-height:1.32;font-synthesis:none}
+html #app :is(.st-kpi-value,.v15-kpi b,.ex-stat strong,.v14-kpi b,.tgat19-kpi b,.hm-num,.rr-big,.pf-stat b){font-family:var(--tg-num);font-weight:400;font-size:max(1.35em,30px);line-height:1.05;letter-spacing:-.01em;font-variant-numeric:lining-nums}
+/* question stems written as h2 (Reading Trainer, Grammar Clinic) stay in the reading face */
+html #app :is(h2,h3):is([style*="font-size:19px"],[style*="font-size:21px"]):not(.st-title),html #app .st-card:has(> .st-action-card) > h2{font-family:inherit;font-weight:700;line-height:1.5}
+
+/* ---------- v52.1 motion pieces (shell/motion.js) ---------- */
+.mo-ring{position:relative;width:148px;height:148px;margin:6px auto 8px;display:grid;place-items:center}
+.mo-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.mo-ring circle{fill:none;stroke-width:10;stroke-linecap:round}
+.mo-ring .mo-track{stroke:rgb(15 23 42/.08)}
+.mo-ring .mo-fill{stroke:#1e2b4f}
+.mo-ring.is-mid .mo-fill{stroke:#2563eb}
+.mo-ring.is-high .mo-fill{stroke:#15803d}
+html[data-theme="dark"] .mo-ring .mo-track{stroke:rgb(255 255 255/.1)}
+html[data-theme="dark"] .mo-ring .mo-fill{stroke:#93c5fd}
+html[data-theme="dark"] .mo-ring.is-high .mo-fill{stroke:#4ade80}
+html[data-skin="101"] .mo-ring .mo-fill{stroke:#7a5a2e}
+html[data-skin="101"] .mo-ring.is-high .mo-fill{stroke:#3f7a3a}
+.mo-ring .tg-sum-score{position:relative;margin:0;font-family:var(--tg-num);font-weight:400;font-size:52px;line-height:1;font-variant-numeric:tabular-nums lining-nums}
+.mo-ring .tg-sum-score span{font-family:'IBM Plex Sans Thai',system-ui,sans-serif;font-size:18px}
+.mo-title{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translate(-50%,0);z-index:68;max-width:min(560px,calc(100vw - 140px));min-height:40px;padding:0 18px;border-radius:999px;
+  font:600 15px 'IBM Plex Sans Thai',system-ui,sans-serif;color:var(--tg-dk-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;display:none}
+.mo-title.on{display:block}
+html[data-dock-hide] .mo-title{display:none}
+@media print{.mo-title{display:none!important}}
+#app h1.st-title,#app .ex-title{font-size:clamp(28px,3vw,36px)}

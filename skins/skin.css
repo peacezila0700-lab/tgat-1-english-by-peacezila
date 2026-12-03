@@ -1,0 +1,50 @@
+/* Shared skin plumbing (skins/skin.js). With a skin active, 103's own top header, top bar, bottom nav and footer give
+   way to the skin's original top bar and bottom nav; the home page shows the skin's original home layout. */
+html[data-skin] .studio-header,html[data-skin] .studio-topbar,html[data-skin] .studio-mobile-nav,html[data-skin] .studio-footer{display:none!important}
+html[data-skin] #app.sk-has-home>:not(.skx){display:none}
+html[data-skin] .sk-top,html[data-skin] .sk-navwrap{display:contents}
+/* The skin markup uses the original class names (.hero .card .btn .pill .nav …), several of which 103 also uses
+   for its own (layered) styles. Revert everything 103 sets on skin markup, then the scoped original stylesheets
+   (unlayered, more specific) apply. SVG is left alone so the mascots keep their colours. */
+html[data-skin] .skx :where(*:not(svg):not(svg *)){all:revert}
+html[data-skin] .skx.skx{background:none;padding:0;min-height:0}
+html[data-skin] #app>.skx.skx{all:revert;display:block}
+html[data-skin] .skx .topbar .btn,html[data-skin] .skx .topbar .theme-toggle{width:auto;flex:none}
+html[data-skin] .skx .brand{white-space:nowrap;margin-right:auto}
+html[data-skin] .skx .topbar{z-index:40}
+html[data-skin] .skx .nav{z-index:40}
+html[data-skin] .studio-shell,html[data-skin] .studio-main,html[data-skin] .studio-content{background:transparent}
+html[data-skin] .studio-main{padding:0 16px}
+html[data-skin] .studio-content{padding-left:0;padding-right:0}
+html[data-skin] .skx.sk-home .sk-main{padding-left:0;padding-right:0;padding-top:16px}
+@media (min-width:768px){html[data-skin] .studio-main{padding:0 24px}}
+html[data-skin] body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+@media (min-width:768px){html[data-skin] body{padding-bottom:24px}}
+html[data-skin] .skx .phi{display:inline-flex;line-height:1}
+html[data-skin] .skx .phi svg{display:block}
+html[data-skin] .sk-menu{margin-left:4px}
+html[data-skin] .sk-home .sk-main,html[data-skin] .sk-arcade{max-width:1200px;margin:0 auto}
+html[data-skin] .sk-arcade{margin-bottom:14px}
+/* skin picker (settings) — neutral so it reads in every skin */
+.sk-picker{margin-bottom:16px}
+.sk-choices{display:grid;gap:10px;margin-top:12px}
+@media (min-width:640px){.sk-choices{grid-template-columns:repeat(3,1fr)}}
+.sk-choice{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid color-mix(in srgb,currentColor 22%,transparent);background:color-mix(in srgb,currentColor 4%,transparent);color:inherit;cursor:pointer;font:inherit;min-height:64px}
+.sk-choice[aria-checked="true"]{border-color:currentColor;box-shadow:0 0 0 3px rgba(37,99,235,.18)}
+.sk-choice b{grid-column:2}
+.sk-choice small{grid-column:2;opacity:.75;font-size:.82rem}
+.sk-sw{grid-row:1/3;display:flex;gap:2px}
+.sk-sw i{width:12px;height:34px;border-radius:6px}
+.sk-c103 .sk-sw i:nth-child(1){background:#F7F6F2}.sk-c103 .sk-sw i:nth-child(2){background:#1E293B}.sk-c103 .sk-sw i:nth-child(3){background:#FFFFFF;box-shadow:inset 0 0 0 1px #d9dee7}
+.sk-c101 .sk-sw i:nth-child(1){background:#f6f1e7;box-shadow:inset 0 0 0 1px #e6d8c1}.sk-c101 .sk-sw i:nth-child(2){background:#7b5a2d}.sk-c101 .sk-sw i:nth-child(3){background:#b9894a}
+.sk-c102 .sk-sw i:nth-child(1){background:#2563EB}.sk-c102 .sk-sw i:nth-child(2){background:#F97316}.sk-c102 .sk-sw i:nth-child(3){background:#7C3AED}
+/* tutor next to Learning Hub feedback (skins only) */
+html[data-skin] .skx-tutor{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+html[data-skin] .skx-tutor .tutor{display:inline-flex;align-items:center;gap:10px}
+html[data-skin] .skx-tutor .tutor-say{position:relative;background:var(--surface);border:1.5px solid var(--border,#e5e7eb);border-radius:14px;padding:6px 12px;font-size:.9rem;font-weight:600;color:var(--text);line-height:1.5}
+html[data-skin="102"] .skx-tutor .mascot{animation:sk102-bob 2.6s ease-in-out infinite}
+@keyframes sk102-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+html[data-skin="102"] .skx-tutor .tutor[data-expr="cheer"] .mascot{animation:sk102-cheer .5s cubic-bezier(.2,.8,.2,1) 1,sk102-bob 2.6s ease-in-out .5s infinite}
+@keyframes sk102-cheer{0%{transform:scale(.6) rotate(-8deg);opacity:0}70%{transform:scale(1.08) rotate(3deg);opacity:1}100%{transform:none}}
+html[data-cz-fx="off"] .skx-tutor .mascot,html[data-motion="off"] .skx-tutor .mascot{animation:none!important}
+@media (prefers-reduced-motion:reduce){html:not([data-motion="full"]) .skx-tutor .mascot{animation:none}}

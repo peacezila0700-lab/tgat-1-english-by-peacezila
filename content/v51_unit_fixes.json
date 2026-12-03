@@ -1,0 +1,1850 @@
+[
+ {
+  "unit": 1,
+  "path": "learn.steps[3]",
+  "old": "V-ing, to V และ V3 ที่ไม่มี be/have นำหน้า ไม่ใช่กริยาแท้",
+  "new": "V-ing, to V และ V3 ที่ไม่มี be/have นำหน้า ไม่ใช่กริยาแท้ (ระวัง: กริยาปกติ V2 กับ V3 หน้าตาเหมือนกัน เช่น looked ถ้าประโยคไม่มีกริยาแท้ตัวอื่น ตัวนี้คือ V2 ที่เป็นกริยาแท้)",
+  "reason": "confusing_thai: Regular verbs have identical V2/V3; as written, students may decide 'looked' in ex[1] (no be/have) is a non-finite V3 and conclude the sentence has no main verb.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 2,
+  "path": "learn.traps[0]",
+  "old": "look/feel/sound ตามด้วย adjective ไม่ใช่ adverb",
+  "new": "look/feel/sound/smell/taste ที่บอกลักษณะของประธานตามด้วย adjective (looks tired) แต่ถ้าเป็นการกระทำจริงใช้ adverb ได้ (looked carefully at the map)",
+  "reason": "wrong_rule: Overgeneralised: look/feel/smell/taste are also action verbs that take adverbs (looked carefully, felt the cloth gently); a common distractor pattern.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 3,
+  "path": "learn.steps[4]",
+  "old": "หลัง to / can / will / must → base verb",
+  "new": "หลัง to (แบบ to V) / can / will / must → base verb (ระวัง to ที่เป็นบุพบท เช่น look forward to, be used to + V-ing)",
+  "reason": "wrong_rule: 'After to → base verb' is overgeneralised; to as a preposition (look forward to, be used to, object to) takes V-ing — a classic exam trap taught later in Unit 18.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 4,
+  "path": "learn.steps[1]",
+  "old": "จำกลุ่ม suffix: คำนาม -tion/-sion/-ment/-ness/-ity/-ance/-er; คุณศัพท์ -ful/-less/-ous/-ive/-able/-al/-ic; กริยา -ize/-ify/-en; กริยาวิเศษณ์ -ly",
+  "new": "จำกลุ่ม suffix: คำนาม -tion/-sion/-ment/-ness/-ity/-ance/-er; คุณศัพท์ -ful/-less/-ous/-ive/-able/-al/-ic (แต่บางคำลงท้าย -al เป็นคำนาม เช่น arrival, approval, proposal); กริยา -ize/-ify/-en; กริยาวิเศษณ์ -ly",
+  "reason": "wrong_rule: -al is listed only as an adjective suffix, but arrival/approval/proposal/refusal are frequent noun answers in word-form items; students would wrongly eliminate them.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 5,
+  "path": "learn.ex[1].th",
+  "old": "มีคนมาประชุมน้อยมาก",
+  "new": "มีคนมาประชุมน้อยมาก การประชุมจึงเลิกเร็ว",
+  "reason": "bad_translation: Translation omits 'so it ended early', which is exactly the clue a[2] relies on.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 6,
+  "path": "obj[2]",
+  "old": "วางลำดับคำขยายได้ถูก",
+  "new": "วางตำแหน่ง adverb บอกความถี่ (always, usually) ได้ถูก",
+  "reason": "other: Objective promises adjective-order teaching that the unit never covers; the only placement content is frequency-adverb position (steps[3]).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 6,
+  "path": "learn.intro",
+  "old": "ก่อนเลือกคำขยาย ให้ลากเส้นหาว่าคำนั้นขยายอะไร ถ้าขยายคำนามใช้ adjective ถ้าขยายกริยา adjective อื่น หรือทั้งประโยค ใช้ adverb",
+  "new": "ก่อนเลือกคำขยาย ให้ลากเส้นหาว่าคำนั้นขยายอะไร ถ้าขยายคำนามใช้ adjective ถ้าขยายกริยา, adjective, adverb ตัวอื่น หรือทั้งประโยค ใช้ adverb",
+  "reason": "confusing_thai: 'ขยายกริยา adjective อื่น' reads as 'modifies a verb, another adjective'; the list (verb / adjective / other adverb / whole sentence) is garbled.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 6,
+  "path": "learn.steps[3]",
+  "old": "ตรวจตำแหน่ง: adverb ความถี่ (always, usually) วางหน้ากริยาแท้ แต่หลัง be",
+  "new": "ตรวจตำแหน่ง: adverb ความถี่ (always, usually) วางหน้ากริยาหลัก แต่หลัง be และหลังกริยาช่วย (She is always late. / I have never seen it.)",
+  "reason": "wrong_rule: Unit 1 defines กริยาแท้ to include 'can go, has gone', so 'before the กริยาแท้' wrongly yields *always can go / *never have seen; frequency adverbs go after auxiliaries.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 7,
+  "path": "learn.intro",
+  "old": "บุพบทเป็นจุดที่แบบฝึกเติมคำมักใช้ทดสอบเรื่องนี้ หลักคือดูขนาดของเวลา/พื้นที่ และความหมายของช่วงเวลา",
+  "new": "บุพบทเป็นจุดที่ข้อเติมคำมักนำมาทดสอบ หลักคือดูขนาดของเวลา/พื้นที่ และความหมายของช่วงเวลา",
+  "reason": "confusing_thai: 'มักใช้ทดสอบเรื่องนี้' has no referent for 'เรื่องนี้'; the sentence is circular/garbled.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 7,
+  "path": "learn.rules[0]",
+  "old": "on the night of …, in the morning",
+  "new": "in the morning (ช่วงเวลาทั่วไป) แต่ถ้าระบุวัน ใช้ on: on Monday morning, on the night of 5 May",
+  "reason": "confusing_thai: Bare list 'on the night of …, in the morning' gives no rule; students cannot tell why on vs in (and it clashes with 'at night' in steps[0]).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 8,
+  "path": "obj[0]",
+  "old": "แยกอนุประโยคหลักออกจากอนุประโยคครองในประโยคยาว",
+  "new": "แยกอนุประโยคหลักออกจากอนุประโยครองในประโยคยาว",
+  "reason": "wrong_rule: Typo in the Thai term: subordinate clause = อนุประโยครอง (title uses หลัก–รอง), not 'ครอง'.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 8,
+  "path": "learn.steps[1]",
+  "old": "ส่วนที่ขึ้นต้นด้วย because/although/when/if/who/which คืออนุประโยคครอง ที่เหลือคืออนุประโยคหลัก",
+  "new": "ส่วนที่ขึ้นต้นด้วย because/although/when/if/who/which คืออนุประโยครอง ที่เหลือคืออนุประโยคหลัก",
+  "reason": "wrong_rule: Same terminology typo: อนุประโยคครอง → อนุประโยครอง.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 8,
+  "path": "learn.intro",
+  "old": "ประโยคยาวในบทอ่านเกิดจากการต่ออนุประโยค (clause) ซึ่งแต่ละ clause มี S + V ของตัวเอง กฎที่ใช้ตรวจเร็วคือ: จำนวนกริยาแท้ = จำนวนคำเชื่อม + 1 · ในบทนี้เพิ่มของที่ออกสอบบ่อยมากอีกชนิด คือ นามานุประโยค (noun clause) = อนุประโยคที่ทั้งกลุ่มทำหน้าที่เป็นคำนามตัวหนึ่ง",
+  "new": "ประโยคยาวในบทอ่านเกิดจากการต่ออนุประโยค (clause) ซึ่งแต่ละ clause มี S + V ของตัวเอง กฎที่ใช้ตรวจเร็วคือ: จำนวนกริยาแท้ = จำนวนคำเชื่อม + 1 (ถ้า that หรือ who/which ถูกละไว้ ให้นับเหมือนมีอยู่) · ในบทนี้เพิ่มของที่ออกสอบบ่อยมากอีกชนิด คือ นามานุประโยค (noun clause) = อนุประโยคที่ทั้งกลุ่มทำหน้าที่เป็นคำนามตัวหนึ่ง",
+  "reason": "wrong_rule: The verbs = connectors + 1 check fails whenever that/who/which is omitted (I think he is right; the book I read was good) — very common with the noun clauses this unit teaches.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 8,
+  "path": "learn.rules[4]",
+  "old": "Whether or not it rains, the match will start on time. = ประธานหน้าประโยค",
+  "new": "Whether we can afford it is another question. = ประธานของ is · ใช้ whether ไม่ใช้ if",
+  "reason": "wrong_rule: In 'Whether or not it rains, the match will start…' the whether-clause is an adverbial (concession) clause, NOT the subject — the subject is 'the match'. Labelled as subject, it teaches the wrong analysis.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 8,
+  "path": "learn.traps[4]",
+  "old": "what กับ that สลับกัน: ถ้าอนุประโยคยังขาดกรรมต้องใช้ what",
+  "new": "what กับ that สลับกัน: ถ้าอนุประโยคยังขาดประธานหรือกรรม ต้องใช้ what · ถ้าครบแล้วใช้ that",
+  "reason": "wrong_rule: Incomplete: what also fills a missing subject (What happened was…); 'only when the object is missing' misleads.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 8,
+  "path": "learn.ex[2].a[1]",
+  "old": " approves ผันตามประธาน the manager",
+  "new": "approves ผันตามประธาน the manager",
+  "reason": "other: Stray leading space.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 8,
+  "path": "learn.ex[3].a[1]",
+  "old": "มี or not ต่อท้ายทันที therefore ต้องใช้ whether (if or not ผิดรูป)",
+  "new": "อนุประโยคเป็นประธาน และมี or not ต่อท้ายทันที จึงต้องใช้ whether (if or not ผิดรูป)",
+  "reason": "confusing_thai: English word 'therefore' inside the Thai line; also omits the main reason (subject position already requires whether).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 9,
+  "path": "learn.intro",
+  "old": "หน่วยนี้เป็นจุดรวมทักษะช่วงแรก: อ่านประโยคยาวแล้วแยกให้ออกว่าส่วนใดเป็นประธาน กริยาแท้ กรรม ส่วนเติมเต็ม และอนุประโยคซ้อน ผู้เรียนที่ทำข้อไวยากรณ์พลาดมักไม่ได้ไม่รู้กฎ แต่คือ \"หาประธานกับกริยาแท้ไม่เจอ\" เพราะประโยคมีวลีขยายซ้อนหลายชั้น",
+  "new": "หน่วยนี้เป็นจุดรวมทักษะช่วงแรก: อ่านประโยคยาวแล้วแยกให้ออกว่าส่วนใดเป็นประธาน กริยาแท้ กรรม ส่วนเติมเต็ม และอนุประโยคซ้อน ผู้เรียนที่ทำข้อไวยากรณ์พลาดส่วนใหญ่ไม่ได้พลาดเพราะไม่รู้กฎ แต่เพราะ \"หาประธานกับกริยาแท้ไม่เจอ\" เมื่อประโยคมีวลีขยายซ้อนหลายชั้น",
+  "reason": "confusing_thai: 'มักไม่ได้ไม่รู้กฎ แต่คือ…' is ungrammatical Thai (double negative + 'แต่คือ').",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 9,
+  "path": "learn.steps[4]",
+  "old": "หาวัตถุที่กริยาต้องการ (intransitive ไม่มีกรรม, transitive มีกรรม)",
+  "new": "หากรรมที่กริยาต้องการ (intransitive ไม่มีกรรม, transitive ต้องมีกรรม)",
+  "reason": "wrong_rule: Wrong term: grammatical object is กรรม, not วัตถุ (physical object) — conflicts with Units 2 and 16.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 9,
+  "path": "learn.rules[0]",
+  "old": "ประโยคภาษาอังกฤษหนึ่งประโยคมีกริยาแท้หนึ่งตัว ถ้าเห็นสองตัวต้องมีคำเชื่อมหรือตัวเชื่อมอนุประโยค",
+  "new": "หนึ่งอนุประโยค (clause) มีกริยาแท้หนึ่งตัว ถ้าประโยคมีกริยาแท้สองตัว ต้องมีคำเชื่อมหรือตัวเชื่อมอนุประโยคคั่น",
+  "reason": "wrong_rule: 'One sentence has one finite verb' is false and self-contradictory (the unit's own ex[1] has study + get); the rule is per clause.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 9,
+  "path": "learn.traps[2]",
+  "old": "ลืมว่าหนึ่งประโยคมีกริยาแท้ได้ตัวเดียว",
+  "new": "ลืมใส่คำเชื่อมเมื่อประโยคมีกริยาแท้สองตัว (กริยาแท้แต่ละตัวต้องมีคำเชื่อมคั่น)",
+  "reason": "wrong_rule: 'A sentence can have only one finite verb' contradicts Unit 8 (verbs = connectors + 1) and this unit's ex[1].",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 9,
+  "path": "learn.rules[2]",
+  "old": "คำที่ลงท้ายด้วย -ing/-ed อาจเป็นกริยารองหรือคำคุณศัพท์ ไม่ใช่กริยาแท้เสมอ",
+  "new": "คำที่ลงท้ายด้วย -ing/-ed อาจเป็นกริยารองหรือคำคุณศัพท์ จึงไม่จำเป็นต้องเป็นกริยาแท้เสมอไป",
+  "reason": "confusing_thai: 'ไม่ใช่กริยาแท้เสมอ' can be read as 'is always not a finite verb', wrong for past-tense -ed verbs.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 9,
+  "path": "learn.rules[3]",
+  "old": "There is/There are ตามด้วยคำนามจริง ไม่ใช่ประธาน",
+  "new": "There is/There are: there ไม่ใช่ประธานจริง ให้ดูคำนามที่ตามหลังเพื่อเลือก is/are (There are two books on the desk.)",
+  "reason": "wrong_rule: Current wording says the noun after there is/are is 'not the subject' — the opposite of the point: that noun is the real subject and decides is/are.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 9,
+  "path": "learn.rules[4]",
+  "old": "กรรมของกริยาที่ตามด้วย to V และ V-ing ต่างกัน (want to go · enjoy going)",
+  "new": "กริยาบางตัวตามด้วย to V บางตัวตามด้วย V-ing ต้องจำเป็นคู่ (want to go · enjoy going)",
+  "reason": "confusing_thai: 'กรรมของกริยาที่ตามด้วย to V และ V-ing ต่างกัน' is garbled (talks about 'objects of verbs followed by…').",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 9,
+  "path": "learn.ex[0].th",
+  "old": "คอลเลกชันแผนที่เก่าในห้องใต้ดินของห้องสมุดแทบไม่ถูกเปิด",
+  "new": "คอลเลกชันแผนที่เก่าในห้องใต้ดินของห้องสมุดแทบไม่มีใครเปิดดูเลย",
+  "reason": "bad_translation: 'แทบไม่ถูกเปิด' is an unnatural ถูก-passive calque.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 9,
+  "path": "learn.ex[2].en",
+  "old": "Having finished the report, the manager (3) ____ the meeting. (attends / attended / attending / to attend)",
+  "new": "Having finished the report, the manager (3) ____ the meeting. (attend / attended / attending / to attend)",
+  "reason": "two_answers: 'attends' is also finite and grammatical (no time marker), so two options fit; replace it with 'attend', which fails agreement.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 9,
+  "path": "learn.ex[2].a[2]",
+  "old": "attending ไม่มีกริยาแท้เหลืออยู่",
+  "new": "attending และ to attend ไม่ใช่กริยาแท้ ส่วน attend ผิดเพราะประธาน the manager เป็นเอกพจน์",
+  "reason": "confusing_thai: 'attending ไม่มีกริยาแท้เหลืออยู่' is unclear; also updates the explanation for the revised options.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 11,
+  "path": "learn.steps[1]",
+  "old": "when/while + เหตุการณ์ที่ยาวกว่า → past continuous (was/were + V-ing)",
+  "new": "เหตุการณ์ที่กำลังดำเนินอยู่ (ยาวกว่า) → past continuous (was/were + V-ing) มักอยู่หลัง while ส่วนเหตุการณ์สั้นที่แทรกเข้ามาใช้ past simple มักอยู่หลัง when",
+  "reason": "wrong_rule: 'when/while + longer event → past continuous' contradicts the unit's own rules[4] (I was cooking when the phone rang: when + short past simple).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 11,
+  "path": "learn.ex[1].a[2]",
+  "old": "ตอบ would (used เดี่ยว ๆ ไม่ใช่กริยา)",
+  "new": "ตอบ would (used to swim ก็ถูกเช่นกัน แต่ used เฉย ๆ ไม่มี to ผิด)",
+  "reason": "two_answers: The blank '____ swim' also takes 'used to'; saying only would, with the odd reason 'used is not a verb', confuses students.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 11,
+  "path": "learn.ex[3].th",
+  "old": "เคยมีวัดอยู่ตรงนี้ก่อนถนนถูกสร้าง",
+  "new": "เคยมีวัดอยู่ตรงนี้ ก่อนที่จะมีการสร้างถนน",
+  "reason": "bad_translation: 'ก่อนถนนถูกสร้าง' is an unnatural ถูก-passive calque.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 12,
+  "path": "learn.steps[1]",
+  "old": "มองหา for/since, so far, recently, already, yet, ever, never → present perfect",
+  "new": "มองหา since, so far, recently, already, yet, ever, never → present perfect · for ก็ใช้ได้ แต่ถ้าเรื่องจบไปแล้ว for ใช้กับ past simple (I lived there for two years.)",
+  "reason": "wrong_rule: 'for' is not a present-perfect marker by itself; for + finished period takes past simple — a common contrast item.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 12,
+  "path": "learn.ex[1].a[2]",
+  "old": "ตอบ have been looking (have looked เน้นผลสำเร็จ ไม่เน้นว่าเพิ่งจ้องมา)",
+  "new": "ตอบ have been looking (เน้นว่าจ้องต่อเนื่องมาตลอดเช้าจนตาล้า ส่วน have looked เน้นว่าทำเสร็จแล้ว)",
+  "reason": "confusing_thai: 'ไม่เน้นว่าเพิ่งจ้องมา' (just stared) misstates the contrast; continuous stresses the ongoing activity causing tired eyes.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 13,
+  "path": "learn.intro",
+  "old": "อนาคตในข้อสอบมีสี่หน้าให้แยก: will (ตัดสินใจตอนพูดหรือคาดการณ์) be going to (แผนที่มีอยู่แล้วหรือหลักฐานชัด) will be + V-ing (กำลังทำ ณ เวลาหนึ่งในอนาคต) และ will have + V3 คือ future perfect ที่บอกว่าจะเสร็จก่อนเวลาหนึ่งในอนาคต มักมาคู่กับ by, by the time และ before",
+  "new": "อนาคตในข้อสอบมีสี่รูปแบบที่ต้องแยก: will (ตัดสินใจตอนพูดหรือคาดการณ์) · be going to (แผนที่มีอยู่แล้วหรือมีหลักฐานชัด) · will be + V-ing (กำลังทำ ณ เวลาหนึ่งในอนาคต) · will have + V3 หรือ future perfect (จะเสร็จก่อนเวลาหนึ่งในอนาคต มักมาคู่กับ by, by the time และ before)",
+  "reason": "confusing_thai: 'สี่หน้า' is odd Thai and the run-on list with no separators is hard to parse.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 13,
+  "path": "learn.rules[0]",
+  "old": "By 2030, the city will have built three new lines.",
+  "new": "By 2030, the city will have built three new metro lines.",
+  "reason": "bad_example: 'three new lines' is unclear (lines of what?).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 14,
+  "path": "learn.intro",
+  "old": "ข้อประธาน–กริยาสอดคล้องเป็นข้อที่ผู้เรียนทำถูกได้ถ้าตัดวลีขยายออกก่อน แต่พลาดทันทีถ้าอ่านเร็วเพราะมีคำนามอื่นคั่นกลาง หน่วยนี้รวมกฎที่ออกสอบบ่อย ห้าข้อ ซึ่งครอบคลุมข้อสอบจริงเกือบทั้งหมด",
+  "new": "ข้อประธาน–กริยาสอดคล้องเป็นข้อที่ผู้เรียนทำถูกได้ถ้าตัดวลีขยายออกก่อน แต่พลาดทันทีถ้าอ่านเร็วเพราะมีคำนามอื่นคั่นกลาง หน่วยนี้รวมกฎที่ออกสอบบ่อยไว้หกข้อ",
+  "reason": "other: Says 'five rules' but the unit lists six; 'covers almost all real exam items' is an unsupported claim.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 14,
+  "path": "learn.traps[2]",
+  "old": "คิดว่า staff/data/information เป็นพหูพจน์เพราะรูปคำ",
+  "new": "คิดว่า news/information/advice เป็นพหูพจน์ (news ลงท้าย -s แต่ใช้กริยาเอกพจน์) ส่วน staff และ data ใช้ได้ทั้งเอกพจน์และพหูพจน์ ต้องดูบริบท",
+  "reason": "wrong_rule: Calling it a mistake to treat staff/data as plural is wrong (The staff are…, The data show… are standard) and contradicts ex[1], which treats 'the staff' as plural.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 14,
+  "path": "learn.ex[1].en",
+  "old": "Neither the manager nor the staff (2) ____ happy with the new schedule. (was / were / is / has)",
+  "new": "Neither the manager nor the employees (2) ____ happy with the new schedule. (was / were / is / has)",
+  "reason": "two_answers: With collective 'the staff', 'was' is also defensible (esp. AmE), as steps[4] itself admits; a plain plural noun removes the ambiguity.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 14,
+  "path": "learn.ex[1].a[1]",
+  "old": "B คือ the staff (มองเป็นพหูพจน์ในบริบทนี้)",
+  "new": "B คือ the employees (พหูพจน์)",
+  "reason": "two_answers: Matches the revised sentence.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 15,
+  "path": "learn.intro",
+  "old": "Modal verbs เป็นกลุ่มที่ออกทั้งใน cloze และข้อไวยากรณ์ จุดที่ผู้เรียนพลาดมากที่สุดคือ must ไม่มีรูปอดีต (ต้องใช้ had to) และ must not กับ do not have to ให้ความหมายต่างกันอย่างสิ้นเชิง หน่วยนี้สรุปหน้าที่ของ modal แต่ละตัวพร้อมรูปอดีตที่ใช้แทน",
+  "new": "Modal verbs ออกบ่อยทั้งในข้อเติมบทความ (text completion) และในบทสนทนา จุดที่ผู้เรียนพลาดมากที่สุดคือ must ไม่มีรูปอดีต (ต้องใช้ had to) และ must not กับ do not have to ให้ความหมายต่างกันอย่างสิ้นเชิง หน่วยนี้สรุปหน้าที่ของ modal แต่ละตัวพร้อมรูปอดีตที่ใช้แทน",
+  "reason": "factual: TGAT1 has no separate grammar-item section (only Speaking/conversation and Reading incl. text completion); 'cloze และข้อไวยากรณ์' implies one.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 15,
+  "path": "learn.rules[3]",
+  "old": "modal + have + V3 = การคาดเดาหรือเสียดายในอดีต: must have gone (คงไปแล้ว) · should have studied (น่าจะอ่าน)",
+  "new": "modal + have + V3 = การคาดเดาหรือเสียดายในอดีต: must have gone (คงไปแล้ว) · should have studied (ควรจะอ่าน แต่ไม่ได้อ่าน)",
+  "reason": "confusing_thai: 'น่าจะอ่าน' in Thai also means 'probably read' (a deduction) — exactly the should have/must have confusion traps[3] warns against.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 15,
+  "path": "learn.ex[0].en",
+  "old": "You (1) ____ bring your own pen; the exam room provides one. (must not / do not have to / should not / cannot)",
+  "new": "You (1) ____ bring your own pen; pens are provided in the exam room. (must not / do not have to / should not / cannot)",
+  "reason": "bad_example: 'the exam room provides one' is unnatural (a room does not provide; 'one' for many candidates).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 15,
+  "path": "learn.ex[0].a[2]",
+  "old": "must not = ห้าม ซึ่งแรงเกินบริบท",
+  "new": "must not = ห้ามนำมา ซึ่งผิดความหมาย เพราะบริบทบอกแค่ว่าไม่จำเป็น",
+  "reason": "confusing_thai: 'แรงเกินบริบท' implies must not is merely too strong; it actually changes the meaning to a prohibition.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 15,
+  "path": "learn.ex[1].th",
+  "old": "ไฟดับและประตูล็อก พวกเขาคงกลับไปแล้ว",
+  "new": "ไฟปิดอยู่และประตูก็ล็อกไว้ พวกเขาคงกลับไปแล้ว",
+  "reason": "bad_translation: 'ไฟดับ' means a power cut, which would weaken the deduction; 'the lights are off' = ไฟปิดอยู่.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 15,
+  "path": "learn.ex[1].a[2]",
+  "old": "should have = น่าจะ (แต่ไม่ได้ทำ) ซึ่งไม่ตรงบริบท",
+  "new": "should have = ควรจะ…แต่ไม่ได้ทำ ซึ่งไม่ตรงบริบท",
+  "reason": "confusing_thai: 'น่าจะ' is the Thai for probability, the same meaning as must have — it blurs the contrast being taught.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 16,
+  "path": "obj[2]",
+  "old": "ใช้ have + คน + V1 เมื่อกรรมเป็นคน",
+  "new": "ใช้ have + คน + V1 เมื่อคนนั้นเป็นผู้ลงมือทำ",
+  "reason": "wrong_rule: 'Object is a person → V1' is wrong: a person can be the one acted on (She had him arrested). The test is doer vs receiver.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 16,
+  "path": "learn.steps[2]",
+  "old": "ถ้ากรรมเป็นคน ใช้ have + คน + V1 (ให้คนนั้นลงมือทำ)",
+  "new": "ถ้ากรรมเป็นคนที่ลงมือทำ ใช้ have + คน + V1 (have the mechanic check it) ถ้าใช้ get ต้องเป็น get + คน + to V (get the mechanic to check it)",
+  "reason": "wrong_rule: Same person→V1 overgeneralisation; also omits that get takes to V (get someone to do), so students will produce *get him check.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 16,
+  "path": "learn.steps[3]",
+  "old": "get + กรรม + V3 ใช้ได้ทั้งทางการและไม่ทางการ",
+  "new": "get + กรรม + V3 ความหมายเหมือน have + กรรม + V3 แต่เป็นภาษาพูดมากกว่า",
+  "reason": "wrong_rule: Misleading: get something done is the more informal variant, not equally formal.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 16,
+  "path": "learn.traps[1]",
+  "old": "have + คน + V1 แต่ have + สิ่งของ + V3",
+  "new": "have + ผู้ลงมือทำ + V1 (have the technician fix it) แต่ have + สิ่งที่ถูกทำ + V3 (have the printer fixed)",
+  "reason": "wrong_rule: Person/thing is the wrong criterion (had my brother checked by a doctor); doer vs thing acted on is the real rule, as ex[1].a[1] says.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 16,
+  "path": "learn.traps[2]",
+  "old": "V3 ไม่ผันตามกาล: had it fix ✗ / had it fixed ✓",
+  "new": "หลังกรรมที่ถูกทำต้องใช้ V3 ทุกกาล: had it fix ✗ / had it fixed ✓",
+  "reason": "confusing_thai: Label 'V3 ไม่ผันตามกาล' does not describe the error shown (using V1 instead of V3).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 16,
+  "path": "learn.ex[2].a[2]",
+  "old": "ตอบ get",
+  "new": "ตอบ get (ใช้ have ก็ได้ความหมายเดียวกัน)",
+  "reason": "two_answers: 'Where did you have your photos printed?' is equally correct; stating only get implies have is wrong.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 16,
+  "path": "learn.ex[3].th",
+  "old": "ปีนี้ฉันซ่อมโทรศัพท์มาแล้วสองครั้ง",
+  "new": "ปีนี้ฉันเอาโทรศัพท์ไปซ่อมมาแล้วสองครั้ง",
+  "reason": "bad_translation: 'ฉันซ่อมโทรศัพท์' means I repaired it myself — the exact meaning the causative is contrasted with in traps[0].",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 17,
+  "path": "learn.intro",
+  "old": "ข้อการเปรียบเทียบ (comparison) ใน TGAT1 ออกทั้งใน cloze และข้อไวยากรณ์ จุดที่ผู้เรียนพลาดบ่อยไม่ใช่การจำรูปขั้นกว่า แต่คือการเลือกรูป ระหว่าง -er/-est กับ more/most และการจำโครงสร้าง as ... as, the ... the ... หน่วยนี้สรุปกฎทั้งหมดที่ออกสอบจริงพร้อมตัวอย่าง",
+  "new": "ข้อการเปรียบเทียบ (comparison) ใน TGAT1 มักออกในข้อเติมบทความ (text completion) และบทสนทนา จุดที่ผู้เรียนพลาดบ่อยไม่ใช่การจำรูปขั้นกว่า แต่คือการเลือกรูป ระหว่าง -er/-est กับ more/most และการจำโครงสร้าง as ... as, the ... the ... หน่วยนี้สรุปกฎทั้งหมดที่ออกสอบจริงพร้อมตัวอย่าง",
+  "reason": "factual: TGAT1 has no separate grammar-item section; 'cloze และข้อไวยากรณ์' misdescribes the exam.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 17,
+  "path": "learn.rules[3]",
+  "old": "the + ขั้นกว่า, the + ขั้นกว่า = ยิ่ง...ยิ่ง... เช่น The earlier you start, the more you finish",
+  "new": "the + ขั้นกว่า, the + ขั้นกว่า = ยิ่ง...ยิ่ง... เช่น The earlier you start, the sooner you finish",
+  "reason": "bad_example: 'the more you finish' is unnatural English.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 17,
+  "path": "learn.rules[5]",
+  "old": "ขั้นกว่าของคำที่ลงท้ายด้วย -ed/-ing หรือ 2 พยางค์เชิงหน้าที่ มักใช้ more: more careful, more useful",
+  "new": "คำที่ลงท้ายด้วย -ful, -less, -ous, -ing, -ed ใช้ more/most แม้มีแค่ 1–2 พยางค์: more careful, more useful, more tired",
+  "reason": "confusing_thai: '2 พยางค์เชิงหน้าที่' is meaningless jargon, and the examples (careful, useful) are not -ed/-ing words.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 17,
+  "path": "learn.ex[1].en",
+  "old": "The (2) ____ you practise, the (3) ____ your speaking becomes. (more / most / much / many)",
+  "new": "The (2) ____ you practise, the (3) ____ confident you become. (more / most / much / many)",
+  "reason": "bad_example: Blank (3) 'the ____ your speaking becomes' needs 'better', which is not among the options; no option fits, and a[2] admits it.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 17,
+  "path": "learn.ex[1].th",
+  "old": "ยิ่งฝึกมาก การพูดของคุณก็ยิ่งดีขึ้น",
+  "new": "ยิ่งฝึกมาก คุณก็ยิ่งมั่นใจมากขึ้น",
+  "reason": "bad_example: Matches the revised sentence.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 17,
+  "path": "learn.ex[1].a[2]",
+  "old": "ข้างหลังใช้ better ได้ แต่ถ้าเป็นช่องว่างหน้า adjective ก็ต้อง more + adjective",
+  "new": "ช่อง (3) อยู่หน้า confident (3 พยางค์) จึงใช้ more เช่นกัน: the more confident",
+  "reason": "bad_example: Current line is confusing and concedes the answer is not in the options; rewritten for the fixed item.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 18,
+  "path": "learn.rules[1]",
+  "old": "remember to lock = อย่าลืมล็อก / remember locking = จำได้ว่าล็อกแล้ว",
+  "new": "remember to lock = จำได้ว่าต้องล็อก (ยังไม่ได้ทำ) / remember locking = จำได้ว่าล็อกไปแล้ว · try to open = พยายามเปิด / try opening = ลองเปิดดู",
+  "reason": "other: obj[2] promises try + V-ing/to V but it is never taught; 'remember to lock = อย่าลืมล็อก' is also an imperative gloss that hides the time contrast.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 20,
+  "path": "learn.rules[4]",
+  "old": "คำวิเศษณ์ขยายคำคุณศัพท์: highly effective · widely used · deeply concerned · strongly recommend",
+  "new": "คำวิเศษณ์ที่มักใช้คู่กัน: highly effective · widely used · deeply concerned (+ adjective) · strongly recommend (+ กริยา)",
+  "reason": "wrong_rule: 'strongly recommend' is adverb + verb, not adverb + adjective as the label says.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 20,
+  "path": "learn.ex[0].en",
+  "old": "The team must (1) ____ a decision before Friday. (do / make / take / have)",
+  "new": "The team must (1) ____ a decision before Friday. (do / make / put / set)",
+  "reason": "two_answers: 'take a decision' is standard British English, so 'take' is a second correct option (a[2] concedes this).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 20,
+  "path": "learn.ex[0].a[2]",
+  "old": "take a decision มีใช้ใน British English บางบริบท แต่ make เป็นคู่ที่ปลอดภัยและพบบ่อยที่สุดในข้อสอบ",
+  "new": "put / set ไม่ใช้คู่กับ decision · take a decision ใช้ได้ในอังกฤษแบบบริติช แต่ make พบบ่อยกว่า",
+  "reason": "two_answers: Matches the revised options.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 20,
+  "path": "learn.ex[1].th",
+  "old": "นักวิจัยทำแบบสำรวจในนักศึกษา 500 คน",
+  "new": "นักวิจัยทำแบบสำรวจกับนักศึกษา 500 คน",
+  "reason": "bad_translation: 'ทำแบบสำรวจในนักศึกษา' is unnatural Thai.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 21,
+  "path": "learn.rules[4]",
+  "old": "rise = อกรรม (ขึ้นเอง) · raise = สกรรม (ยกขึ้น) · remind + คน + to V (เตือนคนอื่น) · remember + V-ing (จำได้เอง)",
+  "new": "rise = อกรรม ไม่มีกรรม (ขึ้นเอง) · raise = สกรรม มีกรรม (ยกขึ้น) · remind + คน + to V (เตือนคนอื่น) · remember + to V / V-ing (จำเอง ไม่มีกรรมคน)",
+  "reason": "wrong_rule: 'remember + V-ing' implies remember never takes to V, contradicting Unit 18 (remember to lock).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 21,
+  "path": "learn.rules[5]",
+  "old": "say ไม่ต้องมีกรรมคนตามหลังตรง ๆ (say something) · tell ต้องมีกรรมคน (tell someone something)",
+  "new": "say ไม่ตามด้วยคนทันที (say something / say to someone) · tell ต้องมีกรรมคน (tell someone something)",
+  "reason": "confusing_thai: 'ไม่ต้องมีกรรมคน' (does not need) suggests say me is optional; it is not allowed.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 21,
+  "path": "learn.traps[2]",
+  "old": "ใช้ phrasal verb ที่แยกไม่ได้แบบแยก (look the word up ได้ แต่ look after him ไม่ต้องสลับ)",
+  "new": "แยก phrasal verb ที่แยกไม่ได้: look the word up ✓ แต่ look him after ✗ ต้องเป็น look after him",
+  "reason": "confusing_thai: 'look after him ไม่ต้องสลับ' does not show the error; the wrong form (look him after) is never given.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 22,
+  "path": "obj[3]",
+  "old": "ไม่ใช้ both ในประโยคปฏิเสธ (ใช้ neither … nor)",
+  "new": "ไม่ใช้ both … and คู่กับ not เมื่อจะบอกว่า “ไม่ทั้งสองอย่าง” (ใช้ neither … nor)",
+  "reason": "wrong_rule: 'Never use both in negative sentences' is overgeneralised (You can't have both. is correct).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 22,
+  "path": "learn.steps[5]",
+  "old": "ถ้าประโยคปฏิเสธอยู่แล้ว ไม่ต้องใช้ both … and ซ้ำ ให้ใช้ neither … nor",
+  "new": "ถ้าต้องการบอกว่า “ไม่ทั้งสองอย่าง” ใช้ neither … nor (ไม่ต้องมี not) หรือ not … either … or ห้ามใช้ both … and คู่กับ not",
+  "reason": "wrong_rule: 'If the sentence is already negative, use neither … nor' produces a double negative (*I don't like neither…), contradicting traps[0].",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 22,
+  "path": "learn.traps[2]",
+  "old": "both ใช้กับประโยคบอกเล่า ถ้าปฏิเสธให้ใช้ neither",
+  "new": "อยากบอกว่า “ไม่ทั้งสองคน” แต่ใช้ both + not (Both of them didn't come ✗) → Neither of them came ✓",
+  "reason": "wrong_rule: 'both is only for affirmative sentences' is false (Do you want both? / You can't have both.).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 22,
+  "path": "learn.ex[3].en",
+  "old": "____ of the plans works, so we need a new one.",
+  "new": "____ of the two plans works, so we need a new one.",
+  "reason": "two_answers: Without 'two', 'None of the plans works' is equally correct (and matches the Thai 'ไม่มีแผนไหน').",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 22,
+  "path": "learn.ex[3].th",
+  "old": "ไม่มีแผนไหนใช้ได้เลย เราจึงต้องมีแผนใหม่",
+  "new": "ทั้งสองแผนใช้ไม่ได้เลย เราจึงต้องมีแผนใหม่",
+  "reason": "two_answers: Current Thai 'ไม่มีแผนไหนใช้ได้เลย' points to None, not Neither.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 23,
+  "path": "learn.intro",
+  "old": "because / when / if / unless / while เป็นคำเชื่อมที่ออกบ่อยทั้งใน cloze และข้อไวยากรณ์ จุดที่พลาดมากที่สุดคือ \"กาลหลังคำเชื่อม\" เพราะภาษาอังกฤษไม่ใช้ will หลัง when/if ที่เป็นเงื่อนไขหรือเวลาในอนาคต และอีกจุดคือ unless ซึ่งเท่ากับ if not จึงห้ามเติม not ซ้ำ",
+  "new": "because / when / if / unless / while เป็นคำเชื่อมที่ออกบ่อยทั้งในข้อเติมบทความ (text completion) และบทสนทนา จุดที่พลาดมากที่สุดคือ \"กาลหลังคำเชื่อม\" เพราะภาษาอังกฤษไม่ใช้ will หลัง when/if ที่เป็นเงื่อนไขหรือเวลาในอนาคต และอีกจุดคือ unless ซึ่งเท่ากับ if not จึงห้ามเติม not ซ้ำ",
+  "reason": "factual: TGAT1 has no separate grammar-item section; 'cloze และข้อไวยากรณ์' misdescribes the exam.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 23,
+  "path": "learn.steps[3]",
+  "old": "ถ้าเป็นเงื่อนไข → if / unless / in case",
+  "new": "ถ้าเป็นเงื่อนไข → if / unless (ส่วน in case = เผื่อว่า ใช้บอกการเตรียมไว้ก่อน ไม่ใช่เงื่อนไข)",
+  "reason": "wrong_rule: in case is not a conditional (Take an umbrella in case it rains ≠ if it rains); listing it with if/unless teaches a classic error.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 23,
+  "path": "learn.ex[0].a[2]",
+  "old": "หลัง when ใช้ present simple (arrives) ไม่ใช้ will arrives",
+  "new": "หลัง when ใช้ present simple (arrives) ไม่ใช้ will arrive",
+  "reason": "bad_example: The contrasted wrong form '*will arrives' is itself malformed; the error to avoid is 'will arrive'.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 24,
+  "path": "learn.intro",
+  "old": "although / despite / however เป็นคำที่ผู้เรียนใช้สลับกันบ่อยที่สุด เพราะแปลไทยได้ว่า \"ถึงแม้\" เหมือนกัน แต่โครงสร้างตามหลังต่างกันโดยสิ้นเชิง ข้อสอบชอบให้ตัวเลือกทั้งสามนี้ในข้อเดียว หน่วยนี้สอนให้ดู \"คำที่ตามหลังช่องว่าง\" ก่อน แล้วจึงเลือก",
+  "new": "although / despite / however เป็นคำที่ผู้เรียนใช้สลับกันบ่อยที่สุด เพราะความหมายใกล้กัน (ถึงแม้ / อย่างไรก็ตาม) แต่โครงสร้างตามหลังต่างกันโดยสิ้นเชิง ข้อสอบชอบให้ตัวเลือกทั้งสามนี้ในข้อเดียว หน่วยนี้สอนให้ดู \"คำที่ตามหลังช่องว่าง\" ก่อน แล้วจึงเลือก",
+  "reason": "confusing_thai: however does not translate as 'ถึงแม้' (it is อย่างไรก็ตาม); the claim confuses the meaning.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 24,
+  "path": "learn.rules[2]",
+  "old": "however + comma หน้า และมักมี comma ตามหลัง · ไม่ใช้ however เชื่อมสองประโยคโดยไม่มีเครื่องหมายวรรคตอน",
+  "new": "However ต้นประโยคตามด้วย comma (However, …) · กลางประโยคใส่ comma ทั้งสองข้าง · ถ้าจะเชื่อมสองประโยคต้องใช้ ; however, หรือขึ้นประโยคใหม่ ใช้ comma อย่างเดียวไม่ได้",
+  "reason": "wrong_rule: 'comma before however' is wrong at sentence start, and 'not without punctuation' implies a comma is enough to join clauses — contradicting traps[2] (comma splice).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_a) · maintainer-reviewed"
+ },
+ {
+  "unit": 25,
+  "path": "obj[3]",
+  "old": "ใช้ตัวเชื่อมเหตุผล because / because of / due to / as a result",
+  "new": "ใช้ตัวเชื่อมเหตุและผล because / because of / due to / as a result",
+  "reason": "confusing_thai: as a result marks a result, not a reason; label should cover cause AND effect.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 25,
+  "path": "learn.steps[5]",
+  "old": "ตัวเชื่อมเหตุผลอื่น: because, because of, due to, as a result, therefore",
+  "new": "ตัวเชื่อมบอกเหตุ: because + ประโยค · because of / due to + คำนาม · ตัวเชื่อมบอกผล: as a result, therefore (มักขึ้นประโยคใหม่)",
+  "reason": "wrong_rule: Lumps result connectors (as a result, therefore) under \"reason\" and never gives the key exam point: because + clause vs because of/due to + noun.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 25,
+  "path": "learn.traps[0]",
+  "old": "so + คำคุณศัพท์ ไม่มีคำนามตามหลัง",
+  "new": "so + คำคุณศัพท์ ไม่มีคำนามตามหลัง (ยกเว้น so many / much / few / little + คำนาม)",
+  "reason": "wrong_rule: Overgeneralised: contradicts steps[2]/ex[2] of the same unit (so many people, so few friends).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 26,
+  "path": "learn.intro",
+  "old": "คำบอกลำดับ ตัวอย่าง และการเพิ่มเติมเป็นเครื่องมือที่ทำให้บทความอ่านง่าย และเป็นช่องว่างที่ออกใน cloze เกือบทุกรอบ ผู้เรียนมักเลือกคำที่แปลว่า \"และ\" ทุกครั้ง ทั้งที่บทความกำลังเรียงลำดับหรือยกตัวอย่าง หน่วยนี้แบ่งคำออกเป็นสามกลุ่มตามหน้าที่ และสอนให้ดูตำแหน่งในย่อหน้า",
+  "new": "คำบอกลำดับ ตัวอย่าง และการเพิ่มเติมเป็นเครื่องมือที่ทำให้บทความอ่านง่าย และเป็นช่องว่างที่ออกใน cloze เกือบทุกรอบ ผู้เรียนมักเลือกคำที่แปลว่า \"และ\" ทุกครั้ง ทั้งที่บทความกำลังเรียงลำดับหรือยกตัวอย่าง หน่วยนี้แบ่งคำออกเป็นกลุ่มตามหน้าที่ (ลำดับ เพิ่มเติม ยกตัวอย่าง สรุป) และสอนให้ดูตำแหน่งในย่อหน้า",
+  "reason": "other: Says \"three groups\" but steps/rules teach four (sequence, addition, example, conclusion).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 26,
+  "path": "learn.steps[5]",
+  "old": "ถ้าเป็นการสรุป ให้ใช้ in conclusion/to sum up/overall และต้องอยู่ท้ายเรื่องเท่านั้น",
+  "new": "ถ้าเป็นการสรุป ให้ใช้ in conclusion/to sum up/overall ซึ่งมักอยู่ท้ายย่อหน้าหรือท้ายเรื่อง",
+  "reason": "wrong_rule: \"Only at the end of the text\" is too absolute; overall/in short often close a paragraph mid-text.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 26,
+  "path": "learn.ex[0].en",
+  "old": "(1) ____, the report outlines the problem. (2) ____, it presents three solutions. (Finally / First / However / For example)",
+  "new": "(1) ____, the report outlines the problem. (2) ____, it presents three solutions. (First / Next / However / For example)",
+  "reason": "bad_example: Blank (2) has no good option (no Then/Next) and the analysis never answers it; if anything \"Finally\" would fit, contradicting a[2] and the th \"จากนั้น\".",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 26,
+  "path": "learn.ex[0].a[1]",
+  "old": "First / First of all เหมาะกับการเริ่มลำดับ",
+  "new": "ช่อง (1) เป็นขั้นแรก → First · ช่อง (2) เป็นขั้นต่อมา → Next",
+  "reason": "bad_example: Analysis must answer both blanks (pairs with the ex[0].en fix).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 26,
+  "path": "learn.ex[0].a[2]",
+  "old": "Finally ต้องอยู่ท้ายเรื่อง",
+  "new": "However ใช้กับความขัดแย้ง และ For example ใช้ยกตัวอย่าง จึงไม่เข้ากับทั้งสองช่อง (Finally เก็บไว้ใช้กับขั้นสุดท้าย)",
+  "reason": "bad_example: Pairs with the ex[0].en fix; explains the distractors.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 26,
+  "path": "learn.ex[1].en",
+  "old": "The shop sells camping equipment, (3) ____ tents, sleeping bags, and stoves. (for example / such as / however / therefore)",
+  "new": "The shop sells camping equipment, (3) ____ tents, sleeping bags, and stoves. (in addition / such as / however / therefore)",
+  "reason": "two_answers: \"for example\" before a noun list (\", for example tents, sleeping bags…\") is standard English and the unit's own rules[2] allow for example + phrase, so it is a second defensible answer.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 26,
+  "path": "learn.ex[1].a[2]",
+  "old": "for example มักตามด้วยประโยคเต็มหรือวลียาวกว่า",
+  "new": "in addition ใช้เพิ่มข้อมูลใหม่ ส่วน however / therefore ใช้เชื่อมประโยคที่ขัดแย้งหรือเป็นผล จึงไม่เข้ากับรายการคำนาม",
+  "reason": "wrong_rule: Old line (\"for example usually takes a full clause\") contradicts rules[2]; replaced to match the new option set.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 27,
+  "path": "learn.steps[1]",
+  "old": "ดูส่วนหลังช่องว่าง: ขาดประธาน → who/which/that · มีคำนามตามทันที (ความเป็นเจ้าของ) → whose · ประโยคครบแล้ว → where/when",
+  "new": "ดูส่วนหลังช่องว่าง: ขาดประธานหรือขาดกรรม → who/which/that (the book which I bought ← bought ขาดกรรม) · มีคำนามตามทันที (ความเป็นเจ้าของ) → whose · ประโยคครบ ไม่ขาดอะไร → where/when",
+  "reason": "wrong_rule: Omits the object case; students will treat \"I bought\" as a complete clause and choose where (the book where I bought ✗).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 27,
+  "path": "learn.ex[2].th",
+  "old": "เมื่อทำรายงานเสร็จแล้ว เธอส่งอีเมลให้ผู้จัดการ",
+  "new": "เมื่อทำรายงานเสร็จแล้ว เธอก็ส่งรายงานทางอีเมลไปให้ผู้จัดการ",
+  "reason": "bad_translation: Thai drops \"it\" (the report) and reads as \"she sent an email\"; the object matters in a same-subject/reference lesson.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 28,
+  "path": "obj[0]",
+  "old": "แยก conditional ทั้งสี่แบบจากรูปกริยาใน if-clause",
+  "new": "แยก conditional ทั้งสี่แบบจากรูปกริยาใน if-clause และประโยคหลัก",
+  "reason": "wrong_rule: Zero and first conditionals have the same if-clause (present simple); the main clause is needed to tell them apart.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 28,
+  "path": "learn.ex[3].th",
+  "old": "ถ้าเพียงเราไปแต่เช้ากว่านี้ เราคงทันรถไฟ",
+  "new": "ถ้าเราออกเดินทางเร็วกว่านี้ก็ดี เราคงทันรถไฟไปแล้ว",
+  "reason": "bad_translation: \"ถ้าเพียงเรา…\" is a word-for-word calque of \"if only\"; natural Thai uses \"…ก็ดี\" for regret.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 30,
+  "path": "learn.intro",
+  "old": "การเรียงประโยคคือการต่อห่วงโซ่หลักฐาน ห่วงแต่ละห่วงคือคำที่ต้องมีสิ่งมาก่อน เช่น สรรพนาม this, However, Then",
+  "new": "การเรียงประโยคคือการหาร่องรอยที่เชื่อมประโยคเข้าด้วยกัน ประโยคที่มีคำซึ่งต้องมีข้อมูลมาก่อน เช่น this, it, However, Then จะเป็นประโยคแรกไม่ได้ และต้องตามหลังประโยคที่ให้ข้อมูลนั้น",
+  "reason": "confusing_thai: Chain metaphor mixes levels (links = sentences vs \"words that need something before\"); too abstract for students.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 30,
+  "path": "learn.rules[0]",
+  "old": "ประโยคที่ขึ้นต้นด้วย However/As a result/This ไม่ใช่ประโยคแรก",
+  "new": "ประโยคที่ขึ้นต้นด้วย However / As a result หรือ This ที่อ้างย้อน (This shows…, This problem…) ไม่ใช่ประโยคแรก",
+  "reason": "wrong_rule: Absolute ban on \"This\" is wrong: \"This year…/This morning…\" can open a paragraph; only back-referring This is the clue.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 31,
+  "path": "learn.steps[4]",
+  "old": "ตัดตัวเลือกที่ตอบ Where/Since when/How much",
+  "new": "ตัดตัวเลือกที่ตอบคำถามคนละแบบ เช่น บอกสถานที่ (Where) หรือราคา (How much)",
+  "reason": "wrong_rule: Telling students to cut \"Since when\" answers contradicts steps[6] and rules[0], where since-answers are correct for How long have you…?",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 31,
+  "path": "learn.traps[1]",
+  "old": "คำตอบอ้อมที่ให้ข้อมูลตรงความต้องการ (ปิดทั้งวัน) ชนะคำตอบที่บอกเวลาแต่ไม่จริงในบริบท",
+  "new": "ถ้าไม่มีตัวเลือกที่บอกเวลาตรง ๆ อย่ารีบตัดคำตอบอ้อม: It’s closed all day today. ตอบ What time … close? ได้ เพราะให้ข้อมูลที่ผู้ถามต้องการจริง",
+  "reason": "confusing_thai: \"ชนะคำตอบที่บอกเวลาแต่ไม่จริงในบริบท\" is unclear and implies an indirect answer beats a direct time answer, which would make items ambiguous.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 33,
+  "path": "learn.ex[1].th",
+  "old": "ทำไมเราไม่แชร์แท็กซี่กัน เพราะข้างนอกฝนตกหนัก",
+  "new": "เราแชร์แท็กซี่กันไปไหม ข้างนอกฝนตกหนักเลย",
+  "reason": "bad_translation: Literal \"ทำไมเราไม่…\" frames it as a why-question, the exact misreading this unit warns against.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 34,
+  "path": "learn.steps[1]",
+  "old": "ดูระดับความเป็นทางการจากคำที่ใช้: รูปย่อกับรูปเต็ม (I am / I am) และการเลือกใช้ Excuse me กับ I am sorry",
+  "new": "ดูระดับความเป็นทางการจากคำที่ใช้: รูปย่อกับรูปเต็ม (I’m / I am) และการเลือกใช้ Excuse me กับ I’m sorry",
+  "reason": "other: Broken by contraction expansion: \"(I am / I am)\" compares a form with itself.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 34,
+  "path": "learn.rules[1]",
+  "old": "ตอบรับคำขอโทษ: That is all right · No problem · Do not worry about it · It happens",
+  "new": "ตอบรับคำขอโทษ: That’s all right · No problem · Don’t worry about it · It happens",
+  "reason": "bad_example: \"That is all right / Do not worry about it\" are stiff, unnatural spoken replies (contractions were expanded); the unit is about natural tone.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 34,
+  "path": "learn.ex[0].en",
+  "old": "A: I am sorry I am late. The bus broke down.  B: ____",
+  "new": "A: I’m sorry I’m late. The bus broke down.  B: ____",
+  "reason": "bad_example: \"I am sorry I am late\" is unnatural in casual speech (expanded contractions).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 34,
+  "path": "learn.ex[0].a[1]",
+  "old": "คำตอบที่เหมาะคือการปลอบ: That is all right. Do not worry about it.",
+  "new": "คำตอบที่เหมาะคือการปลอบ: That’s all right. Don’t worry about it.",
+  "reason": "bad_example: Same contraction-expansion problem; the model reply should sound natural.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 35,
+  "path": "learn.ex[1].a[2]",
+  "old": "เวลาเข้าอาหารไม่เกี่ยวกับเมนู",
+  "new": "เวลากินข้าวกลางวันไม่เกี่ยวกับความเห็นต่อเมนู",
+  "reason": "confusing_thai: \"เวลาเข้าอาหาร\" is not a Thai expression (garbled).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 36,
+  "path": "learn.ex[3].a[1]",
+  "old": "การไม่ต้องการยาซื้อไม่ได้ตอบว่ามีร้านหรือไม่",
+  "new": "การบอกว่าไม่ต้องการซื้อยาไม่ได้ตอบว่ามีร้านขายยาหรือไม่",
+  "reason": "confusing_thai: \"การไม่ต้องการยาซื้อ\" is garbled Thai word order.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 37,
+  "path": "learn.steps[5]",
+  "old": "ถ้าบรรทัดถัดไปขึ้นต้นด้วย Sure / Sorry / Actually แปลว่าบรรทัดที่หายไปเป็นคำถามหรือคำขอ ไม่ใช่คำตอบ",
+  "new": "ถ้าบรรทัดถัดไปขึ้นต้นด้วย Sure / Of course / I’m afraid not บรรทัดที่หายไปน่าจะเป็นคำขอหรือคำถาม · ถ้าขึ้นต้นด้วย Actually มักเป็นการแก้ข้อมูลในบรรทัดที่หายไป · ถ้าเป็น Sorry to hear that บรรทัดที่หายไปคือข่าวร้าย",
+  "reason": "wrong_rule: Overgeneralised: Actually usually corrects a statement, and Sorry often answers bad news, so the missing line is not necessarily a question/request.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 37,
+  "path": "learn.rules[1]",
+  "old": "บรรทัดหลังช่องว่างมักขึ้นต้นด้วยคำตอบสั้น ๆ (Sure, Sorry, No worries) ซึ่งบอกชนิดของคำถามที่หายไป",
+  "new": "บรรทัดหลังช่องว่างมักขึ้นต้นด้วยคำตอบสั้น ๆ (Sure, Sorry, No worries) ซึ่งบอกชนิดของบรรทัดที่หายไป เช่น Sure → คำขอ · No worries → คำขอบคุณหรือคำขอโทษ",
+  "reason": "confusing_thai: \"No worries\" answers thanks/apologies, not a question; \"ชนิดของคำถาม\" is misleading.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 37,
+  "path": "learn.ex[1].a[1]",
+  "old": "ตัวเลือกที่เหมาะสมคือประโยคขอโทษที่มาช้า เช่น Sorry, I’m still looking for my ticket.",
+  "new": "ตัวเลือกที่เหมาะสมคือประโยคขอโทษที่ทำให้อีกฝ่ายต้องรอ เช่น Sorry, I’m still looking for my ticket.",
+  "reason": "bad_example: Says \"apologising for arriving late\" but the model line is about still looking for a ticket.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 37,
+  "path": "learn.ex[2].a[1]",
+  "old": "คำตอบรับที่ตรงคือ Sorry, I’m tied up right now. Could we start at four?",
+  "new": "คำตอบที่ตรงคือ Sure, but I’m tied up right now. Can you give me ten minutes? (ตอบรับแต่ขอเวลาสิบนาที จึงต่อกับ See you in ten minutes)",
+  "reason": "wrong_key: Given key \"Could we start at four?\" is a counter-proposal, not acceptance (contradicts a[0]) and clashes with A's \"See you in ten minutes\".",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 38,
+  "path": "learn.ex[0].en",
+  "old": "Tom: Shall we meet at 3:30?\nAmy: ____\nTom: Great. See you at the computer room at 3:30.",
+  "new": "Tom: Shall we meet at 3:30?\nAmy: ____\nTom: Great. See you in the computer room at 3:30.",
+  "reason": "bad_example: \"at the computer room\" is unnatural; a room takes \"in\".",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 38,
+  "path": "learn.ex[2].a[0]",
+  "old": "คำถามต้องอิงข้อมูลใหม่ (วันศุกร์)",
+  "new": "คำตอบต้องอิงข้อมูลใหม่ (วันศุกร์)",
+  "reason": "other: The blank is the man's reply, not a question.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 38,
+  "path": "learn.ex[3].en",
+  "old": "Woman: Did you book the tickets in your name or mine?  Man: Mine, but the seats are next to each other.  Woman: ____",
+  "new": "Woman: Did you book the tickets in your name or mine?  Man: Mine, and the seats are next to each other.  Woman: ____",
+  "reason": "bad_example: \"but\" signals a contrast that is not there; confusing in a lesson on following logic.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 38,
+  "path": "learn.ex[3].th",
+  "old": "ผู้หญิง: คุณจองตั๋วในชื่อคุณหรือชื่อฉัน  ผู้ชาย: ชื่อผม แต่ที่นั่งติดกัน  ผู้หญิง: (ช่องว่าง)",
+  "new": "ผู้หญิง: คุณจองตั๋วในชื่อคุณหรือชื่อฉัน  ผู้ชาย: ชื่อผม แล้วที่นั่งก็ติดกันด้วย  ผู้หญิง: (ช่องว่าง)",
+  "reason": "bad_translation: Matches the corrected English (and → แล้ว…ด้วย).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 39,
+  "path": "learn.ex[0].th",
+  "old": "คุณไปเยี่ยมพ่อแม่ที่เชียงใหม่บ่อยแค่ไหน",
+  "new": "คุณไปเยี่ยมปู่ย่าตายายที่เชียงใหม่บ่อยแค่ไหน",
+  "reason": "bad_translation: grandparents ≠ พ่อแม่ (parents).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 39,
+  "path": "learn.steps[4]",
+  "old": "แบ่งคำถามห้าชนิดให้ชัด: เวลา/ความถี่ (What time, How often) · ขอความช่วยเหลือ (Could you, Can I) · ชวน/แนะนำ (Shall we, Why don’t we) · สังคม (ขอบคุณ ขอโทษ ยินดีด้วย) · ความเห็น (What do you think, How did you find)",
+  "new": "แบ่งคำถามห้าชนิดให้ชัด: เวลา/ความถี่ (What time, How often) · ขอร้อง/ขออนุญาต (Could you, Can I) · ชวน/แนะนำ (Shall we, Why don’t we) · สังคม (ขอบคุณ ขอโทษ ยินดีด้วย) · ความเห็น (What do you think, How did you find)",
+  "reason": "confusing_thai: Can I…? asks permission, not help; label it to match steps[0] \"ขอร้อง\".",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 39,
+  "path": "learn.steps[7]",
+  "old": "คำถามเชิงสังคม (ยินดีด้วย/ขอโทษ/ขอบคุณ) ให้เลือกคำตอบที่ทำหน้าที่เดียวกัน เช่น Congratulations → Thanks a lot",
+  "new": "คำพูดเชิงสังคม (ยินดีด้วย/ขอโทษ/ขอบคุณ) ให้เลือกคำตอบรับที่คู่กัน เช่น Congratulations → Thanks a lot · Thank you → You’re welcome · Sorry → That’s OK",
+  "reason": "confusing_thai: \"คำตอบที่ทำหน้าที่เดียวกัน\" suggests answering thanks with thanks / sorry with sorry, which unit 34 lists as a trap.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 39,
+  "path": "learn.ex[1].a[0]",
+  "old": "คำพูดขอบคุณต้องได้คำตอบรับแบบเดียวกัน → Don’t mention it",
+  "new": "คำขอบคุณต้องตอบด้วยคำตอบรับคำขอบคุณ → Don’t mention it",
+  "reason": "confusing_thai: \"คำตอบรับแบบเดียวกัน\" reads as \"reply with the same thing (thanks)\".",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 40,
+  "path": "learn.steps[6]",
+  "old": "อย่ากลับไปแก้ข้อที่ทำแล้วก่อนอ่านครบทั้งบท เพราะข้อมูลช่วงหลังมักเปลี่ยนคำตอบช่วงแรก",
+  "new": "อ่านให้ครบทั้งบทก่อนยืนยันคำตอบ เพราะข้อมูลช่วงหลังอาจทำให้ต้องเปลี่ยนคำตอบช่วงแรก",
+  "reason": "confusing_thai: Original (\"don't go back to fix answers before reading the whole conversation\") is self-contradictory and hard to parse.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 40,
+  "path": "learn.rules[0]",
+  "old": "Speaking 30 ข้อคือ 50 คะแนน — เก็บข้อง่ายให้ครบก่อนข้อง่ายจะกลายเป็นข้อที่ไม่มีเวลา",
+  "new": "Speaking 30 ข้อคือ 50 คะแนน — เก็บข้อง่ายให้ครบก่อน อย่าให้เวลาหมดจนไม่ได้ทำข้อง่าย",
+  "reason": "confusing_thai: \"ก่อนข้อง่ายจะกลายเป็นข้อที่ไม่มีเวลา\" is garbled.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 40,
+  "path": "learn.rules[1]",
+  "old": "บทสนทนายาวมี 5 ข้อต่อบท: อ่านคำถามทั้ง 5 ข้อก่อน แล้วจึงอ่านบท จะจับข้อมูลได้ตรงจุดกว่า",
+  "new": "บทสนทนายาวมี 5 ช่องว่างต่อบท: อ่านบทคร่าว ๆ ให้รู้ว่าใครวางแผนอะไรก่อน แล้วจึงเติมทีละช่อง โดยดูบรรทัดก่อนและหลังช่องว่าง",
+  "reason": "other: Long-conversation items are gaps inside the dialogue, not separate questions, so \"read the 5 questions first\" does not fit the format and conflicts with units 37-38.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 40,
+  "path": "learn.ex[0].a[1]",
+  "old": "ทุกตัวเลือกถูกไวยากรณ์ แต่ผิดชนิดคำตอบ",
+  "new": "ตัวเลือกอื่นอาจถูกไวยากรณ์ แต่ตอบผิดชนิด (เช่น บอกสถานที่หรือความถี่)",
+  "reason": "confusing_thai: \"ทุกตัวเลือก…ผิดชนิดคำตอบ\" includes the correct answer, contradicting a[0].",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 41,
+  "path": "learn.steps[3]",
+  "old": "ถ้าเป็น word form ให้ดูตำแหน่ง (หน้านาม = adjective, หลังกริยา = adverb)",
+  "new": "ถ้าเป็น word form ให้ดูตำแหน่ง: หน้าคำนาม → adjective · หลัง be/seem/become → adjective · ขยายกริยาทั่วไป → adverb · หลัง a/the หรือเป็นกรรม → noun",
+  "reason": "wrong_rule: \"After a verb = adverb\" is wrong after linking verbs (looks happy, not happily) and after transitive verbs (object noun).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 41,
+  "path": "learn.rules[1]",
+  "old": "ช่องว่างระหว่างกริยากับคำนามมักเป็น preposition หรือ adverb",
+  "new": "ช่องว่างระหว่างกริยากับคำนามมักเป็น article/คำบอกปริมาณ (a, the, some, many) หรือ adjective · ถ้ากริยาต้องมีบุพบท (depend on, apply for) จึงเป็น preposition · adverb มักไม่คั่นระหว่างกริยากับกรรม",
+  "reason": "wrong_rule: An adverb normally cannot sit between a verb and its object (speaks fluently English ✗); the usual fillers are determiners/adjectives.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 41,
+  "path": "learn.ex[0].en",
+  "old": "The city has invested heavily in (1) ____ public transport system. (a / an / the / -)",
+  "new": "There is (1) ____ old museum near the river. (a / an / the / -)",
+  "reason": "two_answers: \"invested heavily in a/the public transport system\": both a and the are defensible (a[2] admits it), and a[0]'s rule \"after in there must be an article\" is false.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 41,
+  "path": "learn.ex[0].th",
+  "old": "เมืองลงทุนอย่างหนักในระบบขนส่งสาธารณะ",
+  "new": "มีพิพิธภัณฑ์เก่าแห่งหนึ่งอยู่ใกล้แม่น้ำ",
+  "reason": "bad_translation: Matches the replacement sentence.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 41,
+  "path": "learn.ex[0].a[0]",
+  "old": "ตำแหน่งหลัง in ต้องมี article",
+  "new": "There is + สิ่งที่กล่าวถึงครั้งแรก → ใช้ a/an ไม่ใช้ the",
+  "reason": "wrong_rule: Old line \"after in an article is required\" is false (invested in public transport).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 41,
+  "path": "learn.ex[0].a[1]",
+  "old": "public ขึ้นต้นด้วยพยัญชนะ → a",
+  "new": "คำถัดจากช่องว่างคือ old ซึ่งขึ้นต้นด้วยเสียงสระ → an",
+  "reason": "bad_example: Matches the replacement sentence.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 41,
+  "path": "learn.ex[0].a[2]",
+  "old": "หรือ the ถ้าเป็นระบบที่ผู้อ่านรู้จักอยู่แล้ว แต่ในบริบทเปิดเรื่องใหม่ a ปลอดภัยกว่า",
+  "new": "เว้นว่าง (-) ไม่ได้ เพราะ museum เป็นนามนับได้เอกพจน์",
+  "reason": "two_answers: Old line teaches guessing (\"a is safer\") on an item with two answers.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 42,
+  "path": "learn.intro",
+  "old": "ในบทความ tense ไม่ได้ดูจากประโยคเดียว แต่ดูจากเวลาของเรื่องทั้งย่อหน้า (เล่าอดีต รายงานปัจจุบัน ประกาศอนาคต) · กรณีที่บทความ “เล่าสิ่งที่คนอื่นพูด” เรียกว่า reported speech: กริยาใน clause ที่ตามหลังคำกริยารายงาน (said / told / asked / explained) ต้องเลื่อนกาล (backshift) ไม่อย่างนั้นรูปกริยาจะขัดกับเวลาของเรื่อง",
+  "new": "ในบทความ tense ไม่ได้ดูจากประโยคเดียว แต่ดูจากเวลาของเรื่องทั้งย่อหน้า (เล่าอดีต รายงานปัจจุบัน ประกาศอนาคต) · กรณีที่บทความ “เล่าสิ่งที่คนอื่นพูด” เรียกว่า reported speech: กริยาใน clause ที่ตามหลังคำกริยารายงาน (said / told / asked / explained) มักต้องเลื่อนกาล (backshift) ให้เข้ากับเวลาของเรื่อง ยกเว้นความจริงถาวรหรือนิสัย",
+  "reason": "wrong_rule: States backshift is always required, which is the exact misconception traps[4] warns against.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 42,
+  "path": "learn.ex[1].a[2]",
+  "old": "which ใช้กับคำถามแบบเลือก และ that ใช้กับประโยคบอกเล่า",
+  "new": "which ต้องมีส่วนที่ขาดในประโยคตามหลัง (เช่น asked which app I used) แต่ประโยคนี้ครบแล้ว · that ใช้กับประโยคบอกเล่า ไม่ใช้หลัง asked",
+  "reason": "wrong_rule: \"which is for choice questions\" is misleading: reported choice questions use whether…or; which needs a gap in its clause.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 43,
+  "path": "learn.intro",
+  "old": "ข้อรูปคำในบทความใช้ทักษะเดียวกับหน่วย 3–4 แต่ประโยคยาวกว่า ให้ตัดวลีขยายออกก่อน · บทความ TGAT1 ชอบเปิดประโยคด้วยคำบอกปฏิเสธหรือคำจำกัดความ (Never, Not only, Under no circumstances, Only after) แล้วสลับกริยาช่วยไปไว้หน้าประธาน เรียกว่า inversion ถ้าเห็นช่องว่างอยู่หน้าประธาน ให้คิดถึง inversion เป็นอย่างแรก และถ้าไม่มีคำเหล่านี้ ให้กลับไปดูกาลและประธานตามปกติ",
+  "new": "ข้อรูปคำในบทความใช้ทักษะเดียวกับหน่วย 3–4 แต่ประโยคยาวกว่า ให้ตัดวลีขยายออกก่อน · บางประโยคในบทความเปิดด้วยคำปฏิเสธหรือคำที่จำกัดความหมาย (Never, Not only, Under no circumstances, Only after) แล้วสลับกริยาช่วยไปไว้หน้าประธาน เรียกว่า inversion ถ้าเห็นคำเหล่านี้ที่ต้นประโยคและช่องว่างอยู่หน้าประธาน ให้คิดถึง inversion ก่อน ถ้าไม่มีคำเหล่านี้ ให้ดูกาลและประธานตามปกติ",
+  "reason": "confusing_thai: \"คำจำกัดความ\" means \"definition\" (wrong term); \"TGAT1 likes to open sentences with inversion\" overstates; and \"gap before subject → think inversion first\" conflicts with steps[8]/traps[0].",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 43,
+  "path": "learn.ex[1].a[3]",
+  "old": "has / is ตามด้วย leave ไม่ได้ ส่วน do leave เป็นการเน้นในภาษาพูด ไม่เข้ากับประกาศ",
+  "new": "has / is ตามด้วย leave ไม่ได้ ส่วน do ถูกไวยากรณ์แต่จะกลายเป็นการเล่าข้อเท็จจริงว่าผู้เยี่ยมชมไม่เคยทิ้งกระเป๋า ไม่ใช่คำสั่งห้าม จึงไม่เข้ากับประกาศ",
+  "reason": "wrong_rule: In inversion \"do\" is the normal present-simple auxiliary, not emphatic; \"Under no circumstances do visitors leave…\" is grammatical, it just states a fact instead of a rule.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 43,
+  "path": "learn.ex[3].th",
+  "old": "พิพิธภัณฑ์ไม่เพียงเข้าฟรี แต่ยังเปิดถึงเย็นวันศุกร์ด้วย",
+  "new": "พิพิธภัณฑ์ไม่เพียงเข้าฟรี แต่ยังเปิดจนดึกในวันศุกร์ด้วย",
+  "reason": "bad_translation: \"opens late\" = stays open late; \"ถึงเย็น\" understates it.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 44,
+  "path": "learn.steps[3]",
+  "old": "ถ้าช่องว่างตามด้วยคำนามหรือ V-ing โดยไม่มีประธาน ให้ตัด although/because/while ออก เพราะคำเหล่านี้ต้องตามด้วยประโยคเต็ม",
+  "new": "ถ้าช่องว่างตามด้วยคำนามหรือวลีนาม (the rain, his illness) ให้ตัด although/because ออก เพราะต้องตามด้วยประโยคเต็ม แล้วเลือก despite/because of/due to แทน (ระวัง: while + V-ing ใช้ได้ เช่น while walking home)",
+  "reason": "wrong_rule: while + V-ing is standard (While walking home, I…); cutting while before V-ing teaches a wrong rule.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 45,
+  "path": "learn.intro",
+  "old": "Cloze ที่ถามคำศัพท์และ collocation ไม่ได้ทดสอบว่าจำความหมายได้ แต่ทดสอบว่าใช้คำ \"เข้าคู่กัน\" ถูกหรือไม่ เช่น ทราบได้ว่าจัดงานกับอาคารและประชุมใช้ play role ต่างกันอย่างไร หน่วยนี้สอนวิธีเดาคำจากบริบทก่อน แล้วจึงใช้กฎ collocation คัดตัวเลือก",
+  "new": "Cloze ที่ถามคำศัพท์และ collocation ไม่ได้ทดสอบแค่ความหมาย แต่ทดสอบว่าใช้คำที่ \"เข้าคู่กัน\" ได้ถูกหรือไม่ เช่น play a role ไม่ใช่ do a role และ make a decision ไม่ใช่ do a decision หน่วยนี้สอนให้เดาความหมายจากบริบทก่อน แล้วจึงใช้ collocation คัดตัวเลือก",
+  "reason": "confusing_thai: Example \"ทราบได้ว่าจัดงานกับอาคารและประชุมใช้ play role ต่างกันอย่างไร\" is garbled; \"does not test meaning\" overclaims.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 45,
+  "path": "learn.steps[1]",
+  "old": "ระบุชนิดคำของช่องว่าง (นาม กริยา ขั้นกว่าวิเศษนาม) จากคำข้างเคียง",
+  "new": "ระบุชนิดคำของช่องว่าง (คำนาม คำกริยา คำคุณศัพท์ หรือคำวิเศษณ์) จากคำข้างเคียง",
+  "reason": "confusing_thai: \"ขั้นกว่าวิเศษนาม\" is not a term (garbled).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 45,
+  "path": "learn.steps[5]",
+  "old": "ทั้งที่ตัวเลือกดูถูกทั้งคู่ ให้เลือกคำที่พบบ่อยกว่าในบทความวิชาการหรือประกาศ",
+  "new": "ถ้าตัวเลือกดูถูกทั้งสองตัว ให้เลือกคำที่พบบ่อยกว่าในบทความวิชาการหรือประกาศ",
+  "reason": "confusing_thai: \"ทั้งที่\" (although) is the wrong conjunction; should be \"ถ้า\".",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 45,
+  "path": "learn.rules[1]",
+  "old": "take ใช้กับเวลาและรูปแบบ (take part, take a break, take responsibility) · have ใช้กับประสบการณ์ (have an effect on, have access to)",
+  "new": "take และ have ไม่มีกฎตายตัว ให้จำเป็นคู่: take part in, take a break, take responsibility for · have an effect on, have access to",
+  "reason": "wrong_rule: \"take = time and form\", \"have = experience\" do not describe the examples (take part, effect, access) and mislead.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 45,
+  "path": "learn.ex[2].a[2]",
+  "old": "hold someone responsible ต้องมีกรรมตรงข้าม ไม่ใช่ responsibility for oneself",
+  "new": "hold ใช้ในรูป hold someone responsible (ถือว่าใครต้องรับผิดชอบ) ส่วนการยอมรับผิดด้วยตัวเองใช้ take responsibility",
+  "reason": "confusing_thai: \"ต้องมีกรรมตรงข้าม\" is unclear.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 46,
+  "path": "learn.rules[3]",
+  "old": "such little ต้องมี a: such a little room แต่ so little time (นามนับไม่ได้) ไม่มี a",
+  "new": "little ที่แปลว่า เล็ก ใช้กับ such a: such a little room · little ที่แปลว่า น้อย (กับนามนับไม่ได้) ใช้กับ so: so little time",
+  "reason": "wrong_rule: \"such little must have a\" is false for plurals (such little children); the real contrast is little = small vs little = not much.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 46,
+  "path": "learn.ex[1].en",
+  "old": "The report will be ready (1) ____ Friday morning. (in / on / at / by)",
+  "new": "The report will be ready (1) ____ Friday morning. (in / on / at / since)",
+  "reason": "two_answers: \"ready by Friday morning\" is fully correct (arguably the most natural), so by is a second answer.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 46,
+  "path": "learn.traps[0]",
+  "old": "เห็นคำนามลงท้ายด้วย -s แล้วคิดว่าเป็นพหูพจน์ (news, information, advice เป็นนามนับไม่ได้)",
+  "new": "เห็นคำนามลงท้ายด้วย -s แล้วคิดว่าเป็นพหูพจน์ (news, mathematics, physics เป็นนามนับไม่ได้) และเติม -s ให้นามนับไม่ได้ (informations, advices ผิด)",
+  "reason": "bad_example: information and advice do not end in -s, so they do not illustrate this trap.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 46,
+  "path": "learn.traps[2]",
+  "old": "จำ at the weekend กับ on the weekend สลับกัน เพราะทั้งสองสำนวนมีใช้ต่างภูมิภาค",
+  "new": "คิดว่า at the weekend หรือ on the weekend ผิด ทั้งที่ถูกทั้งคู่ (at = แบบอังกฤษ · on = แบบอเมริกัน)",
+  "reason": "confusing_thai: Old trap says mixing them up is an error while admitting both are used.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 47,
+  "path": "learn.intro",
+  "old": "วลีขยายแบบย่อ (V-ing / V3) มาจาก relative clause ที่ตัด who/which + be ออก ถ้าคืนรูปเต็มได้ จะรู้ทันทีว่าควรใช้ V-ing หรือ V3",
+  "new": "วลีขยายแบบย่อ (V-ing / V3) มาจาก relative clause ที่ตัด who/which + be ออก หรือเปลี่ยนกริยาเป็น V-ing เมื่อไม่มี be (a study that involved → a study involving) ถ้าคืนรูปเต็มได้ จะรู้ทันทีว่าควรใช้ V-ing หรือ V3",
+  "reason": "wrong_rule: Says reduced clauses only come from dropping who/which + be, but the unit's own example (involving ← that involved) has no be.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 47,
+  "path": "learn.ex[0].th",
+  "old": "นัดชิงซึ่งดึงผู้ชมสามพันคนจบด้วยสกอร์หนึ่งต่อศูนย์",
+  "new": "นัดชิงชนะเลิศซึ่งมีผู้ชมเข้าชมสามพันคน จบลงด้วยสกอร์หนึ่งต่อศูนย์",
+  "reason": "bad_translation: \"ดึงผู้ชม\" is a calque of \"drew\"; unnatural Thai.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_b) · maintainer-reviewed"
+ },
+ {
+  "unit": 48,
+  "path": "learn.steps[1]",
+  "old": "ก่อนตอบข้อแรก ให้เดินตาช่องว่างทั้ง 8 ช่องแล้วเขียนกำกับชนิดที่ต้องเติม: กริยา / คำเชื่อม / รูปคำ / ศัพท์ / article",
+  "new": "ก่อนตอบข้อแรก ให้กวาดตาดูช่องว่างทุกช่องของบทความนั้น (ราว 7–8 ช่อง) แล้วเขียนกำกับชนิดที่ต้องเติม: กริยา / คำเชื่อม / รูปคำ / ศัพท์ / article",
+  "reason": "other: Intro says 15 blanks over 2 passages, so one passage has 7 blanks; 'all 8 blanks' is inconsistent. 'เดินตา' is also not a natural Thai expression.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 48,
+  "path": "learn.rules[1]",
+  "old": "ช่องว่างข้อแรกของแต่ละบทความมักกำหนดโทนทั้งเรื่อง อ่านประโยคแรกให้ครบก่อนตัดสินใจ",
+  "new": "ชื่อเรื่องและประโยคแรกของแต่ละบทความมักบอกหัวเรื่องและโทนทั้งเรื่อง อ่านให้ครบก่อนตอบช่องแรก",
+  "reason": "wrong_rule: A blank does not set the tone of a passage; the title and opening sentence do. The rule as written is a false generalisation.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 48,
+  "path": "learn.ex[1].en",
+  "old": "Visitors (2) ____ not touch the exhibits unless a guide is present. (must / have / do / are)",
+  "new": "Visitors (2) ____ not touch the exhibits unless a guide is present. (must / have / are / been)",
+  "reason": "two_answers: 'Visitors do not touch the exhibits unless a guide is present' is grammatical, so 'do' is a second defensible answer. Replace 'do' with a form that is clearly wrong.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 48,
+  "path": "learn.ex[1].a[0]",
+  "old": "ช่องว่างตามด้วย not + กริยาแท้ touch",
+  "new": "ช่องว่างตามด้วย not + กริยารูปฐาน (V1) touch",
+  "reason": "wrong_rule: 'touch' after a modal is a base-form verb, not a finite verb (กริยาแท้); wrong terminology.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 48,
+  "path": "learn.ex[1].a[2]",
+  "old": "have/do/are ตามด้วย not + touch ไม่ได้รูปที่ถูกต้อง",
+  "new": "have not ต้องตามด้วย V3 (touched) · are not ต้องตามด้วย V-ing หรือ V3 · been วางหลังประธานเดี่ยว ๆ ไม่ได้ จึงเหลือ must เท่านั้น",
+  "reason": "wrong_rule: The old line claims 'do not touch' is ungrammatical, which is false. New line matches the revised options.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 48,
+  "path": "learn.ex[2].en",
+  "old": "The café closes early in winter; (3) ____, it stays open until 9 p.m. in summer. (therefore / nevertheless / for example / similarly)",
+  "new": "The café closes early in winter; (3) ____, it stays open until 9 p.m. in summer. (therefore / in contrast / for example / similarly)",
+  "reason": "bad_example: 'nevertheless' means 'despite that' (concession). Winter vs summer hours is a plain contrast with nothing to concede, so 'nevertheless' sounds odd; 'in contrast' (or 'however') is the natural link.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 48,
+  "path": "learn.ex[2].a[2]",
+  "old": "nevertheless = อย่างไรก็ตาม ตรงกับความสัมพันธ์นี้",
+  "new": "in contrast = ในทางตรงกันข้าม ใช้เทียบสองสิ่งที่ต่างกัน ตรงกับความสัมพันธ์นี้",
+  "reason": "bad_example: Matches the revised key.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 49,
+  "path": "learn.ex[0].a[1]",
+  "old": "ความหมายเป็น active (คณะกรรมการพิจารณาเอง) จึงใช้ V3",
+  "new": "ความหมายเป็น active (คณะกรรมการพิจารณาเอง และมีกรรม the proposal ตามหลัง) จึงใช้ has + V3 = has reviewed ไม่ใช่ has been reviewed",
+  "reason": "confusing_thai: 'Active, so use V3' does not follow, because the passive also uses V3. Show the actual form and the object clue.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 49,
+  "path": "learn.ex[0].a[2]",
+  "old": "ตัวเลือกรูป being reviewed / to review ตัดได้ทันทีเพราะผิดโครงสร้าง",
+  "new": "ตัวเลือกรูป being reviewed / reviewing ตัดได้ทันที เพราะ has + V-ing ผิดโครงสร้าง",
+  "reason": "wrong_rule: 'The committee has to review the proposal twice this year' is grammatical (obligation), so 'to review' cannot be ruled out on structure.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 49,
+  "path": "learn.ex[1].a[2]",
+  "old": "ถ้าตัวเลือกเป็นรากเดียวกันต่างชนิดคำ ให้ตัดสินจากตำแหน่งเท่านั้น",
+  "new": "ถ้าตัวเลือกเป็นรากเดียวกันต่างชนิดคำ ให้ตัดสินจากตำแหน่งก่อน ถ้ายังเหลือคำชนิดเดียวกันสองคำ (เช่น interested/interesting) จึงดูความหมาย",
+  "reason": "wrong_rule: 'Decide by position only' is overgeneralised. Position cannot separate same-class forms such as -ed/-ing adjectives or two nouns.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 49,
+  "path": "learn.traps[3]",
+  "old": "เห็นเครื่องหมาย comma แล้วเดาว่าเป็น non-defining ทั้งที่ช่องว่างต้องการคำเชื่อมอื่น",
+  "new": "เห็น comma หน้าช่องว่างแล้วรีบเติม which (non-defining relative clause) ทั้งที่ช่องว่างอาจต้องการคำเชื่อมอื่น เช่น but หรือ so",
+  "reason": "confusing_thai: 'non-defining' on its own is unexplained jargon. Name the actual wrong choice.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 50,
+  "path": "learn.steps[5]",
+  "old": "เมื่อตอบว่าเจอที่ย่อหน้าไหน ให้เขียนเลขย่อหน้าไว้ข้างข้อ เผื่อกลับมาทบทวน",
+  "new": "เมื่อเจอคำตอบในย่อหน้าไหน ให้จดเลขย่อหน้านั้นไว้ข้างข้อ เผื่อกลับมาทบทวน",
+  "reason": "confusing_thai: 'เมื่อตอบว่าเจอที่ย่อหน้าไหน' is garbled Thai.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 50,
+  "path": "learn.rules[1]",
+  "old": "คำถามที่ถามจำนวน พ.ศ. ราคา และชื่อ ควรใช้ scan ไม่ต้องอ่านละเอียด",
+  "new": "คำถามที่ถามจำนวน ปี ราคา และชื่อ ควรใช้ scan ไม่ต้องอ่านละเอียด",
+  "reason": "other: English passages give years in AD, not in the Buddhist Era (พ.ศ.); use a neutral word.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 50,
+  "path": "learn.ex[2].en",
+  "old": "Techinque check: Which word would you scan for in the question \"When was the bridge completed?\"",
+  "new": "Technique check: What would you scan the passage for to answer \"When was the bridge completed?\"",
+  "reason": "bad_example: Typo 'Techinque'. Also, you scan the passage, not the question.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 51,
+  "path": "learn.ex[0].th",
+  "old": "หลายบริษัทให้พนักงานทำงานที่บ้านได้สัปดาห์ละสองวัน ฝ่ายสนับสนุนชี้ว่าลดเวลาเดินทางและลาป่วยน้อยลง ฝ่ายค้านเตือนว่าพนักงานใหม่อาจเรียนรู้ช้ากว่า",
+  "new": "ปัจจุบันหลายบริษัทให้พนักงานทำงานที่บ้านได้สัปดาห์ละสองวัน ฝ่ายสนับสนุนชี้ว่าช่วยลดเวลาเดินทางและวันลาป่วย ส่วนผู้วิจารณ์เตือนว่าพนักงานใหม่จะเรียนรู้ช้าลงเมื่อไม่ได้อยู่ในออฟฟิศที่มีคนทำงานคึกคัก",
+  "reason": "bad_translation: 'ฝ่ายค้าน' means the political opposition, not 'critics'. The translation also leaves out 'without a busy office'.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 51,
+  "path": "learn.ex[0].a[2]",
+  "old": "ตัวเลือกที่พูดถึงแค่โรคหรือแค่พนักงานใหม่จึงแคบเกิน",
+  "new": "ตัวเลือกที่พูดถึงแค่วันลาป่วยหรือแค่พนักงานใหม่จึงแคบเกิน",
+  "reason": "bad_translation: The passage mentions sick days, not illness/disease ('โรค').",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 51,
+  "path": "learn.ex[1].a[0]",
+  "old": "ทุกย่อหน้าพูดถึงผลของการสำรวจและการขยายเวลา",
+  "new": "ทั้งสองประโยคพูดถึงการขยายเวลาเปิดที่มาจากผลสำรวจ",
+  "reason": "bad_translation: The passage is one two-sentence paragraph, so 'every paragraph' is wrong.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 51,
+  "path": "learn.ex[2].a[2]",
+  "old": "ไม่ใช่ to persuade หรือ to compare เพราะไม่มีฝ่ายตรงข้าม",
+  "new": "ไม่ใช่ to persuade เพราะไม่ได้โน้มน้าวให้เห็นด้วยกับความคิดเห็นใด และไม่ใช่ to compare เพราะไม่มีสองสิ่งให้เปรียบเทียบ",
+  "reason": "confusing_thai: 'No opposing side' is the wrong test for both options. 'to compare' needs two things, and 'to persuade' needs an opinion to push.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 52,
+  "path": "learn.steps[4]",
+  "old": "หาคำสำคัญในคำถาม (ชื่อ เวลา ตัวเลข) แล้วกวาดตา (scan) หาคำนั้นในบทความก่อนอ่านละเอียด",
+  "new": "เทียบตัวเลือกกับประโยคในบทความอีกครั้ง ตัวเลือกที่ถูกมักใช้คำต่างจากบทความแต่ความหมายตรงกัน",
+  "reason": "other: This step repeats steps[0] and steps[1], and it says 'scan before reading in detail' after the sequence step, which confuses the order. Replace it with the missing final check.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 52,
+  "path": "learn.ex[0].a[1]",
+  "old": "20.00 คือเวลาเปิดปิดด้านตรงข้าม เป็นตัวลวงที่พบบ่อย",
+  "new": "20.00 คือเวลาปิด เป็นตัวเลขจริงจากบทความแต่ตอบคนละคำถาม ตัวลวงแบบนี้พบบ่อย",
+  "reason": "confusing_thai: 'เวลาเปิดปิดด้านตรงข้าม' is garbled.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 53,
+  "path": "learn.steps[1]",
+  "old": "ระบุชนิดคำของคำเป้าหมายจากตำแหน่ง (หน้าคำนาม = adjective, หลังประธาน = verb)",
+  "new": "ระบุชนิดคำของคำเป้าหมายจากตำแหน่ง (คำหน้าคำนามมักเป็น adjective · คำหลังประธานมักเป็น verb)",
+  "reason": "wrong_rule: Overgeneralised as an equation. Adverbs often follow the subject (She often…), and nouns can come before nouns (bus stop).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 53,
+  "path": "learn.steps[4]",
+  "old": "ตัดตัวเลือกที่ความหมายกว้างหรือแคบเกินบริบท เช่น คำที่แปลว่า ดี กับคำที่แปลว่า จำเป็น",
+  "new": "ตัดตัวเลือกที่ความหมายกว้างหรือแคบเกินบริบท เช่น ถ้าบริบทพูดถึงความปลอดภัยโดยเฉพาะ คำกว้าง ๆ อย่าง good (ดี) มักไม่ตรงเท่า safe (ปลอดภัย)",
+  "reason": "confusing_thai: 'ดี' vs 'จำเป็น' is not a broad/narrow pair, so the example does not show the point.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 53,
+  "path": "learn.rules[4]",
+  "old": "ตัวเลือกที่แปลตรงตัวทุกครั้งมักผิด เพราะข้อสอบออกแบบให้ตัวเลือกหนึ่ง \"ใกล้ความหมาย\" กว่าตัวอื่นในบริบทนั้น",
+  "new": "ระวังตัวเลือกที่เป็นความหมายที่พบบ่อยที่สุดของคำนั้น เพราะมักเป็นตัวลวง ข้อสอบต้องการความหมายที่เข้ากับบริบทนั้น ไม่ใช่ความหมายแรกในพจนานุกรม",
+  "reason": "confusing_thai: 'ตัวเลือกที่แปลตรงตัวทุกครั้งมักผิด' is garbled and overgeneralised.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 53,
+  "path": "learn.ex[0].th",
+  "old": "ยิมเปิดให้นักศึกษาทุกคน แต่เครื่องมือนั้นถูกจำกัด เฉพาะผู้ที่เข้าอบรมความปลอดภัยเท่านั้นที่ใช้ได้",
+  "new": "ยิมเปิดให้นักศึกษาทุกคน แต่การใช้อุปกรณ์มีข้อจำกัด คือใช้ได้เฉพาะผู้ที่เข้าอบรมความปลอดภัยแล้วเท่านั้น",
+  "reason": "bad_translation: Gym 'equipment' is อุปกรณ์, not เครื่องมือ (tools). 'ถูกจำกัด' alone is unclear.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 53,
+  "path": "learn.ex[1].en",
+  "old": "Unlike her brother, who speaks softly, Anya is quite ______. (reserved / outspoken / careful / silent)",
+  "new": "Unlike her brother, who rarely says what he thinks, Anya is quite ______. (reserved / outspoken / careful / silent)",
+  "reason": "bad_example: 'outspoken' means frank about one's opinions, not loud. So it is not the opposite of 'speaks softly', and the contrast clue does not lead to the key.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 53,
+  "path": "learn.ex[1].th",
+  "old": "ต่างจากพี่ชายที่พูดเบา ๆ อนยาพูดจาตรงไปตรงมา",
+  "new": "อันยาค่อนข้างพูดจาตรงไปตรงมา ต่างจากพี่ชายที่ไม่ค่อยพูดสิ่งที่ตัวเองคิด",
+  "reason": "bad_translation: Matches the revised sentence. 'อนยา' is an odd transliteration of Anya, and 'quite' was missing.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 53,
+  "path": "learn.ex[1].a[0]",
+  "old": "Unlike บอกความขัดแย้งกับ speaks softly",
+  "new": "Unlike บอกความขัดแย้งกับ rarely says what he thinks",
+  "reason": "bad_example: Matches the revised sentence.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 53,
+  "path": "learn.ex[1].a[1]",
+  "old": "คำตอบต้องเป็นด้านตรงข้ามของการพูดเบา",
+  "new": "คำตอบต้องเป็นด้านตรงข้าม คือคนที่พูดความคิดของตัวเองออกมาตรง ๆ",
+  "reason": "bad_example: Matches the revised sentence.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 53,
+  "path": "learn.ex[2].en",
+  "old": "The company has cut costs in every department. These ______ measures include closing two offices and reducing travel. (economic / temporary / emergency / careless)",
+  "new": "The company has cut costs in every department. These ______ measures include closing two offices and reducing travel. (cost-saving / expensive / generous / careless)",
+  "reason": "wrong_key: 'economic' means 'relating to the economy', not 'money-saving' (that is 'economical'), so the key is wrong. 'emergency' and 'temporary' are also natural here, so the item has no single clear answer.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 53,
+  "path": "learn.ex[2].th",
+  "old": "บริษัทลดต้นทุนทุกแผนก มาตรการประหยัดนี้รวมถึงการปิดสองสำนักงานและลดการเดินทาง",
+  "new": "บริษัทลดต้นทุนในทุกแผนก มาตรการประหยัดค่าใช้จ่ายเหล่านี้รวมถึงการปิดสำนักงานสองแห่งและลดการเดินทาง",
+  "reason": "bad_translation: 'ปิดสองสำนักงาน' is unnatural. 'These measures' is plural.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 53,
+  "path": "learn.ex[2].a[1]",
+  "old": "คำที่ตรงกับภาพรวมคือ economic (เกี่ยวกับการประหยัด)",
+  "new": "คำที่ตรงกับภาพรวมคือ cost-saving (ช่วยประหยัดค่าใช้จ่าย)",
+  "reason": "wrong_key: Old line glosses 'economic' as 'เกี่ยวกับการประหยัด', which is wrong (economic = เกี่ยวกับเศรษฐกิจ).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 53,
+  "path": "learn.ex[2].a[2]",
+  "old": "emergency หรือ careless ไม่มีหลักฐานในบทอ่าน",
+  "new": "expensive และ generous ขัดกับการลดต้นทุน ส่วน careless ไม่มีหลักฐานในบทอ่าน",
+  "reason": "wrong_key: Matches the revised options.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 54,
+  "path": "learn.rules[1]",
+  "old": "this + นามเอกพจน์ (this change) อ้างถึงกระบวนการหรือเหตุการณ์ ไม่ใช่คำนามเดี่ยว",
+  "new": "this + คำนามสรุป (this change, this problem) มักอ้างถึงเหตุการณ์หรือความคิดทั้งประโยคที่เพิ่งกล่าว ไม่ใช่คำนามคำเดียว",
+  "reason": "wrong_rule: 'this + singular noun' often just repeats one noun (a new policy … this policy). Only summary nouns point back to a whole event or idea.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 54,
+  "path": "learn.rules[3]",
+  "old": "one/ones แทนคำนามนับได้ที่กล่าวถึงแล้ว โดยไม่ต้องมี the",
+  "new": "one/ones ใช้แทนคำนามนับได้ที่กล่าวถึงแล้ว (a cheaper one, the red ones) ไม่ใช้แทนคำนามนับไม่ได้",
+  "reason": "wrong_rule: 'the one / the ones' is very common, so 'no need for the' is misleading. The real limit is countable nouns only.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 54,
+  "path": "learn.traps[2]",
+  "old": "สับสน former/latter กับ first/last ในลำดับย่อหน้า",
+  "new": "สลับ the former กับ the latter: the former = สิ่งแรกในสองสิ่งที่เพิ่งกล่าว · the latter = สิ่งหลัง",
+  "reason": "confusing_thai: Unclear what the confusion 'former/latter vs first/last in paragraph order' is meant to be.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 54,
+  "path": "learn.ex[2].a[2]",
+  "old": "ดังนั้น the latter คือ footbridge และสอดคล้องกับ cheaper",
+  "new": "ดังนั้น the latter คือแผนสร้างสะพานลอย (to add a footbridge) ซึ่งเป็นแผนที่ถูกกว่า",
+  "reason": "bad_translation: 'The latter' refers to the second plan, not to the noun 'footbridge'. A footbridge is not 'cheaper' than a plan to widen a road.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 55,
+  "path": "learn.rules[0]",
+  "old": "Anthropology ชอบถาม inference จากน้ำเสียงผู้เขียน (tone) และคำเลือกคำ (wording) เช่น \"surprisingly\" \"unfortunately\"",
+  "new": "ข้อสอบชอบถาม inference จากน้ำเสียงผู้เขียน (tone) และการเลือกใช้คำ (wording) เช่น \"surprisingly\" \"unfortunately\"",
+  "reason": "other: Stray word 'Anthropology' makes the rule meaningless. 'คำเลือกคำ' is garbled.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 55,
+  "path": "learn.steps[2]",
+  "old": "ถามตัวเองว่า \"ถ้าข้อนี้ผิด บทอ่านจะขัดแย้งตรงไหน\" ถ้าหาไม่ได้ ข้อนั้นมักถูก",
+  "new": "ถามตัวเองว่า \"ถ้าข้อนี้ไม่จริง จะขัดกับประโยคไหนในบทอ่าน\" ถ้าชี้ได้ ข้อนั้นมีหลักฐานรองรับ ถ้าชี้ไม่ได้ ข้อนั้นมักเป็นการเดาเกินบทอ่าน",
+  "reason": "wrong_rule: The logic is reversed. If denying an option contradicts nothing in the passage, the passage does not support it, so the option is likely wrong, not right.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 55,
+  "path": "learn.steps[5]",
+  "old": "เลือกข้อที่ต้องใช้หลักฐานตั้งแต่สองจุดขึ้นไปมารวมกัน ถ้ามีให้เลือก",
+  "new": "ถ้าเหลือสองตัวเลือก ให้เลือกข้อที่ชี้หลักฐานในบทอ่านได้ชัดกว่า และพูดไม่เกินหลักฐานนั้น",
+  "reason": "wrong_rule: Preferring options that need more pieces of evidence is not a valid rule. It pushes students toward over-reaching options, which the unit itself warns against.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 55,
+  "path": "learn.rules[3]",
+  "old": "ถ้าบทอ่านให้ตัวเลขหรือสาเหตุสองทาง ข้อสรุปที่ปลอดภัยคือข้อที่พูดแบบ \"น่าจะ\" ไม่ใช่ \"เป็นแน่\"",
+  "new": "ถ้าบทอ่านให้ข้อมูลไม่ครบ หรือผลที่เกิดอาจมีได้หลายสาเหตุ ข้อสรุปที่ปลอดภัยคือข้อที่พูดแบบ \"น่าจะ\" ไม่ใช่ \"เป็นแน่\"",
+  "reason": "confusing_thai: 'ให้ตัวเลขหรือสาเหตุสองทาง' is unclear.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 55,
+  "path": "learn.ex[0].a[2]",
+  "old": "ไม่ควรสรุปว่าเลนจักรยานคือสาเหตุเดียวของการจราจรที่ลดลง (บทอ่านบอกเพียง slightly)",
+  "new": "ไม่ควรสรุปว่าเลนจักรยานคือสาเหตุเดียวของการจราจรที่ลดลง เพราะบทอ่านบอกแค่ว่าสองเรื่องเกิดในช่วงเดียวกัน ไม่ได้บอกว่าเป็นเหตุและผล",
+  "reason": "confusing_thai: 'slightly' is about the size of the change, not about whether bike lanes are the only cause, so the stated reason does not support the point.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 55,
+  "path": "learn.ex[2].en",
+  "old": "Passage: Professor Leila notes that her students read more when deadlines are weekly than when they are monthly. Question: The professor implies that ...",
+  "new": "Passage: Professor Haddad notes that her students read more when deadlines are weekly than when they are monthly. Question: The professor implies that ...",
+  "reason": "bad_example: 'Professor + first name' (Leila) is unnatural in English. Titles go with surnames.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 55,
+  "path": "learn.ex[2].th",
+  "old": "ศาสตราจารย์ไลลาพบว่านักศึกษาอ่านมากขึ้นเมื่อกำหนดส่งเป็นรายสัปดาห์เทียบกับรายเดือน",
+  "new": "ศาสตราจารย์ฮัดดาดสังเกตว่านักศึกษาของเธออ่านมากกว่าเมื่อกำหนดส่งงานเป็นรายสัปดาห์ เมื่อเทียบกับรายเดือน",
+  "reason": "bad_translation: Matches the revised name. Also adds the missing ‘her’ and turns the comparison into natural Thai.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 57,
+  "path": "learn.steps[4]",
+  "old": "วาดลูกศร เหตุ → ผล จากบทความหนึ่งครั้ง แล้วเทียบกับตัวเลือก ถ้าตัวเลือกกลับด้านให้ตัดทิ้ง",
+  "new": "ถ้าบทความไม่ได้เล่าตามลำดับเวลา ให้ใช้คำบอกเวลา (before, after, earlier, by then) เรียงเหตุการณ์ใหม่ก่อนตอบข้อลำดับ",
+  "reason": "other: Repeats steps[1] and steps[2] almost word for word. The unit title includes 'sequence' but no step teaches it.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 57,
+  "path": "learn.ex[0].en",
+  "old": "Because the cable felt warm, the company recalled the charger. Q: Why did the company recall the charger? — (Because the cable could overheat. / So that the cable would feel warm. / Because customers wanted a new model.)",
+  "new": "Several customers reported that the cable became very hot during charging, so the company recalled the charger. Q: Why did the company recall the charger? — (Because the cable could overheat. / So that the cable would get very hot. / Because customers wanted a new model.)",
+  "reason": "bad_example: A cable that only 'felt warm' does not support the key 'could overheat'. That is the kind of overstated option the course says to reject. A recall for mere warmth is also implausible.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 57,
+  "path": "learn.ex[0].a[0]",
+  "old": "บทความบอกเหตุ: สายชาร์จอุ่น → คืนสินค้า",
+  "new": "บทความบอกเหตุ: สายชาร์จร้อนจัด → บริษัทเรียกคืนสินค้า",
+  "reason": "bad_example: Matches the revised text. A recall is 'เรียกคืนสินค้า', not 'คืนสินค้า' (a customer return).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 57,
+  "path": "learn.ex[0].a[1]",
+  "old": "So that the cable would feel warm กลับเหตุเป็นผล",
+  "new": "So that the cable would get very hot กลับเหตุเป็นผล",
+  "reason": "bad_example: Matches the revised distractor.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 58,
+  "path": "learn.steps[5]",
+  "old": "ตรวจน้ำเสียงผู้เขียนทั้งย่อหน้า ถ้าโทนเอนเอียง คำตอบที่ถูกมักเป็นประโยคที่แสดงความเอนเอียงนั้น",
+  "new": "ถ้าโจทย์ถามหาความคิดเห็น ให้ตรวจน้ำเสียงผู้เขียนทั้งย่อหน้า ถ้าโทนเอนเอียง คำตอบมักเป็นประโยคที่แสดงความเอนเอียงนั้น",
+  "reason": "wrong_rule: As written, the rule also applies to \"Which is a fact?\" questions, where the biased sentence is the wrong answer.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 58,
+  "path": "learn.rules[0]",
+  "old": "fact = ตรวจสอบได้และเป็นกลาง · opinion = ขึ้นกับมุมมองผู้เขียน ตรวจสอบด้วยข้อมูลเดียวไม่ได้",
+  "new": "fact = ตรวจสอบได้ว่าจริงหรือเท็จ · opinion = ขึ้นกับมุมมองหรือการประเมินของผู้เขียน พิสูจน์ด้วยข้อมูลไม่ได้",
+  "reason": "wrong_rule: 'ตรวจสอบด้วยข้อมูลเดียวไม่ได้' implies that more data could prove an opinion.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 58,
+  "path": "learn.rules[3]",
+  "old": "ประโยคที่อ้างว่าผู้อื่นพูด (According to X, ...) เป็นการรายงานข้อเท็จจริงของสิ่งที่ถูกพูด ไม่ใช่ความคิดเห็นของผู้เขียน",
+  "new": "ประโยคแบบ According to X, ... ไม่ใช่ความคิดเห็นของผู้เขียน ถ้าสิ่งที่อ้างเป็นข้อมูลที่ตรวจสอบได้ (ตัวเลข สถิติ) ถือเป็น fact แต่ถ้าเป็นการประเมิน (According to critics, the plan is unfair) ก็ยังเป็น opinion ของผู้ที่ถูกอ้าง",
+  "reason": "wrong_rule: Overgeneralised. A reported evaluation is still an opinion, and students would wrongly label \"According to critics, X is unfair\" as a fact.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 58,
+  "path": "learn.ex[0].en",
+  "old": "Which sentence states an opinion? (A) The survey covered 1,200 students. (B) Most students found the new schedule confusing.",
+  "new": "Which sentence states an opinion? (A) The survey covered 1,200 students. (B) The new schedule is unnecessarily confusing.",
+  "reason": "two_answers: 'Most students found the new schedule confusing' reports a survey result that can be checked, so it is arguably a fact. Both options could then be facts. B must be the writer's own judgement.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 58,
+  "path": "learn.ex[0].a[1]",
+  "old": "ข้อ B มีคำว่า confusing ซึ่งเป็นการประเมิน",
+  "new": "ข้อ B มีคำว่า unnecessarily confusing ซึ่งเป็นการประเมินของผู้เขียนเอง พิสูจน์ด้วยข้อมูลไม่ได้",
+  "reason": "two_answers: Matches the revised option B.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 60,
+  "path": "learn.rules[0]",
+  "old": "แต่ละข้อมีหลักฐานหนึ่งจุดในบทความ ถ้าชี้ไม่ได้ให้ตัดตัวเลือกนั้น",
+  "new": "คำตอบที่ถูกต้องต้องชี้หลักฐานในบทความได้ (ข้อ main idea ใช้ภาพรวมของทุกย่อหน้า) ถ้าชี้ไม่ได้ให้ตัดตัวเลือกนั้น",
+  "reason": "wrong_rule: 'Each item has exactly one point of evidence' contradicts steps[4] (1–2 sentences) and the main-idea step, which needs the whole text.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 61,
+  "path": "learn.steps[1]",
+  "old": "วงเล็บวลีที่อยู่ระหว่าง comma คู่ (appositive) — มักเป็นการอธิบายคำนามที่อยู่ข้างหน้า",
+  "new": "วงเล็บส่วนที่อยู่ระหว่าง comma คู่ — ถ้าเป็นนามวลีที่อธิบายคำนามข้างหน้า เรียกว่า appositive (The mayor, a former teacher, …)",
+  "reason": "wrong_rule: Not every phrase between paired commas is an appositive. ex[0] in this unit has a participle phrase in that position, and ex[1] has a relative clause there.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 61,
+  "path": "learn.rules[1]",
+  "old": "วลี V-ing ที่ไม่มีประธานไม่ใช่กริยาแท้ (The report, published last week, recommends …)",
+  "new": "วลี V-ing หรือ V3 ที่ไม่มีประธานของตัวเองไม่ใช่กริยาแท้ (The report, published last week, recommends …)",
+  "reason": "wrong_rule: The rule says V-ing, but its example is a V3 phrase ('published').",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 61,
+  "path": "learn.traps[3]",
+  "old": "สับสน whose/who ใน relative clause ว่าเป็นประธานของประโยคหลัก",
+  "new": "เข้าใจผิดว่ากริยาใน relative clause (เช่น began ใน whose work began …) เป็นกริยาแท้ของประโยคหลัก",
+  "reason": "confusing_thai: 'สับสน whose/who ว่าเป็นประธานของประโยคหลัก' does not describe a real learner error clearly. The actual trap is taking the verb in the relative clause as the main verb.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 62,
+  "path": "learn.steps[2]",
+  "old": "ตรวจเครื่องหมายวรรคตอน: however/nevertheless/hence เป็น adverb เชื่อม ต้องมี ; หรือ . นำหน้า และมี comma ตาม",
+  "new": "ตรวจเครื่องหมายวรรคตอน: however/nevertheless/hence เป็น adverb เชื่อม ถ้าใช้เชื่อมสองประโยคเต็มต้องมี ; หรือ . นำหน้า (มักมี comma ตาม) แต่วางกลางประโยคระหว่าง comma คู่ได้ เช่น The committee, however, approved it.",
+  "reason": "wrong_rule: 'Must have ; or . before' is overgeneralised. Mid-sentence 'however' between commas is common in reading passages. 'hence + noun phrase' (hence the name) takes no comma.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 62,
+  "path": "learn.rules[3]",
+  "old": "moreover/furthermore = เพิ่มข้อมูลใหม่ · in addition = เพิ่มข้อมูลในทิศเดียวกัน ใช้แทนกันได้บ่อย",
+  "new": "moreover / furthermore / in addition = นอกจากนี้ (เพิ่มข้อมูลที่ไปทางเดียวกัน) ใช้แทนกันได้ แต่ moreover/furthermore ฟังเป็นทางการกว่า",
+  "reason": "confusing_thai: Makes up a difference ('new info' vs 'same direction') and then says the words are interchangeable, which is contradictory.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 62,
+  "path": "learn.traps[2]",
+  "old": "ใช้ however กลางประโยคแบบ but (however the committee approved it)",
+  "new": "ใช้ however เชื่อมสองประโยคด้วย comma แบบ but (✗ It was expensive, however the committee approved it.)",
+  "reason": "confusing_thai: The old example has no first clause, so the error cannot be seen. 'however the committee approved it' on its own is even grammatical (= in whatever way).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 62,
+  "path": "learn.ex[0].a[2]",
+  "old": "สังเกตการเว้นวรรค: ; ___ , the committee …",
+  "new": "สังเกตเครื่องหมายวรรคตอน: ; ___, the committee … บอกว่าช่องนี้ต้องเป็น adverb เชื่อม ไม่ใช่ but",
+  "reason": "confusing_thai: 'การเว้นวรรค' means spacing, not punctuation. The line also does not say what the punctuation shows.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 62,
+  "path": "learn.ex[2].a[2]",
+  "old": "therefore ผิดเพราะประโยคหลังไม่ใช่ผลที่เกิดขึ้นแล้ว",
+  "new": "therefore ผิด เพราะที่นั่งเต็มไม่ใช่ผลของการจองเร็ว แต่เป็นผลของการไม่จองเร็ว",
+  "reason": "wrong_rule: 'therefore' can introduce future results (It will rain; therefore, the match will be cancelled), so the stated reason is wrong.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 63,
+  "path": "learn.rules[2]",
+  "old": "few = แทบไม่มี · a few = มีบ้าง (ต่างกันที่บทความ)",
+  "new": "few = แทบไม่มี · a few = มีอยู่บ้าง (ต่างกันแค่มี a หรือไม่มี a)",
+  "reason": "confusing_thai: 'บทความ' means a text or passage in Thai, so 'ต่างกันที่บทความ' reads as 'differ by passage'.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 63,
+  "path": "learn.ex[0].a[1]",
+  "old": "ระดับความมั่นใจจึงถูกยกระดับขึ้น → ตัวเลือกผิด",
+  "new": "ปริมาณถูกขยายเกินต้นฉบับ (some → all) และ say ถูกเปลี่ยนเป็น agree → ตัวเลือกผิด",
+  "reason": "confusing_thai: some → all is a change of quantity, not of certainty. The unit treats these as separate checks (steps[1] vs steps[2]).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 63,
+  "path": "learn.ex[0].a[2]",
+  "old": "ตัวเลือกที่ถูกต้องต้องคงคำว่า some/believe ไว้",
+  "new": "ตัวเลือกที่ถูกต้องต้องคงความหมายของ some (บางคน) และ say (บอกว่า) ไว้ และต้องเป็น less reliable ไม่ใช่ unreliable",
+  "reason": "bad_translation: 'believe' does not appear in the original; the verb is 'say'.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 64,
+  "path": "learn.steps[5]",
+  "old": "จัดประเภทตัวลวงเป็น 5 แบบ: แคบเกิน ( Narrow) · กว้างเกิน (Overgeneral) · กลับทิศ (Reversed) · สลับคน/เวลา (Swapped) · ตีความตามตัวอักษร (Literal)",
+  "new": "จัดประเภทตัวลวงให้ได้ก่อนตัด: แคบเกิน (too narrow) · กว้างเกิน (too broad) · กลับทิศ (reversed) · ไม่ได้กล่าวถึง (not mentioned) · ลอกคำแต่ผิดความหมาย (word match) — ในบทสนทนาอาจเจอแบบสลับคน/เวลา (swapped) และแบบตีความตามตัวอักษร (literal) ด้วย",
+  "reason": "confusing_thai: Lists a different set of '5 types' from obj[0] and steps[0]–[4], which contradicts the rest of the unit. Also has a stray space in '( Narrow)'.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 64,
+  "path": "learn.steps[8]",
+  "old": "ตัวเลือกที่ใช้คำซ้ำกับโจทย์แต่เปลี่ยนความหมาย (board / boarding pass · blew / blue) คือกับดักที่พบบ่อยที่สุด",
+  "new": "ตัวเลือกที่ใช้คำซ้ำกับโจทย์แต่ความหมายต่าง (เช่น โจทย์พูดถึง book a table แต่ตัวเลือกพูดถึง a book) เป็นกับดักที่พบบ่อย",
+  "reason": "factual: 'blew / blue' is a sound-alike trap from listening tests. TGAT1 has no listening section; its conversation items are read. 'The most common trap' is also unsupported.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 64,
+  "path": "learn.ex[0].en",
+  "old": "The pass is free for students. Q: How much do students pay? — (Nothing. / Two hundred baht. / It is free for teachers.)",
+  "new": "The pass is free for students and costs 200 baht for teachers. Q: How much do students pay? — (Nothing. / Two hundred baht. / It is free for teachers.)",
+  "reason": "bad_example: a[1] says 200 baht is another group's price, but the text never mentions it. The 'swapped' trap only works if teachers appear in the text.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 64,
+  "path": "learn.ex[0].th",
+  "old": "ตัวอย่างตัวลวง “กลับทิศ/สลับคน”",
+  "new": "ตัวอย่างตัวลวง “สลับคน”",
+  "reason": "other: This example has no reversed-direction distractor.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 64,
+  "path": "learn.ex[1].en",
+  "old": "He was in hot water for missing the deadline. Q: Why is he worried? — (He’s in the hot water pool. / He missed the deadline. / He looks like his father.)",
+  "new": "He is in hot water for missing the deadline. Q: Why is he worried? — (He’s sitting in a hot pool. / He missed the deadline. / He looks like his father.)",
+  "reason": "bad_example: The tenses clash ('was in hot water' vs 'Why is he worried?'), and 'the hot water pool' is unnatural.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 65,
+  "path": "learn.intro",
+  "old": "ชุดผสม A สลับระหว่างบทสนทนา (Question-Response + Short/Long conversation) กับ Text Completion ในเวลาเดียวกัน ความยากไม่ได้อยู่ที่ไวยากรณ์ แต่อยู่ที่การสลับโหมดคิด: บทสนทนาใช้หลักฐานจากบรรทัดถัดไป ส่วน cloze ใช้หลักฐานจากโครงสร้างในประโยคเดียวกัน",
+  "new": "ชุดผสม A สลับระหว่างบทสนทนา (Question-Response + Short/Long conversation) กับ Text Completion ในเวลาเดียวกัน ความยากไม่ได้อยู่ที่ไวยากรณ์ แต่อยู่ที่การสลับโหมดคิด: บทสนทนาใช้หลักฐานจากบรรทัดถัดไป ส่วน cloze ใช้หลักฐานจากโครงสร้างในประโยคนั้นและประโยครอบ ๆ",
+  "reason": "wrong_rule: Says cloze evidence comes only from the same sentence. Units 49 and 66 (and this unit's TC practice) say some blanks need the next sentence.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 65,
+  "path": "learn.steps[2]",
+  "old": "บทสนทนา: อ่านบรรทัดถัดไปหรือคำตอบที่มีอยู่ ถ้าคำตอบเป็น Yes/No แปลว่าคำถามเป็น yes/no; ถ้าคำตอบให้ข้อมูลเฉพาะ แปลว่าคำถามต้องเป็น wh-question",
+  "new": "บทสนทนา: อ่านบรรทัดถัดไปหรือคำตอบที่มีอยู่ ถ้าคำตอบขึ้นต้นด้วย Yes/No มักเป็นคำถาม yes/no ถ้าคำตอบให้ข้อมูลเฉพาะ มักเป็น wh-question แต่คำถาม yes/no ก็ตอบด้วยข้อมูลได้ (Is there a bank near here? — There’s one on Main Street.)",
+  "reason": "wrong_rule: Yes/no questions are often answered with information instead of Yes or No. Unit 36 teaches exactly these indirect answers, so 'ต้องเป็น wh-question' is wrong.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 65,
+  "path": "learn.ex[1].a[1]",
+  "old": "ดังนั้นคำเชื่อมต้องบอกผลหรือคำแนะนำ เช่น so / therefore",
+  "new": "ดังนั้นคำเชื่อมต้องบอกผล คือ so (therefore ใช้ไม่ได้ในช่องนี้ เพราะหน้าช่องว่างมีแค่ comma ต้องใช้ ; หรือ . นำหน้า)",
+  "reason": "wrong_rule: '…next Monday, therefore staff should…' is a comma splice. This contradicts units 48 and 62, which teach '; therefore,'.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 65,
+  "path": "learn.ex[2].a[2]",
+  "old": "ตัวเลือกที่เป็นคำถามกลับไม่มีที่ให้ถาม และตัวเลือกที่ตอบ Yes/No ไม่เข้ากับประโยคบอกเล่า",
+  "new": "ตัดตัวเลือกที่ไม่ตอบสนองต่อข่าวนั้น ส่วนคำถามกลับ (Really? Since when?) หรือการยืนยัน (Yes, that’s right.) ใช้ได้ถ้าเข้ากับข่าวที่ได้ยิน",
+  "reason": "wrong_rule: Questions back and 'Yes' confirmations are natural replies to news. a[1]'s own model reply 'Really?' is a question, so the old line contradicts it.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 66,
+  "path": "learn.rules[0]",
+  "old": "ตัวเลือกที่ถูกต้องใน Reading ต้องมีหลักฐานในบทความ 1 จุดที่ชี้ได้ ถ้าชี้ไม่ได้ให้ตัด",
+  "new": "ตัวเลือกที่ถูกต้องใน Reading ต้องมีหลักฐานในบทความที่ชี้ได้อย่างน้อยหนึ่งจุด ถ้าชี้ไม่ได้ให้ตัด",
+  "reason": "wrong_rule: 'Exactly one point of evidence' is wrong for main idea, purpose and inference items, which rest on several sentences.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 66,
+  "path": "learn.ex[0].a[1]",
+  "old": "จึงใช้ but / yet / however ไม่ใช่ so",
+  "new": "จึงใช้ but หรือ yet ไม่ใช่ so",
+  "reason": "wrong_rule: 'The workshop is free, however you must…' is a comma splice, so 'however' cannot fill this blank. This contradicts units 48 and 62.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 66,
+  "path": "learn.ex[0].a[2]",
+  "old": "ตรวจว่าเครื่องหมายวรรคตอนรองรับ however หรือไม่ (however ต้องมี comma)",
+  "new": "however ใช้ไม่ได้ในช่องนี้ เพราะหน้าช่องว่างมีแค่ comma ถ้าจะใช้ต้องเขียนว่า The workshop is free; however, you must …",
+  "reason": "wrong_rule: Old line implies that a comma is enough for 'however'.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 66,
+  "path": "learn.ex[2].en",
+  "old": "Item 47 uses 2 minutes and you still have 6 items left with 4 minutes remaining.",
+  "new": "You have spent 2 minutes on item 55 and still have 5 more items to go, with only 4 minutes left.",
+  "reason": "bad_example: 'Item 47 uses 2 minutes' is unnatural. Also, after item 47 of 60 there are 13 items left, not 6.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 67,
+  "path": "learn.steps[0]",
+  "old": "Speaking 30 ข้อ: เป้าประมาณ 20 นาที",
+  "new": "Speaking 30 ข้อ: เป้าประมาณ 25 นาที",
+  "reason": "other: This unit gives three different time plans (20+35+5, and 24+34+2 in steps[4]), and units 66 and 69 use 25+15+18+2. Make them all the same.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 67,
+  "path": "learn.steps[1]",
+  "old": "Reading 30 ข้อ: เป้าประมาณ 35 นาที เหลือ 5 นาทีตรวจ",
+  "new": "Reading 30 ข้อ: เป้าประมาณ 33 นาที (Text Completion 15 + Reading 18) เหลือ 2 นาทีตรวจ",
+  "reason": "other: Same inconsistency. Align with the 25 + 15 + 18 + 2 plan used in units 66 and 69.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 67,
+  "path": "learn.steps[4]",
+  "old": "แบ่งเวลา 60 นาที: Question–Response 10 ข้อ ≈ 7 นาที · Short 10 ข้อ ≈ 7 นาที · Long 10 ข้อ ≈ 10 นาที · Text Completion 15 ข้อ ≈ 16 นาที · Reading 15 ข้อ ≈ 18 นาที · เหลือ 2 นาทีตรวจ",
+  "new": "แบ่งเวลา 60 นาที: Question–Response 10 ข้อ ≈ 7 นาที · Short 10 ข้อ ≈ 8 นาที · Long 10 ข้อ ≈ 10 นาที · Text Completion 15 ข้อ ≈ 15 นาที · Reading 15 ข้อ ≈ 18 นาที · เหลือ 2 นาทีตรวจ",
+  "reason": "other: Old breakdown (7+7+10, TC 16) differs from steps[0]–[1] and from units 66 and 69 (Speaking 25, TC 15).",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 67,
+  "path": "learn.steps[6]",
+  "old": "ทำ Text Completion ก่อน Reading ถ้าอ่านช้า เพราะ cloze ใช้บริบทสั้นกว่าและเก็บคะแนนได้เร็วกว่า",
+  "new": "ถ้าอ่านช้า อย่าให้ Text Completion เกิน 15 นาที เพราะต้องเหลือเวลาให้ Reading ที่บทความยาวกว่าและใช้เวลามากกว่า",
+  "reason": "confusing_thai: Text Completion already comes before Reading in the exam (unit 66), and unit 69 says not to jump between sections, so 'do TC before Reading' is empty or contradictory advice.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 67,
+  "path": "learn.rules[0]",
+  "old": "60 ข้อ 60 นาที = เฉลี่ยข้อละ 1 นาที: การไม่ทิ้งข้อที่ค้างสำคัญกว่าการทำข้อสุดท้ายให้สมบูรณ์",
+  "new": "60 ข้อ 60 นาที = เฉลี่ยข้อละ 1 นาที: การได้ตอบครบทุกข้อสำคัญกว่าการค้างอยู่กับข้อยากข้อเดียวจนแน่ใจ",
+  "reason": "confusing_thai: As written ('not leaving stuck items matters more…'), it tells students to stay on stuck items. That contradicts the 90-second skip rule in steps[2] and steps[5].",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 67,
+  "path": "learn.ex[0].en",
+  "old": "ข้อ Question–Response ใช้เวลา 20 วินาที แต่มี 4 ตัวเลือกที่ถูกไวยากรณ์ทั้งหมด",
+  "new": "A Question–Response item has already taken 20 seconds, and all four options are grammatically correct.",
+  "reason": "other: The en field holds Thai but is rendered with lang=\"en\". Other scenario examples (units 66, 69, 70) are in English.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 67,
+  "path": "learn.ex[1].en",
+  "old": "บทอ่าน 1 บทมี 5 ข้อ ใช้เวลา 8 นาทีแล้วยังเหลืออีก 1 ข้อ",
+  "new": "You have spent 8 minutes on a five-question passage and still have one question left.",
+  "reason": "other: The en field holds Thai (rendered as lang=\"en\").",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 68,
+  "path": "learn.ex[0].en",
+  "old": "ผิดข้อ Do you mind if …? สองครั้งติด เพราะตอบ Yes ทั้งที่ต้องการอนุญาต",
+  "new": "You got two 'Do you mind if …?' items wrong in a row by answering Yes when you meant to give permission.",
+  "reason": "other: The en field holds Thai (rendered as lang=\"en\").",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 68,
+  "path": "learn.ex[1].en",
+  "old": "ผิดข้อบทอ่านเพราะตอบตัวเลือกที่จริงแต่ไม่ตอบคำถาม",
+  "new": "You got a reading item wrong by choosing an option that was true but did not answer the question.",
+  "reason": "other: The en field holds Thai (rendered as lang=\"en\").",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 69,
+  "path": "learn.ex[0].a[1]",
+  "old": "สองส่วนนี้เป็นส่วนท้ายของข้อสอบ → น่าจะเกี่ยวกับเวลาและความล้า ไม่ใช่ความรู้",
+  "new": "สองส่วนนี้อยู่ท้ายข้อสอบ จึงอาจเกี่ยวกับเวลาและความล้า ให้เช็กก่อนว่าข้อที่ผิดเป็นข้อที่รีบเดาตอนท้าย หรือข้อที่ไม่รู้เนื้อหาจริง",
+  "reason": "other: Section scores alone cannot show that errors are 'not knowledge'. This contradicts steps[5] and traps[2], which say to classify each error first.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 69,
+  "path": "learn.ex[1].en",
+  "old": "Item 12: you chose an option that fits the meaning but is grammatically wrong.",
+  "new": "Item 38: you chose an option that fits the meaning but is grammatically wrong.",
+  "reason": "bad_example: Item 12 is in the Speaking section, but the analysis refers to rules for cloze blanks. Items 31–45 are Text Completion.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 70,
+  "path": "learn.intro",
+  "old": "ชุดจำลองที่สองมีไว้ดูความคงที่ของผล ถ้าคะแนนสองชุดต่างกันมาก แปลว่าปัญหาอยู่ที่สมาธิหรือเวลา ไม่ใช่ความรู้ และการอ่านผลต้องดูรายส่วน ไม่ใช่ดูคะแนนรวม",
+  "new": "ชุดจำลองที่สองมีไว้ดูความคงที่ของผล ถ้าคะแนนสองชุดต่างกันมากทั้งที่ไม่ได้ซ้อมส่วนใดเพิ่ม ให้สงสัยเรื่องสมาธิหรือเวลาก่อนเรื่องความรู้ และการอ่านผลต้องดูรายส่วน ไม่ใช่ดูคะแนนรวม",
+  "reason": "wrong_rule: Saying a big score change 'means' a focus or time problem would blame even a real gain from practice. In ex[0], a +6 change is read as real TC improvement. rules[0] only says 'suspect first'.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 70,
+  "path": "learn.ex[0].a[1]",
+  "old": "RC ขึ้น 1 ข้อ = ยังไม่คงที่ ต้องซ้อมต่อ",
+  "new": "RC ขึ้นแค่ 1 ข้อ (ไม่ถึง +2) = ยังไม่ถือว่าดีขึ้นจริง ต้องซ้อมต่อ",
+  "reason": "confusing_thai: By steps[1], 'not stable' means a drop of 2 or more. A +1 change means 'no clear improvement yet'.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ },
+ {
+  "unit": 70,
+  "path": "learn.ex[1].en",
+  "old": "Same mistake twice: passive voice in items 33 and 51.",
+  "new": "Same mistake twice: passive voice in items 33 and 41.",
+  "reason": "bad_example: Item 51 is a Reading Comprehension item, which does not test passive voice. Items 31–45 are Text Completion.",
+  "source": "independent lesson audit 2 Dec 2026 (findings_units_c) · maintainer-reviewed"
+ }
+]

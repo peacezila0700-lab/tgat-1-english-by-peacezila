@@ -1,0 +1,52 @@
+/* v50 customization center (custom/custom.js). Every value is chosen by the learner and stored on the device. */
+html{--cz-fs:var(--p-font-size,17px)}
+/* text size: questions, choices and passages follow the chosen size (103 used fixed px for many of them) */
+html[data-cz-fs] #app :is(.lh-opt,.vault-option,#app>.opt,.lh-ctx,.vault-context,.reading-passage,.v382-passage-panel,.lh-p,.lh-fb p,.vault-review p){font-size:var(--cz-fs)}
+html[data-cz-fs] #app :is(p,li){font-size:var(--cz-fs)}
+html[data-cz-fs] #app :is(.lh-stem,.vault-prompt){font-size:calc(var(--cz-fs) * 1.12)}
+/* density */
+html[data-cz-density="compact"] #app :is(.st-card,.lh-card,.vault-qcard,.module-hero,.pf-hero){padding:12px 14px}
+html[data-cz-density="compact"] #app :is(.lh-opt,.vault-option,#app>.opt){min-height:44px;padding-top:8px;padding-bottom:8px}
+html[data-cz-density="comfy"] #app :is(.st-card,.lh-card,.vault-qcard){padding:24px 26px}
+html[data-cz-density="comfy"] #app :is(.lh-opt,.vault-option,#app>.opt){min-height:64px}
+/* readable mode: more line and letter spacing, no italics, wider word gaps */
+html[data-cz-readable] body{letter-spacing:.012em;word-spacing:.08em}
+html[data-cz-readable] #app :is(p,li,.lh-ctx,.vault-context,.reading-passage,.lh-opt,.vault-option,#app>.opt){line-height:1.85!important}
+html[data-cz-readable] #app :is(em,i:not(.phi)){font-style:normal}
+/* stronger contrast */
+html[data-cz-contrast] #app :is(.st-subtitle,.lh-mini,.vault-sub,.vault-muted,.st-muted,.qk,small){opacity:1;filter:contrast(1.35)}
+html[data-cz-contrast] #app :is(.st-card,.lh-opt,.vault-option,#app>.opt){border-color:currentColor}
+/* no transparency / blur */
+html[data-cz-solid] *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* ambient decorative loops toggleable in Settings -> Customization Center (default off; nothing deleted) */
+html[data-cz-ambient="off"] :is(.st-hero::before,.dash-hero-orb,.dash-hero-spark,.dash-word-orbit,.module-art-ring,.module-art-spark){animation:none}
+/* confetti off */
+html[data-cz-confetti="off"] .p-confetti{display:none!important}
+/* effects off = no animation or transition at all (independent of the OS setting) */
+html[data-cz-fx="off"] *,html[data-cz-fx="off"] *::before,html[data-cz-fx="off"] *::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}
+/* bigger tap targets */
+html[data-cz-big] #app :is(button,.st-btn,a.st-btn,[role="button"]){min-height:48px}
+html[data-cz-big] #app :is(.lh-opt,.vault-option,#app>.opt){min-height:60px}
+/* panel */
+.cz-panel{margin-bottom:16px}
+.cz-panel h2{margin:0 0 4px}
+.cz-grid{display:grid;gap:14px;margin-top:14px}
+@media (min-width:760px){.cz-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cz-sec{border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:14px;padding:12px 14px;background:color-mix(in srgb,currentColor 4%,transparent)}
+.cz-sec>b{display:block;margin-bottom:8px}
+.cz-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cz-chip{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.cz-chip[aria-pressed="true"]{outline:3px solid var(--accent,#2563EB);outline-offset:1px;font-weight:800}
+
+.cz-sw{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:4px 0;cursor:pointer}
+.cz-sw input{width:22px;height:22px;accent-color:var(--accent,#2563EB)}
+.cz-range{display:flex;align-items:center;gap:10px}
+.cz-range input{flex:1;accent-color:var(--accent,#2563EB);min-height:40px}
+.cz-prev{margin-top:8px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,currentColor 7%,transparent);font-size:var(--cz-fs)}
+.cz-note{font-size:.85rem;opacity:.8;margin:6px 0 0}
+/* v51 · readable mode also switches Thai text to a looped Thai face: studies with Thai readers found
+   looped ("conventional") letterforms read faster and with fewer errors than loopless ones (Kamollimsakul 2014,
+   Punsongserm 2018). IBM Plex Sans Thai Looped (OFL), Thai subset only, ~10 KB per weight. */
+@font-face{font-family:"TGAT Thai Looped";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/ibm-plex-sans-thai-looped-400-thai.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"TGAT Thai Looped";font-style:normal;font-weight:600 800;font-display:swap;src:url(../fonts/ibm-plex-sans-thai-looped-600-thai.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+html[data-cz-readable] body,html[data-cz-readable] #app{font-family:"TGAT Thai Looped",var(--font-sans,"IBM Plex Sans Thai"),system-ui,sans-serif}

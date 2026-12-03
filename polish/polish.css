@@ -1,0 +1,145 @@
+/* v51 · Polish pass (see polish.js). Structural rules apply to every skin; colour rules for
+   the dark "module hero" boxes and the header only apply to Studio 103 — 101 and 102 already
+   restyle those parts in their own map CSS. Unlayered, so it wins over 103's @layer base. */
+.pl-hide{display:none!important}
+#app .st-eyebrow,#app .ex-eyebrow,#app .module-eyebrow,#app .se-label{text-transform:none;letter-spacing:0}
+
+/* ---------- Studio 103: header — brand in sentence case, no XP chip, no second theme button */
+html:not([data-skin="101"]) .brand-lockup small,
+html:not([data-skin="101"]) .top-metric,
+html:not([data-skin="101"]) #tgat1UiBtn{display:none}
+html:not([data-skin="101"]) .brand-lockup b{text-transform:none;letter-spacing:0;font-size:16px;font-weight:700;white-space:nowrap}
+html:not([data-skin="101"]) .brand-lockup b .brand-sub{font-weight:400}
+@media (max-width:899px){html:not([data-skin="101"]) #studioSettingsBtn{display:none}}
+/* the breadcrumb row repeated the page title that every page already shows */
+html:not([data-skin="101"]) .studio-topbar .crumb,
+html:not([data-skin="101"]) .studio-topbar .topbar-title{display:none}
+html:not([data-skin="101"]) .studio-topbar{justify-content:flex-end;min-height:0;padding-top:4px;padding-bottom:4px;border:0;background:none;box-shadow:none}
+
+/* ---------- Studio 103: dark "module hero" boxes become a plain page heading
+   (they were the largest element on the page, held a decorative orbit, and usually no action) */
+html:not([data-skin="101"]) #app .module-hero,
+html:not([data-skin="101"]) #app .pf-hero{background:none;border:0;box-shadow:none;border-radius:0;min-height:0;padding:4px 0 4px;color:var(--ui-text,#121a2b);display:flex;flex-wrap:wrap;align-items:center;gap:16px;overflow:visible}
+html:not([data-skin="101"]) #app .module-hero::before,
+html:not([data-skin="101"]) #app .module-hero::after,
+html:not([data-skin="101"]) #app .module-hero-art{display:none}
+html:not([data-skin="101"]) #app .module-hero-copy{flex:1;min-width:0}
+html:not([data-skin="101"]) #app .module-hero h1,
+html:not([data-skin="101"]) #app .pf-hero .pf-name{color:var(--ui-text,#121a2b);font-size:28px;line-height:1.3;letter-spacing:0;font-weight:700;margin:0 0 6px}
+html:not([data-skin="101"]) #app .module-hero p,
+html:not([data-skin="101"]) #app .pf-hero .pf-meta{color:var(--ui-muted,#4a5466);font-size:15px;line-height:1.6;max-width:62ch;margin:0}
+html:not([data-skin="101"]) #app .module-chips{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+html:not([data-skin="101"]) #app .module-chips span,
+html:not([data-skin="101"]) #app .pf-chip{background:var(--ui-surface,#fff);border:1px solid var(--ui-line,#e2e5eb);color:var(--ui-muted,#4a5466);box-shadow:none;font-size:13px;letter-spacing:0;text-transform:none;border-radius:999px;padding:5px 12px}
+html:not([data-skin="101"]) #app .pf-chip b{color:var(--ui-text,#121a2b)}
+html:not([data-skin="101"]) #app .module-hero-actions{margin-top:16px}
+html:not([data-skin="101"]) #app .module-hero-action{background:var(--ui-accent,#22305a);color:#fff;box-shadow:none;border:0;border-radius:10px;min-height:44px;padding:0 18px;font-size:15px;font-weight:600}
+html:not([data-skin="101"]) #app .module-hero-action.ghost{background:var(--ui-surface,#fff);color:var(--ui-text,#121a2b);border:1px solid var(--ui-line,#e2e5eb)}
+html:not([data-skin="101"]) #app .pf-avatar{background:var(--ui-accent,#22305a);color:#fff;box-shadow:none}
+html:not([data-skin="101"]) #app .module-eyebrow i{display:none}
+
+/* ---------- readable size on tablets (the owner's main device): 103's pages set most text at 11–14px,
+   below the 16px minimum the Thai typography research gives. Scale the page content (not the header,
+   not the new home which is already sized) by 12% from 900px up; phones keep their tuned layout. */
+@media (min-width:900px){#app>:not(.hm):not(.rr){zoom:1.12}}
+
+/* centred hero text left the page heading floating in the middle; headings read left-aligned like the rest */
+html:not([data-skin="101"]) #app .module-hero,
+html:not([data-skin="101"]) #app .module-hero-copy,
+html:not([data-skin="101"]) #app .pf-hero,
+html:not([data-skin="101"]) #app .pf-id{text-align:left;justify-content:flex-start;align-items:flex-start}
+html:not([data-skin="101"]) #app .module-hero-copy>*,
+html:not([data-skin="101"]) #app .pf-id>*{margin-left:0;margin-right:0}
+html:not([data-skin="101"]) #app .module-chips,html:not([data-skin="101"]) #app .pf-chips,
+html:not([data-skin="101"]) #app .module-hero-actions{justify-content:flex-start}
+#app .v382-reading-meta,#app .v382-reading-meta span{text-transform:none;letter-spacing:0}
+html:not([data-skin="101"]) #app .module-hero-actions{display:flex;flex-wrap:wrap;gap:8px;justify-items:start;text-align:left}
+html:not([data-skin="101"]) #app .module-hero-action{margin:0}
+
+/* ---------- Modern 102: the blue→indigo→violet hero gradient is the most common "AI default" colour;
+   102 keeps its one strong blue and chunky edge, as a flat colour */
+
+/* bug (from 103 v48.40 premium.css): the word-list cards share the class of the big flashcard word,
+   so each card was set at ~38px/900 and English words broke mid-word ("photogr-aph") */
+#app .lh-vocab-words .lh-vocab-word{font-size:15px;font-family:inherit;font-weight:400;letter-spacing:0;color:inherit;line-height:1.4}
+#app .lh-vocab-words .lh-vocab-word b{font-size:17px;font-weight:700;color:var(--acc,#22305a);overflow-wrap:normal;word-break:keep-all}
+#app .lh-vocab-words .lh-vocab-word small{font-size:14px}
+
+/* "แต่งประโยคเอง" box on word cards (learn/generate.js) — quiet, optional, same tokens as the card */
+#app .gen{margin:20px 0 4px;padding:16px;border:1px dashed color-mix(in srgb,currentColor 28%,transparent);border-radius:12px;display:grid;gap:8px}
+#app .gen-h{font-size:17px;line-height:1.4;font-weight:700;margin:0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+#app .gen-h span{font-size:14px;font-weight:400;opacity:.75}
+#app .gen-p{margin:0;font-size:15px;line-height:1.6;opacity:.85}
+#app .gen-row{display:flex;gap:8px;align-items:stretch}
+#app .gen-in{flex:1;min-width:0;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:transparent;color:inherit;font:inherit;font-size:17px}
+#app .gen-in:focus-visible{outline:3px solid var(--acc,#22305a);outline-offset:1px}
+#app .gen-fb{margin:0;font-size:14px;line-height:1.5;min-height:1.5em}
+#app .gen-fb.is-ok{color:var(--ok,#1f7a4d)}
+#app .gen-list{margin:0;padding-left:20px;font-size:15px;line-height:1.6;opacity:.9}
+#app .gen-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Game Center: the featured game (Reply Rush) and the daily-mission panel are the actions; the hero's own button repeated the mission */
+#app[data-studio-module="game"] .module-hero-actions{display:none}
+
+/* ---------- feel: the top-5 "expensive" details from the research, applied app-wide
+   1 press feedback (Studio 103; 101/102 keep their own pressed-edge buttons)
+   2 numbers never jitter (tabular figures)
+   3 one motion curve, short durations, nothing animates "all" properties */
+#app,.hm,.rr{font-variant-numeric:tabular-nums}
+html:not([data-skin="101"]) #app :is(.st-btn,.lh-opt,.vault-option,.opt,.st-card[role="button"],button.st-card,.module-hero-action,.dash-quick-card){transition:transform .12s cubic-bezier(.2,1,.2,1),background-color .12s ease-out,border-color .12s ease-out,box-shadow .12s ease-out}
+html:not([data-skin="101"]) #app :is(.st-btn,.lh-opt,.vault-option,.opt,button.st-card,.module-hero-action):active:not(:disabled){transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){html #app :is(.st-btn,.lh-opt,.vault-option,.opt,button.st-card):active{transform:none}}
+
+#app:has(> .rr-feature) .module-hero-actions{display:none}
+/* ---------- v52.1 fixes from the Xiaomi Pad 6 sweep (qa/V52-PROPOSAL.md) ---------- */
+/* 1 readable minimums on tablets: buttons, tabs, subtitles, tags and small labels were 11px */
+#app :is(.st-btn,.st-tab){font-size:14px}
+#app .st-btn.small{font-size:13.5px}
+#app :is(.st-subtitle,.st-alert,.st-alert b,.st-field label,.se-label,.se-sub,.se-hint,.v16-footnote,.v16-coach-note,.st-footer-note,.ex-foot){font-size:14px}
+#app :is(.st-tag,.st-badge,.st-kpi-label,.st-eyebrow,.vault-pill,.v382-reading-meta span,.v382-strategy-tags span,.v16-time,.p-ui-label,.tg-ai-tag,.pf-saved){font-size:12.5px}
+#app .st-subtitle{line-height:1.6}
+/* 2 the old navy gradient banners become the same floating white cards as every other page */
+html:not([data-skin="101"]) #app .vault-head{background:var(--card,#fff)!important;color:var(--ink,#14213d);border:0;box-shadow:0 0 0 1px rgb(15 23 42/.06),0 10px 28px -10px rgb(15 23 42/.16);border-radius:24px}
+html:not([data-skin="101"]) #app .vault-head :is(h1,p,span,small,b){color:inherit}
+html:not([data-skin="101"]) #app .vault-head .st-btn{background:var(--surface-2,#f1f5f9);color:var(--ink,#14213d);border:1px solid var(--line,#d5deee)}
+html:not([data-skin="101"])[data-theme="dark"] #app .vault-head{background:#141b2d!important;color:#e2e8f0}
+html:not([data-skin="101"]) #app .st-hero{background:var(--card,#fff)!important;color:var(--ink,#14213d);box-shadow:0 0 0 1px rgb(15 23 42/.06),0 10px 28px -10px rgb(15 23 42/.16);border-radius:24px;text-align:left}
+html:not([data-skin="101"]) #app .st-hero :is(h2,p,.st-title,.st-subtitle){color:inherit;text-align:left}
+html:not([data-skin="101"])[data-theme="dark"] #app .st-hero{background:#141b2d!important;color:#e2e8f0}
+/* 3 page titles line up on the left on every page */
+#app .st-section-head,#app .st-section-head > div,#app .st-section-head .st-title{text-align:left}
+#app .st-section-head .st-inline,#app .st-section-head > .st-btn{justify-content:flex-start}
+/* 4 lesson start: one big start button instead of a small one in the corner */
+#app #lhNext{min-height:52px;padding:0 28px;font-size:16px;border-radius:999px}
+/* 5 hub "continue": the button no longer floats in a half-empty box */
+#app .lh-next{background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}
+#app .lh-next .lh-cta{min-height:56px;padding:12px 26px;border-radius:18px;font-size:16px}
+/* 8 the verdict already sits under the sentence; do not repeat it as the first line of the explanation */
+#app :is(.lh-card,.lh-q):has(.ax-row) .lh-fb > b:first-child{display:none}
+/* 11 Warm Paper: flashcard face in paper colours instead of Studio blue */
+html[data-skin="101"] #app .st-flash{background:var(--surface,#fffaf0)!important;border-color:var(--line,#e6d8c1)}
+html[data-skin="101"] #app :is(.st-flash-word,.st-flash-th){color:var(--ink,#2b2318)}
+html[data-skin="101"][data-theme="dark"] #app .st-flash{background:#2a231b!important}
+html[data-skin="101"][data-theme="dark"] #app :is(.st-flash-word,.st-flash-th){color:#f3e9d8}
+/* 12 exam centre: the two cards share one height so no hole opens on the left */
+#app .ex-grid{align-items:stretch}
+/* 7 settings: the white Studio swatch was invisible on a white card */
+#app .sk-sw i{box-shadow:inset 0 0 0 1px rgb(15 23 42/.22)}
+/* round 2 of the sweep fixes */
+#app .pl-dup{display:none!important}
+#app .st-grid.four:has(> .pl-dup){grid-template-columns:repeat(2,minmax(0,1fr))}
+#app .st-section-head{align-items:flex-start;justify-content:flex-start;text-align:left}
+#app .st-section-head > *{margin-left:0;margin-right:auto}
+html:not([data-skin="101"]) #app .module-hero-game{background:transparent!important;box-shadow:none;border:0;color:var(--ink,#14213d);text-align:left;padding-left:0;padding-right:0;min-height:0}
+html:not([data-skin="101"]) #app .module-hero-game :is(h1,p,.module-hero-copy){color:inherit;text-align:left}
+html:not([data-skin="101"]) #app .module-hero-game::before,html:not([data-skin="101"]) #app .module-hero-game::after{display:none}
+html:not([data-skin="101"])[data-theme="dark"] #app .module-hero-game{color:#e2e8f0}
+#app .st-hero{display:grid;justify-items:start;justify-content:stretch;align-content:start}
+#app .st-hero .st-title{font-size:clamp(24px,2.4vw,30px)}
+#app .st-hero .st-inline{justify-content:flex-start;gap:10px}
+#app .vault-progress span{background:#1e2b4f}
+html[data-theme="dark"] #app .vault-progress span{background:#93c5fd}
+/* lesson steps: the next/start button rides just above the dock instead of hiding under it */
+/* (sticky lesson actions removed in v53.3: inside the zoomed #app it pulled the buttons over the text on short cards) */
+#app .lh-card .lh-actions #lhNext{box-shadow:0 10px 26px -8px rgb(15 23 42/.35)}
+html #app .st-hero > *{margin-left:0;margin-right:0;max-width:none}

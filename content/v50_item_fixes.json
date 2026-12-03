@@ -1,0 +1,2516 @@
+[
+ {
+  "id": "S03-Q010",
+  "set": {
+   "o": [
+    "I’m not sure. The traffic’s terrible at this hour.",
+    "Yes, let’s take it slowly.",
+    "The taxi driver we had last time was very friendly and chatty.",
+    "I’m late for class every day."
+   ]
+  },
+  "reason": "regression: Key text changed to 'Good idea, but the traffic's terrible at this hour—maybe the skytrain is faster.' (79 chars vs 26/62/29): introduces a length cue, and the why still quotes the old key 'I’m not sure. The traffic’s terrible at this hour.' (explanation/option mismatch). Also uses a straight apostrophe unlike the rest of the bank. v48 key was fine; revert.",
+  "source": "independent audit 2 Dec 2026 (review_v103_edits)"
+ },
+ {
+  "id": "S03-Q019",
+  "set": {
+   "o": [
+    "No, I washed my car this morning.",
+    "Could I have a cup of coffee, please?",
+    "Yes, please. It’s been a hot day.",
+    "The water here is too cold for me."
+   ]
+  },
+  "reason": "two-answers: B “Yes, and I’d like a cup of coffee.” also accepts the wash (starts with Yes) and fits “All done…/including the wash”; why wrongly says it does not answer the wash question. Remove the Yes.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S02-Q001",
+  "set": {
+   "o": [
+    "Because the café closes at nine.",
+    "Yes, I returned my library books yesterday.",
+    "Good idea. It’ll be much quieter there.",
+    "Yes, the library has a café on the ground floor."
+   ],
+   "why": "Why don’t we…? เป็นข้อเสนอแนะ ไม่ใช่คำถามถามเหตุผล “Good idea. It’ll be much quieter there.” ตอบรับพร้อมเหตุผลที่เข้ากับการอ่านหนังสือ ตัวเลือก Because ตอบเหมือนถูกถามเหตุผล ตัวเลือกคืนหนังสือห้องสมุดเมื่อวานใช้คำ library ซ้ำแต่ไม่ได้ตอบรับหรือปฏิเสธข้อเสนอ และตัวเลือกคาเฟ่ในห้องสมุดไม่ได้ตอบรับหรือปฏิเสธข้อเสนอ"
+  },
+  "reason": "two-answers: B “I’d rather not—I’ve already studied a lot today.” is a natural polite refusal with a reason, which is also an acceptable reply to a ‘Why don’t we…?’ suggestion. Replace with a clearly irrelevant option.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S05-Q007",
+  "set": {
+   "o": [
+    "Apart from the mosquitoes, it was amazing.",
+    "The campsite opens at six every morning.",
+    "The trip took about four hours by bus.",
+    "I didn’t bring a tent with me."
+   ],
+   "why": "ถามว่าสนุกไหม “Apart from the mosquitoes, it was amazing.” ตอบอ้อมว่าสนุกยกเว้นเรื่องยุง ตัวเลือกเวลาเปิดแคมป์เป็นข้อมูลทั่วไปที่ไม่ได้บอกว่าสนุกหรือไม่ ระยะเวลาเดินทางเป็นข้อเท็จจริง และการไม่ได้เอาเต็นท์ไปไม่ได้ตอบว่าสนุกหรือไม่"
+  },
+  "reason": "two-answers: B “Yes, I’m going camping next weekend.” answers Yes (= enjoyed) and going again supports it; defensible. Replace with a non-answer.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S01-Q024",
+  "set": {
+   "o": [
+    "We should give them some water, let them rest, and tell them to keep running.",
+    "We shouldn’t treat it ourselves—let’s call the school nurse straight away.",
+    "Don’t worry—nobody got hurt at last year’s Sports Day.",
+    "I’ll bring extra plasters, sun cream and some snacks for all the helpers."
+   ]
+  },
+  "reason": "bad-english: Key “Nothing serious ourselves—…” is unnatural/elliptical English.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S05-Q022",
+  "set": {
+   "o": [
+    "Do you know who won the speech contest last year?",
+    "Do you know if the sound system there is working?",
+    "How many chairs are there in our classroom?",
+    "Can students bring food into the classroom?"
+   ]
+  },
+  "reason": "bad-english: Key asks about “the microphones” (plural) but the reply is “I’ll ask Mr. Somchai to test it”; number mismatch.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S02-Q047",
+  "set": {
+   "o": [
+    "Putting drinks at the end of each counter.",
+    "Displaying the menu inside the serving area.",
+    "Serving lunch ten minutes earlier than before.",
+    "Letting students collect their drinks before the meal."
+   ]
+  },
+  "reason": "bad-english: Key “Moving beverages to the last point of each counter” is unnatural (‘last point of a counter’).",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S03-Q051",
+  "set": {
+   "o": [
+    "To measure pollution from the nearby construction site.",
+    "Because the river was unsafe on dry days.",
+    "To compare two parts of the river.",
+    "To see if rain running off the land changed the water."
+   ]
+  },
+  "reason": "bad-english: Key “To check if rain from the land altered it.” is unclear (‘rain from the land’, vague ‘it’) as a paraphrase of runoff changing the water’s appearance.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S03-Q053",
+  "set": {
+   "o": [
+    "cleaning and protecting from pollution.",
+    "watching and checking over time.",
+    "photographing for a school exhibition.",
+    "collecting money for repairs."
+   ]
+  },
+  "reason": "bad-english: Option D “collecting money to repair.” lacks an object for transitive ‘repair’.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S07-Q047",
+  "set": {
+   "o": [
+    "A phone line and a paper register.",
+    "Name tags and a storage deadline.",
+    "A weekly photo board and a lost-item fine.",
+    "An online form and weekly photos."
+   ]
+  },
+  "reason": "bad-english: Key “A web page and regular pictures” is vague/ambiguous (‘regular’ = ordinary?) for “a simple online form and a weekly photo board”.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S06-Q009",
+  "set": {
+   "o": [
+    "It’s right next to the gymnasium.",
+    "I usually have lunch at twelve thirty.",
+    "Much healthier, and the prices are fair.",
+    "Let’s order two plates of fried rice."
+   ],
+   "why": "What do you think of…? ถามความคิดเห็น “Much healthier, and the prices are fair.” ให้ความเห็นเรื่องเมนู (ดีต่อสุขภาพขึ้น) และราคาโดยตรง ตัวเลือกโรงอาหารอยู่ข้างโรงยิมตอบสถานที่ ตัวเลือกกินข้าวเที่ยงตอนเที่ยงครึ่งตอบเวลา และการสั่งข้าวผัดสองจานเป็นการสั่งอาหาร ไม่ใช่ความเห็นต่อเมนู"
+  },
+  "reason": "length-cue: Key (60 chars) is far longer than all distractors (33–38).",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S07-Q009",
+  "set": {
+   "o": [
+    "The lab report is due next Wednesday.",
+    "I’ll repeat the question more slowly.",
+    "Congratulations on getting top marks!",
+    "You can say that again! It was tough."
+   ],
+   "why": "ผู้พูดบ่นว่าแบบทดสอบเคมียากกว่าที่คิด “You can say that again!” แปลว่าเห็นด้วยอย่างยิ่ง และเสริมว่ายากจริง ๆ ตัวเลือกกำหนดส่งรายงานแล็บไม่ได้ตอบความเห็น ตัวเลือก “I’ll repeat the question more slowly.” ตีความว่าถูกขอให้พูดซ้ำ และการแสดงความยินดีที่ได้คะแนนสูงสุดไม่เข้ากับการบ่นว่ายาก"
+  },
+  "reason": "length-cue: Key (56 chars) is the only long option; distractors are all 37.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S07-Q013",
+  "set": {
+   "o": [
+    "No, mine works perfectly well.",
+    "Yes, I bought it at the mall.",
+    "Yes, I left it at my parents’ place.",
+    "My parents live in Korat now."
+   ]
+  },
+  "reason": "length-cue: Key (49 chars) is the only long, detailed option (others 29–30).",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S03-Q054",
+  "set": {
+   "why": "ประโยคแปลว่าข้อมูลไม่ได้พิสูจน์ทุกแหล่งมลพิษ (จำกัด) แต่ยังช่วยให้เจ้าหน้าที่เห็นภาพชัดว่ามีอะไรเปลี่ยนเมื่อไร (มีประโยชน์) ตัวลวง “The club proved every source of the river pollution.” ตรงข้ามกับต้นฉบับ ตัวลวง “Officials rejected the club’s measurements.” ไม่มีข้อมูลในบทอ่าน และตัวลวง “The data showed when the pollution started.” บิดจาก when changes occurred (เห็นว่าเปลี่ยนเมื่อไร ไม่ใช่มลพิษเริ่มเมื่อไร)"
+  },
+  "reason": "explanation: why refers to ‘ตัวเลือกสาม’ as the distorted option, but option 3 (C) is the key; it means D.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S03-Q055",
+  "set": {
+   "why": "ผู้เขียนยกงานก่อสร้างขึ้นมาเพื่อยืนยันข้อความที่ว่า “cloudy water was not always linked to rain; nearby construction work also affected the river” คือ น้ำขุ่นมีสาเหตุมากกว่าหนึ่งอย่าง ตัวลวง “To prove that the club measured the river incorrectly.” ขัดกับบทอ่านเพราะผลการวัดทำให้สภาขอให้บริษัท “cover loose soil near the riverbank” ตัวลวง “To explain why the council asked for weekly samples.” ผิดเพราะชมรมเป็นผู้เพิ่มการเก็บตัวอย่างรายสัปดาห์เอง และตัวลวง “To describe where the school kept its water samples.” ไม่มีข้อมูลเรื่องสถานที่เก็บตัวอย่าง"
+  },
+  "reason": "explanation: why says ‘ตัวเลือกสุดท้าย’ has no support, but the last option (D) is the key; it means C. Also weekly samples were added by the club, not asked for by the council.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S04-Q054",
+  "set": {
+   "why": "ใจความคือการวัดปัญหาก่อนและหลังการเปลี่ยนแปลงช่วยบอกได้ว่าการเปลี่ยนแปลงได้ผลจริงหรือไม่ ตัวลวง “Teachers should measure problems at school more often.” ขยายเป็นคำแนะนำทั่วไป ตัวลวง “The project proved the change helped the school.” สรุปเกินว่าพิสูจน์แล้วว่าช่วย ทั้งที่ประโยคพูดถึงวิธีตรวจสอบ และตัวลวง “Measuring problems prevents changes from failing.” บิดเป็นการป้องกันความล้มเหลว"
+  },
+  "reason": "explanation: why says ‘ตัวเลือกสอง’ over-claims, but option 2 (B) is the key; it means C. Opening line also says data ‘proves’ the change helped, which is the distractor’s error.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S07-Q050",
+  "set": {
+   "why": "ผู้เขียนยกตัวอย่างร่มและเสื้อผ้ามาเทียบกับโทรศัพท์และกระเป๋าสตางค์ ตามข้อความ “Phones and wallets were often claimed within a week, while umbrellas and clothing remained longer” จึงเป็นการแสดงว่าของบางประเภทถูกเก็บไว้นานกว่า ตัวลวง “To explain why the office stopped storing items.” ไม่มีในบทอ่าน เพราะสำนักงานยังเก็บของจนถึง “the storage deadline” ส่วนตัวลวง “To prove that every umbrella carried a clear label.” และ “To suggest that owners should photograph their wallets.” เป็นการเติมข้อมูลที่บทอ่านไม่ได้กล่าวถึง"
+  },
+  "reason": "explanation: why ends with garbled “…label.”และสามเป็นการเติมข้อมูล” — option D is never named. | regression: Why-only: the partial switch to quoted distractors left a broken phrase: the v48 'ตัวเลือกที่สองและสาม…' became 'ตัวลวง “…”และสาม…', so 'และสาม' ('and three') now dangles and, read as option 3, can point at the wrong option. Fix names both distractors explicitly.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a) + review_v103_edits"
+ },
+ {
+  "id": "S05-Q059",
+  "set": {
+   "why": "บทอ่านเล่าว่าครูออกแบบกิจกรรมให้นักเรียนทายแล้วตรวจฉลาก จน “most students could explain why a smaller number on a label was not always the better choice” เรื่องหลักจึงเป็นบทเรียนว่าด้วยการเปรียบเทียบฉลากอย่างถูกวิธี ตัวลวง “Which foods contain most sugar.” ผิดประเด็น เพราะบทอ่านไม่ได้บอกว่าอาหารใดมีน้ำตาลมากที่สุด แต่เน้นวิธีเปรียบเทียบฉลาก ตัวลวง “Why students guessed the wrong products at first.” เป็นเพียงรายละเอียดที่เกิดขึ้นระหว่างบทเรียน และตัวลวง “How teachers design a health course for one term.” กว้างเกินไปเพราะบทอ่านกล่าวถึงกิจกรรมเดียว"
+  },
+  "reason": "explanation: why claims distractor “Which foods contain most sugar.” is the topic the teacher plans to repeat with sodium and fibre — false; the repeat is about other nutrients, not which foods have most sugar.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S02-Q039",
+  "set": {
+   "why": "ช่อง (2) เป็น question tag ของ You have to feed it... ซึ่ง have to เป็นกริยาหลัก (ไม่ใช่กริยาช่วย have) จึงต้องใช้ tag ด้วย don’t you ส่วน do you ใช้ต่อท้ายประโยคปฏิเสธ จึงใช้กับประโยคบอกเล่านี้ไม่ได้ และ haven’t you, won’t you ไม่ตรงกับ have to"
+  },
+  "reason": "explanation: why says ‘do you ใช้กับประโยคปฏิเสธไม่ได้’ (do you cannot follow a negative sentence) — the opposite of the rule.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S03-Q043",
+  "set": {
+   "why": "ช่อง (6) หลังกริยาช่วย will ต้องใช้กริยารูปฐาน feel ส่วน felt เป็นอดีต, feeling ต้องมี be นำ (will be feeling) และ to feel ใช้หลัง will ไม่ได้"
+  },
+  "reason": "explanation: why says ‘feeling ต้องมีกริยา help/be นำ’; ‘help’ never takes -ing here — only be (will be feeling).",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S05-Q038",
+  "set": {
+   "why": "ช่อง (1) อยู่หลัง its cable ซึ่งเป็นประธานเอกพจน์ จึงต้องใช้กริยาแท้ที่ผันตามประธาน: its cable feels warm ส่วน feel เป็นรูปพหูพจน์/คำสั่ง to feel เป็น infinitive และ feeling ไม่มี be นำหน้าจึงเป็นกริยาแท้ไม่ได้ ส่วน inversion ที่ต้นประโยค (Under no circumstances should you...) เกิดในประโยคหลัก ไม่กระทบกริยาใน if-clause นี้"
+  },
+  "reason": "explanation: why refers to ‘กฎประธาน-กริยาของบทที่ 1’, a chapter reference the learner cannot see.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S04-Q037",
+  "set": {
+   "why": "ช่อง (7) ต้องใช้ application (ใบสมัคร) ตรงกับบริบทประกาศรับสมัครงาน ส่วน applause (เสียงปรบมือ), appliance (เครื่องใช้ไฟฟ้า), appetite (ความอยากอาหาร) เป็นคำหน้าตาคล้ายแต่คนละความหมาย"
+  },
+  "reason": "explanation: Garbled Thai ‘บริครับสมัครงาน’.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S04-Q046",
+  "set": {
+   "why": "ประโยคแรกระบุปัญหา “customers often walked to the wrong stall after hearing an announcement” ตัวเลือกเสียงประกาศไม่ชัด/ร้านค้าไม่ติดเลข/คนขับหยิบผิด ไม่มีในบทความ"
+  },
+  "reason": "explanation: Typo ‘ร้านค้านไม่ติดเลข’.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S06-Q027",
+  "set": {
+   "why": "Tom ตอบว่า “Rulers might be too short.” แสดงว่า Mint เพิ่งถามว่าจะใช้ไม้บรรทัดหรือไม่ คำถามเรื่องปลูกเมล็ดใหม่ ต้นไม้โตหรือไม่ หรือควรรดน้ำบ่อยขึ้นไหม ไม่ได้รับคำตอบเกี่ยวกับความยาวของไม้บรรทัด"
+  },
+  "reason": "explanation: why describes option D as ‘รดน้ำทุกชั่วโมง’ but D says ‘water the plants more often’.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S05-Q030",
+  "set": {
+   "why": "Emma ตอบว่า “Then we only have ten days. We’d better hurry.” จึงต้องเป็นวันเริ่มที่อีกประมาณสิบวัน ตัวเลือกปีหน้าขัดกับการต้องรีบ ตัวเลือกเริ่มไปแล้วขัดกับการมีเวลาเหลือสิบวัน และ On Friday afternoons บอกเวลาที่จัดเป็นประจำ ไม่ใช่วันเริ่มต้น"
+  },
+  "reason": "explanation: why refers to ‘Every Friday’, which is not an option (C is ‘On Friday afternoons…’).",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S01-Q059",
+  "set": {
+   "why": "บทอ่านระบุว่า “many visitors remembered more details from Version B, although some older visitors preferred the simpler format of Version A” และพิพิธภัณฑ์เลือกจะ “let visitors select the one they prefer” จึงอนุมานได้ว่าผู้ชมไม่ได้ชอบคู่มือรูปแบบเดียวกันทุกคน ตัวลวง “Most of them stopped listening before the end.” พูดเกินข้อมูลเพราะมีเพียง “Several visitors” ที่เลิกฟัง ตัวลวง “Older visitors remembered more details than younger ones.” ไม่มีข้อมูลเปรียบเทียบความจำตามอายุ (บทอ่านบอกเพียงว่าผู้สูงอายุบางคนชอบ Version A) และตัวลวง “They chose Version B more often than Version A.” ไม่มีข้อมูลในบทอ่านรองรับ"
+  },
+  "reason": "explanation: why quotes distractors truncated mid-word (e.g. “…compla...”) with no space before the Thai text.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S02-Q059",
+  "set": {
+   "why": "เรื่องหลักคือห้องสมุดทดลองก่อนตัดสินใจจริง ตามข้อความ “the library ran a four-week trial” แล้วจึง “The board therefore approved the quiet zone but added comfortable seats outside it” ตัวลวง “Families stopped visiting during the trial.” ขัดกับผลการทดลองที่ว่า “family visits did not decrease as much as some staff had expected” ตัวลวง “The board rejected the quiet zone because of the complaints.” ขัดกับการอนุมัติ และตัวลวง “Short conversations are now banned in every area of the library.” ขัดกับกฎที่บอกว่า “short conversations were allowed in most areas”"
+  },
+  "reason": "explanation: why quotes distractors truncated mid-word (e.g. “…compla...”) with no space before the Thai text.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S05-Q055",
+  "set": {
+   "why": "เรื่องหลักคือการออกแบบตารางกิจกรรมใหม่เป็น timetable แล้วช่วยให้ผู้เข้าชมหาข้อมูลได้เร็วขึ้น ตรงกับ “The new version was shorter than the old list, yet visitors could find information more quickly” รวมถึงปัญหาที่ตามมาซึ่งแก้ด้วยการเพิ่มคำอธิบาย ตัวลวง “Visitors complained about the number of food events at the festival.” ไม่ใช่เรื่องที่ผู้เข้าชมร้องเรียน เพราะเขาบ่นว่า “difficult to see what was happening at the same time” ตัวลวง “Advance registration should be required for every festival activity.” ขัดกับข้อความ “only selected activities needed advance booking” และตัวลวง “The festival committee shortened the list of performances.” สับสนระหว่างจำนวนกิจกรรมกับความยาวของตาราง"
+  },
+  "reason": "explanation: why quotes distractors truncated mid-word (e.g. “…compla...”) with no space before the Thai text.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S06-Q059",
+  "set": {
+   "why": "ประโยคสุดท้ายระบุว่า “The survey did not determine the final design by itself, but it helped the school make choices that matched students’ interests and availability” จึงอนุมานได้ตามตัวเลือกที่ถูก ตัวลวง “It showed students preferred flowers.” ขัดกับข้อความ “Flowers received many votes, but vegetables were also popular” ตัวลวง “It proved that daily watering was impossible for students.” พูดเกินข้อมูล เพราะบทอ่านบอกเพียงว่า “Fewer students volunteered for daily watering” และตัวลวง “It was completed after the school built the smaller garden.” สลับลำดับเวลา เพราะโรงเรียนสำรวจก่อนตัดสินใจออกแบบ"
+  },
+  "reason": "explanation: why quotes distractors truncated mid-word (e.g. “…compla...”) with no space before the Thai text.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S04-Q013",
+  "set": {
+   "why": "Tam ตอบว่า “Thanks, Fon. Let’s print them at my house.” Tam ถามว่าจะติดที่ไหน คำตอบที่ถูกบอกสถานที่ ตัวเลือกพรุ่งนี้เช้าตอบเวลา ตัวเลือกกาวและเทปตอบวิธีติด และห้าสิบแผ่นตอบจำนวน"
+  },
+  "reason": "explanation: why ends with an irrelevant template sentence ‘(เหตุการณ์ไม่ได้ระบุว่าทำเมื่อคืน…)’ unrelated to the item. | regression: Why-only: appends '(เหตุการณ์ไม่ได้ระบุว่าทำเมื่อคืน แต่เกิดขึ้นตามลำดับเวลาในบทสนทนา)', a note about 'last night' that has nothing to do with this item (neither the dialogue nor the options mention last night). It looks like a bulk fix meant for items like S15-Q017 was applied here by mistake and will confuse learners. The v48 why was checked against the dialogue and is correct; revert.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a) + review_v103_edits"
+ },
+ {
+  "id": "S04-Q015",
+  "set": {
+   "why": "Staff ตอบว่า “OK. There’s also a weekly data package for 99 baht. Are you interested?” พนักงานถามว่าจะเติมเท่าไร คำตอบที่ถูกบอกจำนวนเงิน ตัวเลือกสองชั่วโมงต่อวันตอบระยะเวลาใช้งาน ตัวเลือกทุกเช้าวันจันทร์ตอบความถี่ และสีโทรศัพท์ไม่ได้ตอบคำถาม"
+  },
+  "reason": "explanation: why ends with an irrelevant template sentence ‘(เหตุการณ์ไม่ได้ระบุว่าทำเมื่อคืน…)’ unrelated to the item. | regression: Why-only: appends '(เหตุการณ์ไม่ได้ระบุว่าทำเมื่อคืน แต่เกิดขึ้นตามลำดับเวลาในบทสนทนา)', a note about 'last night' that has nothing to do with this item (neither the dialogue nor the options mention last night). It looks like a bulk fix meant for items like S15-Q017 was applied here by mistake and will confuse learners. The v48 why was checked against the dialogue and is correct; revert.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a) + review_v103_edits"
+ },
+ {
+  "id": "S05-Q018",
+  "set": {
+   "why": "Clerk ตอบว่า “OK. Do you want to send it by air or by sea?” พนักงานถามว่าข้างในมีอะไร คำตอบที่ถูกบอกสิ่งของ ตัวเลือกน้ำหนักไม่ได้บอกว่าข้างในเป็นอะไร ส่วนออสเตรเลียไกลและพี่สาวอยู่ซิดนีย์ไม่ได้ตอบคำถาม"
+  },
+  "reason": "explanation: why ends with an irrelevant template sentence ‘(เหตุการณ์ไม่ได้ระบุว่าทำเมื่อคืน…)’ unrelated to the item. | regression: Why-only: appends '(เหตุการณ์ไม่ได้ระบุว่าทำเมื่อคืน แต่เกิดขึ้นตามลำดับเวลาในบทสนทนา)', a note about 'last night' that has nothing to do with this item (neither the dialogue nor the options mention last night). It looks like a bulk fix meant for items like S15-Q017 was applied here by mistake and will confuse learners. The v48 why was checked against the dialogue and is correct; revert.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a) + review_v103_edits"
+ },
+ {
+  "id": "S06-Q015",
+  "set": {
+   "why": "Fai ตอบว่า “Perfect. How much should each person pay?” Fai ตอบว่า Perfect แล้วถามเรื่องเงิน แสดงว่า Oat เสนอของเพิ่มที่ต้องซื้อ ตัวเลือกครูมีลูกสองคนไม่ใช่ข้อเสนอ ตัวเลือกโดดเรียนไม่เหมาะ และต้นไม้ต้องการน้ำมากไม่ได้เสนออะไร",
+   "o": [
+    "I heard she has two children, but I’m not sure.",
+    "We could just skip her class on Teachers’ Day instead.",
+    "Plants need a lot of water and sunlight, you know.",
+    "She loves plants. We could add a small cactus."
+   ]
+  },
+  "reason": "explanation: why ends with an irrelevant template sentence ‘(เหตุการณ์ไม่ได้ระบุว่าทำเมื่อคืน…)’ unrelated to the item. | regression: Why-only: appends '(เหตุการณ์ไม่ได้ระบุว่าทำเมื่อคืน แต่เกิดขึ้นตามลำดับเวลาในบทสนทนา)', a note about 'last night' that has nothing to do with this item (neither the dialogue nor the options mention last night). It looks like a bulk fix meant for items like S15-Q017 was applied here by mistake and will confuse learners. The v48 why was checked against the dialogue and is correct; revert. | other: length cue — the key was much longer than every distractor; distractors lengthened, meaning unchanged",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a) + review_v103_edits"
+ },
+ {
+  "id": "S06-Q016",
+  "set": {
+   "why": "Fai ตอบว่า “OK. I’ll collect the money tomorrow.” Fai ถามว่าแต่ละคนต้องจ่ายเท่าไร คำตอบที่ถูกบอกจำนวนเงิน ตัวเลือกวันพฤหัสตอบเวลา ตัวเลือกตลาดดอกไม้ตอบสถานที่ และทุกคนในห้องตอบว่าใคร"
+  },
+  "reason": "explanation: why ends with an irrelevant template sentence ‘(เหตุการณ์ไม่ได้ระบุว่าทำเมื่อคืน…)’ unrelated to the item. | regression: Why-only: appends '(เหตุการณ์ไม่ได้ระบุว่าทำเมื่อคืน แต่เกิดขึ้นตามลำดับเวลาในบทสนทนา)', a note about 'last night' that has nothing to do with this item (neither the dialogue nor the options mention last night). It looks like a bulk fix meant for items like S15-Q017 was applied here by mistake and will confuse learners. The v48 why was checked against the dialogue and is correct; revert.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a) + review_v103_edits"
+ },
+ {
+  "id": "S02-Q008",
+  "set": {
+   "why": "“I can’t make it” = ไปไม่ได้ เป็นการปฏิเสธคำชวนอย่างสุภาพ ตัวเลือก make sandwiches ใช้คำ make ตามตัวอักษรและไม่ตอบว่ามาได้หรือไม่ ส่วนระยะทางไปทะเลสาบและการนั่งรถบัสมาเมื่อเช้าไม่ได้ตอบคำชวน"
+  },
+  "reason": "explanation: why has an appended generic template (‘ส่วนตัวลวงทั้ง 3 ข้อ ได้แก่ … ไม่ตรงประเด็นหรือบริบทของคำถาม’ ×3) that repeats the distractors without explaining them.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S03-Q002",
+  "set": {
+   "why": "อีกฝ่ายขอโทษที่ยังหาตั๋วไม่เจอ “Take your time” = ไม่ต้องรีบ ค่อย ๆ หา เป็นคำตอบที่สุภาพ ตัวเลือก Take the bus ใช้คำ take แต่เป็นคำแนะนำการเดินทาง ไม่เกี่ยวกับคำขอโทษ ส่วนราคาตั๋วและการซื้อตั๋วออนไลน์ไม่ได้ตอบสนองต่อคำขอโทษ"
+  },
+  "reason": "explanation: why has an appended generic template (‘ส่วนตัวลวงทั้ง 3 ข้อ ได้แก่ … ไม่ตรงประเด็นหรือบริบทของคำถาม’ ×3) that repeats the distractors without explaining them.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S04-Q002",
+  "set": {
+   "why": "“break the ice” = ทำให้บรรยากาศคลายความเกร็ง เกมสั้น ๆ ช่วยให้คนเริ่มคุยกัน ตัวเลือก ice cubes ใช้ความหมายตามตัวอักษร ส่วนตัวเลือกอื่นไม่ได้เสนอทางแก้"
+  },
+  "reason": "explanation: why has an appended generic template (‘ส่วนตัวลวงทั้ง 3 ข้อ ได้แก่ … ไม่ตรงประเด็นหรือบริบทของคำถาม’ ×3) that repeats the distractors without explaining them.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S05-Q002",
+  "set": {
+   "why": "“under the weather” = ไม่ค่อยสบาย ตอบคำถามว่าเป็นอะไรหรือเปล่าได้ ตัวเลือกอากาศครึ้มใช้คำ weather ตามตัวอักษร ส่วนสีผนังและตารางเรียนไม่เกี่ยว"
+  },
+  "reason": "explanation: why has an appended generic template (‘ส่วนตัวลวงทั้ง 3 ข้อ ได้แก่ … ไม่ตรงประเด็นหรือบริบทของคำถาม’ ×3) that repeats the distractors without explaining them.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S05-Q003",
+  "set": {
+   "why": "“cost an arm and a leg” = แพงมาก เป็นเหตุผลที่ไม่ได้ซื้อ ตัวเลือกเจ็บแขนขาใช้ความหมายตามตัวอักษร ส่วนอีกสองตัวเลือกไม่ได้ตอบว่าซื้อหรือไม่"
+  },
+  "reason": "explanation: why has an appended generic template (‘ส่วนตัวลวงทั้ง 3 ข้อ ได้แก่ … ไม่ตรงประเด็นหรือบริบทของคำถาม’ ×3) that repeats the distractors without explaining them.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S05-Q005",
+  "set": {
+   "why": "Why don’t we…? เป็นข้อเสนอให้ขอคำแนะนำจากอาจารย์ก่อน “It’s worth a shot.” (น่าลองดู) ตอบรับและบอกเวลาที่อาจารย์ว่าง ตัวเลือก “Because she teaches reading on Tuesdays.” ตอบ Why ตามตัวอักษร ตัวเลือกตรวจข้อสอบกลางภาคเมื่อสัปดาห์ก่อนและจำนวนคำของร่างงานเป็นข้อมูลที่ไม่ได้ตอบรับหรือปฏิเสธข้อเสนอ"
+  },
+  "reason": "explanation: why has an appended generic template (‘ส่วนตัวลวงทั้ง 3 ข้อ ได้แก่ … ไม่ตรงประเด็นหรือบริบทของคำถาม’ ×3) that repeats the distractors without explaining them.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S06-Q001",
+  "set": {
+   "why": "“spill the beans” = เผลอบอกความลับ ตอบคำถามว่าใครบอกเรื่องปาร์ตี้เซอร์ไพรส์ ตัวเลือกถั่วหกใช้ความหมายตามตัวอักษร ส่วนสถานที่จัดปาร์ตี้และเค้กช็อกโกแลตไม่ได้ตอบว่าใครเป็นคนบอก"
+  },
+  "reason": "explanation: why has an appended generic template (‘ส่วนตัวลวงทั้ง 3 ข้อ ได้แก่ … ไม่ตรงประเด็นหรือบริบทของคำถาม’ ×3) that repeats the distractors without explaining them.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S06-Q002",
+  "set": {
+   "why": "“bite the bullet” = กัดฟันทำเรื่องที่ไม่อยากทำ เป็นคำแนะนำที่เหมาะกับคนที่กังวล ตัวเลือก bullet train ใช้คำ bullet ตามตัวอักษร ส่วนตัวเลือกอื่นไม่ได้ตอบสนองความกังวล"
+  },
+  "reason": "explanation: why has an appended generic template (‘ส่วนตัวลวงทั้ง 3 ข้อ ได้แก่ … ไม่ตรงประเด็นหรือบริบทของคำถาม’ ×3) that repeats the distractors without explaining them.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S07-Q001",
+  "set": {
+   "why": "“play it by ear” = ดูสถานการณ์แล้วค่อยตัดสินใจ ตอบคำถามเรื่องเวลาได้อย่างเป็นธรรมชาติ ตัวเลือกเล่นกีตาร์และหูเจ็บใช้คำตามตัวอักษร ส่วนระยะเวลาของเทศกาลไม่ได้ตอบว่าจะออกเดินทางกี่โมง"
+  },
+  "reason": "explanation: why has an appended generic template (‘ส่วนตัวลวงทั้ง 3 ข้อ ได้แก่ … ไม่ตรงประเด็นหรือบริบทของคำถาม’ ×3) that repeats the distractors without explaining them.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S07-Q003",
+  "set": {
+   "why": "“Small world” ใช้เมื่อเจอความบังเอิญที่คนรู้จักกันโดยไม่คาดคิด ตัวเลือกแผนที่โลกและแฟลตเล็กใช้คำ world/small ตามตัวอักษร ส่วน “Teachers have many students.” ไม่ได้ตอบสนองต่อความบังเอิญที่ผู้พูดเล่า"
+  },
+  "reason": "explanation: why has an appended generic template (‘ส่วนตัวลวงทั้ง 3 ข้อ ได้แก่ … ไม่ตรงประเด็นหรือบริบทของคำถาม’ ×3) that repeats the distractors without explaining them.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_a)"
+ },
+ {
+  "id": "S08-Q002",
+  "set": {
+   "why": "Would you mind lowering the volume? เป็นคำขอให้ลดเสียงเพราะกำลังอ่านหนังสือ “Oh, sorry! I’ll put my headphones on.” ขอโทษและแก้ปัญหาทันที ตัวเลือกจำนวนเพลงในเพลย์ลิสต์ไม่ได้ตอบคำขอ ตัวเลือก “I prefer classical music, to be honest.” ตอบเหมือนถูกถามว่าชอบเพลงแบบไหน และ “Yes, I have an exam tomorrow too.” ขึ้นต้นด้วย Yes ซึ่งหมายถึงไม่ยอมลดเสียง"
+  },
+  "reason": "explanation: Why quotes a distractor that does not exist (“Not really, I prefer classical music.”); the actual option is “I prefer classical music, to be honest.” | regression: The option edit itself is good: v48 distractor 'Not really, I prefer classical music.' was risky because 'Not really' to 'Would you mind…?' means 'I don't mind' (= agreeing). But the why still quotes the removed text 'Not really, I prefer classical music.', so the explanation no longer matches the options. Keep v103 o; update why only.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_b) + review_v103_edits"
+ },
+ {
+  "id": "S11-Q001",
+  "set": {
+   "o": [
+    "Dinner at Ploy’s house was delicious last year.",
+    "Wouldn’t miss it! What time should I be there?",
+    "No, I’m not her birthday.",
+    "Dinner is my favourite meal of the day, especially on weekends."
+   ],
+   "why": "Tag question ยืนยันว่าจะมางานวันเกิดไหม “Wouldn’t miss it!” แปลว่ามาแน่นอน และถามเวลาต่ออย่างเป็นธรรมชาติ ตัวเลือกอาหารที่บ้าน Ploy อร่อยเมื่อปีที่แล้วเล่าเรื่องอดีต ไม่ได้ตอบว่าจะมาไหม ตัวเลือก “I’m not her birthday” ผิดไวยากรณ์และความหมาย และมื้อโปรดไม่ได้ตอบว่าจะมาไหม"
+  },
+  "reason": "explanation: Why describes a distractor about a birthday 'last week' (วันเกิดสัปดาห์ที่แล้ว) that does not exist; option 0 is about dinner at Ploy’s house last year. Option 0 also uses a straight apostrophe unlike the rest of the bank. | regression: Distractor 'Yes, wasn’t her birthday last week?' replaced by 'Dinner at Ploy's house was delicious last year.' (fine as a distractor, though it uses a straight apostrophe). But the why still describes the removed option ('ตัวเลือกวันเกิดสัปดาห์ที่แล้วขัดกับงานที่จะจัด'). Keep v103 o; update why.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_b) + review_v103_edits"
+ },
+ {
+  "id": "S11-Q010",
+  "set": {
+   "o": [
+    "It’s much bigger than the art museum, actually.",
+    "Two hundred baht, or free for students on weekdays.",
+    "About an hour by bus from the city centre.",
+    "I’ve been there many times with my class."
+   ],
+   "why": "ถามราคาตั๋ว “Two hundred baht, or free for students on weekdays.” บอกราคาโดยตรงพร้อมข้อมูลว่านักเรียนเข้าฟรีในวันธรรมดา ตัวเลือกขนาดใช้ much ซ้ำแต่ไม่ได้บอกราคา ระยะเวลาเดินทางตอบคำถามผิดประเภท และการเคยไปบ่อยไม่ได้บอกราคา"
+  },
+  "reason": "explanation: Why quotes a non-existent key (“Students get in free on weekdays.”) and calls it an indirect answer; the real key gives the price directly. Key is also clearly the longest/most specific option (50 vs 21–37 chars). | regression: Key changed to 'Two hundred baht, or free for students on weekdays.' (51 chars vs 37/21/27): the only option with a price and the longest, so it becomes a giveaway; the why still quotes the old key 'Students get in free on weekdays.' and calls it an indirect answer, which no longer matches. Revert to v48 options (consistent with the current why).",
+  "source": "independent audit 2 Dec 2026 (findings_bank_b) + review_v103_edits"
+ },
+ {
+  "id": "S08-Q014",
+  "set": {
+   "o": [
+    "Our group presentation is on Monday morning, not afternoon.",
+    "How can I cut my part down to four minutes?",
+    "Why does the survey have only forty answers?",
+    "The second slide has one photo."
+   ],
+   "why": "หลังช่อง (1) Pete แนะวิธีตัดเนื้อหา (Cut the second slide down to one photo, and move the survey numbers to the end) ช่อง (1) จึงต้องถามวิธีตัดส่วนของตัวเองให้พอดีสี่นาที คือ “How can I cut my part down to four minutes?” ตัวลวง “Our group presentation is on Monday morning, not afternoon.” เถียงเรื่องวันเวลา ตัวลวง “Why does the survey have only forty answers?” ถามจำนวนคำตอบแบบสำรวจที่ไม่มีใครพูดถึง และตัวลวง “The second slide has one photo.” บอกว่าสไลด์มีรูปเดียวอยู่แล้วซึ่งขัดกับคำแนะนำของ Pete"
+  },
+  "reason": "bad-english: Key “How can we shorten my four minutes?” is illogical: Aom is limited to four minutes, so she needs to cut her part down to fit, not shorten the four minutes.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_b)"
+ },
+ {
+  "id": "S08-Q051",
+  "set": {
+   "q": "What two things did the conductor want members to do?"
+  },
+  "reason": "bad-english: Stem “What two things did the conductor ask members to do or see?” is unnatural (“or see” does not fit the key or options).",
+  "source": "independent audit 2 Dec 2026 (findings_bank_b)"
+ },
+ {
+  "id": "S09-Q033",
+  "set": {
+   "o": [
+    "into",
+    "from",
+    "onto",
+    "toward"
+   ],
+   "why": "ช่อง (3) ต้องใช้ grew rich from the teak trade (ร่ำรวยจากการค้าไม้สัก) บุพบท from บอกแหล่งที่มาของความมั่งคั่ง ส่วน into, onto, toward ไม่ใช้กับ grow rich ในความหมายนี้"
+  },
+  "reason": "two-answers: “grew rich upon the teak trade” is acceptable (upon = formal ‘on’; ‘grow rich on/upon’ is idiomatic), so distractor ‘upon’ is defensible alongside ‘from’. Why wrongly says upon cannot be used.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_b)"
+ },
+ {
+  "id": "S10-Q014",
+  "set": {
+   "o": [
+    "How long will the treasurer’s report take?",
+    "The treasurer’s report takes ten minutes.",
+    "Why do members ask about the camera fund?",
+    "We voted on next term’s plan last meeting."
+   ],
+   "why": "หลังช่อง (1) Tle บอกว่ารายงานใช้เวลาสิบนาทีและสมาชิกถามเรื่องกองทุนกล้องได้หลังจากนั้น (The report takes ten minutes, and members can ask about the camera fund afterwards) ช่อง (1) จึงต้องถามว่ารายงานใช้เวลานานเท่าไร คือ “How long will the treasurer’s report take?” ส่วนลำดับหลังรายงาน (โหวตแผนเทอมหน้า) Tle บอกไปแล้วในประโยคแรก ตัวเลือก “The treasurer’s report takes ten minutes.” เป็นประโยคบอกเล่าที่ไม่ได้ถามอะไร ตัวเลือกถามสาเหตุที่สมาชิกถามเรื่องกองทุนกล้องเป็นเรื่องที่ยังไม่มีใครสงสัย และการอ้างว่าโหวตไปแล้วขัดกับที่ Tle บอกว่าจะโหวตในการประชุมนี้"
+  },
+  "reason": "other: Key “What happens after the report?” asks something Tle has just stated (“then we vote on next term’s plan”), and Tle’s reply is mainly about the report’s length. A duration question fits the reply.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_b)"
+ },
+ {
+  "id": "S13-Q013",
+  "set": {
+   "o": [
+    "The labels carry the group number and date.",
+    "What do we make the labels with?",
+    "Are the wooden sticks kept in the tool box?",
+    "I’ll write the date on every label."
+   ],
+   "why": "Nara ตอบว่า “With the wooden sticks in the box, and each label carries the group number and the date.” ซึ่งตอบคำถาม “What do we make the labels with?” ได้ตรงที่สุด (คำตอบขึ้นต้นด้วย With ตรงกับคำถามว่าใช้อะไรทำป้าย) ส่วนตัวเลือก “The labels carry the group number and date.” ใช้คำซ้ำกับสิ่งที่ Nara พูดต่อ แต่เป็นประโยคบอกเล่า ไม่ได้ถามอะไร ตัวเลือก “Are the wooden sticks kept in the tool box?” ถามเรื่องอื่นที่ Nara ไม่ได้ตอบ และ “I’ll write the date on every label.” บอกสิ่งที่ตัวเองจะทำ ไม่ได้ถามข้อมูลที่ Nara ให้"
+  },
+  "reason": "bad-english: Key “What do we write the labels on?” does not match the reply “With the wooden sticks in the box…” (answer to ‘on’ would be ‘On the wooden sticks’). Question should ask what the labels are made with.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_b)"
+ },
+ {
+  "id": "S14-Q044",
+  "set": {
+   "why": "ช่อง (7) อยู่ใน if-clause ที่เป็นปัจจุบัน (Not if it leaves you broke = ไม่ดีกว่าหรอก ถ้ามันทำให้คุณหมดตัว) ประธาน it เอกพจน์จึงใช้ leaves ส่วน leave ไม่เติม s, leaving ไม่ใช่กริยาแท้ และ to leave ใช้หลัง if + ประธานแบบนี้ไม่ได้"
+  },
+  "reason": "explanation: Thai gloss reverses the meaning: “Not if it leaves you broke” is glossed as ถ้ามันไม่ทำให้คุณหมดตัว (if it does NOT leave you broke); it means a big deposit is not better if it DOES leave you broke.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_b)"
+ },
+ {
+  "id": "S14-Q017",
+  "set": {
+   "why": "หลังช่อง (1) Beam บอกปลายทางของกล่องข้าว (Twenty boxes go to the families on the north side, and the rest stay for the lunch hall) ช่อง (1) จึงต้องถามว่ากล่องที่แพ็กแล้วจะไปไหน คือ “Where do the packed rice boxes go?” ตัวลวง “Twenty families live on the north side of the community.” บอกจำนวนครอบครัวซึ่งไม่ใช่คำถามเรื่องปลายทาง ตัวเลือกสองถามเรื่องข้าวเหลือที่ยังไม่ถูกพูดถึง และตัวเลือกสาม “Rice boxes were packed at seven.” เป็นประโยคบอกเล่าที่ไม่ได้ถามอะไร Beam จึงไม่ต้องอธิบายต่อ"
+  },
+  "reason": "explanation: Why says option 3 talks about last week (พูดถึงสัปดาห์ก่อน), but “Rice boxes were packed at seven.” does not mention last week.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_b)"
+ },
+ {
+  "id": "S10-Q032",
+  "set": {
+   "why": "ช่อง (2) ต้องใช้ choose from (เลือกจากคลาสที่มี) ส่วน cheer (เชียร์), check (ตรวจ), chat (คุย) ไม่เข้าคู่กับ from ในความหมายการเลือกคลาส"
+  },
+  "reason": "explanation: Typo in Thai explanation: English ‘with’ used instead of กับ (“ไม่เข้าคู่ with from”).",
+  "source": "independent audit 2 Dec 2026 (findings_bank_b)"
+ },
+ {
+  "id": "S09-Q058",
+  "set": {
+   "o": [
+    "Mechanical clocks.",
+    "Church bells.",
+    "Bell-ringers.",
+    "Sundials."
+   ]
+  },
+  "reason": "length-cue: Key “Accurate mechanical clocks.” is twice as long as the one/two-word distractors; dropping the adjective removes the cue.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_b)"
+ },
+ {
+  "id": "S12-Q002",
+  "set": {
+   "o": [
+    "He’s in hot water for missing the deadline.",
+    "He’s sitting in the hot water pool at the gym.",
+    "He looks a lot like his father, doesn’t he?",
+    "The report has twenty pages and three charts."
+   ]
+  },
+  "reason": "length-cue: Key is the only option with an added clause (‘for missing the deadline’), 43 vs 25–28 chars.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_b)"
+ },
+ {
+  "id": "S14-Q058",
+  "set": {
+   "o": [
+    "power stored in batteries for an emergency.",
+    "energy saved by following a printed checklist.",
+    "electricity produced at home by solar panels.",
+    "electricity used by devices left switched on."
+   ]
+  },
+  "reason": "length-cue: Key (46 chars) noticeably longer than all distractors (28–30).",
+  "source": "independent audit 2 Dec 2026 (findings_bank_b)"
+ },
+ {
+  "id": "S12-Q056",
+  "set": {
+   "o": [
+    "It is too long to type quickly on a phone.",
+    "Most websites do not accept numbers in passwords.",
+    "It changes every year, so you must update it.",
+    "Other people can find this information easily."
+   ]
+  },
+  "reason": "length-cue: Key (46 chars) far longer than distractors (22–31).",
+  "source": "independent audit 2 Dec 2026 (findings_bank_b)"
+ },
+ {
+  "id": "S10-Q056",
+  "set": {
+   "o": [
+    "Asking residents which streets felt hottest to them.",
+    "Taking surface readings at the same time each afternoon.",
+    "Comparing air temperatures at sunrise each morning.",
+    "Using satellite images taken above the streets."
+   ]
+  },
+  "reason": "length-cue: Key (58 chars) far longer than distractors (38–40) and awkwardly worded (‘at the same afternoon time’).",
+  "source": "independent audit 2 Dec 2026 (findings_bank_b)"
+ },
+ {
+  "id": "S10-Q027",
+  "set": {
+   "o": [
+    "That room is perfect for fifteen people, so let’s keep it.",
+    "Wednesday is the best day for me, since I’m free after three.",
+    "That room only seats six, and fifteen people want to come.",
+    "Study Room 3 has a new whiteboard we can use for notes."
+   ]
+  },
+  "reason": "length-cue: Key (58 chars, two clauses) far longer than distractors (33–40).",
+  "source": "independent audit 2 Dec 2026 (findings_bank_b)"
+ },
+ {
+  "id": "S09-Q025",
+  "set": {
+   "o": [
+    "My dad drives past your street. We could give you a lift.",
+    "The first bus is usually very crowded on Saturday mornings.",
+    "I’ll take the first bus, too, so I’ll see you at the food bank.",
+    "You could ask your brother to drive you there instead."
+   ]
+  },
+  "reason": "length-cue: Key is the only two-sentence option (57 chars vs 34–40).",
+  "source": "independent audit 2 Dec 2026 (findings_bank_b)"
+ },
+ {
+  "id": "S09-Q002",
+  "set": {
+   "o": [
+    "We booked these tickets online about a month ago.",
+    "The movie starts in ten minutes, so let’s hurry.",
+    "Yes, my friend is coming later too.",
+    "No problem at all, as long as it’s an aisle seat."
+   ]
+  },
+  "reason": "length-cue: Key (49 chars) much longer than distractors (32–35).",
+  "source": "independent audit 2 Dec 2026 (findings_bank_b)"
+ },
+ {
+  "id": "S09-Q006",
+  "set": {
+   "o": [
+    "Never mind, we’ll try harder next year, I promise.",
+    "Thanks a lot! All those late rehearsals finally paid off.",
+    "Good luck with your speech tomorrow, too—you’ll be great.",
+    "The judges will announce the winner sometime this evening."
+   ]
+  },
+  "reason": "length-cue: Key is the only two-sentence option (56 chars vs 40–41).",
+  "source": "independent audit 2 Dec 2026 (findings_bank_b)"
+ },
+ {
+  "id": "S09-Q009",
+  "set": {
+   "o": [
+    "About fifty minutes from start to finish, I think.",
+    "On the third shelf in the media room, next to the maps.",
+    "By searching the school library’s online catalogue.",
+    "Surprisingly engaging—it kept my attention the whole time."
+   ]
+  },
+  "reason": "length-cue: Key (58 chars, with dash-clause) much longer than distractors (37–42).",
+  "source": "independent audit 2 Dec 2026 (findings_bank_b)"
+ },
+ {
+  "id": "S15-Q052",
+  "set": {
+   "o": [
+    "Buying more ingredients than she could use.",
+    "Paying a bank to manage her money.",
+    "Selling noodles at very low prices.",
+    "Closing the shop twice a week."
+   ]
+  },
+  "reason": "length-cue: Key (58 chars) is far longer and more detailed than every distractor (30-35 chars).",
+  "source": "independent audit 2 Dec 2026 (findings_bank_c)"
+ },
+ {
+  "id": "S15-Q053",
+  "set": {
+   "o": [
+    "Grandmothers make the best noodle recipes.",
+    "A young owner learned that money skills matter too.",
+    "Banks should help young people open shops.",
+    "Opening a business at nineteen is a mistake."
+   ]
+  },
+  "reason": "length-cue: Main-idea key (69 chars) is much longer than all distractors (42-44 chars), a visible giveaway.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_c)"
+ },
+ {
+  "id": "S16-Q002",
+  "set": {
+   "why": "“take a rain check” = ขอเลื่อนไปคราวหน้า เป็นการปฏิเสธคำชวนแบบสุภาพ ตัวเลือกที่ตั้งสนามเทนนิสไม่ได้ตอบคำชวน การเล่นเทนนิสกับลุงเป็นเรื่องในอดีต และการบอกว่าบ่ายนี้แดดจัดอากาศร้อนเป็นแค่การบรรยายอากาศ ไม่ได้ตอบรับหรือปฏิเสธคำชวน"
+  },
+  "reason": "explanation: Explanation discusses a distractor about checking whether it rains ('rain/check' used literally), but no such option exists; the real distractors are not explained. | regression: Removing 'Shall I check if it’s raining outside?' is reasonable (it was a plausible reply to an invitation), but the why (both the v48 part and the new boilerplate) still says 'ตัวเลือกเช็กว่าฝนตกไหมใช้คำ rain/check ตามตัวอักษร', describing an option that no longer exists. Keep v103 o; update why.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_c) + review_v103_edits"
+ },
+ {
+  "id": "S17-Q009",
+  "set": {
+   "o": [
+    "Yes, the park over there is very beautiful.",
+    "Parking fees in this area went up last year.",
+    "Only for deliveries, I’m afraid. Try the car park next door.",
+    "Sorry, I can’t drive, so I always take the bus."
+   ],
+   "why": "ขออนุญาตจอดรถ คำตอบ “Only for deliveries, I’m afraid. Try the car park next door.” ปฏิเสธอย่างสุภาพและแนะนำที่จอดอื่น ตัวเลือก “Yes, the park over there is very beautiful.” ใช้ park ในความหมายสวน ตัวเลือกค่าจอดรถขึ้นราคาเมื่อปีที่แล้วไม่ได้ตอบว่าจอดได้หรือไม่ และ “Sorry, I can’t drive, so I always take the bus.” พูดเรื่องตัวเองคนละประเด็น เพราะผู้ถามเป็นคนขับรถเอง"
+  },
+  "reason": "length-cue: Key (60 chars) is nearly twice as long as any distractor (21-32 chars). Also the explanation mentions 'having parked yesterday', which is not an option (option 1 is about parking fees). | regression: Option edit is an improvement: v48 distractor 'I parked here yesterday for an hour, and nobody said anything.' implied 'yes, you can' and was longer than the key. But the why still says 'การเคยจอดเมื่อวานไม่ได้ตอบ' about the removed option. Keep v103 o; update why.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_c) + review_v103_edits"
+ },
+ {
+  "id": "S17-Q056",
+  "set": {
+   "q": "What did the organisers give the students?"
+  },
+  "reason": "other: Stem says families received the items 'before' the trial ride, but the passage says 'They gave students route cards and reflective bands' and gives no timing (S17-Q060's explanation even says the items were given during the trial).",
+  "source": "independent audit 2 Dec 2026 (findings_bank_c)"
+ },
+ {
+  "id": "S18-Q012",
+  "set": {
+   "why": "Win ตอบว่า “Bring small change, because most buyers pay with a hundred-baht note.” ซึ่งตอบคำถาม “What else should I bring besides the plants?” ได้ตรงที่สุด (ถามว่าต้องเตรียมอะไรไปอีก) ส่วนตัวเลือก “I brought six plants and thirty books.” เล่าเรื่องที่เกิดขึ้นแล้ว แต่ไม่ได้ถามอะไร Win จึงไม่ต้องอธิบายต่อ ตัวเลือก “Small change is heavy to carry around.” ใช้คำซ้ำกับสิ่งที่ Win พูดต่อ แต่เป็นประโยคบอกเล่า ไม่ได้ถามอะไร และ “Who keeps the book money?” ถามว่าใคร แต่ Win ไม่ได้บอกว่าเป็นใคร",
+   "o": [
+    "I brought six plants and thirty books.",
+    "Must we bring small change?",
+    "Small change is heavy to carry around.",
+    "Who keeps the book money?"
+   ]
+  },
+  "reason": "explanation: Explanation says Win's reply answers “Must we bring small change?”, which is not an option; the keyed option is “What else should I bring besides the plants?”. | regression: Key text changed from 'Must we bring small change?' to 'What else should I bring besides the plants?' The why still says Win's reply answers 'Must we bring small change?' (explanation/key mismatch), and 'besides the plants' is illogical because Nook has just said she is bringing books and plants. Revert to v48 options (consistent with the current why).",
+  "source": "independent audit 2 Dec 2026 (findings_bank_c) + review_v103_edits"
+ },
+ {
+  "id": "S19-Q027",
+  "set": {
+   "o": [
+    "Something small, just for the two of us.",
+    "Big enough for about twenty people, please.",
+    "Round, please, not square.",
+    "As cheap as possible, please."
+   ]
+  },
+  "reason": "length-cue: Key (61 chars, two sentences) is much longer than all distractors (26-40 chars).",
+  "source": "independent audit 2 Dec 2026 (findings_bank_c)"
+ },
+ {
+  "id": "S19-Q030",
+  "set": {
+   "o": [
+    "On Friday evening, after I finish work.",
+    "Could you keep it for me until next week?",
+    "Early on Saturday morning, before the party.",
+    "On Sunday afternoon, after the party."
+   ]
+  },
+  "reason": "length-cue: Key (64 chars, two sentences) is much longer than all distractors (37-41 chars).",
+  "source": "independent audit 2 Dec 2026 (findings_bank_c)"
+ },
+ {
+  "id": "S19-Q044",
+  "set": {
+   "why": "ช่อง (7) ต้องใช้ predict (คาดการณ์) — ชาวเมืองคาดการณ์ว่าสะพานจะกลายเป็นจุดที่มีคนถ่ายรูปมากที่สุดของเมือง ส่วน proceed (ดำเนินการต่อ — ต้องมี with/to), provoke (ยั่วยุ), prevent (ป้องกัน) เป็นคำ pro-/pre- หน้าคล้ายแต่ความหมายไม่เข้า"
+  },
+  "reason": "explanation: Thai explanation is garbled ('ตรงกับที่ชาวเมืองคาดว่าการคาดการณ์เรื่องจุดถ่ายรูป') and does not clearly state what is predicted.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_c)"
+ },
+ {
+  "id": "S19-Q046",
+  "set": {
+   "q": "What did participants do right after learning to inspect tyres and brakes?"
+  },
+  "reason": "two-answers: Option 0 ('They explained the steps to the instructors') also happened after learning to inspect tyres and brakes (at the end of each session), so 'after' does not single out the key; only 'right after' does.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_c)"
+ },
+ {
+  "id": "S20-Q009",
+  "set": {
+   "why": "Why don’t we…? เป็นข้อเสนอ คำตอบเสนอให้รออีกห้านาทีพร้อมเหตุผลว่าปกติเขาตรงเวลา ตัวเลือกหัวข้อการนำเสนอของ Sam ไม่ได้ตอบว่าจะเริ่มประชุมเลยหรือไม่ การเริ่มโปรเจกต์เดือนที่แล้วไม่เกี่ยว และการพบ Sam หลังเรียนไม่ได้ตอบข้อเสนอ",
+   "o": [
+    "Because Sam is always late, and we can’t wait all day for him.",
+    "We started the project last month.",
+    "I’ll meet Sam after class.",
+    "Let’s give him five more minutes. He’s usually on time."
+   ]
+  },
+  "reason": "explanation: Explanation refers to a 'Because…' distractor that does not exist; option 0 ('Sam's presentation is about renewable energy.') is not explained. | regression: Replaced the classic 'Why don’t we…?' trap distractor 'Because Sam is always late…' with an unrelated 'Sam's presentation is about renewable energy.' This removes the item's main test point, and the why still says 'ตัวเลือก Because ตีความว่าถูกถามเหตุผล' about the removed option. v48 had no defect; revert.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_c) + review_v103_edits"
+ },
+ {
+  "id": "S20-Q019",
+  "set": {
+   "why": "Ken ตอบว่า “Send the notes to the chat within an hour, and mark the tasks with the name of the person who owns them.” ซึ่งตอบคำถาม “How do we keep everyone informed?” ได้ตรงที่สุด (ถามเรื่องวิธีการ) ส่วนตัวเลือก “The notes went to the chat within an hour.” เล่าเรื่องที่เกิดขึ้นแล้ว แม้ใช้คำซ้ำกับประโยคถัดไป แต่ไม่ได้ถามอะไร Ken จึงไม่ต้องอธิบายต่อ ตัวเลือก “Each task has the owner’s name on it.” เป็นประโยคบอกเล่าที่ไม่ได้ถามอะไร จึงไม่ทำให้ Ken ต้องตอบแบบนี้ และ “Missing a call is never a real problem.” เป็นประโยคบอกเล่าที่ขัดกับที่ Fang เพิ่งบอกว่ามีสมาชิกพลาดการประชุม และไม่ได้ถามอะไร"
+  },
+  "reason": "explanation: Explanation quotes option 3 as a question (“Is missing a call never a real problem?”) but the option is the statement “Missing a call is never a real problem.”. | regression: Option edit is an improvement: the unnatural question 'Is missing a call never a real problem?' becomes a natural statement. But the why still quotes the old wording, so explanation and options disagree. Keep v103 o; update why.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_c) + review_v103_edits"
+ },
+ {
+  "id": "S20-Q029",
+  "set": {
+   "o": [
+    "I’ll do it in the tent at night.",
+    "I’ll finish it all before we leave. I promise.",
+    "There’s no test on Monday, actually.",
+    "Tong will do it for me."
+   ]
+  },
+  "reason": "length-cue: Key (61 chars, two sentences) is much longer than all distractors (23-36 chars).",
+  "source": "independent audit 2 Dec 2026 (findings_bank_c)"
+ },
+ {
+  "id": "S20-Q059",
+  "set": {
+   "o": [
+    "Every family returned the form on time.",
+    "The students will stop the survey this year.",
+    "Some forms were missing, so a shorter repeat is planned.",
+    "A shorter survey was already sent to families."
+   ]
+  },
+  "reason": "length-cue: Key (75 chars) is far longer than all distractors (39-46 chars) in a restatement item.",
+  "source": "independent audit 2 Dec 2026 (findings_bank_c)"
+ },
+ {
+  "id": "RX-01-Q1",
+  "set": {
+   "o": [
+    "To report how LED lights affect bats and suggest a fix",
+    "To prove that LEDs are more expensive than sodium lamps",
+    "To describe how bats hunt insects in complete darkness",
+    "To argue that cities should remove streetlights entirely"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (88 chars vs distractors [55, 54, 56]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 54 vs [55, 54, 56]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-01-Q3",
+  "set": {
+   "o": [
+    "They were not allowed to publish the full data",
+    "They did not measure insects at all",
+    "They know other factors could explain the fall",
+    "They repeated the study on the same forty streets"
+   ],
+   "q": "Why is the team careful about its conclusion?",
+   "why": "ทีมวิจัยยอมรับข้อจำกัดสองข้อ: ถนนแต่ละสายไม่ได้เหมือนกันตั้งแต่ต้น (Their streets were not identical to begin with) และอากาศที่หนาวกว่าในปีที่สองอาจอธิบายตัวเลขที่ลดลงได้บางส่วน จึงไม่สรุปเกินหลักฐานว่าแสงไฟเป็นสาเหตุเดียว"
+  },
+  "reason": "other: Stem says the team 'describe their own conclusion as careful', but the passage says the team IS careful about the conclusion (writer's description). Thai why also credits the writer (ผู้เขียน) instead of the team. Key also slightly longest; shortened.",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-01-Q5",
+  "set": {
+   "o": [
+    "covered to aim the light",
+    "painted in a bright colour",
+    "placed on tall poles",
+    "powered by solar panels"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (42 chars vs distractors [26, 20, 23]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 24 vs [26, 20, 23]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-02-Q1",
+  "set": {
+   "o": [
+    "The volunteers planted them too late in the year",
+    "They were planted at the wrong tide level",
+    "Crabs and waves destroyed almost all of them",
+    "The soil near Krabi contains too much salt"
+   ],
+   "why": "นักนิเวศวิทยาชี้ว่าปัญหาคือปลูกผิดเขต ('planted in the wrong zone') ต้นกล้าป่าชายเลนแต่ละชนิดต้องการให้รากจมน้ำขึ้นน้ำลงนานต่างกัน เมื่อปลูกปนกันจึงจมน้ำหรือแห้งตาย ส่วนปูและคลื่นเป็นเพียงสิ่งที่ผู้จัดโทษในตอนแรก และบทอ่านไม่ได้พูดถึงการปลูกช้าหรือดินเค็ม"
+  },
+  "reason": "explanation: Thai why mixes in untranslated English ('planting late') and does not cite the passage wording; key also longest (58 vs 48). Key shortened, why rewritten.",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-02-Q2",
+  "set": {
+   "o": [
+    "Contemptuous — she thinks they wasted public money",
+    "Indifferent — she is not interested in their work",
+    "Sympathetic — she blames the method, not the people",
+    "Suspicious — she believes they hid the real numbers"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (69 chars vs distractors [50, 49, 51]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 51 vs [50, 49, 51]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-02-Q3",
+  "set": {
+   "o": [
+    "To show that the project was reported to the government",
+    "To suggest that journalists caused the failure",
+    "To explain where the funding came from",
+    "To contrast showy planting with slow survey work"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (64 chars vs distractors [55, 46, 38]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 48 vs [55, 46, 38]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-03-Q1",
+  "set": {
+   "o": [
+    "Prove scientifically that teenagers need nine hours of sleep",
+    "Explain why afternoon activities should be cancelled",
+    "Report what a school learned from starting lessons later",
+    "Compare the timetables of three neighbouring schools"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (78 chars vs distractors [60, 52, 52]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 56 vs [60, 52, 52]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-03-Q3",
+  "set": {
+   "o": [
+    "Attendance and health matter more than grades",
+    "Grades are the only measure the school accepts",
+    "The experiment will be repeated for five years",
+    "The school plans to shorten the school day"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (68 chars vs distractors [46, 46, 42]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 45 vs [46, 46, 42]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-03-Q4",
+  "set": {
+   "o": [
+    "Bus punctuality and end-of-term exam scores",
+    "First-period attendance and fewer unwell students",
+    "Homework completion rates and school sports results",
+    "Teacher attendance and parent satisfaction"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (57 chars vs distractors [31, 38, 42]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 49 vs [43, 51, 42]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-03-Q5",
+  "set": {
+   "o": [
+    "It is complete and can be applied nationwide immediately",
+    "It was collected by students rather than teachers",
+    "It is encouraging but cannot promise higher grades",
+    "It shows that later starts have no effect at all"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (64 chars vs distractors [56, 49, 48]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 50 vs [56, 49, 48]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-04-Q1",
+  "set": {
+   "o": [
+    "Longer essays always receive higher marks from lecturers",
+    "The software cannot read sentences with many clauses",
+    "Feedback from software is useless for first-year students",
+    "Students may write for the software, not for readers"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (85 chars vs distractors [56, 52, 57]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 52 vs [56, 52, 57]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-04-Q2",
+  "set": {
+   "o": [
+    "Time-saving but biased towards one style",
+    "Completely unsuitable for any university use",
+    "More accurate than any human marker",
+    "A temporary tool that will soon be replaced"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (69 chars vs distractors [44, 35, 43]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 40 vs [44, 35, 43]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-04-Q3",
+  "set": {
+   "o": [
+    "To prove that lecturers have too much free time",
+    "To show that humans still judge unclear cases",
+    "To explain how many students fail the course",
+    "To suggest the software is usually wrong"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (62 chars vs distractors [47, 44, 40]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 45 vs [47, 44, 40]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-05-Q1",
+  "set": {
+   "o": [
+    "They may not be caused by the four-day week",
+    "They fell because parents stopped helping at home",
+    "They prove that shorter weeks always harm reading",
+    "They rose after the new reading programme"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (62 chars vs distractors [49, 49, 41]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 43 vs [49, 49, 41]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-05-Q2",
+  "set": {
+   "o": [
+    "To argue that buses are more expensive than teachers",
+    "To show that the saving came with hidden costs",
+    "To explain how the district calculates its budget",
+    "To praise the district for careful planning"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (74 chars vs distractors [52, 49, 43]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 46 vs [52, 49, 43]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-06-Q1",
+  "set": {
+   "o": [
+    "To advertise cheap second-hand appliances for sale",
+    "To show its effects on waste and visitors’ attitudes",
+    "To criticise volunteers for repairing dangerous machines",
+    "To explain how to open a community hall"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (88 chars vs distractors [50, 56, 39]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 52 vs [50, 56, 39]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-06-Q2",
+  "set": {
+   "o": [
+    "The volunteers are not skilled enough to fix modern devices",
+    "Visitors usually bring the wrong kind of appliance",
+    "Some products are deliberately made hard to fix",
+    "The café refuses to repair anything made of plastic"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (71 chars vs distractors [59, 50, 51]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 47 vs [59, 50, 51]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-06-Q3",
+  "set": {
+   "o": [
+    "Grateful — they welcome the feedback every year",
+    "Neutral — they neither help nor hinder repair",
+    "Competitive — they open their own repair cafés",
+    "Unsupportive — their designs make repair hard"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (57 chars vs distractors [47, 45, 46]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 45 vs [47, 45, 46]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-07-Q1",
+  "set": {
+   "o": [
+    "It was made without any advice from historians",
+    "It was postponed until the older painting can be removed",
+    "It was partly shaped by practical, physical limits",
+    "It was based entirely on the cost of photography"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (90 chars vs distractors [46, 56, 48]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 50 vs [46, 56, 48]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-07-Q2",
+  "set": {
+   "o": [
+    "As a mistake that will damage both paintings",
+    "As the cheapest option available at the time",
+    "As an obvious choice nobody questioned",
+    "As a sensible compromise, not a perfect one"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (54 chars vs distractors [44, 44, 38]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 43 vs [44, 44, 38]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-07-Q3",
+  "set": {
+   "o": [
+    "To show how visitors can still see the older layer",
+    "To show that photography is more reliable than restoration",
+    "To prove that the older painting is the better work of art",
+    "To describe a new technique for cleaning paint"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (79 chars vs distractors [58, 58, 46]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 50 vs [58, 58, 46]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-08-Q1",
+  "set": {
+   "o": [
+    "Attention uses energy that muscles need to be warm",
+    "Players forget the rules of the game in key moments",
+    "Repetition was never built into the movement",
+    "Analysing the movement while doing it disrupts it"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (72 chars vs distractors [50, 51, 44]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 49 vs [50, 51, 44]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-08-Q2",
+  "set": {
+   "o": [
+    "To stress that routines need a lot of practice",
+    "To argue that sports psychologists should train less",
+    "To show that throwing is a waste of practice time",
+    "To advise players to stop using routines"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (83 chars vs distractors [52, 49, 40]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 46 vs [52, 49, 40]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-08-Q3",
+  "set": {
+   "o": [
+    "criticise researchers for choosing tedious methods",
+    "show that its dullness is intended, not a flaw",
+    "warn readers that the method is useless",
+    "compare free throws with other boring tasks"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (63 chars vs distractors [50, 39, 43]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 46 vs [50, 39, 43]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-09-Q1",
+  "set": {
+   "o": [
+    "TV news reflects a narrower range of people",
+    "Companies save money that should go to viewers",
+    "Interns always refuse to work on real stories",
+    "Reference letters are worthless to employers"
+   ],
+   "why": "ผู้วิจารณ์มองว่าจดหมายรับรองหมุนเวียนอยู่ในกลุ่มคนที่มีเงินอยู่แล้ว เมื่อผู้สมัครที่มีเงินพอจะทำงานโดยไม่ได้ค่าจ้างมีน้อยลง 'fewer different voices reach the screen' = ข่าวโทรทัศน์สะท้อนเสียงของคนกลุ่มที่แคบลง ไม่ได้พูดถึงการประหยัดเงินเพื่อผู้ชม การปฏิเสธงาน หรือว่าจดหมายรับรองไร้ค่า"
+  },
+  "reason": "explanation: Thai why is garbled and reverses the logic ('เมื่อคนที่ซื้อเวลาเรียนรู้ไม่ได้ลดลง') and adds 'คนเก่ง' (talented people), which the passage never says; the passage says 'fewer different voices reach the screen'. Key was also longest (61 vs 46); shortened.",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-09-Q5",
+  "set": {
+   "o": [
+    "is valued mainly among people who already have money",
+    "costs a great deal of money to print and send out",
+    "loses a little of its value with every year that passes",
+    "must be checked and approved by a bank first"
+   ],
+   "why": "currency (เงินตรา) ใช้แบบอุปมา: จดหมายรับรองเป็นของมีค่าที่ 'circulates mainly among people who already have money' คือมีค่าและหมุนเวียนอยู่ในกลุ่มคนที่มีเงินอยู่แล้ว บทอ่านไม่ได้พูดถึงค่าพิมพ์ การเสื่อมค่า หรือการอนุมัติของธนาคาร"
+  },
+  "reason": "other: Key 'is passed on easily to those who already hold it' misstates the metaphor: the passage says the currency circulates 'mainly among people who already have money', not among people who already hold the letter. The Thai why itself states the correct meaning, so key and why disagree. Key was also far longest (48 vs 29). New option set fixes meaning and balances lengths.",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-10-Q1",
+  "set": {
+   "o": [
+    "It does not use plants that grow in soil",
+    "Its value lies in being near customers",
+    "It employs no agricultural workers",
+    "It only produces for restaurants"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (83 chars vs distractors [40, 34, 32]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 38 vs [40, 34, 32]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-10-Q2",
+  "set": {
+   "why": "บทอ่านระบุว่า 'Only crops with a high value per kilo make the numbers work' บริษัทจึงทดลองปลูกสมุนไพรและสตรอว์เบอร์รีซึ่งราคาสูงเมื่อเทียบกับน้ำหนัก พืชถัดไปจึงน่าจะเป็นพืชราคาแพงที่น้ำหนักเบา ไม่ใช่ผักหนักหรือพืชอาหารสัตว์"
+  },
+  "reason": "explanation: Thai why has a broken word ('ต้นจึงขยายไป...') and does not cite the deciding sentence. Passage note (ctx, not fixed here): 'both of which cost more than they weigh' is not natural English; consider 'both of which are worth a lot for their weight'.",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-10-Q3",
+  "set": {
+   "o": [
+    "emotional and difficult to test",
+    "based on a love of animals",
+    "out of date",
+    "practical, not idealistic"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (47 chars vs distractors [31, 26, 11]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 25 vs [31, 26, 11]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-11-Q1",
+  "set": {
+   "o": [
+    "Short trips are always cheaper than long ones",
+    "Bicycles are only useful for short distances",
+    "Short drives can be replaced, unlike long ones",
+    "Cities with short trips have no traffic at all"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (69 chars vs distractors [45, 44, 46]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 46 vs [45, 44, 46]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-11-Q2",
+  "set": {
+   "o": [
+    "As a misunderstanding caused by the map",
+    "As evidence that the idea should be abandoned",
+    "As a complaint from shopkeepers only",
+    "As a fair point the idea alone cannot answer"
+   ],
+   "why": "ผู้เขียนรายงานข้อโต้แย้งของชาวเขตรอบนอกโดยไม่หักล้าง (ย่านของพวกเขาไม่ผ่านการทดสอบอยู่แล้ว และการบอกว่าใจกลางเมืองเดินได้ก็ไม่ช่วยพวกเขา) และเมืองตอบด้วยการทำแผนที่ว่าแต่ละเขตมีอะไรอยู่แล้ว = ยอมรับว่าเป็นข้อท้วงติงที่มีเหตุผลซึ่งแนวคิดนี้ลำพังตอบไม่ได้"
+  },
+  "reason": "explanation: Thai why justifies 'fair objection' with the 'less exciting than a new boulevard' line, which is about the map, not the outer-district criticism. Rewritten to cite the right evidence. Key also longest (59 vs 45); shortened.",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-11-Q3",
+  "set": {
+   "o": [
+    "To contrast a cheap step with a showy project",
+    "To show that maps cost more than roads",
+    "To prove the city has no money at all",
+    "To criticise residents for wanting new roads"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (75 chars vs distractors [38, 37, 44]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 45 vs [38, 37, 44]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-11-Q5",
+  "set": {
+   "o": [
+    "paved with a safe footpath",
+    "free of cars and buses",
+    "within easy reach on foot",
+    "full of parks and trees"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (41 chars vs distractors [26, 22, 23]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 25 vs [26, 22, 23]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-12-Q1",
+  "set": {
+   "o": [
+    "It is a complete failure and should be cancelled",
+    "It was never really enforced by teachers",
+    "It has done more damage than any other policy",
+    "It is acceptable; extending it is the problem"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (68 chars vs distractors [48, 40, 45]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 45 vs [48, 40, 45]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-12-Q2",
+  "set": {
+   "o": [
+    "It gives shy students a first step towards talking",
+    "It allows students to climb out of the school building",
+    "It helps students reach information for lessons",
+    "It ranks students by how popular they are"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (64 chars vs distractors [54, 47, 41]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 50 vs [54, 47, 41]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-12-Q3",
+  "set": {
+   "o": [
+    "To show that the school has too few classrooms",
+    "To support the corridor claim with real examples",
+    "To argue that the canteen should be closed",
+    "To suggest that new students need phones for lessons"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (65 chars vs distractors [46, 42, 52]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 48 vs [46, 42, 52]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-12-Q4",
+  "set": {
+   "o": [
+    "chairs are more expensive than phones",
+    "students prefer standing in corridors",
+    "a simple, low-tech fix could help",
+    "break times should be shorter"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (61 chars vs distractors [37, 37, 29]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 33 vs [37, 37, 29]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "RX-12-Q5",
+  "set": {
+   "o": [
+    "taken by the students themselves",
+    "already final and cannot change",
+    "the responsibility of the police",
+    "made by a school governing body"
+   ]
+  },
+  "reason": "length-cue: Key is the longest option (49 chars vs distractors [32, 31, 32]); part of a set-wide pattern (key longest in 50/60 items). Shortened key keeps the same meaning and is still provable from the passage (now 31 vs [32, 31, 32]).",
+  "source": "independent audit 2 Dec 2026 (findings_reading)"
+ },
+ {
+  "id": "SX-CMP-02",
+  "set": {
+   "o": [
+    "the less",
+    "the fewest",
+    "the least",
+    "less"
+   ],
+   "a": 2,
+   "why": "เมื่อเทียบในกลุ่มสามสิ่งขึ้นไปใช้ขั้นสูงสุด the least expensive (แพงน้อยที่สุด) ส่วน less / the less เป็นขั้นกว่าใช้เทียบสองสิ่ง และ fewest ใช้กับนามนับได้ ไม่ใช้ขยายคุณศัพท์"
+  },
+  "reason": "two-answers: Predicative superlative without 'the' ('the second one was least expensive') is acceptable English, so 'least' is defensible.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX-PAR-07",
+  "set": {
+   "q": "The ___ results made the researchers check their data again.",
+   "o": [
+    "surprised",
+    "surprisingly",
+    "surprises",
+    "surprising"
+   ],
+   "a": 3,
+   "why": "ผลการทดลองเป็นสิ่งที่ทำให้คนประหลาดใจ จึงใช้ surprising ขยายคำนาม ส่วน surprised ใช้กับคนที่รู้สึกประหลาดใจ และ surprisingly เป็นคำวิเศษณ์ ขยายคำนามไม่ได้"
+  },
+  "reason": "two-answers: 'surprise results' (noun modifier = unexpected results) is a common, correct collocation; sentence also redundant (surprising...surprised).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX-PAR-10",
+  "set": {
+   "q": "The village, ___ high in the mountains, can only be reached on foot."
+  },
+  "reason": "other: Illogical content: a village high in the mountains that can only be reached by boat.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX-MOD-09",
+  "set": {
+   "o": [
+    "might",
+    "need",
+    "would",
+    "must"
+   ],
+   "a": 0,
+   "why": "might แสดงความเป็นไปได้ (อาจจะ) จึงเหมาะกับการเตือนให้พกร่ม ส่วน must แปลว่าต้อง/แน่นอน ไม่ใช้พยากรณ์อากาศ would ไม่ใช้บอกความเป็นไปได้ในอนาคตแบบนี้ และ need ใช้ไม่ได้ในความหมายนี้"
+  },
+  "reason": "two-answers: 'It should rain later this afternoon' (should = expectation, the same use taught in SX-MOD-04) is also correct and fits.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX-MOD-12",
+  "set": {
+   "o": [
+    "Must",
+    "May",
+    "Ought",
+    "Would"
+   ],
+   "a": 1,
+   "why": "การขออนุญาตใช้ May I …? ส่วน Ought ต้องมี to, Would I ไม่ใช้ขออนุญาต และ Must I ถามว่าจำเป็นต้องทำหรือไม่ ซึ่งไม่เข้ากับบริบท"
+  },
+  "reason": "two-answers: 'Should I open the window? It is rather warm in here.' is a natural offer, equally correct.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX2-CON-01",
+  "set": {
+   "q": "The room was a little small ___ very comfortable, so we booked it again."
+  },
+  "reason": "two-answers: 'The room was small and very comfortable' is grammatical and plausible; 'small' is not clearly negative.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX2-CON-02",
+  "set": {
+   "q": "Bring your passport ___ your boarding pass; you will need both at the counter.",
+   "why": "ประโยคบอกว่าต้องใช้ทั้งสองอย่าง (you will need both) จึงเชื่อมด้วย and ส่วน or แปลว่าหรือ (อย่างใดอย่างหนึ่ง) และ nor ใช้คู่กับความปฏิเสธ"
+  },
+  "reason": "two-answers: 'Bring your passport or your boarding pass' is grammatical and plausible; nothing forces both items.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX2-CON-19",
+  "set": {
+   "why": "ต้องปิดไฟก่อนแล้วจึงออกจากห้อง จึงใช้ before (ก่อนที่) ส่วน until หมายถึงจนกระทั่ง และ during/despite เป็นบุพบทที่ต้องตามด้วยนามวลี ไม่ใช่ประโยค"
+  },
+  "reason": "explanation: Thai explanation garbles the sequence ('do the main verb after switching off the lights'); lights go off first, then you leave.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX2-CON-26",
+  "set": {
+   "o": [
+    "Instead",
+    "Next",
+    "Although",
+    "Firstly"
+   ],
+   "a": 1,
+   "why": "Next ใช้บอกขั้นตอนถัดไป (หลังจากผสมแป้งกับน้ำตาลแล้ว) ส่วน Firstly ใช้กับขั้นตอนแรกซึ่งไม่ตรงลำดับ Instead แปลว่าแทนที่ และ Although ต้องตามด้วยประโยค"
+  },
+  "reason": "two-answers: 'Finally, add two eggs and stir well' is possible if this is the last step of the recipe.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX2-CON-27",
+  "set": {
+   "q": "The meeting began with the budget and then moved on to the new schedule. ___, the committee thanked all the volunteers who helped during the flood.",
+   "o": [
+    "However",
+    "Finally",
+    "Firstly",
+    "Although"
+   ],
+   "a": 1,
+   "why": "Finally ใช้บอกเรื่องสุดท้ายในลำดับ (หลังเรื่องงบประมาณและตารางเวลา) ส่วน Firstly ใช้กับเรื่องแรก However แสดงความขัดแย้ง และ Although ต้องตามด้วยประโยค"
+  },
+  "reason": "two-answers: No context shows this is the last point; 'Firstly' (and arguably 'Besides') fit as well as 'Finally'.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX2-CND-04",
+  "set": {
+   "o": [
+    "would have passed",
+    "will pass",
+    "will have passed",
+    "would pass"
+   ],
+   "a": 0
+  },
+  "reason": "length-cue: Key 'would have passed' is much longer than every distractor.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX2-CND-06",
+  "set": {
+   "o": [
+    "had taken",
+    "would have taken",
+    "would take",
+    "will have taken"
+   ],
+   "a": 1
+  },
+  "reason": "length-cue: Key 'would have taken' is much longer than every distractor.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX2-CND-07",
+  "set": {
+   "o": [
+    "melting",
+    "melts",
+    "melted",
+    "would melt"
+   ],
+   "a": 1
+  },
+  "reason": "two-answers: 'If you heat ice above zero degrees, it will melt' is also correct and natural for a general truth.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX2-CND-09",
+  "set": {
+   "o": [
+    "in case",
+    "in spite of",
+    "even if",
+    "provided that"
+   ],
+   "a": 3
+  },
+  "reason": "length-cue: Key 'provided that' is clearly the longest option (others 5-7 chars).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX2-CND-12",
+  "set": {
+   "why": "ประโยคหลักใช้ would + V1 และส่วนเงื่อนไขใช้ past simple (had) จึงเป็นเงื่อนไขแบบที่ 2 ต้องใช้ if (ถ้า) ส่วน unless (เว้นแต่) และ even if (แม้ว่า) ทำให้ความหมายผิด และ in case แปลว่าเผื่อว่า"
+  },
+  "reason": "explanation: 'ส่วนเงื่อนไขย้อนหลัง' is misleading (suggests past/retroactive); this is a present-unreal type-2 condition and distractors are not explained.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX3-PSV-01",
+  "set": {
+   "q": "The old town hall ___ into a museum by the city council in 2016.",
+   "why": "มี by the city council บอกผู้กระทำ ประธานจึงเป็นผู้ถูกกระทำ และเป็นอดีต (2016) จึงใช้ was turned (ถูกเปลี่ยน) ส่วน turned เป็น active ใช้กับ by ไม่ได้"
+  },
+  "reason": "two-answers: Intransitive 'turn into' (= become): 'The old town hall turned into a museum in 2016' is also grammatical.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX3-PSV-04",
+  "set": {
+   "q": "This bridge ___ twice since it opened in 1998.",
+   "o": [
+    "has been repairing",
+    "was repairing",
+    "has been repaired",
+    "has repaired"
+   ],
+   "a": 2,
+   "why": "มี since บอกช่วงเวลาต่อเนื่องถึงปัจจุบัน และสะพานเป็นผู้ถูกซ่อม จึงใช้ present perfect passive has been repaired ส่วน has repaired / has been repairing เป็น active ซึ่งประธานต้องเป็นผู้ซ่อม"
+  },
+  "reason": "two-answers: 'close' is ergative: 'This bridge has closed for repairs twice since it opened' is also correct. Key is also the longest option.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX3-PSV-09",
+  "set": {
+   "q": "Rice ___ by farmers in this region for more than six hundred years.",
+   "o": [
+    "has been grown",
+    "has grown",
+    "has been growing",
+    "is growing"
+   ],
+   "a": 0,
+   "why": "มี by farmers บอกผู้กระทำ ข้าวจึงเป็นผู้ถูกปลูก และต่อเนื่องมาถึงปัจจุบัน (for more than six hundred years) จึงใช้ present perfect passive has been grown ส่วน has grown / has been growing เป็น active ใช้กับ by farmers ไม่ได้"
+  },
+  "reason": "two-answers: 'Rice has grown in this region for 600 years' (plants grow, intransitive) is also correct. Key is also the longest option.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX3-PSV-11",
+  "set": {
+   "o": [
+    "will be opening",
+    "will open",
+    "will be opened",
+    "is opening"
+   ],
+   "a": 2
+  },
+  "reason": "length-cue: Key 'will be opened' is the only long option.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX3-PSV-14",
+  "set": {
+   "o": [
+    "is adding",
+    "will be adding",
+    "will add",
+    "will be added"
+   ],
+   "a": 3
+  },
+  "reason": "length-cue: Key 'will be added' is the only long option.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX3-PSV-17",
+  "set": {
+   "o": [
+    "were being hired",
+    "are hiring",
+    "have hired",
+    "have been hired"
+   ],
+   "a": 3
+  },
+  "reason": "length-cue: Key 'have been hired' is clearly the longest option.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX3-PSV-18",
+  "set": {
+   "q": "The road ___ by the police at night, so please use the bypass.",
+   "why": "มี by the police บอกผู้กระทำ ถนนจึงเป็นผู้ถูกปิด และเกิดเป็นประจำ จึงใช้ present simple passive is closed ส่วน closes / is closing เป็น active ใช้กับ by ไม่ได้"
+  },
+  "reason": "two-answers: 'close' is ergative: 'The road closes at night, so please use the bypass' is fully correct and natural.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX3-PSV-19",
+  "set": {
+   "o": [
+    "had been written",
+    "has written",
+    "has been writing",
+    "had written"
+   ],
+   "a": 0
+  },
+  "reason": "length-cue: Key 'had been written' is clearly the longest option.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX3-CMP-09",
+  "set": {
+   "o": [
+    "the least",
+    "the fewest",
+    "the less",
+    "less"
+   ],
+   "a": 0,
+   "why": "เมื่อเทียบในกลุ่มทั้งหมดด้วย of all ต้องใช้ขั้นสูงสุด the least crowded ส่วน less / the less เป็นขั้นกว่า และ fewest ใช้กับนามนับได้ ไม่ใช้ขยายคุณศัพท์"
+  },
+  "reason": "two-answers: Predicative superlative without 'the' ('this one is least crowded in the morning') is acceptable English, so 'least' is defensible.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX3-MOD-01",
+  "set": {
+   "o": [
+    "can",
+    "must",
+    "need",
+    "ought"
+   ],
+   "a": 1,
+   "why": "must have seen = ต้องเห็นแน่ ๆ (อนุมานจากหลักฐานว่าป้ายอยู่ตรงหน้าประตู) ส่วน can have + V3 ไม่ใช้อนุมานในประโยคบอกเล่า need ในรูปบอกเล่าไม่ตามด้วย have + V3 และ ought ต้องมี to"
+  },
+  "reason": "two-answers: 'You should have seen the sign; it is right in front of the gate' (criticism) is equally natural; 'would have seen' is also arguable.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX3-MOD-02",
+  "set": {
+   "q": "Bags are not allowed inside, so visitors ___ leave them at the desk before entering the gallery.",
+   "o": [
+    "would",
+    "might",
+    "must",
+    "need"
+   ],
+   "a": 2,
+   "why": "ห้ามนำกระเป๋าเข้าไป จึงเป็นข้อบังคับ ใช้ must (ต้อง) ส่วน might เป็นการคาดเดา would ไม่ใช่การบังคับ และ need ในรูปบอกเล่าต้องใช้ need to"
+  },
+  "reason": "two-answers: Nothing marks a rule; 'Visitors could/might leave bags at the desk' (option/possibility) is grammatical and plausible.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX3-PREP-06",
+  "set": {
+   "o": [
+    "in",
+    "into",
+    "to",
+    "on"
+   ],
+   "a": 3,
+   "why": "มุมถนนใช้ on the corner of (หรือ at the corner of) ตามด้วยชื่อถนน ส่วน in the corner ใช้กับมุมด้านในของห้อง และ into/to แสดงทิศทางการเคลื่อนที่"
+  },
+  "reason": "other: Distractor 'at the' is wrong only because it duplicates 'the'; 'at the corner of' is standard English, and the explanation implies only 'on' works.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX4-TNS-07",
+  "set": {
+   "q": "Air ___ warmer when it passes over a hot surface."
+  },
+  "reason": "other: Scientifically wrong: rising air cools; air warms when it passes over a hot surface.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX4-TNS-09",
+  "set": {
+   "o": [
+    "are having",
+    "have had",
+    "were having",
+    "have been having"
+   ],
+   "a": 2
+  },
+  "reason": "two-answers: 'We had had dinner when the power suddenly went off' (dinner already finished) is also grammatical and meaningful.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX4-TNS-17",
+  "set": {
+   "q": "Prices ___ sharply since the start of the year.",
+   "why": "since + จุดเวลาในอดีตที่ต่อเนื่องถึงปัจจุบันใช้ present perfect have risen"
+  },
+  "reason": "two-answers: 'Prices rose sharply over the past few months' (past simple) is widely accepted, especially in American English.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX4-TNS-18",
+  "set": {
+   "o": [
+    "loses",
+    "has lost",
+    "was losing",
+    "had lost"
+   ],
+   "a": 1
+  },
+  "reason": "two-answers: 'He lost his keys, so he cannot get into the flat' is correct (standard in American English).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX4-TNS-21",
+  "set": {
+   "why": "ส่วนหลัง (we should arrive by seven thirty) แสดงว่าคอนเสิร์ตยังไม่เริ่ม จึงใช้ will start บอกอนาคต (ใช้ present simple starts ตามตารางเวลาก็ได้ แต่ starts to ผิดเพราะ to ต้องตามด้วยกริยา) ส่วน has started / started ใช้กับเหตุการณ์ที่เกิดแล้ว"
+  },
+  "reason": "explanation: Explanation says scheduled future events use will + V1, contradicting SX4-TNS-05 (timetable = present simple); 'starts' would be correct, only 'starts to' is wrong.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX4-TNS-25",
+  "set": {
+   "o": [
+    "has been completed",
+    "is completing",
+    "will have completed",
+    "has completed"
+   ],
+   "a": 2
+  },
+  "reason": "two-answers: 'By the end of next month, the team will complete the whole survey' (future simple with a by-deadline) is also correct. Key is also the longest option.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX4-CON-01",
+  "set": {
+   "q": "The soup was fresh ___ tasty, so we ordered another bowl.",
+   "why": "สองคุณสมบัติที่ดีไปในทิศทางเดียวกัน (สดและอร่อย) จึงใช้ and ส่วน but / yet ใช้กับความขัดแย้ง และ or แปลว่าหรือ"
+  },
+  "reason": "two-answers: 'The soup was hot but tasty' (hot = spicy) is a natural contrast, so 'but' (and 'yet') also work.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX4-CON-10",
+  "set": {
+   "q": "The room was clean ___ comfortable, so we stayed another night.",
+   "why": "คุณสมบัติที่ดีสองอย่างไปในทิศทางเดียวกันใช้ and ส่วน but ใช้กับสิ่งที่ขัดแย้งกัน และ nor ใช้กับความปฏิเสธ"
+  },
+  "reason": "two-answers: 'The room was cheap but clean, which is rare in this area' is a very natural collocation.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX4-CON-13",
+  "set": {
+   "q": "Please bring a pencil ___ a notebook; you will need both at the workshop.",
+   "why": "ต้องใช้ทั้งสองอย่าง (you will need both) จึงเชื่อมด้วย and ส่วน or แปลว่าหรือ (อย่างใดอย่างหนึ่ง) และ nor ใช้กับความปฏิเสธ"
+  },
+  "reason": "two-answers: 'Please bring a pencil or a notebook' is grammatical and plausible; nothing forces both items.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_a)"
+ },
+ {
+  "id": "SX4-CON-39",
+  "set": {
+   "q": "The bakery closes before noon ___ its bread always sells out by eleven.",
+   "why": "ส่วนหลังเป็นเหตุที่ร้านปิดก่อนเที่ยง (ขนมปังขายหมดตั้งแต่สิบเอ็ดโมง) จึงใช้ because"
+  },
+  "reason": "two-answers: 'unless' also fits and is arguably more logical: a bakery that sells out before eleven would not need to stay open till noon, so 'closes at noon unless it sells out before eleven' reads naturally; 'because' is slightly illogical.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX4-CON-49",
+  "set": {
+   "o": [
+    "Unless",
+    "While",
+    "Until",
+    "Despite"
+   ],
+   "a": 1,
+   "why": "while + ประโยค (past continuous) เชื่อมการกระทำที่เกิดพร้อมกัน ส่วน Despite ต้องตามด้วยนามวลีหรือ V-ing ไม่ใช่ประโยคเต็ม"
+  },
+  "reason": "two-answers: 'Since' (= because) is also grammatical and meaningful: 'Since I was waiting for the bus, I read the whole notice.'",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX5-TNS-18",
+  "set": {
+   "o": [
+    "has extended",
+    "had extended",
+    "extended",
+    "will have extended"
+   ],
+   "a": 3
+  },
+  "reason": "two-answers: 'By 2030, the city will extend its tram network to the airport' (will + V1 with a by-deadline) is standard, natural English; replace the will + V1 distractor.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX5-TNS-20",
+  "set": {
+   "o": [
+    "opened",
+    "will open",
+    "had opened",
+    "has opened"
+   ],
+   "a": 1
+  },
+  "reason": "two-answers: 'opens up' is a valid zero-conditional present simple: 'If you press this button, the door opens (up) automatically' is correct for a machine/fact.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX5-TNS-21",
+  "set": {
+   "o": [
+    "has announced",
+    "announced",
+    "will announce",
+    "announcing"
+   ],
+   "a": 2
+  },
+  "reason": "two-answers: Present simple for a fixed/scheduled future event ('Next week the library announces new opening hours') is acceptable, esp. in news style; safer to remove 'announces'.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX12-PC-01",
+  "set": {
+   "q": "My eyes are tired because I ___ at the screen since eight o'clock.",
+   "o": [
+    "am looking",
+    "was looking",
+    "have been looking",
+    "look"
+   ],
+   "a": 2,
+   "why": "since + จุดเวลา และการจ้องจอต่อเนื่องมาจนถึงตอนนี้จนตาล้า จึงใช้ present perfect continuous คือ have been looking ส่วน was looking/am looking/look ใช้กับ since ไม่ได้"
+  },
+  "reason": "two-answers: 'have looked' and 'was looking' are both grammatical with 'all morning' ('...because I was looking at the screen all morning' is natural if it is now afternoon). Anchoring with 'since' rules them out.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX12-PC-05",
+  "set": {
+   "o": [
+    "had been travelling",
+    "was travelled",
+    "am travelling",
+    "have been travelling"
+   ],
+   "a": 0
+  },
+  "reason": "two-answers: 'I travelled all day, so I went to bed early.' is fully correct; past perfect continuous is not required when the sequence is clear.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX12-PC-10",
+  "set": {
+   "q": "I ___ to call you since nine o'clock, but the line is still busy.",
+   "why": "since + จุดเวลา และยังพยายามโทรต่อเนื่องมาจนถึงตอนนี้ (the line is still busy) จึงใช้ have been trying ส่วน was trying และ tried ใช้กับ since ที่ต่อเนื่องถึงปัจจุบันไม่ได้"
+  },
+  "reason": "two-answers: 'I tried / was trying to call you all morning, but the line was busy.' are both natural (the past 'was busy' even favours them). Three options work.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX12-PC-12",
+  "set": {
+   "why": "ช่องว่างต้องเป็น been + V-ing เพื่อให้ครบโครง present perfect continuous (How long has it been snowing?) ซึ่งใช้ถามระยะเวลาของสิ่งที่ต่อเนื่องมาถึงปัจจุบัน"
+  },
+  "reason": "explanation: Explanation says 'คำถามนี้ลืมกริยา be' (the question forgot 'be'), which is confusing; it should explain that the blank completes has + been + V-ing.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX12-PC-16",
+  "set": {
+   "q": "My sister ___ French since last year, but she still cannot follow the news.",
+   "why": "since + จุดเวลา (last year) และยังเรียนต่อเนื่องถึงปัจจุบัน จึงใช้ has been learning ส่วน learned เป็นอดีตที่จบแล้ว ใช้กับ since ไม่ได้"
+  },
+  "reason": "two-answers: 'My sister learned French for two years but she still cannot follow the news' is correct (a finished two-year course). Explanation also cites 'has learned', which is not an option.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX13-FP-01",
+  "set": {
+   "o": [
+    "will be completing",
+    "will have completed",
+    "have completed",
+    "had completed"
+   ],
+   "a": 1
+  },
+  "reason": "two-answers: 'By the end of this month, we will complete the survey' is correct, natural English (by = no later than); replace the will + V1 distractor.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX13-FP-03",
+  "set": {
+   "o": [
+    "had built",
+    "will be building",
+    "will have built",
+    "has built"
+   ],
+   "a": 2
+  },
+  "reason": "two-answers: 'By 2030, the city will build three new train lines' is acceptable (common in news); replace 'will build'.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX13-FP-08",
+  "set": {
+   "o": [
+    "will being",
+    "will have been",
+    "have been",
+    "had been"
+   ],
+   "a": 1
+  },
+  "reason": "two-answers: 'Next June, my parents will be married for thirty years' is very common, accepted English; replace 'will be'.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX13-FP-12",
+  "set": {
+   "o": [
+    "had risen",
+    "will have risen",
+    "will be risen",
+    "have risen"
+   ],
+   "a": 1
+  },
+  "reason": "two-answers: 'By 2050, sea levels will rise by at least twenty centimetres' is standard (typical in science reporting); replace 'will rise'.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX13-FP-13",
+  "set": {
+   "o": [
+    "will completing",
+    "have completed",
+    "will have completed",
+    "had completed"
+   ],
+   "a": 2
+  },
+  "reason": "two-answers: 'I will complete this course by December, so I can start the next one in January' is fully natural; 'complete' is also arguable as scheduled present. Replace both.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX6-OPN-01",
+  "set": {
+   "o": [
+    "I worked from home last Tuesday because the office was closed.",
+    "Thank you, the meeting yesterday was really useful for the team.",
+    "Yes, the printer for home workers is on the second floor.",
+    "I'm not sure about that — most people I know work harder at home."
+   ],
+   "a": 3
+  },
+  "reason": "length-cue: Key is the only long, hedged sentence; all three distractors are much shorter and unrelated (same pattern across all 20 SX6 items), so the longest option is always correct. Fix lengthens distractors (key unchanged).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX6-OPN-02",
+  "set": {
+   "o": [
+    "It opens at nine on weekdays, I believe.",
+    "I'm sorry, I don't have a library card with me today.",
+    "No, I returned the book to the old one yesterday.",
+    "Absolutely — the study rooms are much quieter."
+   ],
+   "a": 3
+  },
+  "reason": "length-cue: Key is the only long, hedged sentence; all three distractors are much shorter and unrelated (same pattern across all 20 SX6 items), so the longest option is always correct. Fix lengthens distractors (key unchanged).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX6-OPN-03",
+  "set": {
+   "o": [
+    "I see your point, though phones can be useful for research.",
+    "The teacher gave us a difficult test in class yesterday.",
+    "Yes, this class ends at eleven and the next starts at noon.",
+    "My phone is out of battery, so can I borrow your charger?"
+   ],
+   "a": 0
+  },
+  "reason": "length-cue: Key is the only long, hedged sentence; all three distractors are much shorter and unrelated (same pattern across all 20 SX6 items), so the longest option is always correct. Fix lengthens distractors (key unchanged).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX6-OPN-04",
+  "set": {
+   "o": [
+    "I'm afraid I can't come to the festival with you on Friday.",
+    "I know what you mean, but the food stalls are excellent.",
+    "Yes, I bought two tickets for the festival online last week.",
+    "The festival is next month, from the fifth to the ninth."
+   ],
+   "a": 1
+  },
+  "reason": "length-cue: Key is the only long, hedged sentence; all three distractors are much shorter and unrelated (same pattern across all 20 SX6 items), so the longest option is always correct. Fix lengthens distractors (key unchanged).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX6-OPN-05",
+  "set": {
+   "o": [
+    "I have three meetings today, and the first one starts at nine.",
+    "Personally, I'd prefer Tuesday — Monday is already full.",
+    "The meeting room is upstairs, next to the manager's office.",
+    "Yes, I met him at the meeting yesterday afternoon."
+   ],
+   "a": 1
+  },
+  "reason": "length-cue: Key is the only long, hedged sentence; all three distractors are much shorter and unrelated (same pattern across all 20 SX6 items), so the longest option is always correct. Fix lengthens distractors (key unchanged).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX6-OPN-06",
+  "set": {
+   "o": [
+    "I read a really good book about newspapers last night.",
+    "The newspaper at the shop on the corner costs twenty baht.",
+    "That may be true for young people, but my parents still do.",
+    "No, I've never been there, but I'd like to go one day."
+   ],
+   "a": 2
+  },
+  "reason": "length-cue: Key is the only long, hedged sentence; all three distractors are much shorter and unrelated (same pattern across all 20 SX6 items), so the longest option is always correct. Fix lengthens distractors (key unchanged).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX6-OPN-07",
+  "set": {
+   "o": [
+    "Two coffees and a slice of chocolate cake, please.",
+    "The shop closes at six, so we still have an hour.",
+    "I'd say the place near the station is just as good.",
+    "I don't drink coffee at night because I can't sleep."
+   ],
+   "a": 2
+  },
+  "reason": "length-cue: Key is the only long, hedged sentence; all three distractors are much shorter and unrelated (same pattern across all 20 SX6 items), so the longest option is always correct. Fix lengthens distractors (key unchanged).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX6-OPN-08",
+  "set": {
+   "o": [
+    "That's a fair concern, and I think the council should review it.",
+    "The shops on our street open at ten and close at eight.",
+    "I bought a new bag at one of the small shops yesterday.",
+    "Yes, the new policy was printed in yesterday's newspaper."
+   ],
+   "a": 0
+  },
+  "reason": "length-cue: Key is the only long, hedged sentence; all three distractors are much shorter and unrelated (same pattern across all 20 SX6 items), so the longest option is always correct. Fix lengthens distractors (key unchanged).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX6-OPN-09",
+  "set": {
+   "o": [
+    "The old town is very pretty, especially in the early evening.",
+    "On the whole I support it, though delivery vans still need access.",
+    "I have a car, actually, and it's parked outside the station.",
+    "Yes, they banned cars from the market road last year."
+   ],
+   "a": 1
+  },
+  "reason": "length-cue: Key is the only long, hedged sentence; all three distractors are much shorter and unrelated (same pattern across all 20 SX6 items), so the longest option is always correct. Fix lengthens distractors (key unchanged).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX6-OPN-10",
+  "set": {
+   "o": [
+    "That could work, but enrolment usually peaks in August.",
+    "Yes, I would like some water, and a sandwich if possible.",
+    "I started the course yesterday, and the teacher is very kind.",
+    "June has thirty days, and July has thirty-one."
+   ],
+   "a": 0
+  },
+  "reason": "length-cue: Key is the only long, hedged sentence; all three distractors are much shorter and unrelated (same pattern across all 20 SX6 items), so the longest option is always correct. Fix lengthens distractors (key unchanged).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX6-OPN-11",
+  "set": {
+   "o": [
+    "The exhibition closes at five on weekdays.",
+    "I'm afraid I found it a bit repetitive.",
+    "I bought a photograph once at a market.",
+    "Yes, it was raining outside all afternoon."
+   ],
+   "a": 1
+  },
+  "reason": "length-cue: Key is the only long, hedged sentence; all three distractors are much shorter and unrelated (same pattern across all 20 SX6 items), so the longest option is always correct. Fix lengthens distractors (key unchanged).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX6-OPN-12",
+  "set": {
+   "o": [
+    "The class has thirty students and two teachers this year.",
+    "I learned French at school when I was about twelve.",
+    "I partly agree — access to good classes matters just as much.",
+    "Yes, foreign food is very popular in this part of the city."
+   ],
+   "a": 2
+  },
+  "reason": "length-cue: Key is the only long, hedged sentence; all three distractors are much shorter and unrelated (same pattern across all 20 SX6 items), so the longest option is always correct. Fix lengthens distractors (key unchanged).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX6-OPN-13",
+  "set": {
+   "o": [
+    "The meeting was cancelled because the manager was ill.",
+    "Up to a point, yes — as long as there is a clear agenda.",
+    "I prefer tea to coffee, especially in the afternoon.",
+    "No, I've never met her, but I've heard she's very nice."
+   ],
+   "a": 1
+  },
+  "reason": "length-cue: Key is the only long, hedged sentence; all three distractors are much shorter and unrelated (same pattern across all 20 SX6 items), so the longest option is always correct. Fix lengthens distractors (key unchanged).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX6-SGT-01",
+  "set": {
+   "o": [
+    "Why don't you ask the officer at the information desk?",
+    "Yes, I like travelling by train much more than by bus.",
+    "The night train leaves at eight and arrives at six.",
+    "I bought my ticket online, so I didn't need to queue."
+   ],
+   "a": 0
+  },
+  "reason": "length-cue: Key is the only long, hedged sentence; all three distractors are much shorter and unrelated (same pattern across all 20 SX6 items), so the longest option is always correct. Fix lengthens distractors (key unchanged).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX6-SGT-02",
+  "set": {
+   "o": [
+    "You could turn down the screen brightness.",
+    "Yes, the battery for that phone is expensive.",
+    "Mine is the same model as yours, I think.",
+    "My phone is about two years old now."
+   ],
+   "a": 0
+  },
+  "reason": "length-cue: Key is the only long, hedged sentence; all three distractors are much shorter and unrelated (same pattern across all 20 SX6 items), so the longest option is always correct. Fix lengthens distractors (key unchanged).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX6-SGT-03",
+  "set": {
+   "o": [
+    "How about taking the riverside walk? It's quick and pleasant.",
+    "I visited it with my class in 2019, and I loved it.",
+    "The museum is quite old — it opened over a century ago.",
+    "No, I don't think the museum is very interesting."
+   ],
+   "a": 0
+  },
+  "reason": "length-cue: Key is the only long, hedged sentence; all three distractors are much shorter and unrelated (same pattern across all 20 SX6 items), so the longest option is always correct. Fix lengthens distractors (key unchanged).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX6-SGT-04",
+  "set": {
+   "o": [
+    "Exams are difficult, especially in the morning.",
+    "I had a headache last week too, before the test.",
+    "Yes, the exam is tomorrow at nine in the main hall.",
+    "Have you tried resting your eyes for ten minutes?"
+   ],
+   "a": 3
+  },
+  "reason": "length-cue: Key is the only long, hedged sentence; all three distractors are much shorter and unrelated (same pattern across all 20 SX6 items), so the longest option is always correct. Fix lengthens distractors (key unchanged).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX6-SGT-05",
+  "set": {
+   "o": [
+    "It might help to fill in a rough copy first.",
+    "Yes, mistakes are normal for most people.",
+    "I sent mine by post at the end of last week.",
+    "The form is on the website, on the second page."
+   ],
+   "a": 0
+  },
+  "reason": "length-cue: Key is the only long, hedged sentence; all three distractors are much shorter and unrelated (same pattern across all 20 SX6 items), so the longest option is always correct. Fix lengthens distractors (key unchanged).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX6-SGT-06",
+  "set": {
+   "o": [
+    "You could try the free conversation club on Saturdays.",
+    "Classes start in May and finish at the end of August.",
+    "I have two brothers, and they both speak good English.",
+    "English is useful for travel and for many jobs."
+   ],
+   "a": 0
+  },
+  "reason": "length-cue: Key is the only long, hedged sentence; all three distractors are much shorter and unrelated (same pattern across all 20 SX6 items), so the longest option is always correct. Fix lengthens distractors (key unchanged).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX6-SGT-07",
+  "set": {
+   "o": [
+    "Hotels near the beach are often full in the holidays.",
+    "Yes, the discount was small, only about five per cent.",
+    "I booked mine last month through a travel website.",
+    "I'd book now — the price usually rises closer to the date."
+   ],
+   "a": 3
+  },
+  "reason": "length-cue: Key is the only long, hedged sentence; all three distractors are much shorter and unrelated (same pattern across all 20 SX6 items), so the longest option is always correct. Fix lengthens distractors (key unchanged).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX7-REF-01",
+  "set": {
+   "o": [
+    "the grant from the district office",
+    "the bench under the mango tree",
+    "the small toolshed",
+    "the corner of Soi 4 and Phetkasem Road"
+   ],
+   "a": 3
+  },
+  "reason": "length-cue: Key ('the corner of Soi 4 and Phetkasem Road') is about twice as long as every distractor.",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "SX7-PRA-05",
+  "set": {
+   "o": [
+    "customers order on a tablet before paying",
+    "a tablet is now used as the cash register",
+    "the till is broken and needs a tablet",
+    "the bakery sells tablets near the till"
+   ],
+   "a": 1
+  },
+  "reason": "length-cue: Key (60 chars) is much longer than the distractors (36-41 chars).",
+  "source": "independent audit 2 Dec 2026 (findings_structure_b)"
+ },
+ {
+  "id": "S09-Q048",
+  "set": {
+   "why": "ใจความคือคลังเก็บรายการคำถามที่เคยถกมาแล้ว ไม่ใช่ชุดข้อโต้แย้งสำเร็จรูปให้ลอก ตัวลวง “Students should copy arguments from old debates.” และ “Teachers need to write the arguments for students.” ขัดกับสิ่งที่ครูย้ำ ส่วนตัวลวง “The archive records answers instead of debate questions.” สลับคำถามกับคำตอบ"
+  },
+  "reason": "regression: Why-only: the partial switch to quoted distractors left a broken phrase: the v48 'ตัวเลือกที่สองและสาม…' became 'ตัวลวง “…”และสาม…', so 'และสาม' ('and three') now dangles and, read as option 3, can point at the wrong option. Fix names both distractors explicitly.",
+  "source": "independent audit 2 Dec 2026 (review_v103_edits)"
+ },
+ {
+  "id": "S10-Q049",
+  "set": {
+   "why": "บทอ่านเล่าว่า “a trial walk revealed that one street had a steep section that was uncomfortable for some visitors” แล้วตามด้วย “The group changed the route” การยกเรื่องทางชันจึงอธิบายสาเหตุที่กลุ่มเปลี่ยนเส้นทาง ตัวลวง “To show that digital maps miss hills.” พูดเกินข้อมูลเพราะบทอ่านไม่ได้บอกว่าแผนที่ดิจิทัลพลาดเสมอ ส่วนตัวลวง “To describe what testers liked about the town.” และ “To prove that six buildings were too many stops.” ไม่มีข้อมูลรองรับ"
+  },
+  "reason": "regression: Why-only: the partial switch to quoted distractors left a broken phrase: the v48 'ตัวเลือกที่สองและสาม…' became 'ตัวลวง “…”และสาม…', so 'และสาม' ('and three') now dangles and, read as option 3, can point at the wrong option. Fix names both distractors explicitly.",
+  "source": "independent audit 2 Dec 2026 (review_v103_edits)"
+ },
+ {
+  "id": "S13-Q060",
+  "set": {
+   "why": "ประโยคสุดท้ายระบุว่าผู้จัด “will adjust the workshop to make the safety advice clearer before the next event” จึงอนุมานได้ว่าจะมีคำแนะนำด้านความปลอดภัยที่ชัดเจนขึ้น ตัวลวง “It will accept only garments without any tears.” ขัดกับวัตถุประสงค์ของงานที่สอนซ่อมเสื้อผ้ามีรอยขาด ตัวลวง “It will be run by the families who attended before.” และ “It will move to a larger hall for more families.” ไม่มีข้อมูลในบทอ่านรองรับ"
+  },
+  "reason": "regression: Why-only: the partial switch to quoted distractors left a broken phrase: the v48 'ตัวเลือกที่สองและสาม…' became 'ตัวลวง “…”และสาม…', so 'และสาม' ('and three') now dangles and, read as option 3, can point at the wrong option. Fix names both distractors explicitly.",
+  "source": "independent audit 2 Dec 2026 (review_v103_edits)"
+ },
+ {
+  "id": "S14-Q059",
+  "set": {
+   "why": "บทอ่านเล่าว่ากลุ่มอาสาสมัครเสนอการตรวจการใช้พลังงานในบ้าน สาธิตการทำงานของไฟสแตนด์บาย ใช้เครื่องวัดแบบเสียบปลั๊ก และแจกใบเตือน จนหลายครัวเรือน “reported switching off unused devices and reducing their bills” ใจความหลักจึงเป็นการช่วยให้ครัวเรือนทดลองปรับเปลี่ยนเล็กๆ แล้ววัดผลเอง ตัวลวง “Standby power is the largest cost in every home.” และ “A single checklist works the same way in every apartment.” ขัดกับข้อความ “energy savings varied because homes had different appliances and routines” ส่วนตัวลวง “Families should buy plug-in meters before saving energy.” เป็นการแนะนำให้ซื้ออุปกรณ์ซึ่งบทอ่านไม่ได้กล่าวถึง"
+  },
+  "reason": "regression: Why-only: the partial switch to quoted distractors left a broken phrase: the v48 'ตัวเลือกที่สองและสาม…' became 'ตัวลวง “…”และสาม…', so 'และสาม' ('and three') now dangles and, read as option 3, can point at the wrong option. Fix names both distractors explicitly.",
+  "source": "independent audit 2 Dec 2026 (review_v103_edits)"
+ },
+ {
+  "id": "S18-Q055",
+  "set": {
+   "why": "บทอ่านเล่าว่าผู้ช่วยห้องสมุดนำปฏิทินการจองและกรอบเวลามาใช้ แสดงตารางบนจอร่วมกัน แล้วพบว่า “rooms were being used more fairly” แต่ยังมีการใช้เกินเวลา จึงวางแผนส่งการแจ้งเตือนและทบทวนบันทึกการจองตอนสิ้นภาค ใจความหลักคือการทำให้การใช้ห้องเป็นธรรมขึ้นด้วยระบบจองที่มองเห็นได้ ตัวลวง “Students should arrive early to claim a study room.” และ “The library will add more group study rooms next term.” ไม่มีข้อมูลในบทอ่าน ส่วนตัวลวง “Reminder signs on doors ended every late session.” ขัดกับข้อความ “some groups continued working after their reserved time had ended”"
+  },
+  "reason": "regression: Why-only: the partial switch to quoted distractors left a broken phrase: the v48 'ตัวเลือกที่สองและสาม…' became 'ตัวลวง “…”และสาม…', so 'และสาม' ('and three') now dangles and, read as option 3, can point at the wrong option. Fix names both distractors explicitly.",
+  "source": "independent audit 2 Dec 2026 (review_v103_edits)"
+ },
+ {
+  "id": "S20-Q054",
+  "set": {
+   "why": "บทอ่านแจ้งว่าพิพิธภัณฑ์จะปิดแปดเดือนเพื่อซ่อมหลังคาที่รั่วและเปลี่ยนระบบไฟฟ้า แล้วบอกสิ่งที่จัดไว้ระหว่างปิด เช่น การย้ายวัตถุราวสองร้อยชิ้นไปยัง “a temporary gallery in the central library” ทางเลือกสำหรับโรงเรียนที่จองไว้ และกำหนดเปิดใหม่ในเดือนกุมภาพันธ์ เรื่องหลักจึงเป็นการปิดซ่อมและการจัดเตรียมระหว่างปิด ตัวลวง “Why the city council supports local café owners.” เป็นเพียงส่วนย่อยเรื่องร้านค้าใกล้เคียง ส่วนตัวลวง “Which objects will stay in the museum’s storage rooms.” และ “How the leaking roof damaged the museum’s collection.” ไม่มีข้อมูลในบทอ่าน"
+  },
+  "reason": "regression: Why-only: the partial switch to quoted distractors left a broken phrase: the v48 'ตัวเลือกที่สองและสาม…' became 'ตัวลวง “…”และสาม…', so 'และสาม' ('and three') now dangles and, read as option 3, can point at the wrong option. Fix names both distractors explicitly and also corrects 'ตัวเลือกให้โรงเรียน' (should be 'ทางเลือกสำหรับโรงเรียน'), a pre-existing slip.",
+  "source": "independent audit 2 Dec 2026 (review_v103_edits)"
+ },
+ {
+  "id": "S07-Q038",
+  "set": {
+   "ctx_replace": [
+    "Trees reduce street temperatures (7) ____ they absorb carbon dioxide, the report notes.",
+    "Trees reduce street temperatures (7) ____ they shade roads and pavements, the report notes."
+   ]
+  },
+  "reason": "other: passage stated a false cause (CO2 uptake) for cooler streets; changed to shade",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "S07-Q039",
+  "set": {
+   "ctx_replace": [
+    "Trees reduce street temperatures (7) ____ they absorb carbon dioxide, the report notes.",
+    "Trees reduce street temperatures (7) ____ they shade roads and pavements, the report notes."
+   ]
+  },
+  "reason": "other: passage stated a false cause (CO2 uptake) for cooler streets; changed to shade",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "S07-Q040",
+  "set": {
+   "ctx_replace": [
+    "Trees reduce street temperatures (7) ____ they absorb carbon dioxide, the report notes.",
+    "Trees reduce street temperatures (7) ____ they shade roads and pavements, the report notes."
+   ]
+  },
+  "reason": "other: passage stated a false cause (CO2 uptake) for cooler streets; changed to shade",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "S07-Q041",
+  "set": {
+   "ctx_replace": [
+    "Trees reduce street temperatures (7) ____ they absorb carbon dioxide, the report notes.",
+    "Trees reduce street temperatures (7) ____ they shade roads and pavements, the report notes."
+   ]
+  },
+  "reason": "other: passage stated a false cause (CO2 uptake) for cooler streets; changed to shade",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "S07-Q042",
+  "set": {
+   "ctx_replace": [
+    "Trees reduce street temperatures (7) ____ they absorb carbon dioxide, the report notes.",
+    "Trees reduce street temperatures (7) ____ they shade roads and pavements, the report notes."
+   ]
+  },
+  "reason": "other: passage stated a false cause (CO2 uptake) for cooler streets; changed to shade",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "S07-Q043",
+  "set": {
+   "ctx_replace": [
+    "Trees reduce street temperatures (7) ____ they absorb carbon dioxide, the report notes.",
+    "Trees reduce street temperatures (7) ____ they shade roads and pavements, the report notes."
+   ]
+  },
+  "reason": "other: passage stated a false cause (CO2 uptake) for cooler streets; changed to shade",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "S07-Q044",
+  "set": {
+   "ctx_replace": [
+    "Trees reduce street temperatures (7) ____ they absorb carbon dioxide, the report notes.",
+    "Trees reduce street temperatures (7) ____ they shade roads and pavements, the report notes."
+   ],
+   "why": "ช่อง (7) ต้องการคำเชื่อมบอกเหตุตามด้วยประโยคสมบูรณ์ (because they shade roads and pavements = เพราะต้นไม้ให้ร่มเงาถนนและทางเท้า) ส่วน despite เป็นบุพบทที่ต้องตามด้วยคำนาม regardless ต้องใช้คู่กับ of และบอกว่าไม่สนใจเงื่อนไข และ whereas บอกความขัดแย้งซึ่งไม่เข้ากับเหตุและผลในประโยค"
+  },
+  "reason": "other: passage stated a false cause (CO2 uptake) for cooler streets; changed to shade",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "S07-Q045",
+  "set": {
+   "ctx_replace": [
+    "Trees reduce street temperatures (7) ____ they absorb carbon dioxide, the report notes.",
+    "Trees reduce street temperatures (7) ____ they shade roads and pavements, the report notes."
+   ]
+  },
+  "reason": "other: passage stated a false cause (CO2 uptake) for cooler streets; changed to shade",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "S06-Q020",
+  "set": {
+   "o": [
+    "Can I pay for the meal when we arrive, or now?",
+    "It’s Gun Srisuk, and my number is 081 234 5678.",
+    "Sorry, I’ll have to call you back later with that.",
+    "Actually, we’ve decided not to come after all, sorry."
+   ]
+  },
+  "reason": "other: length cue — the key was much longer than every distractor; distractors lengthened, meaning unchanged",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "S07-Q011",
+  "set": {
+   "o": [
+    "No. Have you looked for it in the kitchen or the living room?",
+    "Sorry, I don’t even have a laptop, so I can’t help you.",
+    "Oh, sorry. I borrowed it this morning. It’s in my room.",
+    "I think it’s probably broken anyway, to be honest."
+   ]
+  },
+  "reason": "other: length cue — the key was much longer than every distractor; distractors lengthened, meaning unchanged",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "S07-Q015",
+  "set": {
+   "o": [
+    "So ‘for’ is used only with years, like ‘for 2020’?",
+    "And ‘since’ is for a starting point, like ‘since 2020’?",
+    "Could you write that rule on the board for me, please?",
+    "I lived in Chiang Mai for two years when I was a child."
+   ]
+  },
+  "reason": "other: length cue — the key was much longer than every distractor; distractors lengthened, meaning unchanged",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "S15-Q023",
+  "set": {
+   "o": [
+    "Sure. My phone number is 081 234 5678, if that helps.",
+    "Of course. It’s Nok Siriwan, born on the fifth of May, 2008.",
+    "Sorry, could you call me back later? I’m on the bus now.",
+    "I’d rather not give my name and details over the phone."
+   ]
+  },
+  "reason": "other: length cue — the key was much longer than every distractor; distractors lengthened, meaning unchanged",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "S16-Q024",
+  "set": {
+   "o": [
+    "My exams are on Monday and Wednesday next week, actually.",
+    "Do you and your band play at weddings at weekends, too?",
+    "Ten o’clock is fine, since I don’t study late on Saturdays.",
+    "I usually go jogging early on Saturday and Sunday mornings."
+   ]
+  },
+  "reason": "other: length cue — the key was much longer than every distractor; distractors lengthened, meaning unchanged",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "S17-Q054",
+  "set": {
+   "o": [
+    "To report a result together with the researchers’ explanation.",
+    "To show that using phones in bed does not really affect sleep.",
+    "To prove that the whole study was a failure and should be stopped.",
+    "To suggest that students should spend less time on homework."
+   ]
+  },
+  "reason": "other: length cue — the key was much longer than every distractor; distractors lengthened, meaning unchanged",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "S20-Q025",
+  "set": {
+   "o": [
+    "No, thanks. I prefer to pay for everything in cash.",
+    "Yes, please. Can it be a gold card with my name on it?",
+    "How much money is in my new account right now?",
+    "Yes, please. And can I check my balance on my phone?"
+   ]
+  },
+  "reason": "other: length cue — the key was much longer than every distractor; distractors lengthened, meaning unchanged",
+  "source": "maintainer review 2 Dec 2026"
+ }
+]

@@ -1,0 +1,5 @@
+
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
+a{color:inherit}main{max-width:1200px;margin:0 auto;padding:var(--s4)}
+:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}
+.grid{display:grid;gap:var(--s3)}.card{background:var(--surface);border:1px solid #e6d8c1;border-radius:var(--r);padding:var(--s3);box-shadow:var(--sh)}

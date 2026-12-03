@@ -1,0 +1,6 @@
+# QA / local artifacts ที่ไม่ควรถูก deploy
+_qa_server.log
+*.log
+.abacus.donotdelete
+.DS_Store
+node_modules/

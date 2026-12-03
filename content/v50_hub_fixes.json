@@ -1,0 +1,411 @@
+[
+ {
+  "id": "cd05",
+  "set": {
+   "o": [
+    "but in contrast",
+    "and as a result",
+    "or otherwise",
+    "yet even so"
+   ]
+  },
+  "reason": "other: length cue — the key was much longer than every distractor; distractors lengthened, meaning and key unchanged",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "rr07",
+  "set": {
+   "o": [
+    "the pavements people walk on",
+    "leaving scooters on pavements",
+    "the riders of the scooters",
+    "the critics of the scooters"
+   ]
+  },
+  "reason": "other: length cue — the key was much longer than every distractor; distractors lengthened, meaning and key unchanged",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "rr08",
+  "set": {
+   "o": [
+    "the electric scooters",
+    "residents in the survey",
+    "the stricter parking rules",
+    "the critics of scooters"
+   ]
+  },
+  "reason": "other: length cue — the key was much longer than every distractor; distractors lengthened, meaning and key unchanged",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "rr09",
+  "set": {
+   "o": [
+    "the book bike service",
+    "the town library itself",
+    "last spring",
+    "the parks on weekends"
+   ]
+  },
+  "reason": "other: length cue — the key was much longer than every distractor; distractors lengthened, meaning and key unchanged",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "fo07",
+  "set": {
+   "o": [
+    "The bridge, which opened in 2019, is 300 metres long.",
+    "The bridge, which opened in 2019, is an ugly addition to the city.",
+    "The bridge has four lanes and a path for bicycles.",
+    "The bridge cost 50 million baht to build in 2018."
+   ]
+  },
+  "reason": "other: length cue — the key was much longer than every distractor; distractors lengthened, meaning and key unchanged",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "ds07",
+  "set": {
+   "o": [
+    "Scooters are cheap to use, so most people in cities now prefer them to cars.",
+    "Electric scooters bring benefits but also cause problems that residents want managed.",
+    "All residents dislike scooters and want them removed from the city completely.",
+    "Pavements in most cities are too narrow for both people and scooters."
+   ],
+   "dw": [
+    "แคบเกิน และบทความไม่ได้บอกว่าคนส่วนใหญ่เลือกสกู๊ตเตอร์แทนรถยนต์",
+    "",
+    "ขัดกับ most of them also said scooters were useful",
+    "บทความไม่ได้กล่าวถึงความกว้างของทางเท้า"
+   ]
+  },
+  "reason": "other: length cue — the key was much longer than every distractor; distractors lengthened, meaning and key unchanged",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "ts01",
+  "set": {
+   "o": [
+    "Spend the remaining time on the 30 Reading questions and save a few minutes to check.",
+    "Go back and recheck every Speaking question carefully for the next 20 minutes.",
+    "Leave some of the Reading questions blank so that you can finish on time.",
+    "Answer the Reading questions randomly, since there is not enough time to read."
+   ]
+  },
+  "reason": "other: length cue — the key was much longer than every distractor; distractors lengthened, meaning and key unchanged",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "sv11",
+  "set": {
+   "q": "Which option is the complete finite verb (กริยาแท้) of the sentence? “The bridge built over the river last year has reduced travel time.”"
+  },
+  "reason": "two_answers: In English terminology the 'main verb' of 'has reduced' is 'reduced' (has = auxiliary), so option 'reduced' is defensible for the stem 'What is the main verb?'. Ask for the complete finite verb instead.",
+  "source": "independent audit 2 Dec 2026 (findings_hub_a)"
+ },
+ {
+  "id": "pos02",
+  "set": {
+   "q": "He spoke so ____ that the audience trusted him immediately.",
+   "o": [
+    "confident",
+    "confidently",
+    "confidence",
+    "more confident than"
+   ],
+   "a": 1,
+   "why": "ขยายกริยา spoke ต้องใช้ adverb: confidently",
+   "dw": [
+    "confident เป็น adjective ขยายกริยา spoke ไม่ได้",
+    "",
+    "confidence เป็นคำนาม",
+    "more confident than ต้องมีสิ่งเปรียบเทียบ และ confident เป็น adjective"
+   ]
+  },
+  "reason": "two_answers: 'loud' is also a standard (flat) adverb after speak/talk ('He spoke so loud that…'), so 'loud' is defensible; dw claim that loud is only an adjective is misleading. Use an adjective with no flat-adverb use; hint 'ขยายกริยา spoke' still fits.",
+  "source": "independent audit 2 Dec 2026 (findings_hub_a)"
+ },
+ {
+  "id": "pos06",
+  "set": {
+   "o": [
+    "willing",
+    "willingness",
+    "willingly",
+    "willed"
+   ],
+   "dw": [
+    "willing เป็น adjective",
+    "",
+    "willingly เป็น adverb",
+    "willed เป็นกริยารูป V2/V3 วางหลัง Her ในตำแหน่งประธานไม่ได้"
+   ]
+  },
+  "reason": "two_answers: 'Her will to help others is admirable' is natural English (will = determination, cf. 'the will to win'); the dw even glosses will as เจตจำนง yet calls it wrong. Replace distractor 'will'.",
+  "source": "independent audit 2 Dec 2026 (findings_hub_a)"
+ },
+ {
+  "id": "np07",
+  "set": {
+   "o": [
+    "an",
+    "a",
+    "the any",
+    "these"
+   ],
+   "dw": [
+    "an ใช้กับเสียงสระ แต่ university ขึ้นต้นด้วยเสียง /j/",
+    "",
+    "the any ไม่ใช้",
+    "these ใช้กับนามพหูพจน์ แต่ university เป็นเอกพจน์"
+   ]
+  },
+  "reason": "two_answers: Zero article is correct British English: 'She wants to study at university in Japan' (the item set otherwise uses BrE spelling). dw 'นามนับได้เอกพจน์ต้องมีตัวกำหนด' is wrong for this noun. Replace the '—' option.",
+  "source": "independent audit 2 Dec 2026 (findings_hub_a)"
+ },
+ {
+  "id": "np08",
+  "set": {
+   "dw": [
+    "a few ใช้กับนามนับได้",
+    "little แปลว่าแทบไม่มี และไม่ใช้ตามหลัง only (ต้องเป็น only a little)",
+    "",
+    "few ใช้กับนามนับได้"
+   ]
+  },
+  "reason": "explanation: dw for 'little' says it contradicts 'was damaged'; it does not ('Little of the equipment was damaged' is fine). The real reason is that 'only' pairs with 'a little', not 'little'.",
+  "source": "independent audit 2 Dec 2026 (findings_hub_a)"
+ },
+ {
+  "id": "fu11",
+  "set": {
+   "o": [
+    "will rain",
+    "rains",
+    "rained",
+    "rain"
+   ],
+   "dw": [
+    "will ไม่ใช้ในส่วน if",
+    "",
+    "อดีตใช้กับ second conditional",
+    "ประธาน it เป็นเอกพจน์ ต้องเติม s เป็น rains"
+   ]
+  },
+  "reason": "two_answers: 'If it is raining tomorrow, the trip will be postponed' is grammatical and natural (state of raining at that time), so 'is raining' is defensible. Replace with a clearly wrong form.",
+  "source": "independent audit 2 Dec 2026 (findings_hub_a)"
+ },
+ {
+  "id": "mo05",
+  "set": {
+   "q": "I failed yesterday’s test. I ____ harder last week.",
+   "why": "เสียใจกับสิ่งที่ไม่ได้ทำเมื่อสัปดาห์ที่แล้ว จึงใช้ should have + V3 = ควรทำแต่ไม่ได้ทำ",
+   "dw": [
+    "should study พูดถึงปัจจุบัน/อนาคต ใช้กับ last week ไม่ได้",
+    "",
+    "must study บอกการบังคับในปัจจุบัน/อนาคต ใช้กับ last week ไม่ได้",
+    "could ต้องตามด้วย base verb (could studied ผิดรูป)"
+   ]
+  },
+  "reason": "two_answers: 'I failed the test. I should study harder.' and '…I must study harder.' are both natural resolutions about the future; nothing in the stem forces past regret. Add a past time marker.",
+  "source": "independent audit 2 Dec 2026 (findings_hub_a)"
+ },
+ {
+  "id": "ps04",
+  "set": {
+   "q": "The old road ____ twice since last month, but it still has many holes.",
+   "why": "ถนนถูกซ่อม (ไม่ได้ซ่อมเอง) และนับจำนวนครั้งตั้งแต่เดือนที่แล้วจนถึงตอนนี้ จึงใช้ present perfect passive: has been repaired",
+   "dw": [
+    "active: ถนนเป็นผู้ซ่อมสิ่งอื่น",
+    "",
+    "active continuous: ถนนกำลังซ่อมสิ่งอื่น",
+    "past simple active และใช้กับ since ไม่ได้"
+   ]
+  },
+  "reason": "no_answer: Key 'has been repaired since last month, so traffic is slow' means the repair is finished, which contradicts the slow traffic; the intended ongoing meaning ('is under repair') is not expressed by any option and the sentence is unnatural. Rewrite the stem so the perfect passive fits.",
+  "source": "independent audit 2 Dec 2026 (findings_hub_a)"
+ },
+ {
+  "id": "cp07",
+  "set": {
+   "q": "Of the three villages, Ban Na is the ____ from the school.",
+   "why": "Of the three บอกการเปรียบเทียบสามสิ่งขึ้นไป จึงใช้ขั้นสุด the farthest (ไกลที่สุด)"
+  },
+  "reason": "other: Unnatural: a route/road is the 'longest', not 'the farthest'. Use a context where 'farthest' (distance from a place) is natural.",
+  "source": "independent audit 2 Dec 2026 (findings_hub_a)"
+ },
+ {
+  "id": "co01",
+  "set": {
+   "o": [
+    "put",
+    "pay",
+    "make",
+    "do"
+   ],
+   "dw": [
+    "put attention ไม่ใช่คู่คำที่ใช้",
+    "",
+    "make attention ไม่ใช้",
+    "do attention ไม่ใช้"
+   ]
+  },
+  "reason": "two_answers: 'give attention to' is a listed collocation ('Please give attention to…', 'attention should be given to…'); the dw only says it is less common. Replace 'give'.",
+  "source": "independent audit 2 Dec 2026 (findings_hub_a)"
+ },
+ {
+  "id": "co06",
+  "set": {
+   "o": [
+    "do",
+    "make",
+    "take on",
+    "set"
+   ],
+   "dw": [
+    "do a decision ไม่ใช้",
+    "",
+    "take on แปลว่ารับ (งาน/หน้าที่)",
+    "set ใช้กับ a goal หรือ a date ไม่ใช้กับ decision"
+   ]
+  },
+  "reason": "two_answers: 'We need to get a decision by Friday' (obtain a decision from someone) is natural workplace English; the dw itself treats it as meaningful. Replace 'get'.",
+  "source": "independent audit 2 Dec 2026 (findings_hub_a)"
+ },
+ {
+  "id": "co08",
+  "set": {
+   "o": [
+    "raise",
+    "rise",
+    "lift up",
+    "arise"
+   ],
+   "dw": [
+    "",
+    "rise ไม่มีกรรม",
+    "lift up ไม่ใช่ collocation",
+    "arise = เกิดขึ้น ไม่มีกรรม ตามด้วย awareness ไม่ได้"
+   ]
+  },
+  "reason": "two_answers: 'grow awareness' is in current use, and the dw concedes it is used ('ใช้น้อย') but 'not what the exam wants', which is not a valid reason. Replace 'grow'.",
+  "source": "independent audit 2 Dec 2026 (findings_hub_a)"
+ },
+ {
+  "id": "ph03",
+  "set": {
+   "q": "The police are looking ____ the fire at the market to find out how it started.",
+   "dw": [
+    "look after = ดูแล",
+    "",
+    "look for = ตามหาสิ่งที่ยังหาไม่พบ แต่ตำรวจรู้แล้วว่าไฟไหม้ที่ตลาด จึงเป็นการตรวจสอบ ไม่ใช่ตามหา",
+    "look up = ค้นหาข้อมูลในพจนานุกรมหรือหนังสือ"
+   ]
+  },
+  "reason": "two_answers: 'The police are looking for the cause of the fire' is fully natural, so 'for' is defensible alongside 'into'. Change the object so only 'look into' works; hint still fits.",
+  "source": "independent audit 2 Dec 2026 (findings_hub_a)"
+ },
+ {
+  "id": "ac09",
+  "set": {
+   "o": [
+    "however",
+    "similarly",
+    "for instance",
+    "otherwise"
+   ],
+   "dw": [
+    "",
+    "similarly บอกความเหมือน แต่สองส่วนนี้ขัดกัน",
+    "for instance ใช้ยกตัวอย่าง แต่ขนส่งที่ตามไม่ทันไม่ใช่ตัวอย่างของการเติบโต",
+    "otherwise = มิฉะนั้น ไม่เข้ากับความหมาย"
+   ],
+   "why": "however = อย่างไรก็ตาม เมืองโตเร็ว แต่ระบบขนส่งสาธารณะกลับพัฒนาตามไม่ทัน (ขัดแย้งกัน)"
+  },
+  "reason": "two_answers: All three distractors (therefore/thus/hence) express result, and a result reading is defensible: the city grew so fast that public transport could not keep up. Three synonyms as distractors also let test-wise students eliminate them as a group.",
+  "source": "independent audit 2 Dec 2026 (findings_hub_b)"
+ },
+ {
+  "id": "ct10",
+  "set": {
+   "o": [
+    "Nevertheless",
+    "Despite",
+    "Although",
+    "For example"
+   ],
+   "dw": [
+    "",
+    "despite ต้องตามด้วยคำนาม",
+    "although ต้องอยู่ในประโยคเดียวกัน",
+    "การต้องจองเวลาไม่ใช่ตัวอย่างของการเข้าชมฟรี"
+   ]
+  },
+  "reason": "two_answers: 'Because of this' is defensible: a free museum is often crowded, so timed booking can be a result of being free. Only Nevertheless and Because of this remain after the grammar eliminations, so the item turns on a debatable inference.",
+  "source": "independent audit 2 Dec 2026 (findings_hub_b)"
+ },
+ {
+  "id": "sg01",
+  "set": {
+   "q": "Exercise improves your health. ____, it can help you make new friends.",
+   "dw": [
+    "ไม่ขัดแย้ง",
+    "",
+    "การได้เพื่อนใหม่ไม่ใช่ตัวอย่างของการมีสุขภาพดี",
+    "ไม่ตรงข้าม"
+   ],
+   "why": "In addition = นอกจากนี้ ใช้เพิ่มประโยชน์อีกข้อ (ได้เพื่อนใหม่) ต่อจากเรื่องสุขภาพ"
+  },
+  "reason": "two_answers: 'For example' is defensible: reducing stress can be read as an example of how exercise improves health (mental health). Change the second sentence to a benefit that is clearly not part of 'health'.",
+  "source": "independent audit 2 Dec 2026 (findings_hub_b)"
+ },
+ {
+  "id": "sg03",
+  "set": {
+   "q": "First, wash the vegetables. ____, cut them into small pieces. Finally, fry them in a little oil.",
+   "dw": [
+    "ยังมีขั้นตอนสุดท้าย (Finally, fry …) ตามมา จึงใช้ Finally ตรงนี้ไม่ได้",
+    "",
+    "ไม่ขัดแย้ง",
+    "ไม่ใช่ตัวอย่าง"
+   ],
+   "why": "Then = จากนั้น ใช้บอกขั้นตอนถัดไปที่อยู่ระหว่าง First และ Finally"
+  },
+  "reason": "two_answers: With only two steps, 'First … Finally, cut them' is also acceptable; the dw rationale ('there may be more steps') is speculative. Adding a final step makes Then the only answer.",
+  "source": "independent audit 2 Dec 2026 (findings_hub_b)"
+ },
+ {
+  "id": "ds05",
+  "set": {
+   "o": [
+    "The plants with music were slightly taller.",
+    "Three of the plants heard music for two hours every single day.",
+    "The students listened to soft music for two hours a day.",
+    "One month was too short to be sure."
+   ],
+   "dw": [
+    "ตรงบทความ",
+    "ตรงบทความ",
+    "",
+    "ตรงบทความ"
+   ],
+   "why": "ตัวเลือกนี้ใช้คำจากบทความ (soft music, two hours a day) แต่เปลี่ยนผู้ฟังจากต้นไม้เป็นนักเรียน ความหมายจึงผิดจากบทความ"
+  },
+  "reason": "other: The key 'The students played music for two hours to the students.' is garbled, unnatural English; it does not model a realistic word-copying distractor. Replace with a natural sentence that reuses passage wording but changes who heard the music.",
+  "source": "independent audit 2 Dec 2026 (findings_hub_b)"
+ },
+ {
+  "id": "rf07",
+  "set": {
+   "dw": [
+    "homework ไม่ใช่ความเห็น",
+    "",
+    "Such opinions หมายถึงความคิดเห็น ไม่ใช่ตัวบุคคล และครอบคลุมทั้งสองฝ่าย ไม่ใช่แค่ฝ่ายที่เห็นว่าการบ้านมีประโยชน์",
+    "ไม่ได้กล่าวถึง"
+   ]
+  },
+  "reason": "explanation: dw for 'people who find homework useful' says it is not mentioned, but the text does mention them ('Some people think homework is useful'). It is wrong because 'Such opinions' refers to opinions (both views), not to one group of people.",
+  "source": "independent audit 2 Dec 2026 (findings_hub_b)"
+ }
+]

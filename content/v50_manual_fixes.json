@@ -1,0 +1,106 @@
+[
+ {
+  "id": "S06-Q015",
+  "set": {
+   "o": [
+    "I heard she has two children, but I’m not sure.",
+    "We could just skip her class on Teachers’ Day instead.",
+    "Plants need a lot of water and sunlight, you know.",
+    "She loves plants. We could add a small cactus."
+   ]
+  },
+  "reason": "other: length cue — the key was much longer than every distractor; distractors lengthened, meaning unchanged",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "S06-Q020",
+  "set": {
+   "o": [
+    "Can I pay for the meal when we arrive, or now?",
+    "It’s Gun Srisuk, and my number is 081 234 5678.",
+    "Sorry, I’ll have to call you back later with that.",
+    "Actually, we’ve decided not to come after all, sorry."
+   ]
+  },
+  "reason": "other: length cue — the key was much longer than every distractor; distractors lengthened, meaning unchanged",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "S07-Q011",
+  "set": {
+   "o": [
+    "No. Have you looked for it in the kitchen or the living room?",
+    "Sorry, I don’t even have a laptop, so I can’t help you.",
+    "Oh, sorry. I borrowed it this morning. It’s in my room.",
+    "I think it’s probably broken anyway, to be honest."
+   ]
+  },
+  "reason": "other: length cue — the key was much longer than every distractor; distractors lengthened, meaning unchanged",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "S07-Q015",
+  "set": {
+   "o": [
+    "So ‘for’ is used only with years, like ‘for 2020’?",
+    "And ‘since’ is for a starting point, like ‘since 2020’?",
+    "Could you write that rule on the board for me, please?",
+    "I lived in Chiang Mai for two years when I was a child."
+   ]
+  },
+  "reason": "other: length cue — the key was much longer than every distractor; distractors lengthened, meaning unchanged",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "S15-Q023",
+  "set": {
+   "o": [
+    "Sure. My phone number is 081 234 5678, if that helps.",
+    "Of course. It’s Nok Siriwan, born on the fifth of May, 2008.",
+    "Sorry, could you call me back later? I’m on the bus now.",
+    "I’d rather not give my name and details over the phone."
+   ]
+  },
+  "reason": "other: length cue — the key was much longer than every distractor; distractors lengthened, meaning unchanged",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "S16-Q024",
+  "set": {
+   "o": [
+    "My exams are on Monday and Wednesday next week, actually.",
+    "Do you and your band play at weddings at weekends, too?",
+    "Ten o’clock is fine, since I don’t study late on Saturdays.",
+    "I usually go jogging early on Saturday and Sunday mornings."
+   ]
+  },
+  "reason": "other: length cue — the key was much longer than every distractor; distractors lengthened, meaning unchanged",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "S17-Q054",
+  "set": {
+   "o": [
+    "To report a result together with the researchers’ explanation.",
+    "To show that using phones in bed does not really affect sleep.",
+    "To prove that the whole study was a failure and should be stopped.",
+    "To suggest that students should spend less time on homework."
+   ]
+  },
+  "reason": "other: length cue — the key was much longer than every distractor; distractors lengthened, meaning unchanged",
+  "source": "maintainer review 2 Dec 2026"
+ },
+ {
+  "id": "S20-Q025",
+  "set": {
+   "o": [
+    "No, thanks. I prefer to pay for everything in cash.",
+    "Yes, please. Can it be a gold card with my name on it?",
+    "How much money is in my new account right now?",
+    "Yes, please. And can I check my balance on my phone?"
+   ]
+  },
+  "reason": "other: length cue — the key was much longer than every distractor; distractors lengthened, meaning unchanged",
+  "source": "maintainer review 2 Dec 2026"
+ }
+]

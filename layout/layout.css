@@ -1,0 +1,51 @@
+/* v50 layout: less scrolling. (1) Exam/lesson items with a passage or dialogue become two panes on wide screens
+   (tablet landscape and up): passage left with its own scroll, question and choices right — no page scrolling
+   between reading and answering. (2) Exam results: compact summary grid, explanations folded per item, a sticky
+   bar to jump to the next missed item. Works with every skin. */
+.lay-bar{position:sticky;top:calc(var(--lay-top,0px) + 6px);z-index:30;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px;padding:8px 10px;border-radius:14px;background:color-mix(in srgb,var(--surface,#fff) 92%,transparent);border:1px solid var(--border,#d9dee7);box-shadow:0 6px 18px rgba(15,23,42,.10);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lay-bar b{font-size:.95rem;margin-right:auto}
+.lay-bar button{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--border,#d9dee7);background:var(--surface,#fff);color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.lay-bar button[data-lay="next"]{background:var(--accent,#2563EB);border-color:transparent;color:#fff}
+html[data-skin="101"] .lay-bar button[data-lay="next"]{background:var(--accent);box-shadow:0 3px 0 var(--lip,#5f431f)}
+html[data-skin="102"] .lay-bar button[data-lay="next"]{background:var(--blue);border:1.5px solid var(--blue-d);border-bottom-width:3px}
+.lay-fold>summary{cursor:pointer;font-weight:700;padding:8px 0;list-style:none;color:var(--accent,#2563EB)}
+.lay-fold>summary::-webkit-details-marker{display:none}
+.lay-fold>summary::before{content:"▸ ";display:inline-block;transition:transform .15s}
+.lay-fold[open]>summary::before{transform:rotate(90deg)}
+html[data-skin="101"] .lay-fold>summary{color:var(--accent)}
+html[data-skin="102"] .lay-fold>summary{color:var(--blue-ink)}
+.lay-item.lay-current,.vault-review.lay-current{outline:3px solid var(--accent,#2563EB);outline-offset:4px;border-radius:12px}
+@media (prefers-reduced-motion:reduce){.lay-fold>summary::before{transition:none}}
+
+@media (min-width:900px) and (min-aspect-ratio:5/4){
+  /* exam: wide view, slim header */
+  #app .vault-view{max-width:none}
+  #app .vault-view .vault-head{padding-top:12px;padding-bottom:12px}
+  #app .vault-view .vault-head .vault-title{font-size:clamp(22px,2.4vw,30px)}
+  /* two panes when the item has a passage/dialogue */
+  #app .vault-qcard:has(.vault-context){display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:22px;align-items:start}
+  #app .vault-qcard:has(.vault-context)>.vault-muted{grid-column:1/-1}
+  #app .vault-qcard:has(.vault-context)>.vault-context{grid-column:1;grid-row:2/span 3;position:sticky;top:calc(var(--lay-top,0px) + 8px);max-height:calc(100dvh - var(--lay-top,0px) - 120px);overflow:auto;margin:0}
+  #app .vault-qcard:has(.vault-context)>:not(.vault-context):not(.vault-muted){grid-column:2}
+  /* Learning Hub items with a passage */
+  #app .lh-q:has(.lh-ctx){display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:22px;align-items:start}
+  #app .lh-q:has(.lh-ctx)>*{grid-column:1/-1}
+  #app .lh-q:has(.lh-ctx)>.lh-ctx{grid-column:1;grid-row:span 6;position:sticky;top:calc(var(--lay-top,0px) + 8px);max-height:calc(100dvh - var(--lay-top,0px) - 120px);overflow:auto;margin:0}
+  #app .lh-q:has(.lh-ctx)>:is(.lh-stem,.lh-opts,.lh-dk,.lh-fb,.lh-hint,.lh-actions,.lh-mini){grid-column:2}
+  /* results: summary cards side by side, missed items in two columns */
+  #app .vault-view.lay-result{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  #app .vault-view.lay-result>:is(.vault-head,.lay-bar,.lay-review,.vault-grid){grid-column:1/-1}
+  #app .vault-view.lay-result>*{margin-top:0;margin-bottom:0}
+  #app .lay-hubres .lh-errgroup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  #app .lay-hubres .lh-errgroup>:not(.lh-example){grid-column:1/-1}
+  #app .lay-review .lay-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+}
+@media (min-width:900px) and (min-aspect-ratio:5/4){
+  /* exam running: give the screen to the item (103's page title row hides while a mock/practice item is open) */
+  body:has(#app .vault-qcard) .studio-topbar{display:none}
+  #app .vault-view:has(.vault-qcard) .vault-head{padding:10px 16px}
+  #app .vault-view:has(.vault-qcard) .vault-head .vault-sub{margin:0}
+  /* floating answered/submit card: bottom-right, clear of the passage pane */
+  .vlt-dock-card{left:auto;right:24px;transform:none;width:min(420px,40vw)}
+}
+@media (min-width:1400px) and (min-aspect-ratio:5/4){#app .vault-view.lay-result{grid-template-columns:repeat(3,minmax(0,1fr))}}
