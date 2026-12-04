@@ -1,4 +1,3 @@
 /* v50 accessibility fixes for 103's own styles (axe wcag2aa, all skins × light/dark). Unlayered so it wins over
    103's @layer styles. */
 :root:not([data-theme="dark"]) .crumb{color:#5f6672}
-html[data-skin="102"][data-theme="dark"] #app summary small{color:#cbd5e1}

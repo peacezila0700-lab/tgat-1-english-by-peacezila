@@ -204,14 +204,21 @@
 
     try {
       if (W.TGAT1MistakeBox && typeof W.TGAT1MistakeBox._answer === 'function') {
-        W.TGAT1MistakeBox._answer({
-          id: item.i,
-          cat: item.f,
-          q: item.ctx || item.s,
-          options: item.options || item.o,
+        var mbId = 'ge:' + item.i;
+        var stem = (item.prompt ? item.prompt + '\n' : '') + (item.ctx || item.s || '');
+        var snap = {
+          id: mbId,
+          category: item.f || 'Grammar',
+          section: 'Grammar Extra',
+          kind: 'grammar',
+          prompt: stem,
+          context: '',
+          options: (item.options || item.o || []).slice(),
           answer: ans,
-          explanation: item.explanation || item.w,
-        }, ok);
+          explanation: item.explanation || item.w || '',
+          topic: familyLabel(item.f),
+        };
+        W.TGAT1MistakeBox._answer({ id: mbId }, ok, snap);
       }
     } catch (_) {}
 
@@ -252,8 +259,11 @@
   function isGrammarHome(app) {
     try {
       if (typeof W.STUDIO_PAGE !== 'undefined' && W.STUDIO_PAGE !== 'grammar') return false;
+      if (W.TGAT1GrammarMastery && W.TGAT1GrammarMastery.isActive && W.TGAT1GrammarMastery.isActive()) return false;
     } catch (_) {}
     if (!app || RUN) return false;
+    var slot = D.getElementById('geMountSlot');
+    if (slot) return true;
     var eyebrow = app.querySelector('.st-eyebrow');
     if (!eyebrow) return false;
     return /GRAMMAR CLINIC/i.test(eyebrow.textContent || '') && !/ข้อ\s+\d+\/\d+/.test((app.querySelector('.st-title') || {}).textContent || '');
@@ -272,7 +282,11 @@
       return;
     }
     var card = buildCard();
-    if (card) app.appendChild(card);
+    var slot = D.getElementById('geMountSlot');
+    if (card) {
+      if (slot) slot.appendChild(card);
+      else app.appendChild(card);
+    }
   }
 
   D.addEventListener('click', function (e) {
@@ -317,6 +331,11 @@
   });
 
   function boot() {
+    if (typeof W.addEventListener === 'function') {
+      W.addEventListener('tgat1:nav', function () {
+        if (RUN) RUN = null;
+      });
+    }
     mount();
     if (W.TGAT1RenderBus && W.TGAT1RenderBus.on) {
       W.TGAT1RenderBus.on(function () { if (!RUN) mount(); });

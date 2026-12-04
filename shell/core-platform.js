@@ -149,11 +149,15 @@
     choiceElim:    { enumerable: true, get: function () { return W.TGAT1ChoiceElim || null; } },
     pacing:        { enumerable: true, get: function () { return W.TGAT1Pacing || null; } },
     onboarding:    { enumerable: true, get: function () { return W.TGAT1Onboarding || null; } },
-    grammarExtra:  { enumerable: true, get: function () { return W.TGAT1GrammarExtra || null; } },
-    explainFormat: { enumerable: true, get: function () { return W.TGAT1ExplainFormat || null; } },
-    mistakeBox:    { enumerable: true, get: function () { return W.TGAT1MistakeBox || null; } },
-    hub:           { enumerable: true, get: function () { return W.TGAT1Hub || null; } },
-    custom:        { enumerable: true, get: function () { return W.TGAT1Custom || null; } },
+    grammarMastery: { enumerable: true, get: function () { return W.TGAT1GrammarMastery || null; } },
+    grammarExtra:   { enumerable: true, get: function () { return W.TGAT1GrammarExtra || null; } },
+    explainFormat:  { enumerable: true, get: function () { return W.TGAT1ExplainFormat || null; } },
+    mistakeBox:     { enumerable: true, get: function () { return W.TGAT1MistakeBox || null; } },
+    askAI:          { enumerable: true, get: function () { return W.TGAT1AskAI || null; } },
+    generate:       { enumerable: true, get: function () { return W.TGAT1Generate || null; } },
+    audio:          { enumerable: true, get: function () { return W.TGAT1_AUDIO || null; } },
+    hub:            { enumerable: true, get: function () { return W.TGAT1Hub || null; } },
+    custom:         { enumerable: true, get: function () { return W.TGAT1Custom || null; } },
   });
   W.TGAT1 = Object.freeze(ns);
 })();

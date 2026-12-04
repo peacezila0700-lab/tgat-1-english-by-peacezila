@@ -76,7 +76,7 @@ function tidy(){
   var top=app.querySelector('.v15-panel');if(top){app.querySelectorAll('.st-kpi,.st-card').forEach(function(k){if(k.closest('.v15-panel')||k.classList.contains('pl-dup'))return;var lab=k.querySelector('.st-kpi-label');if(lab&&/^(รู้แล้ว|ถึงเวลาทบทวน)$/.test((lab.textContent||'').trim())){k.classList.add('pl-dup');k.hidden=true}})}
 }
 var traf=0;function tidyLater(){if(traf)return;traf=(W.requestAnimationFrame||setTimeout)(function(){traf=0;try{tidy()}catch(e){}})}
-(function(){function go(){var app=D.getElementById('app');if(app&&W.MutationObserver)new MutationObserver(tidyLater).observe(app,{childList:true,subtree:true});tidyLater()}
+(function(){function go(){if(W.TGAT1RenderBus&&W.TGAT1RenderBus.on){W.TGAT1RenderBus.on(tidyLater)}else{var app=D.getElementById('app');if(app&&W.MutationObserver)new MutationObserver(tidyLater).observe(app,{childList:true,subtree:true})}tidyLater()}
   if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',go);else go()})();
 W.TGAT1Polish=Object.freeze({scan:function(){scan(D.body)}});
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boot();

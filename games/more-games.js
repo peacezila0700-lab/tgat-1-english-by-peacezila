@@ -36,12 +36,12 @@ function startDaily(){ensure(function(){var k=dayKey(),qs=dailySet(k);if(qs.leng
   w.__daily=1;W.VLT_finish=w})();
 
 /* ---------------- 2. Cloze Climb ---------------- */
-var TOP=8,MAXQ=14,C=null;
+var TOP=8,MAXQ=14,C=null,launchingClimb=false;
 function app(){return D.getElementById('app')}
 function startClimb(){ensure(function(){
   var tc=bank().filter(function(q){return q.category==='tc'&&q.context&&q.options&&q.options.length===4});
   for(var i=tc.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=tc[i];tc[i]=tc[j];tc[j]=t}
-  C={qs:tc.slice(0,MAXQ),i:0,rung:0,peak:0,ans:[]};nav('game');renderClimb()})}
+  C={qs:tc.slice(0,MAXQ),i:0,rung:0,peak:0,ans:[]};launchingClimb=true;nav('game');launchingClimb=false;renderClimb()})}
 function ladder(){var h='';for(var r=TOP;r>=1;r--)h+='<i class="cc-rung'+(r<=C.rung?' is-on':'')+(r===C.rung?' is-me':'')+'" aria-hidden="true"></i>';return '<div class="cc-ladder" role="img" aria-label="ขั้นที่ '+C.rung+' จาก '+TOP+'">'+h+'</div>'}
 function blankCtx(q){var m=/blank \((\d+)\)/.exec(q.prompt||''),n=m?m[1]:'';var x=esc(q.context);
   return x.replace(/\((\d+)\)\s*_+/g,function(all,k){return k===n?'<mark class="cc-blank">('+k+') ____</mark>':'('+k+') ____'})}
@@ -86,7 +86,12 @@ function cards(){
   var rr=a.querySelector('.rr-feature:not(.mg-card)'),anchor=rr||a.querySelector('.module-hero');
   if(anchor&&anchor.parentNode===a)a.insertBefore(el,anchor.nextSibling);else a.insertBefore(el,a.firstChild);
 }
-function boot(){var a=app();if(a&&W.MutationObserver)new MutationObserver(function(){if(!C)setTimeout(cards,0)}).observe(a,{childList:true});cards()}
+function boot(){
+  W.addEventListener('tgat1:nav',function(){if(!launchingClimb&&C)C=null});
+  if(W.TGAT1RenderBus&&W.TGAT1RenderBus.on){W.TGAT1RenderBus.on(function(){if(!C)cards()})}
+  else{var a=app();if(a&&W.MutationObserver)new MutationObserver(function(){if(!C)setTimeout(cards,0)}).observe(a,{childList:true})}
+  cards();
+}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boot();
 W.TGAT1MoreGames=Object.freeze({daily:startDaily,dailyInfo:dailyInfo,dailySet:function(k){return dailySet(k||dayKey()).map(function(q){return q.id})},climb:startClimb,_climbAnswer:function(){return C&&!C.ans[C.i]?C.qs[C.i].answer:null}});
 })();

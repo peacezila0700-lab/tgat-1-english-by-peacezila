@@ -84,9 +84,7 @@ W.addEventListener('scroll',function(){if(pop)close()},{passive:true});
 function hint(){var app=D.getElementById('app');if(!app||inMock())return;var z=app.querySelector(ZONES);if(!z||z.previousElementSibling&&z.previousElementSibling.classList.contains('wt-hint'))return;if(z.closest('.wt-hinted'))return;
   var h=D.createElement('p');h.className='wt-hint';h.textContent='แตะคำภาษาอังกฤษที่ไม่รู้ เพื่อดูความหมายและฟังเสียง';z.parentNode.insertBefore(h,z);z.parentNode.classList.add('wt-hinted')}
 var pend=false;function run(){if(pend)return;pend=true;(W.requestAnimationFrame||setTimeout)(function(){pend=false;try{hint()}catch(e){}})}
-function start(){var app=D.getElementById('app');if(app&&W.MutationObserver){new MutationObserver(function(){if(pop&&!D.body.contains(pop))pop=null;run()}).observe(app,{childList:true,subtree:true});
-  /* a new page or question replaces #app's children: the old meaning box must not stay on screen */
-  new MutationObserver(function(){if(pop)close()}).observe(app,{childList:true})}run()}
+function start(){var app=D.getElementById('app'),lastFirst=app&&app.firstChild;if(W.TGAT1RenderBus&&W.TGAT1RenderBus.on){W.TGAT1RenderBus.on(function(){var a=D.getElementById('app');if(pop&&(!D.body.contains(pop)||(a&&a.firstChild!==lastFirst))){close()}if(a)lastFirst=a.firstChild;run()})}W.addEventListener('tgat1:nav',function(){if(pop)close()});run()}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
 W.TGAT1WordTap=Object.freeze({lookup:function(w,n){return ready().then(function(m){return lookup(m,w,n)})},close:close});
 })();

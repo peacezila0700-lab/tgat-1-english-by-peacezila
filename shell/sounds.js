@@ -22,7 +22,8 @@ D.addEventListener('pointerdown',unlock,true);
 D.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#tgDock [data-dk]'))play('tap')},true);
 /* result screen */
 var seen=new WeakSet();
-function watch(){var app=D.getElementById('app');if(!app||!W.MutationObserver)return;new MutationObserver(function(){var s=app.querySelector('.tg-sum,.rr-end');if(s&&!seen.has(s)){seen.add(s);setTimeout(function(){play('done')},250)}}).observe(app,{childList:true,subtree:true})}
+function checkDone(){var app=D.getElementById('app');if(!app)return;var s=app.querySelector('.tg-sum,.rr-end');if(s&&!seen.has(s)){seen.add(s);setTimeout(function(){play('done')},250)}}
+function watch(){if(W.TGAT1RenderBus&&W.TGAT1RenderBus.on){W.TGAT1RenderBus.on(checkDone)}else{var app=D.getElementById('app');if(app&&W.MutationObserver)new MutationObserver(checkDone).observe(app,{childList:true,subtree:true})}checkDone()}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',watch);else watch();
 W.TGAT1Sound=Object.freeze({play:play,ready:function(){return load()}});
 })();

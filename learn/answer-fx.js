@@ -67,7 +67,7 @@ function decorate(){
   stem.innerHTML=html;
 }
 var raf=0;function q(){if(!raf)raf=requestAnimationFrame(function(){raf=0;decorate()})}
-function boot(){var app=D.getElementById('app');decorate();if(app&&W.MutationObserver)new MutationObserver(q).observe(app,{childList:true,subtree:true})}
+function boot(){decorate();if(W.TGAT1RenderBus&&W.TGAT1RenderBus.on)W.TGAT1RenderBus.on(q)}
 W.TGAT1AnswerFx=Object.freeze({decorate:decorate});
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boot();
 })();

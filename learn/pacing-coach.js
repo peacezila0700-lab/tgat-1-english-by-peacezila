@@ -17,28 +17,41 @@
     rc: 'Reading Comprehension',
   };
 
-  var activeRun = null; // { setNo, startedAt, qStart, qCat, pausedAt, perCat:{[c]:{ms,n}}, halfwayShown }
+  var activeRun = null; // { setNo, startedAt, pausedMs, qStart, qCat, qId, pausedAt, perCat:{[c]:{ms,n,seen:{}}}, halfwayShown }
   var lastSummary = null;
+
+  function recordSeen(cat, qId) {
+    if (!activeRun) return;
+    if (!activeRun.perCat[cat]) activeRun.perCat[cat] = { ms: 0, n: 0, seen: {} };
+    var key = qId ? String(qId) : ('anon-' + activeRun.perCat[cat].n);
+    if (!activeRun.perCat[cat].seen[key]) {
+      activeRun.perCat[cat].seen[key] = true;
+      activeRun.perCat[cat].n += 1;
+    }
+  }
 
   function flushCurrent(now) {
     if (!activeRun || activeRun.pausedAt || !activeRun.qStart) return;
     var delta = Math.max(0, Math.min(300000, now - activeRun.qStart)); // cap single-item outlier at 5m
     var cat = activeRun.qCat || 'other';
-    if (!activeRun.perCat[cat]) activeRun.perCat[cat] = { ms: 0, n: 0 };
+    recordSeen(cat, activeRun.qId);
     activeRun.perCat[cat].ms += delta;
-    activeRun.perCat[cat].n += 1;
     activeRun.qStart = now;
   }
 
   function startRun(runObj) {
+    lastSummary = null;
     if (!runObj || runObj.mode !== 'mock') { activeRun = null; return; }
     var now = Date.now();
-    var q0 = Array.isArray(runObj.qs) && runObj.qs[runObj.index || 0];
+    var idx = Number.isInteger(runObj.index) ? runObj.index : 0;
+    var q0 = Array.isArray(runObj.qs) && runObj.qs[idx];
     activeRun = {
       setNo: runObj.setNo || null,
       startedAt: now,
+      pausedMs: 0,
       qStart: now,
       qCat: q0 ? q0.category : 'qr',
+      qId: q0 ? (q0.id || ('idx-' + idx)) : ('idx-' + idx),
       pausedAt: D.hidden ? now : 0,
       perCat: {},
       halfwayShown: false,
@@ -49,13 +62,18 @@
     if (!activeRun || !runObj || runObj.mode !== 'mock') return;
     var now = Date.now();
     flushCurrent(now);
-    var q = Array.isArray(runObj.qs) && runObj.qs[runObj.index];
-    if (q) activeRun.qCat = q.category || 'other';
+    var idx = Number.isInteger(runObj.index) ? runObj.index : 0;
+    var q = Array.isArray(runObj.qs) && runObj.qs[idx];
+    if (q) {
+      activeRun.qCat = q.category || 'other';
+      activeRun.qId = q.id || ('idx-' + idx);
+    }
 
     // Gentle halfway checkpoint when entering Q31 (index 30 = start of Reading)
-    if (!activeRun.halfwayShown && runObj.index >= 30) {
+    if (!activeRun.halfwayShown && idx >= 30) {
       activeRun.halfwayShown = true;
-      var elapsedMin = Math.round((now - activeRun.startedAt) / 60000);
+      var activeMs = Math.max(0, (now - activeRun.startedAt) - (activeRun.pausedMs || 0));
+      var elapsedMin = Math.round(activeMs / 60000);
       var msg = elapsedMin <= 25
         ? 'จบ Speaking ใน ' + elapsedMin + ' นาที (ตามเป้า!) · เหลือ ' + Math.max(0, 60 - elapsedMin) + ' นาทีสำหรับ Reading'
         : 'จบ Speaking ใน ' + elapsedMin + ' นาที · เร่งจังหวะ Reading อีกนิด (เหลือ ' + Math.max(0, 60 - elapsedMin) + ' นาที)';
@@ -87,11 +105,17 @@
 
   function finishRun() {
     if (!activeRun) return;
-    flushCurrent(Date.now());
+    var now = Date.now();
+    if (activeRun.pausedAt) {
+      activeRun.pausedMs += Math.max(0, now - activeRun.pausedAt);
+      activeRun.pausedAt = 0;
+    } else {
+      flushCurrent(now);
+    }
     lastSummary = {
       setNo: activeRun.setNo,
       rows: buildSummary(activeRun.perCat),
-      at: Date.now(),
+      at: now,
     };
     activeRun = null;
   }
@@ -103,6 +127,7 @@
       flushCurrent(now);
       activeRun.pausedAt = now;
     } else if (activeRun.pausedAt) {
+      activeRun.pausedMs += Math.max(0, now - activeRun.pausedAt);
       activeRun.qStart = now;
       activeRun.pausedAt = 0;
     }

@@ -106,8 +106,8 @@
     const navAction=target.getAttribute('data-nav-action');
     const runAction=target.getAttribute('data-run');
 
-    closePanel();
-    closeMobileSheet();
+    closePanel({restoreFocus:false});
+    closeMobileSheet({restoreFocus:false});
 
     if(runAction){
       callRunAction(runAction);
@@ -123,6 +123,7 @@
     const direct=btn.getAttribute('data-direct-nav');
     if(direct){
       closePanel({restoreFocus:false});
+      closeMobileSheet({restoreFocus:false});
       window.studioNav&&window.studioNav(direct);
       return;
     }
@@ -150,18 +151,27 @@
 
     const clickedTrigger=e.target.closest(triggerSelector);
     const clickedPanel=e.target.closest('.nav-panel');
-    if(clickedTrigger||clickedPanel) return;
+    const clickedMobile=e.target.closest('#studioMobileSheet,#studioHamburger');
+    if(clickedTrigger||clickedPanel||clickedMobile) return;
 
-    if(!backdrop.hidden) closePanel({restoreFocus:false});
+    if(!backdrop.hidden||isMobileSheetOpen()){
+      closePanel({restoreFocus:false});
+      closeMobileSheet({restoreFocus:false});
+    }
   });
 
-  backdrop.addEventListener('click',()=>closePanel());
+  backdrop.addEventListener('click',()=>{
+    const wasMobile=isMobileSheetOpen();
+    closePanel({restoreFocus:!wasMobile});
+    closeMobileSheet({restoreFocus:wasMobile});
+  });
 
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'){
       if(!backdrop.hidden||isMobileSheetOpen()){
-        closePanel();
-        closeMobileSheet();
+        const wasMobile=isMobileSheetOpen();
+        closePanel({restoreFocus:!wasMobile});
+        closeMobileSheet({restoreFocus:wasMobile});
         return;
       }
     }
@@ -183,12 +193,15 @@
     if(first) first.focus();
   }
 
-  function closeMobileSheet(){
+  function closeMobileSheet({restoreFocus=false}={}){
     if(!mobileSheet||!hamburger) return;
     if(mobileSheet.hidden) return;
     mobileSheet.hidden=true;
     backdrop.hidden=true;
     hamburger.setAttribute('aria-expanded','false');
+    if(restoreFocus){
+      try{hamburger.focus()}catch(_){/* noop */}
+    }
   }
 
   function isMobileSheetOpen(){
@@ -197,13 +210,13 @@
 
   if(hamburger){
     hamburger.addEventListener('click',()=>{
-      if(isMobileSheetOpen()) closeMobileSheet();
+      if(isMobileSheetOpen()) closeMobileSheet({restoreFocus:true});
       else openMobileSheet();
     });
   }
 
   if(mobileSheetClose){
-    mobileSheetClose.addEventListener('click',closeMobileSheet);
+    mobileSheetClose.addEventListener('click',()=>closeMobileSheet({restoreFocus:true}));
   }
 
   if(mobileSheet){
@@ -211,11 +224,12 @@
       const action=e.target.closest('[data-nav-action],[data-run]');
       if(!action) return;
       e.preventDefault();
+      e.stopPropagation();
       route(action);
     });
   }
 
   window.addEventListener('resize',()=>{
-    if(window.innerWidth>900) closeMobileSheet();
+    if(window.innerWidth>900) closeMobileSheet({restoreFocus:false});
   });
 })();

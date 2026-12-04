@@ -21,7 +21,8 @@ function hubResult(){
   card.classList.add('lay-hubres','lay-result-hub');
   ex.forEach(function(it){it.classList.add('lay-item');var ps=it.querySelectorAll(':scope > p');var why=ps.length>=3?ps[ps.length-1]:null;if(why&&!it.querySelector('.lay-fold')){var d=D.createElement('details');d.className='lay-fold';var s=D.createElement('summary');s.textContent='ดูเหตุผล';d.appendChild(s);why.parentNode.insertBefore(d,why);d.appendChild(why)}});
   var go1=card.querySelector('.lh-actions .st-btn');var bar=D.createElement('div');bar.className='lay-bar';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','ทางลัดหน้าผลแบบทดสอบ');
-  bar.innerHTML='<b>ข้อที่พลาด '+ex.length+' ข้อ</b><button type="button" data-lay="all" aria-pressed="false">เปิดเหตุผลทั้งหมด</button><button type="button" data-lay="next">ข้อพลาดถัดไป ↓</button>'+(go1?'<button type="button" data-lay="go">'+go1.textContent.trim()+' →</button>':'');
+  bar.innerHTML='<b>ข้อที่พลาด '+ex.length+' ข้อ</b><button type="button" data-lay="all" aria-pressed="false">เปิดเหตุผลทั้งหมด</button><button type="button" data-lay="next">ข้อพลาดถัดไป ↓</button>';
+  if(go1){var gb=D.createElement('button');gb.type='button';gb.setAttribute('data-lay','go');gb.textContent=(go1.textContent||'').trim()+' →';bar.appendChild(gb)}
   var h=card.querySelector('.lh-h');if(h)card.insertBefore(bar,h);else card.insertBefore(bar,card.firstChild);
 }
 D.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.lay-bar [data-lay]');if(!b)return;var k=b.getAttribute('data-lay');var hub=b.closest('.lay-hubres');
@@ -37,6 +38,6 @@ D.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(
   else if(k==='next'){var t=topOffset()+90,nx=null;for(var i=0;i<items.length;i++){if(items[i].getBoundingClientRect().top>t+4){nx=items[i];break}}if(!nx)nx=items[0];items.forEach(function(x){x.classList.remove('lay-current')});nx.classList.add('lay-current');var f2=nx.querySelector('.lay-fold');if(f2)f2.open=true;go(nx)}
 });
 var pend=false;function run(){if(pend)return;pend=true;(W.requestAnimationFrame||setTimeout)(function(){pend=false;try{topOffset();result();hubResult()}catch(_){}})}
-function start(){var app=D.getElementById('app');if(app&&W.MutationObserver)new MutationObserver(run).observe(app,{childList:true,subtree:true});W.addEventListener('resize',run);run()}
+function start(){if(W.TGAT1RenderBus&&W.TGAT1RenderBus.on){W.TGAT1RenderBus.on(run)}else{var app=D.getElementById('app');if(app&&W.MutationObserver)new MutationObserver(run).observe(app,{childList:true,subtree:true})}W.addEventListener('resize',run);run()}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
 })();

@@ -279,19 +279,20 @@ check('3) dynamic data chunks (vault/vocab/senses) อยู่ใน sw.js ค�
   check('8) bundle.css ซิงก์ตรงกับไฟล์ CSS ต้นฉบับครบ 17 ไฟล์', bundleOk, bundleDetail);
 
   // 8b) index.html has 0 inline <script> and 0 inline on*= handlers
+  const INLINE_EV_RE = /\bon(click|change|input|keydown|keyup|keypress|submit|toggle|error|load|focus|blur|mouseover|mouseout|mousedown|mouseup|touchstart)\s*=\s*["\']/gi;
   const inlineScriptsHtml = (htmlSrc.match(/<script(?![^>]*\bsrc=)[^>]*>/gi) || []).length;
-  const inlineEventsHtml = (htmlSrc.match(/\bon(click|change|input|keydown|keyup|submit)\s*=\s*["\']/gi) || []).length;
+  const inlineEventsHtml = (htmlSrc.match(INLINE_EV_RE) || []).length;
   check('8) index.html ไม่มี inline <script> และไม่มี inline on*= เหลืออยู่', inlineScriptsHtml === 0 && inlineEventsHtml === 0, `scripts=${inlineScriptsHtml}, events=${inlineEventsHtml}`);
 
   // 8c) premium.js has 0 inline on*= handlers
   const premSrc = fs.readFileSync(path.join(ROOT, 'premium.js'), 'utf8');
-  const inlineEventsPrem = (premSrc.match(/\bon(click|change|input|keydown|keyup|submit)\s*=\s*["\']/gi) || []).length;
+  const inlineEventsPrem = (premSrc.match(INLINE_EV_RE) || []).length;
   check('8) premium.js ไม่มี inline on*= เหลืออยู่', inlineEventsPrem === 0, `events=${inlineEventsPrem}`);
 
-  // 8d) Inline handler ceiling on legacy app.js (<=276) & learning-hub.js (<=79) so new code must use TGAT1Delegate
+  // 8d) Inline handler ceiling on legacy app.js & learning-hub.js = 0/0 (all events via TGAT1Delegate / addEventListener)
   const hubSrc2 = fs.readFileSync(path.join(ROOT, 'learning-hub.js'), 'utf8');
-  const appEv = (appSrc.match(/\bon(click|change|input|keydown|keyup|submit)\s*=\s*["\']/gi) || []).length;
-  const hubEv = (hubSrc2.match(/\bon(click|change|input|keydown|keyup|submit)\s*=\s*["\']/gi) || []).length;
+  const appEv = (appSrc.match(INLINE_EV_RE) || []).length;
+  const hubEv = (hubSrc2.match(INLINE_EV_RE) || []).length;
   check('8) app.js และ learning-hub.js ไม่มี inline on*= เหลืออยู่ (0/0)', appEv === 0 && hubEv === 0, `app.js=${appEv}, learning-hub.js=${hubEv}`);
   const strictCsp = /script-src\s+'self'\s*;/.test(htmlSrc) && !/script-src[^;]*'unsafe-inline'/.test(htmlSrc);
   check("8) CSP ใน index.html ใช้ script-src 'self' โดยไม่มี 'unsafe-inline'", strictCsp);

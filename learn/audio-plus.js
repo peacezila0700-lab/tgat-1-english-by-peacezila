@@ -33,6 +33,6 @@ function decorate(){
   });
 }
 var pend=false;function run(){if(pend)return;pend=true;(W.requestAnimationFrame||setTimeout)(function(){pend=false;try{decorate()}catch(e){}})}
-function start(){var app=D.getElementById('app');if(app&&W.MutationObserver)new MutationObserver(run).observe(app,{childList:true,subtree:true});run()}
+function start(){if(W.TGAT1RenderBus&&W.TGAT1RenderBus.on)W.TGAT1RenderBus.on(run);run()}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
 })();

@@ -1,56 +1,112 @@
-/* v54.1.0 Shared Render Bus — consolidates #app MutationObservers into ONE
-   requestAnimationFrame-coalesced observer so page switches don't wake 20+ observers
-   in the same frame on mobile. */
+/* v55.4.1 Shared Render & Lifecycle Bus — consolidates #app and document.body
+   MutationObservers into at most TWO requestAnimationFrame-coalesced observers
+   so page switches never wake 30+ competing observers in the same frame. */
 (function () {
   'use strict';
   var W = window, D = document;
   if (W.TGAT1RenderBus) return;
 
-  var listeners = [];
-  var scheduled = false;
-  var observer = null;
+  var appListeners = [];
+  var appScheduled = false;
+  var appObserver = null;
 
-  function flush() {
-    scheduled = false;
-    var snap = listeners.slice();
+  var bodyListeners = [];
+  var bodyScheduled = false;
+  var bodyObserver = null;
+
+  function flushList(list) {
+    var snap = list.slice();
     for (var i = 0; i < snap.length; i++) {
-      try { snap[i](); } catch (_) {}
+      try { snap[i](); } catch (e) {
+        if (typeof W.TGAT1_ERR === 'function') W.TGAT1_ERR(e, 'render-bus');
+      }
     }
   }
 
-  function schedule() {
-    if (scheduled) return;
-    scheduled = true;
-    var raf = W.requestAnimationFrame || function (cb) { return setTimeout(cb, 16); };
-    raf(flush);
+  function flushApp() {
+    appScheduled = false;
+    flushList(appListeners);
   }
 
-  function attach() {
-    if (observer) return;
+  function scheduleApp() {
+    if (appScheduled) return;
+    appScheduled = true;
+    var raf = W.requestAnimationFrame || function (cb) { return setTimeout(cb, 16); };
+    raf(flushApp);
+  }
+
+  function attachApp() {
+    if (appObserver) return;
     var app = D.getElementById('app');
     if (!app || !W.MutationObserver) return;
-    observer = new W.MutationObserver(schedule);
-    observer.observe(app, { childList: true, subtree: true });
+    appObserver = new W.MutationObserver(scheduleApp);
+    appObserver.observe(app, { childList: true, subtree: true });
+  }
+
+  function flushBody() {
+    bodyScheduled = false;
+    flushList(bodyListeners);
+  }
+
+  function scheduleBody() {
+    if (bodyScheduled) return;
+    bodyScheduled = true;
+    var raf = W.requestAnimationFrame || function (cb) { return setTimeout(cb, 16); };
+    raf(flushBody);
+  }
+
+  function attachBody() {
+    if (bodyObserver) return;
+    if (!D.body || !W.MutationObserver) return;
+    bodyObserver = new W.MutationObserver(scheduleBody);
+    bodyObserver.observe(D.body, { childList: true, subtree: true });
   }
 
   function on(fn) {
     if (typeof fn !== 'function') return;
-    if (listeners.indexOf(fn) === -1) listeners.push(fn);
-    attach();
+    if (appListeners.indexOf(fn) === -1) appListeners.push(fn);
+    attachApp();
   }
 
   function off(fn) {
-    var idx = listeners.indexOf(fn);
-    if (idx !== -1) listeners.splice(idx, 1);
+    var idx = appListeners.indexOf(fn);
+    if (idx !== -1) appListeners.splice(idx, 1);
   }
 
-  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', attach);
-  else attach();
+  function onBody(fn) {
+    if (typeof fn !== 'function') return;
+    if (bodyListeners.indexOf(fn) === -1) bodyListeners.push(fn);
+    attachBody();
+  }
+
+  function offBody(fn) {
+    var idx = bodyListeners.indexOf(fn);
+    if (idx !== -1) bodyListeners.splice(idx, 1);
+  }
+
+  function boot() {
+    attachApp();
+    if (bodyListeners.length) attachBody();
+  }
+
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot);
+  else boot();
 
   W.TGAT1RenderBus = Object.freeze({
     on: on,
     off: off,
-    flush: schedule,
-    count: function () { return listeners.length; },
+    onBody: onBody,
+    offBody: offBody,
+    flush: scheduleApp,
+    flushBody: scheduleBody,
+    count: function () { return appListeners.length; },
+    bodyCount: function () { return bodyListeners.length; },
+    stats: function () {
+      return {
+        appListeners: appListeners.length,
+        bodyListeners: bodyListeners.length,
+        liveObservers: (appObserver ? 1 : 0) + (bodyObserver ? 1 : 0),
+      };
+    },
   });
 })();

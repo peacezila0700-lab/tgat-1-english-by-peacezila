@@ -1,0 +1,15 @@
+{
+  "name": "tgat1-english-studio",
+  "version": "55.4.1",
+  "private": true,
+  "description": "TGAT1 English Studio static web server for AI Studio",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node tests/000-static-contract.mjs",
+    "lint": "node tests/000-static-contract.mjs"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

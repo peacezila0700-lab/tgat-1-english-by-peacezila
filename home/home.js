@@ -142,8 +142,7 @@ D.addEventListener('click',function(e){
 function boot(){
   H.setAttribute('data-hm',cfg().variant);
   if(typeof W.TGAT1_addHomeHook==='function')W.TGAT1_addHomeHook(function(){render(true)});
-  var app=D.getElementById('app');
-  if(app&&W.MutationObserver)new MutationObserver(function(){render(false)}).observe(app,{childList:true});
+  if(W.TGAT1RenderBus&&W.TGAT1RenderBus.on)W.TGAT1RenderBus.on(function(){render(false)});
   render(true);
 }
 W.TGAT1Home=Object.freeze({render:function(){render(true)},get:cfg,set:setCfg});

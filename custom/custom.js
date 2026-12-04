@@ -84,7 +84,7 @@ D.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(
   if(b.hasAttribute('data-cz'))set(b.getAttribute('data-cz'),b.getAttribute('data-v'));
   else if(b.hasAttribute('data-cz-light')){var t=b.getAttribute('data-cz-light');try{localStorage.setItem('tgat1_custom_light_theme',t)}catch(_){}P.mode='light';save(P);try{W.TGAT1Prefs.setTheme(t)}catch(_){}refresh()}
   else if(b.hasAttribute('data-cz-motion')){try{W.TGAT1FX.setMotion(b.getAttribute('data-cz-motion'));W.TGAT1Prefs.setAnimSpeed(b.getAttribute('data-cz-motion')==='calm'?'0.1s':'0.25s')}catch(_){}if(P.fx==='off')set('fx','on');else refresh()}
-  else if(b.hasAttribute('data-cz-reset')){P=JSON.parse(JSON.stringify(DEF));save(P);try{W.TGAT1FX.setMotion('');W.TGAT1Prefs.setAnimSpeed('0.25s');W.TGAT1Prefs.setFontSize(17);W.TGAT1Prefs.setTheme('daylight')}catch(_){}apply(P);refresh()}
+  else if(b.hasAttribute('data-cz-reset')){P=JSON.parse(JSON.stringify(DEF));save(P);try{localStorage.removeItem('tgat1_custom_light_theme');W.TGAT1FX.setMotion('');W.TGAT1Prefs.setAnimSpeed('0.25s');W.TGAT1Prefs.setFontSize(17);W.TGAT1Prefs.setTheme('daylight');if(W.TGAT1Skin&&W.TGAT1Skin.get&&W.TGAT1Skin.get()!=='103')W.TGAT1Skin.set('103')}catch(_){}apply(P);refresh()}
 });
 D.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target:null;if(!t)return;
         if(t.closest('[data-cz-gem-save]')){e.preventDefault();var inp=D.getElementById('czGemKeyIn'),st=D.getElementById('czGemStatus'),v=inp?inp.value.trim():'';if(!v){if(st)st.textContent='วางคีย์ AQ... ก่อนกดบันทึกนะ';return}setGemKey(v);refresh();var st2=D.getElementById('czGemStatus');if(st2)st2.textContent='✓ บันทึกคีย์ไว้ในเครื่องนี้แล้ว พร้อมใช้งานทุกหน้า!';return}
@@ -98,7 +98,12 @@ D.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target
 D.addEventListener('change',function(e){var t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-cz-gem-model')){setGemModel(t.value);return}if(t.hasAttribute&&t.hasAttribute('data-cz-sw')){var k=t.getAttribute('data-cz-sw');set(k,typeof DEF[k]==='boolean'?t.checked:(t.checked?'on':'off'))}});
 D.addEventListener('input',function(e){var t=e.target;if(t.getAttribute&&t.getAttribute('data-cz-range')==='fontPx'){P.fontPx=+t.value;save(P);apply(P);var v=D.getElementById('czFsV');if(v)v.textContent=t.value}});
 var pend=false;function onMut(){if(pend)return;pend=true;(W.requestAnimationFrame||setTimeout)(function(){pend=false;hook()})}
-function start(){apply(P);var app=D.getElementById('app');if(app&&W.MutationObserver)new MutationObserver(onMut).observe(app,{childList:true});watchAnswers();hook()}
+function syncMode(mode,lightTheme){
+  if(mode==='dark'||mode==='light'||mode==='system'){P.mode=mode;save(P)}
+  if(lightTheme&&['daylight','noir','matcha'].indexOf(lightTheme)>=0){try{localStorage.setItem('tgat1_custom_light_theme',lightTheme)}catch(_){}}
+  if(D.getElementById('czPanel'))refresh();
+}
+function start(){apply(P);if(W.TGAT1RenderBus&&W.TGAT1RenderBus.on){W.TGAT1RenderBus.on(onMut)}else{var app=D.getElementById('app');if(app&&W.MutationObserver)new MutationObserver(onMut).observe(app,{childList:true})}watchAnswers();hook()}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
-W.TGAT1Custom=Object.freeze({get:function(){return JSON.parse(JSON.stringify(P))},set:set,open:function(){try{W.studioNav('settings')}catch(e){}}});
+W.TGAT1Custom=Object.freeze({get:function(){return JSON.parse(JSON.stringify(P))},set:set,syncMode:syncMode,open:function(){try{W.studioNav('settings')}catch(e){}}});
 })();

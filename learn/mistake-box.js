@@ -16,9 +16,41 @@ function seed(){ // first run: every item already marked wrong in the old list i
   try{var m=(typeof VLT_STATE!=='undefined'&&VLT_STATE&&VLT_STATE.missed)||{};Object.keys(m).forEach(function(id){if(m[id]>0&&!S.items[id])S.items[id]={st:0,due:today0(),seen:Date.now()}})}catch(e){}
   save();
 }
+function isValidSnap(sn){return !!(sn&&typeof sn==='object'&&Array.isArray(sn.options)&&sn.options.length>=2&&(sn.prompt||sn.q))}
+function normalizeSnap(id,sn){
+  if(!isValidSnap(sn))return null;
+  return {
+    id:String(sn.id||id),
+    category:sn.category||sn.cat||'Grammar',
+    section:sn.section||'Practice',
+    kind:sn.kind||'grammar',
+    prompt:String(sn.prompt||sn.q||''),
+    context:String(sn.context||''),
+    options:sn.options.slice(),
+    answer:Number.isInteger(sn.answer)?sn.answer:0,
+    explanation:String(sn.explanation||''),
+    topic:String(sn.topic||'ทบทวน')
+  };
+}
+function pruneGhosts(){
+  var hasBank=typeof VLT_BANK!=='undefined'&&Array.isArray(VLT_BANK)&&VLT_BANK.length>0;
+  var changed=false;
+  Object.keys(S.items).forEach(function(id){
+    var it=S.items[id];
+    if(!it||typeof it!=='object'){delete S.items[id];changed=true;return}
+    if(it.q&&!it.q.prompt&&it.q.q){it.q.prompt=String(it.q.q);changed=true}
+    if(isValidSnap(it.q))return;
+    var inBank=false;
+    if(hasBank){try{inBank=!!VLT_get(id)}catch(e){}}
+    else if(!/^(ge:|gc:|rt:|SE\d)/i.test(id)){inBank=true}
+    if(!inBank){delete S.items[id];changed=true}
+  });
+  if(changed)save();
+}
 function onAnswer(q,ok,snap){
   if(!q||!q.id)return;var it=S.items[q.id],now=Date.now();
-  if(!ok){S.items[q.id]={st:0,due:today0(now)+STEPS[0]*DAY,seen:now,miss:((it&&it.miss)||0)+1};if(snap)S.items[q.id].q=snap;else if(it&&it.q)S.items[q.id].q=it.q;save();return}
+  var normSnap=normalizeSnap(q.id,snap||((Array.isArray(q.options)&&(q.prompt||q.q))?q:null));
+  if(!ok){S.items[q.id]={st:0,due:today0(now)+STEPS[0]*DAY,seen:now,miss:((it&&it.miss)||0)+1};if(normSnap)S.items[q.id].q=normSnap;else if(it&&it.q)S.items[q.id].q=it.q;save();return}
   if(!it||it.due>now)return; // a right answer before the due day does not move it
   var st=it.st+1;
   if(st>=STEPS.length){delete S.items[q.id];S.done=(S.done||0)+1}else{it.st=st;it.due=today0(now)+STEPS[st]*DAY;it.seen=now}
@@ -27,10 +59,10 @@ function onAnswer(q,ok,snap){
 function due(){var now=Date.now();return Object.keys(S.items).filter(function(id){return S.items[id].due<=now})}
 function stats(){var all=Object.keys(S.items),d=due();var tomorrow=all.filter(function(id){var x=S.items[id].due;return x>Date.now()&&x<=today0()+2*DAY}).length;return {due:d.length,total:all.length,tomorrow:tomorrow,cleared:S.done||0}}
 function start(){
-  var go=function(){var ids=due();if(!ids.length){try{VLT_toast('วันนี้ไม่มีข้อที่ต้องทบทวน')}catch(e){}return}
+  var go=function(){pruneGhosts();var ids=due();if(!ids.length){homeRow();try{VLT_toast('วันนี้ไม่มีข้อที่ต้องทบทวน')}catch(e){}return}
     ids.sort(function(a,b){return S.items[a].due-S.items[b].due});
     var qs=ids.map(function(id){var q=null;try{q=VLT_get(id)}catch(e){}return q||(S.items[id]&&S.items[id].q)||null}).filter(Boolean).slice(0,15);
-    if(!qs.length)return;
+    if(!qs.length){pruneGhosts();homeRow();try{VLT_toast('วันนี้ไม่มีข้อที่ต้องทบทวน')}catch(e){}return}
     try{if(typeof studioNavNow==='function'&&STUDIO_PAGE!=='exam')studioNavNow('exam')}catch(e){}
     VLT_begin({mode:'practice',label:'ทบทวนข้อที่เคยผิด (ถึงกำหนดวันนี้)',qs:qs.map(function(q){var c={};for(var k in q)c[k]=q[k];c.userAnswer=null;return c}),index:0,answers:{},score:0,combo:0,reviewOn:true});
   };
@@ -70,7 +102,7 @@ function homeRow(){
 }
 D.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.mb-go');if(!b)return;e.preventDefault();start()});
 var pend=false;function run(){if(pend)return;pend=true;(W.requestAnimationFrame||setTimeout)(function(){pend=false;try{homeRow()}catch(e){}})}
-function boot(){hook();readingHook();grammarHook();seed();var app=D.getElementById('app');if(app&&W.MutationObserver)new MutationObserver(run).observe(app,{childList:true,subtree:true});run()}
+function boot(){hook();readingHook();grammarHook();seed();pruneGhosts();if(W.TGAT1RenderBus&&W.TGAT1RenderBus.on){W.TGAT1RenderBus.on(run)}else{var app=D.getElementById('app');if(app&&W.MutationObserver)new MutationObserver(run).observe(app,{childList:true,subtree:true})}run()}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boot();
-W.TGAT1MistakeBox=Object.freeze({stats:stats,due:due,start:start,_state:function(){return JSON.parse(JSON.stringify(S))},_answer:onAnswer});
+W.TGAT1MistakeBox=Object.freeze({stats:stats,due:due,start:start,_prune:pruneGhosts,_state:function(){return JSON.parse(JSON.stringify(S))},_answer:onAnswer});
 })();

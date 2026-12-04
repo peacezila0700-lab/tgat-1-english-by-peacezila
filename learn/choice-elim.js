@@ -12,15 +12,16 @@
   function currentQuestionKey() {
     try {
       var run = W.__VLT_RUN__;
-      if (run && Array.isArray(run.qs) && run.qs[run.idx]) {
-        var q = run.qs[run.idx];
-        return String(q.id || ('vlt-' + run.idx));
+      var idx = run && Number.isInteger(run.index) ? run.index : (run && Number.isInteger(run.idx) ? run.idx : -1);
+      if (run && Array.isArray(run.qs) && idx >= 0 && run.qs[idx]) {
+        var q = run.qs[idx];
+        return String(q.id || ('vlt-' + idx));
       }
     } catch (_) {}
     var app = D.getElementById('app');
     if (app) {
-      var h1 = app.querySelector('.st-title');
-      var h2 = app.querySelector('h2, .ge-stem');
+      var h1 = app.querySelector('.st-title, .vault-title');
+      var h2 = app.querySelector('.vault-prompt, .ge-stem, h2');
       var key = ((h1 && h1.textContent) || '') + '|' + ((h2 && h2.textContent) || '').slice(0, 60);
       if (key.length > 1) return key;
     }
@@ -55,6 +56,17 @@
     return cl.contains('correct') || cl.contains('wrong') || cl.contains('is-correct') || cl.contains('is-wrong');
   }
 
+  function ensureWrap(opt) {
+    var parent = opt.parentNode;
+    if (!parent) return null;
+    if (parent.classList && parent.classList.contains('ce-wrap')) return parent;
+    var wrap = D.createElement('div');
+    wrap.className = 'ce-wrap';
+    parent.insertBefore(wrap, opt);
+    wrap.appendChild(opt);
+    return wrap;
+  }
+
   function decorate() {
     var app = D.getElementById('app');
     if (!app) return;
@@ -64,29 +76,37 @@
 
     for (var i = 0; i < opts.length; i++) {
       var opt = opts[i];
+      var parentWrap = opt.parentNode && opt.parentNode.classList && opt.parentNode.classList.contains('ce-wrap') ? opt.parentNode : null;
       if (isLockedOption(opt)) {
-        var oldBtn = opt.querySelector('.ce-btn');
-        if (oldBtn) oldBtn.remove();
-        opt.classList.remove('ce-elim');
+        var oldInside = opt.querySelector('.ce-btn');
+        if (oldInside) oldInside.remove();
+        if (parentWrap) {
+          var oldSib = parentWrap.querySelector(':scope > .ce-btn');
+          if (oldSib) oldSib.remove();
+          parentWrap.classList.remove('ce-elim-wrap');
+        }
+        opt.classList.remove('ce-elim', 'ce-host');
         continue;
       }
 
+      var wrap = ensureWrap(opt);
+      if (!wrap) continue;
       if (!opt.classList.contains('ce-host')) opt.classList.add('ce-host');
-      var btn = opt.querySelector('.ce-btn');
+      var btn = wrap.querySelector(':scope > .ce-btn');
       if (!btn) {
-        btn = D.createElement('span');
+        btn = D.createElement('button');
+        btn.type = 'button';
         btn.className = 'ce-btn';
-        btn.setAttribute('role', 'button');
-        btn.setAttribute('tabindex', '0');
         btn.setAttribute('aria-label', 'ขีดฆ่าตัวเลือกนี้');
         btn.setAttribute('title', 'ขีดฆ่าตัวเลือกนี้');
         btn.textContent = '✕';
-        opt.appendChild(btn);
+        wrap.appendChild(btn);
       }
       btn.setAttribute('data-ce-q', qKey);
       btn.setAttribute('data-ce-i', String(i));
       var elim = isEliminated(qKey, i);
       opt.classList.toggle('ce-elim', elim);
+      wrap.classList.toggle('ce-elim-wrap', elim);
       btn.setAttribute('aria-pressed', elim ? 'true' : 'false');
     }
   }
@@ -100,16 +120,15 @@
     var qKey = btn.getAttribute('data-ce-q') || currentQuestionKey();
     var idx = parseInt(btn.getAttribute('data-ce-i') || '0', 10);
     var elim = toggle(qKey, idx);
-    var opt = btn.closest('.ce-host');
+    var wrap = btn.closest('.ce-wrap');
+    var opt = wrap ? wrap.querySelector('.ce-host') : btn.closest('.ce-host');
     if (opt) opt.classList.toggle('ce-elim', elim);
+    if (wrap) wrap.classList.toggle('ce-elim-wrap', elim);
     btn.setAttribute('aria-pressed', elim ? 'true' : 'false');
   }
 
   D.addEventListener('click', handleActivate, true);
-  D.addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    handleActivate(e);
-  }, true);
+  if (typeof W.addEventListener === 'function') W.addEventListener('tgat1:vlt-begin', clearAll);
 
   var pend = false;
   function run() {
@@ -127,7 +146,7 @@
     } else {
       var app = D.getElementById('app');
       if (app && W.MutationObserver) {
-        new W.MutationObserver(run).observe(app, { childList: true, subtree: true });
+        new MutationObserver(run).observe(app, { childList: true, subtree: true });
       }
     }
     run();

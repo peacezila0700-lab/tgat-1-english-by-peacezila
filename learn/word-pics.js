@@ -20,7 +20,7 @@ function decorate(){
   app.querySelectorAll('h1.lh-word').forEach(function(h){put(h.parentElement,h,h.textContent.replace(/\s+/g,' ').trim())});
 }
 var pend=false;function run(){if(pend)return;pend=true;(W.requestAnimationFrame||setTimeout)(function(){pend=false;try{decorate()}catch(e){}})}
-function start(){var app=D.getElementById('app');if(app&&W.MutationObserver)new MutationObserver(run).observe(app,{childList:true,subtree:true});run()}
+function start(){if(W.TGAT1RenderBus&&W.TGAT1RenderBus.on)W.TGAT1RenderBus.on(run);run()}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
 W.TGAT1WordPics=Object.freeze({of:pic});
 })();

@@ -100,7 +100,11 @@ function feature(){
   if(anchor&&anchor.parentNode===a)a.insertBefore(el,anchor.nextSibling);else a.insertBefore(el,a.firstChild);
 }
 if(typeof W.TGAT1_addGameHook==='function')W.TGAT1_addGameHook(function(){setTimeout(feature,0)});
-function boot(){var a=app();if(a&&W.MutationObserver)new MutationObserver(function(){if(!S)feature()}).observe(a,{childList:true})}
+function boot(){
+  W.addEventListener('tgat1:nav',function(){if(S)S=null});
+  if(W.TGAT1RenderBus&&W.TGAT1RenderBus.on){W.TGAT1RenderBus.on(function(){if(!S)feature()})}
+  else{var a=app();if(a&&W.MutationObserver)new MutationObserver(function(){if(!S)feature()}).observe(a,{childList:true})}
+}
 W.TGAT1ReplyRush=Object.freeze({start:start});
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boot();
 })();
