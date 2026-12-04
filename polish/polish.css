@@ -137,7 +137,7 @@ html:not([data-skin="101"])[data-theme="dark"] #app .module-hero-game{color:#e2e
 #app .st-hero{display:grid;justify-items:start;justify-content:stretch;align-content:start}
 #app .st-hero .st-title{font-size:clamp(24px,2.4vw,30px)}
 #app .st-hero .st-inline{justify-content:flex-start;gap:10px}
-#app .vault-progress span{background:#1e2b4f}
+#app .vault-progress span{background:var(--ui-accent,#1e2b4f)}
 html[data-theme="dark"] #app .vault-progress span{background:#93c5fd}
 /* lesson steps: the next/start button rides just above the dock instead of hiding under it */
 /* (sticky lesson actions removed in v53.3: inside the zoomed #app it pulled the buttons over the text on short cards) */

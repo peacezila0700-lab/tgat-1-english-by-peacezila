@@ -137,6 +137,17 @@ html[data-skin="101"][data-theme="dark"] .hm{--hm-surface:#28211a;--hm-ink:#f2e8
   --hm-acc:#c99a5e;--hm-acc-ink:#1c1712;--hm-acc-soft:#352b20;--hm-track:#3a2f23;--hm-shadow:none;--hm-cta-shadow:0 4px 0 #6b4c24}
 html[data-skin="101"][data-theme="dark"] .hm-task.is-done .hm-bub,html[data-skin="101"][data-theme="dark"] .hm-node.is-done .hm-dot{background:#e6d9c4;border-color:#e6d9c4;color:#1c1712}
 
+/* ---------- 103 light tones (Daylight Paper / Noir Minimal / Matcha Focus) */
+html:not([data-skin])[data-ui-theme="daylight"] .hm,html[data-skin="103"][data-ui-theme="daylight"] .hm{--hm-bg:#f5f6f8;--hm-surface:#ffffff;--hm-ink:#121a2b;--hm-ink-2:#4a5466;--hm-ink-3:#5f6878;--hm-line:#e2e5eb;--hm-line-2:#cfd4dc;--hm-acc:#22305a;--hm-acc-ink:#ffffff;--hm-acc-soft:#e9ecf4;--hm-track:#e6e9ef}
+html:not([data-skin])[data-ui-theme="noir"] .hm,html[data-skin="103"][data-ui-theme="noir"] .hm{--hm-bg:#f4f4f4;--hm-surface:#ffffff;--hm-ink:#111111;--hm-ink-2:#404040;--hm-ink-3:#595959;--hm-line:#d6d6d6;--hm-line-2:#a8a8a8;--hm-acc:#111111;--hm-acc-ink:#ffffff;--hm-acc-soft:#efefef;--hm-track:#e5e5e5;--hm-shadow:0 1px 0 rgba(17,17,17,.14),0 4px 12px rgba(0,0,0,.05)}
+html:not([data-skin])[data-ui-theme="noir"] .hm-tile,html[data-skin="103"][data-ui-theme="noir"] .hm-tile{--t-bg:#efefef;--t-fg:#111111}
+html:not([data-skin])[data-ui-theme="matcha"] .hm,html[data-skin="103"][data-ui-theme="matcha"] .hm{--hm-bg:#eaf2ec;--hm-surface:#ffffff;--hm-ink:#172b21;--hm-ink-2:#3c5547;--hm-ink-3:#4e6659;--hm-line:#cfe0d5;--hm-line-2:#b4ccbc;--hm-acc:#1b4332;--hm-acc-ink:#ffffff;--hm-acc-soft:#e1efe5;--hm-track:#dcebe1;--hm-shadow:0 0 0 1px rgba(27,67,50,.05),0 2px 6px rgba(27,67,50,.05),0 6px 14px rgba(27,67,50,.07)}
+html:not([data-skin])[data-ui-theme="matcha"] .hm-a-vocab{--t-bg:#dceee2;--t-fg:#1b4332}
+html:not([data-skin])[data-ui-theme="matcha"] .hm-a-exam{--t-bg:#e2ede6;--t-fg:#2d5f4a}
+html:not([data-skin])[data-ui-theme="matcha"] .hm-a-reading{--t-bg:#f3ead8;--t-fg:#7c5218}
+html:not([data-skin])[data-ui-theme="matcha"] .hm-a-grammar{--t-bg:#e4ece8;--t-fg:#2e5a49}
+html:not([data-skin])[data-ui-theme="matcha"] .hm-a-replyrush{--t-bg:#f5e5dc;--t-fg:#9a4420}
+
 /* ---------- 103 dark */
 html:not([data-skin])[data-theme="dark"] .hm,html[data-skin="103"][data-theme="dark"] .hm{--hm-surface:#151f32;--hm-ink:#eef2f8;--hm-ink-2:#c3ccda;--hm-ink-3:#9aa6b8;--hm-line:#26344d;--hm-line-2:#33445f;
   --hm-acc:#8fb4ff;--hm-acc-ink:#0b1424;--hm-acc-soft:#1c2a42;--hm-track:#26344d;--hm-shadow:none}

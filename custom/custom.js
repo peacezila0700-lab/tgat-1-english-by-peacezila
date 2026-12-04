@@ -82,7 +82,7 @@ function cur(){try{return typeof STUDIO_PAGE!=='undefined'?STUDIO_PAGE:''}catch(
 function hook(){var app=D.getElementById('app');if(!app||cur()!=='settings'||D.getElementById('czPanel'))return;var old=app.querySelector('.sk-picker');if(old)old.remove();var d=D.createElement('div');d.innerHTML=html();app.insertBefore(d.firstChild,app.firstChild)}
 D.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cz],[data-cz-light],[data-cz-motion],[data-cz-reset]');if(!b)return;
   if(b.hasAttribute('data-cz'))set(b.getAttribute('data-cz'),b.getAttribute('data-v'));
-  else if(b.hasAttribute('data-cz-light')){var t=b.getAttribute('data-cz-light');try{localStorage.setItem('tgat1_custom_light_theme',t)}catch(_){}P.mode='light';save(P);try{W.TGAT1Prefs.setTheme(t)}catch(_){}refresh()}
+  else if(b.hasAttribute('data-cz-light')){var t=b.getAttribute('data-cz-light');try{localStorage.setItem('tgat1_custom_light_theme',t)}catch(_){}P.mode='light';save(P);try{W.TGAT1Prefs.setTheme(t);if(W.TGAT1Skin&&W.TGAT1Skin.get&&W.TGAT1Skin.get()==='101')W.TGAT1Skin.set('103')}catch(_){}refresh()}
   else if(b.hasAttribute('data-cz-motion')){try{W.TGAT1FX.setMotion(b.getAttribute('data-cz-motion'));W.TGAT1Prefs.setAnimSpeed(b.getAttribute('data-cz-motion')==='calm'?'0.1s':'0.25s')}catch(_){}if(P.fx==='off')set('fx','on');else refresh()}
   else if(b.hasAttribute('data-cz-reset')){P=JSON.parse(JSON.stringify(DEF));save(P);try{localStorage.removeItem('tgat1_custom_light_theme');W.TGAT1FX.setMotion('');W.TGAT1Prefs.setAnimSpeed('0.25s');W.TGAT1Prefs.setFontSize(17);W.TGAT1Prefs.setTheme('daylight');if(W.TGAT1Skin&&W.TGAT1Skin.get&&W.TGAT1Skin.get()!=='103')W.TGAT1Skin.set('103')}catch(_){}apply(P);refresh()}
 });

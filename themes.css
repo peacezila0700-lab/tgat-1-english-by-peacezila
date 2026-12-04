@@ -46,6 +46,7 @@
 
   --bg:#F7F6F2;         --card:#FFFFFF;      --ink:#1E2433;
   --mute:#4B5568;       --line:#E7E8ED;      --acc:#2B3A67;
+  --accent:#2563EB;     --primary:#2B3A67;   --surface:#FFFFFF; --surface-2:#F1F5F9;
   --on:#FFFFFF;
 
   --st-paper:#F7F6F2;   --st-white:#FFFFFF;  --st-ink:#1E2433;
@@ -75,6 +76,7 @@
 
   --bg:#0B1120;         --card:#151F32;      --ink:#E6EDF8;
   --mute:#A9B9D4;       --line:#243349;      --acc:#2558C4;
+  --accent:#2558C4;     --primary:#2558C4;   --surface:#151F32; --surface-2:#1C2942;
   --on:#FFFFFF;
 
   --st-paper:#0B1120;   --st-white:#151F32;  --st-ink:#E6EDF8;
@@ -107,6 +109,7 @@
 
   --bg:#FAFAFA;         --card:#FFFFFF;      --ink:#111111;
   --mute:#4D4D4D;       --line:#E4E4E4;      --acc:#111111;
+  --accent:#111111;     --primary:#111111;   --surface:#FFFFFF; --surface-2:#F2F2F2;
   --on:#FFFFFF;
 
   --st-paper:#FAFAFA;   --st-white:#FFFFFF;  --st-ink:#111111;
@@ -135,6 +138,7 @@
 
   --bg:#F2F6F3;         --card:#FFFFFF;      --ink:#172B21;
   --mute:#41564A;       --line:#DCE7E0;      --acc:#1B4332;
+  --accent:#1B4332;     --primary:#1B4332;   --surface:#FFFFFF; --surface-2:#E6EFE8;
   --on:#FFFFFF;
 
   --st-paper:#F2F6F3;   --st-white:#FFFFFF;  --st-ink:#172B21;

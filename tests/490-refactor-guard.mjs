@@ -357,6 +357,13 @@ test('Permanent architecture guardrails stay within post-refactor budgets', () =
   assert.equal((bundleCss.match(/\{/g) || []).length, (bundleCss.match(/\}/g) || []).length, 'bundle.css braces balanced');
   assert.ok(!/:not\s+\(/.test(bundleCss), 'bundle.css preserves :not(...) selectors');
 
+  // Studio 3-tone light palette integrity (Daylight Paper, Noir Minimal, Matcha Focus)
+  for (const tone of ['daylight', 'noir', 'matcha']) {
+    assert.ok(bundleCss.includes(`html:not([data-skin])[data-ui-theme="${tone}"]`), `bundle.css defines Studio shell tone "${tone}"`);
+    assert.ok(bundleCss.includes(`html:not([data-skin])[data-ui-theme="${tone}"] .hm`), `bundle.css defines Studio home tone "${tone}"`);
+    assert.ok(bundleCss.includes(`:root[data-ui-theme="${tone}"]`), `bundle.css defines root tokens for "${tone}"`);
+  }
+
   // Tightened Wave 5 ceilings (down from 41 observers, 7696 app.js lines, 202 inline styles, 88 long hub lines)
   assert.ok(obsCount <= 25, `MutationObserver count (${obsCount}) within Wave 5 ceiling (<=25)`);
   assert.ok(appLines <= 2500, `app.js line count (${appLines}) within Wave 5 ceiling (<=2500)`);

@@ -1,2 +1,2 @@
-/* applies the saved skin before first paint (see skins/skin.js) */
-(function(){try{var s=localStorage.getItem('tgat1_skin_v1');if(s==='101')document.documentElement.setAttribute('data-skin',s);else if(s)localStorage.removeItem('tgat1_skin_v1') /* v52: skin 102 removed; anyone on it returns to Studio 103 */}catch(e){}})();
+/* applies the saved skin & Studio color tone before first paint (see skins/skin.js & premium.js) */
+(function(){try{var H=document.documentElement,s=localStorage.getItem('tgat1_skin_v1');if(s==='101')H.setAttribute('data-skin',s);else if(s)localStorage.removeItem('tgat1_skin_v1');var raw=localStorage.getItem('tgat1_ui_prefs_v1');if(raw){var p=JSON.parse(raw),t=p&&p.theme;if(t==='daylight'||t==='midnight'||t==='noir'||t==='matcha'){H.setAttribute('data-ui-theme',t);H.setAttribute('data-theme',t==='midnight'?'dark':'light')}}}catch(e){}})();
