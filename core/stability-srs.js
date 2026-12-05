@@ -859,16 +859,12 @@ window.studioStartFlashcards=function(){const due=Object.entries(STUDIO_VSTATE.i
   }
   function tasks(){
     const d=data(),out=[];
-    if(d.due>0) out.push({id:'vocab-due',title:'ทบทวนศัพท์ที่ถึงกำหนด',desc:`มี ${d.due.toLocaleString()} คำที่ถึงเวลาทบทวน`,kind:'vocabDue',minutes:0});
-    else if(d.fresh>0) out.push({id:'vocab-new',title:'เรียนคำศัพท์ใหม่',desc:`เลือกคำใหม่จากคลัง ${STUDIO_DATA.words.length.toLocaleString()} คำ`,kind:'vocabNew',minutes:0});
-    if(d.missed>0) out.push({id:'wrong-review',title:'แก้ข้อที่เคยตอบผิด',desc:`มี ${d.missed.toLocaleString()} ข้อในสมุดข้อผิดพลาด`,kind:'wrong',minutes:0});
-    if(d.weak && d.goal>=30 && d.missed>0) out.push({id:'weak-skill-'+d.weak.id,title:'ฝึกทักษะที่คะแนนต่ำสุด',desc:`${d.weak.name} · ${d.weak.acc}% จาก ${d.weak.total} ข้อในชุดจำลอง`,kind:'skill',cat:d.weak.id,minutes:0});
-    else if(d.missed===0 && d.weak) out.push({id:'weak-skill-'+d.weak.id,title:'ฝึกทักษะที่คะแนนต่ำสุด',desc:`${d.weak.name} · ${d.weak.acc}% จาก ${d.weak.total} ข้อในชุดจำลอง`,kind:'skill',cat:d.weak.id,minutes:0});
-    if(!out.some(x=>['wrong','skill'].includes(x.kind))) out.push({id:'mixed-diagnostic',title:d.mocks.length?'ฝึกข้อสอบแบบผสม':'ทำแบบฝึกวัดระดับเริ่มต้น',desc:d.mocks.length?'ทำ 10 ข้อเพื่อรักษาความต่อเนื่อง':'ทำ 10 ข้อเพื่อเริ่มเก็บข้อมูลวิเคราะห์ทักษะ',kind:'quick',minutes:0});
-    const n=out.length;
-    if(n===1) out[0].minutes=d.goal;
-    else if(n===2){out[0].minutes=Math.max(5,Math.round(d.goal*.3));out[1].minutes=d.goal-out[0].minutes;}
-    else {const first=Math.max(5,Math.round(d.goal*.2));const each=Math.floor((d.goal-first)/2);out[0].minutes=first;out[1].minutes=each;out[2].minutes=d.goal-first-each;}
+    if(d.due>0) out.push({id:'vocab-due',title:'ทบทวนศัพท์ที่ถึงกำหนด',desc:`มี ${d.due.toLocaleString()} คำที่ถึงเวลาทบทวน`,kind:'vocabDue',minutes:Math.max(5,Math.min(20,Math.round(d.due*0.4)))});
+    else if(d.fresh>0) out.push({id:'vocab-new',title:'เรียนคำศัพท์ใหม่',desc:`เลือกคำใหม่จากคลัง ${STUDIO_DATA.words.length.toLocaleString()} คำ`,kind:'vocabNew',minutes:10});
+    if(d.missed>0) out.push({id:'wrong-review',title:'แก้ข้อที่เคยตอบผิด',desc:`มี ${d.missed.toLocaleString()} ข้อในสมุดข้อผิดพลาด`,kind:'wrong',minutes:Math.max(5,Math.min(20,Math.round(d.missed*0.8)))});
+    if(d.weak && d.goal>=30 && d.missed>0) out.push({id:'weak-skill-'+d.weak.id,title:'ฝึกทักษะที่คะแนนต่ำสุด',desc:`${d.weak.name} · ${d.weak.acc}% จาก ${d.weak.total} ข้อในชุดจำลอง`,kind:'skill',cat:d.weak.id,minutes:12});
+    else if(d.missed===0 && d.weak) out.push({id:'weak-skill-'+d.weak.id,title:'ฝึกทักษะที่คะแนนต่ำสุด',desc:`${d.weak.name} · ${d.weak.acc}% จาก ${d.weak.total} ข้อในชุดจำลอง`,kind:'skill',cat:d.weak.id,minutes:12});
+    if(!out.some(x=>['wrong','skill'].includes(x.kind))) out.push({id:'mixed-diagnostic',title:d.mocks.length?'ฝึกข้อสอบแบบผสม':'ทำแบบฝึกวัดระดับเริ่มต้น',desc:d.mocks.length?'ทำ 10 ข้อเพื่อรักษาความต่อเนื่อง':'ทำ 10 ข้อเพื่อเริ่มเก็บข้อมูลวิเคราะห์ทักษะ',kind:'quick',minutes:10});
     return out;
   }
   function doneForToday(){const p=loadPlan(),v=p.days[today()];return new Set(v&&Array.isArray(v.done)?v.done:[])}

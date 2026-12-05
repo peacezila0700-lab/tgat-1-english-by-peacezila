@@ -152,19 +152,21 @@ function buildReadingPassages(){
   const pool=(VLT_BANK||[]).filter(q=>q.category==='rc');
   const groups=new Map();
   pool.forEach(q=>{const k=String(q.context||'').trim()?'PASSAGE::'+String(q.context).trim():'QUESTION::'+String(q.id||groups.size);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(q)});
-  const passages=[...groups.entries()].map(([ctx,qs])=>({ctx,qs,isExtended:false,genre:'Reading Bank',title:qs[0]?.topic||'Reading passage'}));
+  const passages=[...groups.entries()].map(([ctx,qs])=>({ctx,qs,isExtended:false,isRealLength:false,genre:'Reading Bank',title:qs[0]?.topic||'Reading passage'}));
   const ext=(window.TGAT1_READING&&Array.isArray(window.TGAT1_READING.passages))?window.TGAT1_READING.passages:[];
   ext.forEach(p=>{
+    const wc=String(p.text||'').split(/\s+/).filter(Boolean).length;
+    const isReal=!!(p.realLength||p.functional||wc>=220);
     const mapped=(p.items||[]).map(it=>({
       id:it.id,category:'rc',topic:p.title,context:p.text,prompt:it.prompt,options:it.options,answer:it.answer,
       explanation:it.why||'',hint:it.hint||'',qType:it.type||'rc.detail',isExtended:true
     }));
-    passages.push({ctx:'EXT::'+p.id,qs:mapped,isExtended:true,genre:p.genre||'Extended Reading',title:p.title,wordCount:String(p.text||'').split(/\s+/).filter(Boolean).length,id:p.id});
+    passages.push({ctx:'EXT::'+p.id,qs:mapped,isExtended:true,isRealLength:isReal,format:p.format||'',genre:p.genre||'Extended Reading',title:p.title,wordCount:wc,id:p.id});
   });
   window.__readingPassages=passages;
   return passages;
 }
-window.STR_setTab=tab=>{rTab=tab||'passages';renderReading()};
+window.STR_setTab=tab=>{rState._userPickedTab=true;rTab=tab||'extended';renderReading()};
 window.STR_toggleSent=idx=>{if(!rRun)return;rRun.hl=rRun.hl||{};const k=String(idx);if(rRun.hl[k])delete rRun.hl[k];else rRun.hl[k]=1;STR_renderQ(true)};
 window.STR_clearHl=()=>{if(!rRun)return;rRun.hl={};STR_renderQ(true)};
 window.STR_toggleMobilePane=()=>{if(!rRun)return;rRun.paneOpen=!rRun.paneOpen;STR_renderQ(true)};
@@ -176,28 +178,38 @@ function renderReading(){
   const strategies=STUDIO_DATA.reading||[];
   const passages=buildReadingPassages();
   const bankList=passages.map((p,i)=>({p,i})).filter(x=>!x.p.isExtended);
-  const extList=passages.map((p,i)=>({p,i})).filter(x=>x.p.isExtended);
-  const totalQ=passages.reduce((a,p)=>a+p.qs.length,0);
+  const realList=passages.map((p,i)=>({p,i})).filter(x=>x.p.isExtended&&x.p.isRealLength);
+  const extList=passages.map((p,i)=>({p,i})).filter(x=>x.p.isExtended&&!x.p.isRealLength);
+  const labSets=(window.TGAT1ReadingPlus&&typeof window.TGAT1ReadingPlus.sets==='function')?window.TGAT1ReadingPlus.sets():[];
+  const labQ=labSets.reduce((a,x)=>a+(x.questions?x.questions.length:0),0);
+  const totalQ=passages.reduce((a,p)=>a+p.qs.length,0)+labQ;
   const practiced=rState.practiced||{};
   const wrongItems=Object.values(rState.questions||{}).filter(x=>(x.wrongCount||0)>0).sort((a,b)=>(b.lastAt||0)-(a.lastAt||0));
+  if(rTab==='passages'&&!rState._userPickedTab){rTab=realList.length?'real':'extended';}
   const tabs=[
-    ['passages','บทอ่านข้อสอบ ('+bankList.length+')'],
-    ['extended','บทอ่านเชิงลึก 150–200 คำ ('+extList.length+')'],
-    ['strategies','กลยุทธ์อ่าน ('+strategies.length+')'],
-    ['wrong','ข้อที่เคยผิด ('+wrongItems.length+')']
+    ...(realList.length?[['real','ข้อสอบจริง 250–400 คำ & อีเมล/ประกาศ ('+realList.length+')']]:[]),
+    ['extended','บทอ่านเชิงลึก ('+extList.length+')'],
+    ...(labSets.length?[['lab','Reading Lab ('+labSets.length+')']]:[]),
+    ['passages','คลังข้อสอบอ่าน ('+bankList.length+')'],
+    ['strategies','กลยุทธ์ ('+strategies.length+')'],
+    ['wrong','ข้อผิด ('+wrongItems.length+')']
   ];
   let tabBody='';
-  if(rTab==='passages'){
-    tabBody=`<div class="st-grid two u-mt-14">${bankList.map(({p,i},ord)=>`<article class="st-card"><div class="st-eyebrow">PASSAGE ${ord+1} · ${p.qs.length} คำถาม</div><h3 class="u-h-xs">${esc(p.title)}</h3><p class="st-subtitle">${practiced[i]?'✓ เคยฝึกแล้ว':'ยังไม่เคยฝึก'} · โหมดแบ่ง 2 ฝั่ง + ไฮไลต์ประโยคหลักฐาน</p><button class="st-btn" ${__act('STR_start',i)}>เริ่มอ่านและทำโจทย์ →</button></article>`).join('')}</div>`;
+  if(rTab==='real'){
+    tabBody=`<div class="st-card u-mt-14"><div class="st-eyebrow">REAL-EXAM LENGTH · 250–400 WORDS & FUNCTIONAL TEXTS</div><p class="st-subtitle">บทอ่านความยาวระดับข้อสอบ TGAT1 จริง (3–5 ย่อหน้า) รวมทั้งอีเมล ประกาศ รีวิว โฆษณา และตารางข้อมูล เพื่อฝึกความอึดและจับใจความไวภายใต้เวลา 60 นาที</p></div><div class="st-grid two u-mt-12">${realList.map(({p,i})=>`<article class="st-card"><div class="st-eyebrow">${esc(p.genre)}${p.format?' · '+esc(p.format):''} · ${p.wordCount} คำ · ${p.qs.length} ข้อ</div><h3 class="u-h-xs" lang="en">${esc(p.title)}</h3><p class="st-subtitle">${practiced[i]?'✓ เคยฝึกแล้ว':'ยังไม่เคยฝึก'} · แบ่ง 2 ฝั่ง + แตะไฮไลต์หลักฐาน + จับจังหวะ</p><button class="st-btn" ${__act('STR_start',i)}>เริ่มอ่านและทำโจทย์ →</button></article>`).join('')}</div>`;
   }else if(rTab==='extended'){
-    tabBody=`<div class="st-card u-mt-14"><div class="st-eyebrow">EXTENDED READING · HIGHER-ORDER THINKING</div><p class="st-subtitle">12 บทอ่านยาว 150–200 คำ ครบ 12 แนว (วิทย์ สิ่งแวดล้อม สุขภาพ เทคโนโลยี ฯลฯ) เน้นข้ออนุมาน ทัศนคติ และจุดประสงค์ผู้เขียน</p></div><div class="st-grid two u-mt-12">${extList.map(({p,i})=>`<article class="st-card"><div class="st-eyebrow">${esc(p.genre)} · ${p.wordCount||165} คำ · ${p.qs.length} ข้อ</div><h3 class="u-h-xs" lang="en">${esc(p.title)}</h3><p class="st-subtitle">${practiced[i]?'✓ เคยฝึกแล้ว':'ยังไม่เคยฝึก'} · มีคำใบ้ + เฉลยละเอียด + ไฮไลต์หลักฐานอัตโนมัติ</p><button class="st-btn" ${__act('STR_start',i)}>ฝึกบทอ่านเชิงลึก →</button></article>`).join('')}</div>`;
+    tabBody=`<div class="st-card u-mt-14"><div class="st-eyebrow">EXTENDED READING · HIGHER-ORDER THINKING</div><p class="st-subtitle">${extList.length} บทอ่านเชิงลึก 150–200 คำ ครบทุกแนว (วิทย์ สิ่งแวดล้อม สุขภาพ เทคโนโลยี ฯลฯ) เน้นข้ออนุมาน ทัศนคติ และจุดประสงค์ผู้เขียน</p></div><div class="st-grid two u-mt-12">${extList.map(({p,i})=>`<article class="st-card"><div class="st-eyebrow">${esc(p.genre)} · ${p.wordCount||165} คำ · ${p.qs.length} ข้อ</div><h3 class="u-h-xs" lang="en">${esc(p.title)}</h3><p class="st-subtitle">${practiced[i]?'✓ เคยฝึกแล้ว':'ยังไม่เคยฝึก'} · มีคำใบ้ + เฉลยละเอียด + ไฮไลต์หลักฐานอัตโนมัติ</p><button class="st-btn" ${__act('STR_start',i)}>ฝึกบทอ่านเชิงลึก →</button></article>`).join('')}</div>`;
+  }else if(rTab==='lab'){
+    tabBody=`<div class="st-card u-mt-14"><div class="st-eyebrow">READING LAB · TEXT COMPLETION & BLUEPRINT PRACTICE</div><p class="st-subtitle">${labSets.length} ชุดฝึกเฉพาะทาง (Text Completion + Reading Comprehension) พร้อมปุ่มปรับขนาดตัวอักษรบทอ่าน</p></div><div class="st-grid two u-mt-12">${labSets.map(x=>{const s=window.TGAT1ReadingPlus.stateFor(x.id);const pct=s.attempts?s.lastPercent:0;return `<article class="st-card"><div class="st-eyebrow">${x.kind==='text-completion'?'TEXT COMPLETION':'READING LAB'} · ${x.wordCount} คำ · ${x.questions.length} ข้อ</div><h3 class="u-h-xs" lang="en">${esc(x.title)}</h3><p class="st-subtitle">${esc(x.topic)} · ${s.attempts?'ล่าสุด '+pct+'%':'ยังไม่เคยฝึก'}</p><button class="st-btn" ${__act('TGAT1ReadingPlus.start',x.id)}>เริ่มชุดฝึก →</button></article>`;}).join('')}</div>`;
+  }else if(rTab==='passages'){
+    tabBody=`<div class="st-grid two u-mt-14">${bankList.map(({p,i},ord)=>`<article class="st-card"><div class="st-eyebrow">PASSAGE ${ord+1} · ${p.qs.length} คำถาม</div><h3 class="u-h-xs">${esc(p.title)}</h3><p class="st-subtitle">${practiced[i]?'✓ เคยฝึกแล้ว':'ยังไม่เคยฝึก'} · โหมดแบ่ง 2 ฝั่ง + ไฮไลต์ประโยคหลักฐาน</p><button class="st-btn" ${__act('STR_start',i)}>เริ่มอ่านและทำโจทย์ →</button></article>`).join('')}</div>`;
   }else if(rTab==='strategies'){
     tabBody=`<div class="st-grid two u-mt-14">${strategies.map(x=>`<article class="st-card"><b>${esc(x.term)}</b><p style="margin:7px 0 0;color:var(--st-muted);line-height:1.65">${esc(x.meaning)}</p><div class="st-alert u-mt-10">${esc(x.strategy)}</div></article>`).join('')}</div>`;
   }else{
     tabBody=`<div class="st-card u-mt-14"><b>ข้อที่เคยตอบผิด: ${wrongItems.length}</b><p class="st-subtitle">รวมข้อที่เคยผิดแม้ภายหลังจะตอบถูกแล้ว เพื่อให้ย้อนทบทวนประวัติและเฉลยได้</p>${wrongItems.map((x,i)=>`<div class="st-row" data-str-wrong-extra="${i>=20?'1':'0'}" style="${i>=20?'display:none':''}"><div><b>${esc(x.topic||x.id)}</b><small>${esc(x.prompt||'')} · ${x.lastResult==='correct'?'ล่าสุดตอบถูกแล้ว':'คำตอบล่าสุดยังผิด'} · ผิดสะสม ${x.wrongCount||0} ครั้ง</small></div><button class="st-btn secondary small" ${__act('STR_review',x.id)}>ดูเฉลย</button></div>`).join('')||'<p class="st-subtitle">ยังไม่มีข้อที่เคยตอบผิด</p>'}${wrongItems.length>20?`<button class="st-btn secondary small" type="button" data-total="${wrongItems.length}" data-expanded="false" data-act="call" data-fn="STR_toggleWrongQueue" data-pass="el">ดูทั้งหมด ${wrongItems.length} ข้อ</button>`:''}</div>`;
   }
   app.innerHTML=`<div class="st-section-head"><div><div class="st-eyebrow">READING TRAINER · SPLIT-VIEW + EVIDENCE HIGHLIGHTER</div><h1 class="st-title">Reading Trainer</h1><p class="st-subtitle">อ่านบทความฝั่งซ้าย ตอบคำถามฝั่งขวา แตะไฮไลต์ประโยคหลักฐาน พร้อมจับจังหวะ 90 วิ/ข้อ</p></div></div>
-  <div class="st-grid three"><div class="st-card st-kpi"><div class="st-kpi-label">บทอ่านทั้งหมด</div><div class="st-kpi-value">${passages.length}</div><div class="st-kpi-foot">ข้อสอบ ${bankList.length} + เชิงลึก ${extList.length}</div></div><div class="st-card st-kpi"><div class="st-kpi-label">โจทย์อ่าน</div><div class="st-kpi-value">${totalQ}</div><div class="st-kpi-foot">ข้อ</div></div><div class="st-card st-kpi"><div class="st-kpi-label">กลยุทธ์อ่าน</div><div class="st-kpi-value">${strategies.length}</div><div class="st-kpi-foot">รายการ</div></div></div>
+  <div class="st-grid three"><div class="st-card st-kpi"><div class="st-kpi-label">บทอ่านทั้งหมด</div><div class="st-kpi-value">${passages.length+labSets.length}</div><div class="st-kpi-foot">ข้อสอบจริง ${realList.length} · เชิงลึก ${extList.length} · คลัง ${bankList.length+labSets.length}</div></div><div class="st-card st-kpi"><div class="st-kpi-label">โจทย์อ่านทั้งหมด</div><div class="st-kpi-value">${totalQ}</div><div class="st-kpi-foot">ข้อ</div></div><div class="st-card st-kpi"><div class="st-kpi-label">กลยุทธ์อ่าน</div><div class="st-kpi-value">${strategies.length}</div><div class="st-kpi-foot">รายการ</div></div></div>
   <div class="gm-subtabs" role="tablist" aria-label="หมวดย่อย Reading Trainer">${tabs.map(([k,lbl])=>`<button type="button" role="tab" class="gm-subtab${rTab===k?' is-active':''}" aria-selected="${rTab===k?'true':'false'}" ${__act('STR_setTab',k)}>${esc(lbl)}</button>`).join('')}</div>
   ${tabBody}`;
 }

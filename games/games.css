@@ -87,11 +87,15 @@ html[data-skin="101"] :is(.rr .rr-next,.rr .rr-again,.rr-feature .rr-play){box-s
 html[data-cz-fx="off"] :is(.rr,.rr-feature) *{animation:none!important;transition:none!important}
 @media (max-width:600px){.rr-card,.rr-feature{padding:18px}.rr-q{font-size:21px}.rr-t{font-size:17px}.rr-stats{grid-template-columns:1fr}}
 
-/* v53.2 more games (games/more-games.js) */
-.mg-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
+/* v53.2 + v56 more games (games/more-games.js + games/word-sprint.js) */
+.mg-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:16px 0}
 .mg-cards .mg-card{margin:0;flex-direction:column;align-items:flex-start;gap:14px}
 .mg-cards .mg-card .st-btn{align-self:flex-start}
 @media (max-width:760px){.mg-cards{grid-template-columns:1fr}}
+.ws-modes{display:flex;flex-wrap:wrap;gap:6px}
+.ws-mode-btn{min-height:36px;padding:5px 12px;border-radius:10px;border:1px solid var(--rr-line);background:var(--rr-surface);color:var(--rr-ink-2);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.ws-mode-btn.is-on{background:var(--rr-acc);color:var(--rr-acc-ink);border-color:var(--rr-acc)}
+.ws-hint{font-size:14.5px;color:var(--rr-ink-2);background:var(--rr-soft);padding:8px 12px;border-radius:10px}
 .cc-wrap{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;align-items:start}
 .cc-ladder{position:sticky;top:20px;display:flex;flex-direction:column;gap:6px;padding:8px 6px;border-radius:999px;background:var(--card,#fff);box-shadow:0 0 0 1px rgb(15 23 42/.07)}
 .cc-rung{display:block;height:22px;border-radius:999px;background:rgb(15 23 42/.08)}
@@ -106,3 +110,4 @@ html[data-skin="101"] .cc-rung.is-on{background:#c9ab7d}
 .cc-ctx{margin:8px 0 14px;font-size:16px;line-height:1.75}
 .cc-blank{background:rgb(250 204 21/.35);color:inherit;border-radius:6px;padding:0 4px;font-weight:700}
 html[data-theme="dark"] .cc-blank{background:rgb(250 204 21/.25)}
+

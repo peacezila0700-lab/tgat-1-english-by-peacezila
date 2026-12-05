@@ -47,7 +47,7 @@ function data(){
 function next(d){
   var na=d.na,ch=d.ch,u=d.u,k=na.k,kick='บทที่ '+u+' จาก '+d.total,title=ch.title||'เริ่มเรียน',meta=ch.en||'',btn='เริ่มบทที่ '+u;
   if(k==='step'&&na.step==='assess'){meta='แบบทดสอบท้ายบท · ทำให้ผ่านแล้วไปบทถัดไป';btn='ทำแบบทดสอบท้ายบท'}
-  else if(k==='step'){meta=(ch.en?ch.en+' · ':'')+'บทเรียน + ฝึก'+(ch.minutes?' · ประมาณ '+ch.minutes+' นาที':'');if(d.chDone||u>1)btn='เริ่มบทที่ '+u}
+  else if(k==='step'){var est=ch.minutes?Math.min(45,Math.max(20,Math.round(ch.minutes/2.8))):30;meta=(ch.en?ch.en+' · ':'')+'บทเรียน + ฝึก · ประมาณ '+est+' นาที (แบ่งทำได้)';if(d.chDone||u>1)btn='เริ่มบทที่ '+u}
   else if(k==='resume'){kick='ค้างไว้';meta='ทำต่อจากข้อที่หยุดไว้ ความคืบหน้าบันทึกอยู่แล้ว';btn='ทำต่อ'}
   else if(k==='remed'){meta='ทบทวนจุดที่พลาดสั้น ๆ แล้วสอบท้ายบทอีกครั้ง';btn='ทบทวนบทที่ '+u}
   else if(k==='mock'){kick='วันสอบจำลอง';title='ข้อสอบจำลองเต็มชุด';meta='60 ข้อ 60 นาที เหมือนวันจริง';btn='เริ่มข้อสอบจำลอง'}
@@ -81,8 +81,8 @@ function areas(d){
   var m=d.mocks.length,rows=[
     ['vocab','cards','คำศัพท์',d.due?'ถึงรอบทวน '+num(d.due)+' คำ':num(d.words||4017)+' คำ เรียงตามความถี่ในข้อสอบ'],
     ['exam','sheet','ข้อสอบจำลอง',m?'ทำแล้ว '+m+' จาก 20 ชุด · ล่าสุด '+d.mocks[0].score+' คะแนน':'60 ข้อ 60 นาที มี 20 ชุด'],
-    ['reading','read','ฝึกอ่าน',d.reading?d.reading+' บทอ่าน ฝึกจับใจความและเดาศัพท์':'บทอ่านพร้อมคำถาม'],
-    ['grammar','gram','ไวยากรณ์','8 หัวข้อที่ออกบ่อย'],
+    ['reading','read','ฝึกอ่าน',d.reading?d.reading+' บทอ่านเชิงลึก & ข้อสอบจริง 250–400 คำ':'บทอ่านพร้อมคำถาม'],
+    ['grammar','gram','ไวยากรณ์','20 หัวข้อหลัก · 520+ ข้อฝึก & เติมบทความ'],
     ['replyrush','talk','Reply Rush','เกมตอบบทสนทนา 10 ข้อ ฝึกครึ่งแรกของข้อสอบ']];
   return '<section class="hm-sec hm-areas" aria-labelledby="hmAreasH"><h2 id="hmAreasH">ฝึกแยกส่วน</h2><div class="hm-area-list">'+rows.map(function(r){
     return '<button type="button" class="hm-area hm-a-'+r[0]+'" data-hm-nav="'+r[0]+'"><span class="hm-tile" aria-hidden="true">'+ic(r[1],'hm-area-i')+'</span><span><b>'+r[2]+'</b><small>'+esc(r[3])+'</small></span>'+ic('chev','hm-chev')+'</button>'}).join('')+'</div></section>';

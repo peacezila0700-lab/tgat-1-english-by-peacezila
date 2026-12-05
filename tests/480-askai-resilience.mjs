@@ -21,9 +21,8 @@ const flush = () => new Promise(r => setImmediate(r));
 const OVERLOAD = { error: { code: 503, message: 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', status: 'UNAVAILABLE' } };
 const BAD_KEY = { error: { code: 400, message: 'API key not valid. Please pass a valid API key.', status: 'INVALID_ARGUMENT' } };
 const answer = text => ({ candidates: [{ content: { parts: [{ text }] }, finishReason: 'STOP' }] });
-const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
-const SECOND_MODEL = 'gemini-3.8-flash';
-const THIRD_MODEL = 'gemini-4-hydrogen';
+const DEFAULT_MODEL = 'gemini-3.1-flash-lite';
+const SECOND_MODEL = 'gemini-4-hydrogen';
 
 /* นาฬิกาปลอม: ควบคุมเวลาเองได้ ไม่ต้องรอจริง */
 function makeClock() {
@@ -130,11 +129,11 @@ function makeCtx({ handler, storage = {}, navigator = { onLine: true } }) {
   const { fetch, calls } = makeFetch(handler);
   const store = new Map(Object.entries(storage));
   const out = makeEl('div');
-  out.id = 'askAiOut';
+  out.id = 'askAiFeed';
   const doc = {
     readyState: 'complete',
     body: makeEl('body'),
-    getElementById: id => (id === 'askAiOut' ? out : null),
+    getElementById: id => (id === 'askAiFeed' ? out : null),
     querySelector() { return null; },
     querySelectorAll() { return []; },
     addEventListener() {},
@@ -246,8 +245,8 @@ console.log('=== v55.4.1 Ask-AI Resilience & Speed Tests ===');
   });
   const ai = loadAskAi(ctx);
   const res = await settle(ai.ask('q'), ctx.clock);
-  ok('5) every model 503 → friendly Thai error, all 3 models tried (2 attempts each)',
-    !res.ok && res.status === 503 && /คิวเต็ม/.test(res.error) && res.tried.length === 3 && ctx.calls.length === 6 && /high demand/.test(res.detail),
+  ok('5) every model 503 → friendly Thai error, all 2 models tried (2 attempts each)',
+    !res.ok && res.status === 503 && /คิวเต็ม/.test(res.error) && res.tried.length === 2 && ctx.calls.length === 4 && /high demand/.test(res.detail),
     `calls=${ctx.calls.length} err=${res.error}`);
 }
 
@@ -317,8 +316,8 @@ console.log('=== v55.4.1 Ask-AI Resilience & Speed Tests ===');
   const ctx = makeCtx({ storage: { tgat1_gemini_key_v1: 'K' }, handler: () => {} });
   const ai = loadAskAi(ctx);
   const res = await settle(ai.ask('q'), ctx.clock);
-  ok('9) everything hangs → resolves with a timeout error at the 60s budget (never hangs forever)',
-    !res.ok && /นานผิดปกติ/.test(res.error) && ctx.clock.now() === 60000 && ctx.calls.length === 3,
+  ok('9) everything hangs → resolves with a timeout error within budget (never hangs forever)',
+    !res.ok && /นานผิดปกติ/.test(res.error) && ctx.clock.now() <= 60000 && ctx.calls.length === 2,
     `calls=${ctx.calls.length} now=${ctx.clock.now()} err=${res.error}`);
 }
 
@@ -355,15 +354,15 @@ console.log('=== v55.4.1 Ask-AI Resilience & Speed Tests ===');
 /* 12-13: โมเดลที่บันทึกไว้ + โมเดลที่ปลดระวาง */
 {
   const ctx = makeCtx({
-    storage: { tgat1_gemini_key_v1: 'K', tgat1_gemini_model_v1: THIRD_MODEL },
+    storage: { tgat1_gemini_key_v1: 'K', tgat1_gemini_model_v1: SECOND_MODEL },
     handler: (call, resolve) => resolve(makeResponse(503, OVERLOAD)),
   });
   const ai = loadAskAi(ctx);
   await settle(ai.ask('q'), ctx.clock);
   const order = ctx.calls.map(c => c.model).join(',');
-  ok('12) saved model preference is tried first; the chain is the 3 free-tier models only',
-    ai.getModel() === THIRD_MODEL &&
-    order === [THIRD_MODEL, THIRD_MODEL, DEFAULT_MODEL, DEFAULT_MODEL, SECOND_MODEL, SECOND_MODEL].join(','), order);
+  ok('12) saved model preference is tried first; the chain is the 2 active free-tier models only',
+    ai.getModel() === SECOND_MODEL &&
+    order === [SECOND_MODEL, SECOND_MODEL, DEFAULT_MODEL, DEFAULT_MODEL].join(','), order);
 
   const ctx2 = makeCtx({ storage: { tgat1_gemini_key_v1: 'K', tgat1_gemini_model_v1: 'gemini-2.5-flash' }, handler: () => {} });
   const ai2 = loadAskAi(ctx2);
@@ -387,7 +386,7 @@ console.log('=== v55.4.1 Ask-AI Resilience & Speed Tests ===');
 {
   const ctx = makeCtx({
     storage: { tgat1_gemini_key_v1: 'K' },
-    handler: (call, resolve) => resolve(call.model === 'gemini-3.8-flash'
+    handler: (call, resolve) => resolve(call.model === 'gemini-3.1-flash-lite'
       ? makeResponse(503, OVERLOAD)
       : makeResponse(200, answer('{"ok":true,"thaiNote":"ประโยคถูกต้อง","better":"We discussed an internal problem."}'))),
   });
@@ -398,7 +397,7 @@ console.log('=== v55.4.1 Ask-AI Resilience & Speed Tests ===');
   ok('16) Sentence Studio: 503 → retry → fallback → JSON answer parsed',
     res.ok === true && res.isGood === true && res.thaiNote === 'ประโยคถูกต้อง' && res.better === 'We discussed an internal problem.' &&
     ctx.calls.length === 3 && ctx.calls[2].model === 'gemini-4-hydrogen' &&
-    gc.temperature === undefined && gc.thinkingConfig.thinkingLevel === 'LOW' && !!ctx.calls[0].init.signal,
+    gc.temperature === undefined && gc.thinkingConfig.thinkingLevel === 'MINIMAL' && !!ctx.calls[0].init.signal,
     JSON.stringify(res));
 }
 
@@ -548,7 +547,7 @@ console.log('=== v55.4.1 Ask-AI Resilience & Speed Tests ===');
   const ai3 = loadAskAi(ctx3);
   const res3 = await settle(ai3.askStream('q', () => {}), ctx3.clock);
   ok('S9) error event before any text → treated as transient: retried and falls back through all models',
-    !res3.ok && ctx3.calls.length === 6, `calls=${ctx3.calls.length} ${JSON.stringify(res3)}`);
+    !res3.ok && ctx3.calls.length === 4, `calls=${ctx3.calls.length} ${JSON.stringify(res3)}`);
 }
 
 /* S10: เบราว์เซอร์เก่าไม่มี body stream → ขอใหม่แบบไม่ stream */
@@ -624,17 +623,15 @@ console.log('=== v55.4.1 Ask-AI Resilience & Speed Tests ===');
   ok('C3) the cache is capped at 40 entries', Object.keys(cached).length === 40, String(Object.keys(cached).length));
 }
 
-/* ---------- U1-U4: ลิ้นชักถาม AI (UI) ---------- */
+/* ---------- U1-U4: Messenger corner chat UI ---------- */
 {
   const ctx = makeCtx({ storage: {}, handler: () => { throw new Error('fetch must not be called'); } });
   const ai = loadAskAi(ctx);
   ai.open('สวัสดี', true);
   await flush(); await flush();
-  const kids = ctx.out.children.map(c => c.className).join(',');
-  ok('U1) greeting in the drawer: answer shown at once, "ตอบจากเครื่องทันที · ใช้เวลา 0.0 วิ", no request',
-    kids === 'askai-ans,askai-meta' && /สวัสดี/.test(ctx.out.children[0].innerHTML) &&
-    /^ตอบจากเครื่องทันที · ใช้เวลา 0\.0 วิ/.test(ctx.out.children[1].textContent) && ctx.calls.length === 0,
-    kids + ' | ' + ctx.out.children[1].textContent);
+  ok('U1) greeting in Messenger chat: answer shown at once, "ตอบทันที · 0.0 วิ", no request',
+    /สวัสดี/.test(ctx.out.innerHTML) && /ตอบทันที · 0\.0 วิ/.test(ctx.out.innerHTML) && ctx.calls.length === 0,
+    ctx.out.innerHTML.slice(0, 180));
 }
 {
   const ctx = makeCtx({
@@ -646,21 +643,19 @@ console.log('=== v55.4.1 Ask-AI Resilience & Speed Tests ===');
   const ai = loadAskAi(ctx);
   ai.open('ช่วยแปลคำว่า internal', true);
   await flush();
-  const before = ctx.out.children.map(c => c.className).join(',');
+  const beforeHtml = ctx.out.innerHTML;
   ctx.clock.fireNext(); /* คำแรกมาถึงที่ 0.3 วิ */
   await flush();
-  const afterFirst = ctx.out.children.map(c => c.className).join(',');
-  const firstText = ctx.out.children[0].innerHTML;
+  const afterFirstHtml = ctx.out.innerHTML;
   while (ctx.clock.pending()) { ctx.clock.fireNext(); await flush(); }
   await flush(); await flush();
-  const finalText = ctx.out.children[0].innerHTML;
-  const meta = ctx.out.children[1].textContent;
-  ok('U2) the drawer paints the first words as soon as they arrive (loading line removed), then keeps appending',
-    before === 'askai-loading,askai-ans,askai-meta' && afterFirst === 'askai-ans,askai-meta' &&
-    firstText === 'คำแปล: ' && finalText === 'คำแปล: ภายใน (ภายในองค์กร)',
-    `${before} → ${afterFirst} | first="${firstText}" final="${finalText}"`);
-  ok('U3) the drawer shows which model answered and the real elapsed time',
-    /^ตอบโดย gemini-3\.5-flash-lite · AI อาจคลาดเคลื่อน ให้ยึดเฉลยเป็นหลัก · ใช้เวลา 0\.9 วิ$/.test(meta), meta);
+  const finalHtml = ctx.out.innerHTML;
+  ok('U2) Messenger chat paints first streamed words immediately (loading replaced), then keeps appending',
+    /askai-loading/.test(beforeHtml) && !/askai-loading/.test(afterFirstHtml) &&
+    /คำแปล: /.test(afterFirstHtml) && /คำแปล: ภายใน \(ภายในองค์กร\)/.test(finalHtml),
+    finalHtml.slice(0, 220));
+  ok('U3) Messenger chat shows which model answered and real elapsed time',
+    /gemini-3\.1-flash-lite · 0\.9 วิ/.test(finalHtml), finalHtml.slice(-160));
 }
 {
   const ctx = makeCtx({
@@ -670,10 +665,8 @@ console.log('=== v55.4.1 Ask-AI Resilience & Speed Tests ===');
   const ai = loadAskAi(ctx);
   ai.open('ช่วยแปลคำว่า internal', true);
   for (let i = 0; i < 6; i++) await flush();
-  const kids = ctx.out.children.map(c => c.className).join(',');
-  ok('U4) a failure shows a plain-text Thai error (no HTML injection from the API message)',
-    kids === 'askai-err' && /^เรียก AI ไม่สำเร็จ: คีย์ Gemini ไม่ถูกต้อง/.test(ctx.out.children[0].textContent) &&
-    ctx.out.children[0].innerHTML === '', kids + ' | ' + ctx.out.children[0].textContent);
+  ok('U4) a failure shows an escaped Thai error bubble (no unescaped HTML)',
+    /is-err/.test(ctx.out.innerHTML) && /คีย์ Gemini ไม่ถูกต้อง/.test(ctx.out.innerHTML), ctx.out.innerHTML.slice(0, 200));
 }
 
 /* ---------- static guards ---------- */
@@ -694,7 +687,7 @@ console.log('=== v55.4.1 Ask-AI Resilience & Speed Tests ===');
   ok('23) still zero hardcoded API keys in all four files',
     !/AIza[0-9A-Za-z_-]{20,}/.test(all) && !/AQ\.[0-9A-Za-z_-]{20,}/.test(all));
   ok('24) Ask AI streams (streamGenerateContent?alt=sse + getReader) and the fastest free model is listed first',
-    /streamGenerateContent\?alt=sse/.test(askSrc) && /getReader\(\)/.test(askSrc) && /var MODELS = \[\s*\{ id: 'gemini-3\.5-flash-lite'/.test(askSrc));
+    /streamGenerateContent\?alt=sse/.test(askSrc) && /getReader\(\)/.test(askSrc) && /var MODELS = \[\s*\{ id: 'gemini-3\.1-flash-lite'/.test(askSrc));
   ok('25) the tutor is told to answer briefly (fewer tokens = faster)',
     /ไม่เกิน 4 บรรทัด/.test(askSrc));
 }

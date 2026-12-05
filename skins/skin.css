@@ -37,14 +37,9 @@ html[data-skin] .sk-arcade{margin-bottom:14px}
 .sk-sw i{width:12px;height:34px;border-radius:6px}
 .sk-c103 .sk-sw i:nth-child(1){background:#F7F6F2}.sk-c103 .sk-sw i:nth-child(2){background:#1E293B}.sk-c103 .sk-sw i:nth-child(3){background:#FFFFFF;box-shadow:inset 0 0 0 1px #d9dee7}
 .sk-c101 .sk-sw i:nth-child(1){background:#f6f1e7;box-shadow:inset 0 0 0 1px #e6d8c1}.sk-c101 .sk-sw i:nth-child(2){background:#7b5a2d}.sk-c101 .sk-sw i:nth-child(3){background:#b9894a}
-.sk-c102 .sk-sw i:nth-child(1){background:#2563EB}.sk-c102 .sk-sw i:nth-child(2){background:#F97316}.sk-c102 .sk-sw i:nth-child(3){background:#7C3AED}
 /* tutor next to Learning Hub feedback (skins only) */
 html[data-skin] .skx-tutor{display:flex;align-items:center;gap:8px;margin:0 0 8px}
 html[data-skin] .skx-tutor .tutor{display:inline-flex;align-items:center;gap:10px}
 html[data-skin] .skx-tutor .tutor-say{position:relative;background:var(--surface);border:1.5px solid var(--border,#e5e7eb);border-radius:14px;padding:6px 12px;font-size:.9rem;font-weight:600;color:var(--text);line-height:1.5}
-html[data-skin="102"] .skx-tutor .mascot{animation:sk102-bob 2.6s ease-in-out infinite}
-@keyframes sk102-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-html[data-skin="102"] .skx-tutor .tutor[data-expr="cheer"] .mascot{animation:sk102-cheer .5s cubic-bezier(.2,.8,.2,1) 1,sk102-bob 2.6s ease-in-out .5s infinite}
-@keyframes sk102-cheer{0%{transform:scale(.6) rotate(-8deg);opacity:0}70%{transform:scale(1.08) rotate(3deg);opacity:1}100%{transform:none}}
 html[data-cz-fx="off"] .skx-tutor .mascot,html[data-motion="off"] .skx-tutor .mascot{animation:none!important}
 @media (prefers-reduced-motion:reduce){html:not([data-motion="full"]) .skx-tutor .mascot{animation:none}}

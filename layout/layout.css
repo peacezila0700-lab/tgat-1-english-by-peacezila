@@ -7,13 +7,11 @@
 .lay-bar button{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--border,#d9dee7);background:var(--surface,#fff);color:inherit;font:inherit;font-weight:700;cursor:pointer}
 .lay-bar button[data-lay="next"]{background:var(--accent,#2563EB);border-color:transparent;color:#fff}
 html[data-skin="101"] .lay-bar button[data-lay="next"]{background:var(--accent);box-shadow:0 3px 0 var(--lip,#5f431f)}
-html[data-skin="102"] .lay-bar button[data-lay="next"]{background:var(--blue);border:1.5px solid var(--blue-d);border-bottom-width:3px}
 .lay-fold>summary{cursor:pointer;font-weight:700;padding:8px 0;list-style:none;color:var(--accent,#2563EB)}
 .lay-fold>summary::-webkit-details-marker{display:none}
 .lay-fold>summary::before{content:"▸ ";display:inline-block;transition:transform .15s}
 .lay-fold[open]>summary::before{transform:rotate(90deg)}
 html[data-skin="101"] .lay-fold>summary{color:var(--accent)}
-html[data-skin="102"] .lay-fold>summary{color:var(--blue-ink)}
 .lay-item.lay-current,.vault-review.lay-current{outline:3px solid var(--accent,#2563EB);outline-offset:4px;border-radius:12px}
 @media (prefers-reduced-motion:reduce){.lay-fold>summary::before{transition:none}}
 

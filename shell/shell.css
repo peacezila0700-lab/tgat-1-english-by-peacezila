@@ -154,3 +154,26 @@ html[data-skin="101"] .mo-ring.is-high .mo-fill{stroke:#3f7a3a}
 html[data-dock-hide] .mo-title{display:none}
 @media print{.mo-title{display:none!important}}
 #app h1.st-title,#app .ex-title{font-size:clamp(28px,3vw,36px)}
+
+/* ---------- v56 True OLED Dark (data-theme="dark" + data-oled="1") ---------- */
+html[data-theme="dark"][data-oled="1"]{
+  --ui-bg:#000000;--ui-surface:#0d0d10;--ui-line:#24242a;--ui-text:#f2f2f7;--ui-muted:#a1a1aa;--ui-accent:#4f8cff;--ui-accent-soft:#18181f;
+  --tp-paper:#000000;--tp-card:#0d0d10;--tp-ink:#f2f2f7;--tp-ink-2:#d4d4d8;--tp-muted:#a1a1aa;--tp-line:#24242a;
+  --c-bg:#000000;--c-surface:#0d0d10;--c-surface-2:#16161b;--c-surface-3:#1c1c22;--c-ink:#f2f2f7;--c-ink-2:#d4d4d8;--c-ink-3:#a1a1aa;--c-line:#24242a;
+  --bg:#000000;--card:#0d0d10;--surface:#0d0d10;--surface-2:#16161b;--ink:#f2f2f7;--mute:#a1a1aa;--line:#24242a;--soft:#16161b;--soft-2:#1f1f26;
+  --st-paper:#000000;--st-white:#0d0d10;--st-ink:#f2f2f7;--st-muted:#a1a1aa;--st-line:#24242a;
+  --tg-wall-base:#000000;--tg-glass-fill:rgba(16,16,20,.78);--tg-glass-stroke:rgba(255,255,255,.12);
+  --tg-dk-ink:#f2f2f7;--tg-dk-sub:#a1a1aa;
+}
+html[data-theme="dark"][data-oled="1"] body,
+html[data-theme="dark"][data-oled="1"] body::before{background:#000000}
+html[data-theme="dark"][data-oled="1"] #app :is(.st-card,.pf-card,.ex-card,.lh-card,.v14-card,.rr-card,.rr-feature,.st-hero,.vault-head){
+  background:#0d0d10;border-color:#24242a;box-shadow:none;
+}
+html[data-theme="dark"][data-oled="1"] .hm{
+  --hm-bg:#000000;--hm-surface:#0d0d10;--hm-ink:#f2f2f7;--hm-ink-2:#d4d4d8;--hm-ink-3:#a1a1aa;--hm-line:#24242a;--hm-soft:#16161b;
+}
+html[data-theme="dark"][data-oled="1"] :is(.rr,.rr-feature){
+  --rr-surface:#0d0d10;--rr-ink:#f2f2f7;--rr-ink-2:#d4d4d8;--rr-ink-3:#a1a1aa;--rr-line:#24242a;--rr-soft:#16161b;
+}
+

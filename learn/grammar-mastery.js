@@ -1100,11 +1100,30 @@
       '</div>';
   }
 
+  function shuffleDrillChoices(item) {
+    var pairs = item.opts.map(function (text, idx) { return { text: text, ok: idx === item.ans }; });
+    for (var i = pairs.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = pairs[i]; pairs[i] = pairs[j]; pairs[j] = tmp;
+    }
+    var newAns = 0;
+    for (var k = 0; k < pairs.length; k++) if (pairs[k].ok) { newAns = k; break; }
+    return {
+      id: item.id,
+      fam: item.fam,
+      stem: item.stem,
+      opts: pairs.map(function (p) { return p.text; }),
+      ans: newAns,
+      why: item.why
+    };
+  }
+
   function startTargetedDrill(fam, returnFn) {
-    var pool = fam === 'all'
+    var raw = fam === 'all'
       ? EXTRA_DRILLS.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 12)
-      : EXTRA_DRILLS.filter(function (x) { return x.fam === fam; });
-    if (!pool.length) return false;
+      : EXTRA_DRILLS.filter(function (x) { return x.fam === fam; }).slice().sort(function () { return Math.random() - 0.5; });
+    if (!raw.length) return false;
+    var pool = raw.map(shuffleDrillChoices);
     TC_RUN = null;
     DRILL_RUN = {
       fam: fam,

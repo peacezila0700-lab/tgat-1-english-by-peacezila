@@ -1313,8 +1313,8 @@ function cardDone(){const s=st();s.plan.card=true;save();renderHub()}
 const AI_KEY='tgat1_ai_tutor_v1';
 const AI_PROVIDERS={
   /* P1-11: แต่ละเจ้ามี "โมเดลหลัก" + รายการสำรองที่ยัง active (อัปเดตปลายปี 2026) ถ้าโมเดลถูกยกเลิก API จะตอบ model_not_found แล้วระบบจะลองตัวถัดไปเอง */
-  gemini:{label:'Google Gemini (Free · AQ/AIza Key)',url:'https://generativelanguage.googleapis.com/v1beta/models/',model:'gemini-3.8-flash',
-    models:['gemini-3.8-flash','gemini-4-hydrogen','gemini-3.5-flash-lite']},
+  gemini:{label:'Google Gemini (Free · AQ/AIza Key)',url:'https://generativelanguage.googleapis.com/v1beta/models/',model:'gemini-3.1-flash-lite',
+    models:['gemini-3.1-flash-lite','gemini-4-hydrogen']},
   anthropic:{label:'Anthropic (Claude)',url:'https://api.anthropic.com/v1/messages',model:'claude-haiku-5-5',
     models:['claude-haiku-5-5','claude-sonnet-5-5','claude-haiku-4-5']},
   openai:{label:'OpenAI',url:'https://api.openai.com/v1/chat/completions',model:'gpt-4.1-mini',

@@ -201,33 +201,47 @@ html[data-skin="101"] .gen-hl{background:rgba(180,83,9,.14);box-shadow:inset 0 -
 .gen-fix-row{margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 
 
-/* v55.4.0 — Floating Ask AI Tutor & Selection Bar */
-.askai-fab{position:fixed;right:16px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:920;padding:10px 15px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent,#2563eb) 35%,transparent);background:var(--accent,#2563eb);color:#fff;font-size:14px;font-weight:700;box-shadow:0 8px 22px rgba(15,23,42,.22);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+/* v56.0.0 — Floating Messenger-style Corner Ask AI Chat (non-blocking side-by-side) */
+.askai-fab{position:fixed;right:14px;bottom:calc(94px + env(safe-area-inset-bottom,0px));z-index:920;min-height:42px;padding:9px 15px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent,#2563eb) 32%,transparent);background:var(--accent,#2563eb);color:#fff;font-size:13.5px;font-weight:700;box-shadow:0 8px 22px rgba(15,23,42,.2);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:transform .16s cubic-bezier(.16,1,.3,1),filter .16s}
 .askai-fab:hover{filter:brightness(1.06)}
-.askai-fab[hidden],.askai-selbar[hidden],.askai-backdrop[hidden]{display:none}
-.askai-selbar{position:fixed;left:50%;bottom:calc(126px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:930;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:999px;background:var(--surface,#fff);border:1px solid var(--accent,#2563eb);box-shadow:0 10px 26px rgba(15,23,42,.24)}
+.askai-fab:active{transform:scale(.96)}
+.askai-fab[hidden],.askai-selbar[hidden],.askai-messenger[hidden]{display:none!important}
+.askai-selbar{position:fixed;left:50%;bottom:calc(146px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:930;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:999px;background:var(--surface,#fff);border:1px solid var(--accent,#2563eb);box-shadow:0 10px 26px rgba(15,23,42,.22)}
 .askai-selbtn{padding:6px 12px;border-radius:999px;border:none;background:var(--accent,#2563eb);color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 .askai-selbtn.ghost{background:transparent;color:var(--accent,#2563eb);border:1px solid color-mix(in srgb,var(--accent,#2563eb) 32%,transparent)}
-.askai-backdrop{position:fixed;inset:0;z-index:960;background:rgba(15,23,42,.52);display:flex;align-items:flex-end;justify-content:center;padding:12px}
-.askai-sheet{width:100%;max-width:560px;max-height:84vh;overflow:auto;border-radius:18px;background:var(--surface,#fff);color:var(--ink,#0f172a);border:1px solid var(--border,rgba(128,128,128,.22));padding:16px;box-shadow:0 18px 44px rgba(15,23,42,.3)}
-:root[data-theme="dark"] .askai-sheet,:root[data-theme="dark"] .askai-selbar{background:#162238;color:#eef3ff}
-.askai-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
-.askai-title{font-size:18px;margin:2px 0 0}
-.askai-cfg{margin-bottom:10px;padding:8px 10px;border-radius:12px;border:1px solid var(--border,rgba(128,128,128,.22));font-size:13px}
-.askai-cfg summary{cursor:pointer;font-weight:600}
-.askai-cfg-body{margin-top:8px;display:flex;flex-direction:column;gap:8px}
-.askai-lbl{display:flex;flex-direction:column;gap:4px;font-size:12.5px}
-.askai-sel,.askai-in,.askai-ta{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1px solid var(--border,rgba(128,128,128,.3));background:var(--surface-2,rgba(128,128,128,.06));color:inherit;font-size:14px;font-family:inherit}
-.askai-key-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.askai-key-row .askai-in{flex:1;min-width:160px}
-.askai-note{margin:0;font-size:12px;opacity:.78}
-.askai-qrow{display:flex;flex-direction:column;gap:8px}
-.askai-out{margin-top:12px;font-size:14.5px;line-height:1.75}
-.askai-ans{padding:12px;border-radius:12px;background:var(--surface-2,rgba(128,128,128,.08));border-left:3px solid var(--accent,#2563eb)}
-.askai-meta{margin:6px 0 0;font-size:12px;opacity:.75}
-.askai-loading{opacity:.8;margin:4px 0}
-.askai-err{color:#dc2626;margin:4px 0}
-@media (min-width: 900px){.askai-fab{bottom:24px;right:24px}.askai-selbar{bottom:80px}.askai-backdrop{align-items:center}}
+.askai-messenger{position:fixed;right:12px;bottom:calc(144px + env(safe-area-inset-bottom,0px));z-index:950;width:min(368px,calc(100vw - 24px));height:min(440px,46vh);display:flex;flex-direction:column;border-radius:20px;background:color-mix(in srgb,var(--surface,#fff) 96%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:var(--ink,#0f172a);border:1px solid var(--border,rgba(15,23,42,.12));box-shadow:0 18px 42px rgba(15,23,42,.22);overflow:hidden}
+:root[data-theme="dark"] .askai-messenger,:root[data-theme="dark"] .askai-selbar{background:rgba(20,28,46,.95);color:#eef3ff;border-color:rgba(148,163,184,.2)}
+:root[data-oled="1"] .askai-messenger,:root[data-oled="1"] .askai-selbar{background:rgba(16,16,20,.96);border-color:rgba(255,255,255,.14)}
+.askai-mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px 10px 14px;border-bottom:1px solid var(--border,rgba(15,23,42,.08));flex-shrink:0}
+.askai-mhead-info{display:flex;flex-direction:column;min-width:0}
+.askai-mtitle{font-size:14.5px;font-weight:700;line-height:1.2}
+.askai-msub{font-size:11.5px;color:var(--muted,#64748b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.askai-mhead-acts{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.askai-iconbtn{min-width:30px;height:30px;padding:0 8px;border-radius:9px;border:1px solid transparent;background:var(--surface-2,rgba(128,128,128,.08));color:inherit;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.askai-iconbtn:hover{border-color:var(--border,rgba(128,128,128,.28))}
+.askai-feed{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px;font-size:13.5px;line-height:1.6}
+.askai-msg{max-width:90%;padding:9px 12px;border-radius:16px;word-break:break-word}
+.askai-msg.is-user{align-self:flex-end;background:var(--accent,#2563eb);color:#fff;border-bottom-right-radius:5px}
+.askai-msg.is-ai{align-self:flex-start;background:var(--surface-2,rgba(15,23,42,.06));color:inherit;border-bottom-left-radius:5px}
+:root[data-theme="dark"] .askai-msg.is-ai{background:rgba(255,255,255,.08)}
+.askai-msg.is-err{color:#dc2626;background:rgba(220,38,38,.09)}
+:root[data-theme="dark"] .askai-msg.is-err{color:#fca5a5;background:rgba(248,113,113,.14)}
+.askai-btext{margin:0}
+.askai-go-set{margin-top:8px}
+.askai-meta{margin:5px 0 0;font-size:11px;opacity:.68}
+.askai-loading{opacity:.78;font-style:italic}
+.askai-composer{display:flex;align-items:flex-end;gap:7px;padding:9px 10px;border-top:1px solid var(--border,rgba(15,23,42,.08));background:var(--surface,#fff);flex-shrink:0}
+:root[data-theme="dark"] .askai-composer{background:rgba(15,23,42,.7)}
+:root[data-oled="1"] .askai-composer{background:#0b0b0e}
+.askai-sel,.askai-in,.askai-ta{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:12px;border:1px solid var(--border,rgba(128,128,128,.26));background:var(--surface-2,rgba(128,128,128,.06));color:inherit;font-size:14px;font-family:inherit}
+.askai-composer .askai-ta{flex:1;resize:none;min-height:38px;max-height:92px;line-height:1.45;padding:8px 11px}
+.askai-sendbtn{flex-shrink:0;min-height:38px;padding:0 14px;border-radius:12px;border:none;background:var(--accent,#2563eb);color:#fff;font-size:13.5px;font-weight:700;cursor:pointer}
+.askai-sendbtn:hover{filter:brightness(1.06)}
+@media (min-width: 900px){
+  .askai-fab{bottom:24px;right:24px}
+  .askai-selbar{bottom:84px}
+  .askai-messenger{right:24px;bottom:78px;width:380px;height:min(520px,64vh)}
+}
 
 /* v55.4.1 — Grammar 3-Tier Mastery Bridge, Text Completion, Word Cross-Links & Reading Split-View */
 .gm-subtabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding:6px;border-radius:14px;background:var(--surface-2,rgba(128,128,128,.08));border:1px solid var(--border,rgba(128,128,128,.2))}

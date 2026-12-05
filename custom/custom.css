@@ -54,3 +54,22 @@ html[data-cz-big] #app :is(.lh-opt,.vault-option,#app>.opt){min-height:60px}
 @font-face{font-family:"TGAT Thai Looped";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/ibm-plex-sans-thai-looped-400-thai.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
 @font-face{font-family:"TGAT Thai Looped";font-style:normal;font-weight:600 800;font-display:swap;src:url(../fonts/ibm-plex-sans-thai-looped-600-thai.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
 html[data-cz-readable] body,html[data-cz-readable] #app{font-family:"TGAT Thai Looped",var(--font-sans,"IBM Plex Sans Thai"),system-ui,sans-serif}
+
+/* v56 iOS Segmented Control (shared across Settings, Games, Analytics) */
+.ios-seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:color-mix(in srgb,currentColor 7%,transparent);margin:12px 0 4px;max-width:100%}
+.ios-seg-btn{flex:1 1 auto;min-height:38px;padding:6px 14px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer;opacity:.78;transition:background .16s ease,box-shadow .16s ease,opacity .16s ease;white-space:nowrap}
+.ios-seg-btn:hover{opacity:1}
+.ios-seg-btn.is-active{background:var(--surface,#fff);color:var(--ink,#121a2b);opacity:1;box-shadow:0 1px 4px rgba(15,23,42,.12),0 0 0 .5px rgba(15,23,42,.06)}
+html[data-theme="dark"] .ios-seg{background:rgba(255,255,255,.08)}
+html[data-theme="dark"] .ios-seg-btn.is-active{background:#22304c;color:#f1f5f9;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+html[data-theme="dark"][data-oled="1"] .ios-seg{background:#141418;border:1px solid #26262c}
+html[data-theme="dark"][data-oled="1"] .ios-seg-btn.is-active{background:#24242b;color:#f5f5f7}
+.cz-pane{margin-top:12px}
+.cz-sec-wide{grid-column:1/-1}
+.cz-field-lbl{display:block;font-size:13px;font-weight:600;opacity:.82;margin:0 0 5px}
+.st-adv-health{margin:16px 0 24px;border:1px dashed color-mix(in srgb,currentColor 22%,transparent);border-radius:16px;padding:12px 16px;background:color-mix(in srgb,currentColor 3%,transparent)}
+.st-adv-health>summary{cursor:pointer;font-weight:600;font-size:14px;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:36px}
+.st-adv-health>summary::after{content:"▾";opacity:.6;font-size:14px}
+.st-adv-health[open]>summary::after{content:"▴"}
+.st-adv-health #tgatSafetyCard{margin-top:14px}
+

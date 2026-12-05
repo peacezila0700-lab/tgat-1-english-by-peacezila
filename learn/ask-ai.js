@@ -26,12 +26,10 @@
   var CACHE_MAX = 40;               /* จำคำตอบล่าสุดไว้ในเครื่อง (เฉพาะเครื่องนี้) */
   var CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
-  /* โมเดลที่ใช้ได้กับ Free Tier · thinking = ระดับการคิดที่ขอ · maxTokens = เพดานคำตอบ (ยิ่งสั้น ยิ่งจบไว)
-     ลำดับในลิสต์ = ลำดับ fallback: ตัวเร็วสุดขึ้นก่อน */
+  /* โมเดลที่ใช้ได้จริงกับ Google AI Free Tier · ลำดับในลิสต์ = ลำดับ fallback: ตัวเร็วสุดขึ้นก่อน */
   var MODELS = [
-    { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (เร็วสุด · ฟรี)', thinking: 'MINIMAL', maxTokens: 512 },
-    { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash (ฉลาดขึ้น · ช้ากว่า)', thinking: 'LOW', maxTokens: 900 },
-    { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (รุ่นใหม่ · ช้ากว่า)', thinking: 'LOW', maxTokens: 900 },
+    { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash-Lite (เร็วสุด · ฟรี)', thinking: 'MINIMAL', maxTokens: 512 },
+    { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (ฉลาดขึ้น · ฟรี)', thinking: 'LOW', maxTokens: 900 },
   ];
   var noThinking = false;           /* ถ้า API ปฏิเสธ thinkingConfig ให้ปิดไปเลยในรอบนี้ */
 
@@ -304,7 +302,7 @@
     var s = last ? last.status : 0;
     var base;
     if (last && last.keyProblem) base = 'คีย์ Gemini ไม่ถูกต้องหรือถูกระงับ — ตรวจคีย์ใน Google AI Studio อีกครั้ง';
-    else if (outOfTime) base = 'ใช้เวลานานผิดปกติ — ลองใหม่อีกครั้ง';
+    else if (outOfTime || (last && last.timedOut)) base = 'ใช้เวลานานผิดปกติ — ลองใหม่อีกครั้ง';
     else if (s === 429) base = 'เรียกเกินโควตา (429) — รอสักครู่แล้วลองใหม่';
     else if (s >= 500) base = 'เซิร์ฟเวอร์ Gemini คิวเต็มชั่วคราว — ลองใหม่อีกครั้ง';
     else if (s === 400 || s === 401 || s === 403) base = 'คำขอถูกปฏิเสธ (HTTP ' + s + ') — ลองเปลี่ยนโมเดลหรือตรวจคีย์';
@@ -359,9 +357,10 @@
     return step(0, 0);
   }
 
-  /* ---- UI Elements (Floating button, Selection Pill, Drawer Modal) ---- */
+  /* ---- UI Elements (Floating FAB, Selection Pill, Messenger-style Corner Chat) ---- */
   var fab = null, selBar = null, drawer = null, lastSelected = '';
   var askSeq = 0; /* กันผลลัพธ์ของคำถามเก่ามาทับของใหม่ */
+  var chatLog = []; /* เก็บประวัติแชทในเซสชันปัจจุบันไว้เทียบโจทย์ได้ต่อเนื่อง */
 
   function ensureUI() {
     if (!D.body) return;
@@ -370,8 +369,9 @@
       fab.type = 'button';
       fab.className = 'askai-fab';
       fab.id = 'askAiFab';
-      fab.setAttribute('aria-label', 'เปิดผู้ช่วย AI ถามภาษาอังกฤษ');
-      fab.textContent = '✨ ถาม AI';
+      fab.setAttribute('aria-label', 'เปิดแชทผู้ช่วย AI');
+      fab.setAttribute('aria-expanded', 'false');
+      fab.textContent = 'ถาม AI';
       D.body.appendChild(fab);
     }
     if (!selBar) {
@@ -380,7 +380,7 @@
       selBar.id = 'askAiSelBar';
       selBar.hidden = true;
       selBar.innerHTML =
-        '<button type="button" class="askai-selbtn" data-askai-sel="translate">✨ แปล &amp; อธิบายคำที่เลือก</button>' +
+        '<button type="button" class="askai-selbtn" data-askai-sel="translate">แปล &amp; อธิบายคำที่เลือก</button>' +
         '<button type="button" class="askai-selbtn ghost" data-askai-sel="ask">ถามต่อ</button>';
       D.body.appendChild(selBar);
     }
@@ -388,132 +388,181 @@
   }
 
   function syncVisibility() {
-    if (fab) fab.hidden = inTimedMock();
-    if (selBar && inTimedMock()) selBar.hidden = true;
+    var hide = inTimedMock();
+    if (fab) fab.hidden = hide;
+    if (selBar && hide) selBar.hidden = true;
+    if (drawer && hide) {
+      drawer.hidden = true;
+      if (fab) fab.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  function renderMessages() {
+    var box = D.getElementById('askAiFeed');
+    if (!box) return;
+    var hasKey = Boolean(getKey());
+    if (!chatLog.length) {
+      if (!hasKey) {
+        box.innerHTML =
+          '<div class="askai-msg is-ai">' +
+            '<p class="askai-btext">ยังไม่ได้ใส่คีย์ Google AI ฟรี — ไปใส่คีย์และเลือกโมเดลครั้งเดียวในหน้าตั้งค่าได้เลย</p>' +
+            '<button type="button" class="st-btn small askai-go-set" data-askai-settings="1">ไปหน้าตั้งค่าใส่คีย์ Gemini →</button>' +
+          '</div>';
+      } else {
+        box.innerHTML =
+          '<div class="askai-msg is-ai">' +
+            '<p class="askai-btext">พิมพ์คำศัพท์ ประโยค หรือก๊อปโจทย์มาถามได้เลย เปิดทิ้งไว้ข้างๆ เพื่อเทียบกับข้อสอบได้ทันที</p>' +
+          '</div>';
+      }
+      return;
+    }
+    box.innerHTML = chatLog.map(function (m) {
+      if (m.role === 'user') {
+        return '<div class="askai-msg is-user"><div class="askai-btext">' + esc(m.text).replace(/\n/g, '<br>') + '</div></div>';
+      }
+      return '<div class="askai-msg is-ai' + (m.isErr ? ' is-err' : '') + '">' +
+        '<div class="askai-btext">' + (m.loading ? '<span class="askai-loading">' + esc(m.loading) + '</span>' : esc(m.text).replace(/\n/g, '<br>')) + '</div>' +
+        (m.needKey ? '<button type="button" class="st-btn small askai-go-set" data-askai-settings="1">ไปหน้าตั้งค่าใส่คีย์ Gemini →</button>' : '') +
+        (m.meta ? '<p class="askai-meta">' + esc(m.meta) + '</p>' : '') +
+      '</div>';
+    }).join('');
+    box.scrollTop = box.scrollHeight;
   }
 
   function openDrawer(prefillPrompt, autoSend) {
     ensureUI();
     if (!drawer) {
-      drawer = D.createElement('div');
-      drawer.className = 'askai-backdrop';
+      drawer = D.createElement('aside');
+      drawer.className = 'askai-messenger';
       drawer.id = 'askAiDrawer';
+      drawer.setAttribute('role', 'region');
+      drawer.setAttribute('aria-label', 'แชทผู้ช่วย AI');
+      drawer.innerHTML =
+        '<div class="askai-mhead">' +
+          '<div class="askai-mhead-info">' +
+            '<strong class="askai-mtitle">พี่ติว AI</strong>' +
+            '<span class="askai-msub">เทียบกับโจทย์ข้างๆ ได้เลย</span>' +
+          '</div>' +
+          '<div class="askai-mhead-acts">' +
+            '<button type="button" class="askai-iconbtn" data-askai-clear="1" title="ล้างแชท" aria-label="ล้างแชท">ล้าง</button>' +
+            '<button type="button" class="askai-iconbtn" data-askai-settings="1" title="ตั้งค่าคีย์และโมเดล" aria-label="ตั้งค่า AI">⚙</button>' +
+            '<button type="button" class="askai-iconbtn" data-askai-close="1" title="พับแชท" aria-label="ปิดแชท">✕</button>' +
+          '</div>' +
+        '</div>' +
+        '<div id="askAiFeed" class="askai-feed" aria-live="polite"></div>' +
+        '<div class="askai-composer">' +
+          '<textarea id="askAiInput" class="askai-ta" rows="1" placeholder="พิมพ์ถามสั้นๆ… (Enter เพื่อส่ง)"></textarea>' +
+          '<button type="button" class="askai-sendbtn" data-askai-send="1" aria-label="ส่งคำถาม">ส่ง</button>' +
+        '</div>';
       D.body.appendChild(drawer);
     }
-    var hasKey = Boolean(getKey());
-    var curModel = getModel();
     drawer.hidden = false;
-    drawer.innerHTML =
-      '<div class="askai-sheet" role="dialog" aria-modal="true" aria-labelledby="askAiTitle">' +
-        '<div class="askai-head">' +
-          '<div><div class="st-eyebrow">AI ENGLISH TUTOR · GEMINI</div><h2 id="askAiTitle" class="askai-title">ถาม AI ได้ทุกเรื่องภาษาอังกฤษ</h2></div>' +
-          '<button type="button" class="st-btn ghost small" data-askai-close="1">ปิด ✕</button>' +
-        '</div>' +
-        '<details class="askai-cfg"' + (hasKey ? '' : ' open') + '>' +
-          '<summary>⚙️ ตั้งค่าคีย์ Gemini ' + (hasKey ? '(บันทึกแล้ว · ใช้ร่วมกันทั้งแอป)' : '(วางคีย์ AQ... หรือ AIza... ฟรี 1 ครั้ง)') + '</summary>' +
-          '<div class="askai-cfg-body">' +
-            '<label class="askai-lbl">โมเดล <select class="askai-sel" id="askAiModel">' +
-              MODELS.map(function (m) {
-                return '<option value="' + esc(m.id) + '"' + (m.id === curModel ? ' selected' : '') + '>' + esc(m.label) + '</option>';
-              }).join('') +
-            '</select></label>' +
-            '<div class="askai-key-row">' +
-              '<input type="password" id="askAiKeyIn" class="askai-in" autocomplete="off" placeholder="วางคีย์ AQ... จาก Google AI Studio">' +
-              '<button type="button" class="st-btn small" data-askai-savekey="1">เก็บคีย์</button>' +
-              (hasKey ? '<button type="button" class="st-btn ghost small" data-askai-clearkey="1">ลบคีย์</button>' : '') +
-            '</div>' +
-            '<p class="askai-note">คีย์เก็บไว้เฉพาะในเครื่องคุณเท่านั้น ไม่ส่งขึ้น GitHub</p>' +
-          '</div>' +
-        '</details>' +
-        '<div class="askai-qrow">' +
-          '<textarea id="askAiInput" class="askai-ta" rows="2" placeholder="พิมพ์คำศัพท์ ประโยค หรือข้อสงสัย เช่น คำนี้แปลว่าอะไร / ทำไมใช้ Tense นี้...">' + esc(prefillPrompt || '') + '</textarea>' +
-          '<button type="button" class="st-btn" data-askai-send="1">ส่งถาม AI</button>' +
-        '</div>' +
-        '<div id="askAiOut" class="askai-out" aria-live="polite"></div>' +
-      '</div>';
-
+    if (fab) fab.setAttribute('aria-expanded', 'true');
+    renderMessages();
+    var ta = D.getElementById('askAiInput');
+    if (ta && typeof prefillPrompt === 'string' && prefillPrompt) {
+      ta.value = prefillPrompt;
+    }
     if (autoSend && prefillPrompt) {
+      if (ta) ta.value = '';
       runAsk(prefillPrompt);
-    } else {
-      var ta = D.getElementById('askAiInput');
-      if (ta) ta.focus();
+    } else if (ta) {
+      ta.focus();
     }
   }
 
   function closeDrawer() {
     if (drawer) drawer.hidden = true;
+    if (fab) fab.setAttribute('aria-expanded', 'false');
   }
 
-  function removeEl(el) {
-    try { if (el && el.parentNode) el.parentNode.removeChild(el); else if (el && el.remove) el.remove(); } catch (_) {}
+  function goToAiSettings() {
+    closeDrawer();
+    try {
+      if (W.TGAT1Custom && typeof W.TGAT1Custom.openTab === 'function') {
+        W.TGAT1Custom.openTab('ai');
+      } else if (typeof W.studioNav === 'function') {
+        W.studioNav('settings');
+      }
+      setTimeout(function () {
+        var tab = D.querySelector('[data-cz-tab="ai"]');
+        if (tab) tab.click();
+        var sec = D.getElementById('czGemKeyIn') || D.getElementById('czGemSection');
+        if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 150);
+    } catch (_) {}
   }
 
   function runAsk(text) {
-    var out = D.getElementById('askAiOut');
-    if (!out) return;
     var q = String(text || '').trim();
-    if (!q) { out.textContent = 'พิมพ์คำถามหรือคำศัพท์ก่อนกดส่งนะ'; return; }
+    if (!q) return;
+    if (drawer && drawer.hidden) openDrawer('', false);
+
+    chatLog.push({ role: 'user', text: q });
+    if (chatLog.length > 24) chatLog = chatLog.slice(-24);
+
     if (!getKey() && !quickReply(q)) {
-      var cfg = drawer && drawer.querySelector('.askai-cfg');
-      if (cfg) cfg.open = true;
-      out.textContent = 'ยังไม่ได้ใส่คีย์ Gemini — วางคีย์ AQ... ด้านบน 1 ครั้งก่อนนะ';
+      chatLog.push({
+        role: 'ai',
+        text: 'ยังไม่ได้ใส่คีย์ Gemini — แตะปุ่มด้านล่างไปวางคีย์ Google AI ฟรีในหน้าตั้งค่า 1 ครั้งก่อนนะ',
+        needKey: true
+      });
+      renderMessages();
       return;
     }
+
     var my = ++askSeq;
     var t0 = Date.now();
     var acc = '', got = false;
-    out.textContent = '';
-    var load = D.createElement('p');
-    load.className = 'askai-loading';
-    load.textContent = 'กำลังถาม Gemini…';
-    var ans = D.createElement('div');
-    ans.className = 'askai-ans';
-    var meta = D.createElement('p');
-    meta.className = 'askai-meta';
-    out.appendChild(load);
-    out.appendChild(ans);
-    out.appendChild(meta);
+    var aiMsg = { role: 'ai', text: '', loading: 'กำลังพิมพ์…', meta: '' };
+    chatLog.push(aiMsg);
+    renderMessages();
 
-    function paint() { ans.innerHTML = esc(acc).replace(/\n/g, '<br>'); }
     function onDelta(chunk) {
-      if (my !== askSeq) return; /* มีคำถามใหม่กว่าแล้ว ไม่ต้องทับ */
+      if (my !== askSeq) return;
       got = true;
       acc += chunk;
-      removeEl(load);
-      paint();
+      aiMsg.loading = '';
+      aiMsg.text = acc;
+      renderMessages();
     }
     function onStatus(kind) {
       if (my !== askSeq || got) return;
-      load.textContent = kind === 'retry' ? 'เซิร์ฟเวอร์ไม่ว่าง กำลังลองใหม่…' : 'โมเดลหลักไม่ว่าง กำลังสลับไปโมเดลสำรอง…';
+      aiMsg.loading = kind === 'retry' ? 'กำลังลองใหม่…' : 'กำลังสลับโมเดลสำรอง…';
+      renderMessages();
     }
     askGemini(q, onDelta, onStatus).then(function (res) {
       if (my !== askSeq) return;
-      removeEl(load);
+      aiMsg.loading = '';
       if (!res.ok) {
-        out.textContent = '';
-        var p = D.createElement('p');
-        p.className = 'askai-err';
-        p.textContent = 'เรียก AI ไม่สำเร็จ: ' + (res.error || 'ลองตรวจคีย์อีกครั้ง') + (res.detail ? ' (' + String(res.detail).slice(0, 160) + ')' : '');
-        out.appendChild(p);
+        aiMsg.isErr = true;
+        aiMsg.needKey = Boolean(res.needKey);
+        aiMsg.text = (res.error || 'เรียก AI ไม่สำเร็จ ลองตรวจคีย์ในตั้งค่าอีกครั้ง') +
+          (res.detail ? ' (' + String(res.detail).slice(0, 120) + ')' : '');
+        renderMessages();
         return;
       }
-      if (!got) { acc = res.text || '(ไม่มีคำตอบ)'; paint(); }
+      if (!got) aiMsg.text = res.text || '(ไม่มีคำตอบ)';
       var secs = ((Date.now() - t0) / 1000).toFixed(1);
-      var how = res.instant ? 'ตอบจากเครื่องทันที' : res.cached ? 'คำตอบเดิมที่เคยถามแล้ว' : 'ตอบโดย ' + res.model + ' · AI อาจคลาดเคลื่อน ให้ยึดเฉลยเป็นหลัก';
-      meta.textContent = how + ' · ใช้เวลา ' + secs + ' วิ' + (res.truncated ? ' · คำตอบถูกตัดกลางคัน' : '');
+      aiMsg.meta = (res.instant ? 'ตอบทันที' : res.cached ? 'จากแคช' : res.model) + ' · ' + secs + ' วิ' + (res.truncated ? ' · ตัดสั้น' : '');
+      renderMessages();
     });
   }
 
   /* ---- Selection watcher (mobile long-press / desktop drag highlight) ---- */
   var selTimer = 0;
   function checkSelection() {
-    if (inTimedMock() || (drawer && !drawer.hidden)) {
+    if (inTimedMock()) {
       if (selBar) selBar.hidden = true;
       return;
     }
     var txt = '';
     try {
       var sel = W.getSelection && W.getSelection();
+      if (sel && sel.anchorNode && drawer && drawer.contains(sel.anchorNode)) {
+        if (selBar) selBar.hidden = true;
+        return;
+      }
       txt = sel ? String(sel.toString() || '').trim() : '';
     } catch (_) {}
     if (txt.length >= 2 && txt.length <= 280 && /[A-Za-z]/.test(txt)) {
@@ -536,7 +585,8 @@
 
     if (t.closest('#askAiFab')) {
       e.preventDefault();
-      openDrawer('', false);
+      if (drawer && !drawer.hidden) closeDrawer();
+      else openDrawer('', false);
       return;
     }
     var selBtn = t.closest('[data-askai-sel]');
@@ -546,45 +596,47 @@
       var picked = lastSelected;
       if (selBar) selBar.hidden = true;
       if (mode === 'translate') {
-        openDrawer('ช่วยแปลและอธิบายแกรมม่าของข้อความนี้แบบกระชับ:\n"' + picked + '"', true);
+        openDrawer('ช่วยแปลและอธิบายแกรมม่าแบบกระชับ:\n"' + picked + '"', true);
       } else {
-        openDrawer('ข้อความนี้หมายความว่ายังไง: "' + picked + '" ', false);
+        openDrawer('"' + picked + '" หมายความว่ายังไง ', false);
       }
       return;
     }
-    if (t.closest('[data-askai-close]') || (drawer && e.target === drawer)) {
+    if (t.closest('[data-askai-close]')) {
       e.preventDefault();
       closeDrawer();
       return;
     }
-    if (t.closest('[data-askai-savekey]')) {
+    if (t.closest('[data-askai-clear]')) {
       e.preventDefault();
-      var inp = D.getElementById('askAiKeyIn');
-      var out = D.getElementById('askAiOut');
-      var val = inp ? inp.value.trim() : '';
-      if (!val) { if (out) out.textContent = 'วางคีย์ AQ... ก่อนกดเก็บคีย์นะ'; return; }
-      setKey(val);
-      if (inp) inp.value = '';
-      if (out) out.textContent = 'เก็บคีย์ Gemini ไว้ในเครื่องนี้แล้ว (ใช้ได้ทั้งปุ่มถาม AI, แต่งประโยค และ Learning Hub)';
+      askSeq++;
+      chatLog = [];
+      renderMessages();
       return;
     }
-    if (t.closest('[data-askai-clearkey]')) {
+    if (t.closest('[data-askai-settings]')) {
       e.preventDefault();
-      setKey('');
-      var outC = D.getElementById('askAiOut');
-      if (outC) outC.textContent = 'ลบคีย์ Gemini ออกจากเครื่องนี้แล้ว';
+      goToAiSettings();
       return;
     }
     if (t.closest('[data-askai-send]')) {
       e.preventDefault();
       var ta = D.getElementById('askAiInput');
-      runAsk(ta ? ta.value : '');
+      var val = ta ? ta.value : '';
+      if (ta) ta.value = '';
+      runAsk(val);
     }
   });
 
-  D.addEventListener('change', function (e) {
-    if (e.target && e.target.id === 'askAiModel') {
-      setModel(e.target.value);
+  D.addEventListener('keydown', function (e) {
+    if (e.target && e.target.id === 'askAiInput' && e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      var val = e.target.value;
+      e.target.value = '';
+      runAsk(val);
+    }
+    if (e.key === 'Escape' && drawer && !drawer.hidden) {
+      closeDrawer();
     }
   });
 

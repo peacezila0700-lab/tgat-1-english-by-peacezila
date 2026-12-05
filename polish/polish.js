@@ -74,6 +74,19 @@ function tidy(){
   app.querySelectorAll('.st-card b,.st-card h2,.st-card h3').forEach(function(b){if(b.childNodes.length===1&&b.firstChild.nodeType===3&&/\s\(10[13]\)$/.test(b.firstChild.nodeValue))b.firstChild.nodeValue=b.firstChild.nodeValue.replace(/\s\(10[13]\)$/,'')});
   // vocabulary page: "known" and "due" were shown twice (top review card and the stats row); keep the review card
   var top=app.querySelector('.v15-panel');if(top){app.querySelectorAll('.st-kpi,.st-card').forEach(function(k){if(k.closest('.v15-panel')||k.classList.contains('pl-dup'))return;var lab=k.querySelector('.st-kpi-label');if(lab&&/^(รู้แล้ว|ถึงเวลาทบทวน)$/.test((lab.textContent||'').trim())){k.classList.add('pl-dup');k.hidden=true}})}
+  // analytics page: group asynchronously injected trailing cards under the active segmented tab
+  var anBar=D.getElementById('anCatBar');
+  if(anBar){
+    var activeBtn=anBar.querySelector('.is-active'),curTab=activeBtn?activeBtn.getAttribute('data-an-tab'):'skills';
+    var missedHost=app.querySelector('[data-an-sec="missed"]'),trendHost=app.querySelector('[data-an-sec="trend"]'),skillsHost=app.querySelector('[data-an-sec="skills"]');
+    Array.prototype.slice.call(app.children).forEach(function(ch){
+      if(ch===anBar||ch.hasAttribute('data-an-sec')||ch.classList.contains('st-section-head')||ch.classList.contains('st-grid'))return;
+      if(ch.classList.contains('v14-panel')||ch.classList.contains('v14-card')||/สมุดข้อผิดพลาด/.test(ch.textContent||'')){if(missedHost)missedHost.appendChild(ch)}
+      else if(/กราฟ|ประวัติ|สัปดาห์|วัน|จำลอง/.test((ch.querySelector('h2,h3,.st-eyebrow')||{}).textContent||'')){if(trendHost)trendHost.appendChild(ch)}
+      else if(skillsHost&&ch.matches('section,div.st-card,div[id]')){skillsHost.appendChild(ch)}
+    });
+    app.querySelectorAll('[data-an-sec]').forEach(function(sec){sec.hidden=(sec.getAttribute('data-an-sec')!==curTab)});
+  }
 }
 var traf=0;function tidyLater(){if(traf)return;traf=(W.requestAnimationFrame||setTimeout)(function(){traf=0;try{tidy()}catch(e){}})}
 (function(){function go(){if(W.TGAT1RenderBus&&W.TGAT1RenderBus.on){W.TGAT1RenderBus.on(tidyLater)}else{var app=D.getElementById('app');if(app&&W.MutationObserver)new MutationObserver(tidyLater).observe(app,{childList:true,subtree:true})}tidyLater()}

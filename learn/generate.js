@@ -250,9 +250,8 @@
   /* ---- Layer 2: Optional Gemini Free Tier (Thai grammar + naturalness coach) ---- */
   /* ---- Layer 2 resilience (v55.4.1 hotfix): timeout · retry 429/408/5xx · สลับโมเดลเมื่อคิวเต็ม (503) ---- */
   var GEMINI_MODELS = [
-    { id: 'gemini-3.8-flash', thinking: 'LOW' },
+    { id: 'gemini-3.1-flash-lite', thinking: 'MINIMAL' },
     { id: 'gemini-4-hydrogen', thinking: 'LOW' },
-    { id: 'gemini-3.5-flash-lite', thinking: 'MINIMAL' },
   ];
   var GEMINI_TIMEOUT_MS = 20000, GEMINI_BUDGET_MS = 60000, GEMINI_MAX_ATTEMPTS = 2;
   var geminiNoThinking = false;
