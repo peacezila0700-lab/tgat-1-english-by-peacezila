@@ -559,12 +559,14 @@ function setHubTab(tab){
 }
 function setHubTrack(track){
   if(W.TGAT1HubV57&&typeof W.TGAT1HubV57.setTrack==='function'){
-    W.TGAT1HubV57.setTrack(String(track||'full48'));
+    W.TGAT1HubV57.setTrack(String(track||'full50'));
   }
   renderHub();
 }
 function setHubArch(arch){
-  if(W.TGAT1HubV57&&typeof W.TGAT1HubV57.setArchetypeFilter==='function'){
+  if(W.TGAT1HubV57&&typeof W.TGAT1HubV57.setWorldFilter==='function'){
+    W.TGAT1HubV57.setWorldFilter(String(arch||'all'));
+  }else if(W.TGAT1HubV57&&typeof W.TGAT1HubV57.setArchetypeFilter==='function'){
     W.TGAT1HubV57.setArchetypeFilter(String(arch||'all'));
   }
   renderHub();
@@ -1297,10 +1299,10 @@ function finishLesson(){
     log({k:'micro',u:n,score:f.k,total:f.t});
     s.flow=null;save();
     const el=app();if(!el)return;chrome('จบรอบไว 10 นาที · บทที่ '+n);
-    el.innerHTML=`<section class="st-card lh-card" role="status"><div class="st-eyebrow">⚡ MICRO-SESSION 10 นาที · รักษาจังหวะเรียนสำเร็จ</div>
+    el.innerHTML=`<section class="st-card lh-card" role="status"><div class="hc-kicker">รอบไว 10 นาที · รักษาจังหวะเรียนสำเร็จ</div>
       <h1 class="st-title">เก่งมาก! ทำรอบไวบทที่ ${n} ครบแล้ว (${f.k}/${f.t})</h1>
-      <p class="lh-p">การเรียนวันละ 10–15 นาทีต่อเนื่องช่วยให้ความจำมั่นคงกว่าอัดทีเดียวหลายชั่วโมง · พร้อมเมื่อไหร่ค่อยกด “เรียนเต็มบท” เพื่อเก็บแบบทดสอบท้ายบทครับ</p>
-      <div class="lh-actions"><button type="button" class="st-btn" ${hubAct('step',n,'lesson')}>ลุยเต็มบทที่ ${n} ต่อเลย</button><button type="button" class="st-btn ghost" data-act="hub" data-fn="open">กลับ Learning Hub</button></div></section>`;
+      <p class="lh-p">การเรียนวันละ 10–15 นาทีต่อเนื่องช่วยให้ความจำมั่นคงกว่าอัดทีเดียวหลายชั่วโมง · พร้อมเมื่อไหร่ค่อยกด “เรียนเต็มบท” เพื่อเก็บแบบทดสอบท้ายบทนะ</p>
+      <div class="lh-actions"><button type="button" class="st-btn" ${hubAct('step',n,'lesson')}>ลุยเต็มบทที่ ${n} ต่อเลย</button><button type="button" class="st-btn ghost" data-act="hub" data-fn="open">กลับหน้าเรียน</button></div></section>`;
     scrollTop();return;
   }
   if(f.day){s.reviews[f.day]={at:now(),k:f.k,t:f.t};
@@ -1978,7 +1980,9 @@ function renderFlow(focusFb){
   chrome(f.day?dayLabel(f.day):'บทที่ '+n+' · '+(f.remed?'ทบทวน':(PART_TH[c.part]||'บทเรียน')));
   let body='',next=true,nextLabel=f.i<f.cards.length-1?'ต่อไป →':(f.day?'จบวันนี้':'จบบทเรียน');
   if(c.t==='open'){const pi=planInfo();
-    body=`<div class="st-eyebrow">บทที่ ${n} จาก ${W.TGAT1HubV57?48:UNITS} · แผนเรียนเจาะลึกจบใน 1 วัน · เป้าวันละ ${pi.minutes} นาที</div><h1 class="st-title">${esc(ch.title||'')}</h1>${ch.en?`<p class="st-subtitle">${esc(ch.en)}</p>`:''}
+    const _v50m=(W.TGAT1HubV57&&W.TGAT1HubV57.getChapterByCoreUnit)?W.TGAT1HubV57.getChapterByCoreUnit(n,W):null;
+    const _dispN=_v50m?_v50m.n:n;
+    body=`<div class="st-eyebrow">บทที่ ${_dispN} จาก ${W.TGAT1HubV57?50:UNITS}${_v50m?' · '+esc(_v50m.worldShort):''} · เป้าวันละ ${pi.minutes} นาที</div><h1 class="st-title">${esc(ch.title||'')}</h1>${ch.en?`<p class="st-subtitle">${esc(ch.en)}</p>`:''}
       <h2 class="lh-h">แผนครบเครื่องในวันนี้ (เรียนครั้งเดียวเข้าใจลึก)</h2><ol class="lh-reason"><li><b>ภาษาและไวยากรณ์ (3 ขั้น):</b> ${esc(ch.parts.g)} — เทียบง่าย vs จุดหลอก TGAT1 + สูตรตัดตัวเลือก + เช็กด่วน</li><li><b>คำศัพท์เชิงลึก:</b> ศัพท์ใหม่ ${f.compress?15:(ch.srs||SRS_DEFAULT)} คำ + คำผ่านตา ${Math.max(0,ch.words.length-(f.compress?15:(ch.srs||SRS_DEFAULT)))} คำ + วลี ${ch.phrases.length} วลี (พร้อมคำสับสนและตระกูลคำ)</li><li><b>บทสนทนา (Speaking):</b> ${esc(ch.parts.s)} + สำนวนออกสอบจริง</li><li><b>การอ่าน (Reading):</b> ${esc(ch.parts.r)} (แตะไฮไลต์ประโยคหลักฐานได้)</li><li><b>สรุปแผ่นเดียว + แบบทดสอบท้ายบท</b> ~20 ข้อ + ชุดฝึก Text Completion เชื่อมบท</li></ol>
       <p class="lh-mini">กด “พักไว้ก่อน” ได้ทุกเมื่อ ระบบจำการ์ดที่ค้างไว้ · มีพักสั้น 2 ช่วงในบท${pi.split?' · วันนี้ตั้งเวลาไว้ '+pi.minutes+' นาที ทำครึ่งบทแล้วพรุ่งนี้ทำต่อได้':''}${f.compress?' · <b>โหมดเร่ง:</b> ช้ากว่าแผนหลายวัน ระบบตัดกิจกรรมรอง (ศัพท์ใหม่ 15 คำ ไม่มีเกมพิมพ์/แต่งประโยค) แต่แบบทดสอบท้ายบทครบเหมือนเดิม':''}</p>
       ${!f.remed&&!f.again&&!ch.dyn&&unitState(n).st!=='done'&&n===st().unit?`<p class="lh-mini">รู้เรื่องในบทนี้ดีอยู่แล้ว? <button type="button" class="lh-link" ${hubAct('testOut',n)}>ทดสอบข้ามบท</button> (ได้ 85% ขึ้นไปนับว่าจบบท ไม่ผ่านก็ไม่เสียอะไร)</p>`:''}
@@ -2336,14 +2340,14 @@ function renderHub(){
   const actBtn=a.k==='finished'?`<button type="button" class="st-btn lh-cta" data-act="hub" data-fn="open" disabled><span>เรียนครบแล้ว</span></button>`:wait?`<button type="button" class="st-btn lh-cta" data-act="hub" data-fn="open" disabled><span>วันนี้ครบแล้ว</span><small>พักผ่อนได้เลย</small></button>`:`<button type="button" class="st-btn lh-cta" data-act="hub" data-fn="continue" ${READONLY?'disabled':''}><span>เรียนต่อ</span><small>${esc(describe(a))}</small></button>`;
 
   const V=W.TGAT1HubV57||null;
-  const v57St=V?V.getState():{track:'full48',archetypeFilter:'all',boosterDone:{},nodeDone:{}};
+  const v57St=V?V.getState():{track:'full50',worldFilter:'all',archetypeFilter:'all',labDone:{},boosterDone:{},nodeDone:{}};
   const inv=V?V.computeResourceInventory(W):null;
   const dueVer=V?V.getDueVerifications(now(),s.units):[];
-  const doneBoosters=Object.values(v57St.boosterDone||{}).filter(x=>x&&x.done).length;
+  const doneLabs=Object.values(v57St.labDone||v57St.boosterDone||{}).filter(x=>x&&x.done).length;
 
   const tabBarHtml=`<nav class="st-card lh-card lh-subtabs" role="tablist" aria-label="หมวดหลักใน Learning Hub">
     ${[
-      ['today','วันนี้ & 48 บท'],
+      ['today','วันนี้ & 50 บท'],
       ['corpus','โจทย์ & เช็กพอยต์'+(fuzzyList.length?' ('+fuzzyList.length+')':'')],
       ['library','คลังอ่าน & สำนวน'],
       ['stats','สถิติ & แผนสอบ']
@@ -2352,8 +2356,8 @@ function renderHub(){
 
   const verifyBannerHtml=(dueVer.length&&W.TGAT1HubV57UI)?`<section class="st-card lh-card lh-v57-verify" aria-label="เช็กความจำหลัง 48 ชั่วโมง">
     <div>
-      <div class="st-eyebrow">48-HOUR POST-CHAPTER VERIFICATION · ล็อกความจำระยะยาว</div>
-      <p class="lh-mini">ครบ 48 ชม. หลังจบบทที่ <b>${dueVer[0].unit}</b> แล้ว — ทดสอบด่วน 3 ข้อ (2 นาที) เพื่อยืนยันว่าจำได้จริงก่อนลืม${dueVer.length>1?' (รอเช็กทั้งหมด '+dueVer.length+' บท)':''}</p>
+      <div class="hc-kicker">เช็กความจำหลังครบ 48 ชั่วโมง</div>
+      <p class="lh-mini">ครบ 2 วันหลังจบบทที่ <b>${dueVer[0].unit}</b> แล้ว ลองทวนสั้นๆ 3 ข้อ (2 นาที) กันลืม${dueVer.length>1?' (รอเช็กทั้งหมด '+dueVer.length+' บท)':''}</p>
     </div>
     <button type="button" class="st-btn small" data-act="call" data-fn="TGAT1HubV57UI.startVerification" data-args="[${dueVer[0].unit}]">เช็กความจำบทที่ ${dueVer[0].unit} (3 ข้อ)</button>
   </section>`:'';
@@ -2382,19 +2386,19 @@ function renderHub(){
   let tabBody='';
   if(HUB_TAB==='today'){
     const phases=opt?opt.getAllPhases():[];
-    const smartStripHtml=(sc&&W.TGAT1HubLabs)?`<section class="st-card lh-card" aria-label="เครื่องมือวางแผนอัจฉริยะ">
+    const smartStripHtml=(sc&&W.TGAT1HubLabs)?`<section class="st-card lh-card" aria-label="เครื่องมือช่วยวางแผนเรียน">
       <div class="st-grid two">
         <div class="st-clarity-box">
-          <div class="st-clarity-head">🎯 5-Minute Diagnostic Placement</div>
-          <p class="lh-mini">${placementRes?`ผลล่าสุด: <b>${esc(placementRes.cefr)}</b> (${placementRes.score}/${placementRes.total}) · แนะนำเริ่มบทที่ ${placementRes.startUnit}`:'วัดระดับ 15 ข้อ (A2→B2) เพื่อดูจุดเริ่มและ Fast-Track ที่เหมาะกับคุณ'}</p>
-          <div class="lh-actions u-mt-8"><button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubLabs.startPlacement">${placementRes?'🔄 วัดระดับอีกครั้ง':'⚡ วัดระดับ 5 นาที (15 ข้อ)'}</button></div>
+          <div class="st-clarity-head">วัดระดับก่อนเริ่ม (5 นาที)</div>
+          <p class="lh-mini">${placementRes?`ผลล่าสุด: <b>${esc(placementRes.cefr)}</b> (${placementRes.score}/${placementRes.total}) · แนะนำเริ่มบทที่ ${placementRes.startUnit}`:'ลองทำ 15 ข้อสั้นๆ เพื่อดูว่าควรเริ่มตรงไหนและข้ามเรื่องที่แม่นแล้วได้ไหม'}</p>
+          <div class="lh-actions u-mt-8"><button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubLabs.startPlacement">${placementRes?'วัดระดับอีกครั้ง':'วัดระดับ 5 นาที (15 ข้อ)'}</button></div>
         </div>
         <div class="st-clarity-box">
-          <div class="st-clarity-head">🛟 Weekly Forgetting-Curve Rescue</div>
-          <p class="lh-mini">${rescuePlan&&rescuePlan.rescueCount?`มีคำ/แนวข้อสอบใกล้ลืม ${rescuePlan.rescueCount} รายการ รอทบทวนก่อนตกเหวความจำ`:'ทบทวนสะสม 12–15 ข้อผสม (โครงสร้าง + คู่คำ + Speaking) เพื่อยึดความจำรายสัปดาห์'}</p>
+          <div class="st-clarity-head">ทบทวนกันลืมรายสัปดาห์</div>
+          <p class="lh-mini">${rescuePlan&&rescuePlan.rescueCount?`มีคำและแนวข้อสอบใกล้ลืม ${rescuePlan.rescueCount} รายการ รอทบทวน`:'ทบทวนรวม 12–15 ข้อ (โครงสร้าง คู่คำ และบทสนทนา) สัปดาห์ละครั้งให้จำแม่นขึ้น'}</p>
           <div class="lh-actions u-mt-8">
-            <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubLabs.startWeeklyRescue">🛟 กู้ความจำรายสัปดาห์</button>
-            <button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1HubLabs.openFinalTaper">${pi.daysLeft<=7?'🔥 โหมดโค้งสุดท้าย 7 วัน!':'📄 แผ่นสรุปโค้งสุดท้าย'}</button>
+            <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubLabs.startWeeklyRescue">เริ่มทบทวนรายสัปดาห์</button>
+            <button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1HubLabs.openFinalTaper">${pi.daysLeft<=7?'โหมดโค้งสุดท้าย 7 วัน':'สรุปโค้งสุดท้าย'}</button>
           </div>
         </div>
       </div>
@@ -2408,87 +2412,96 @@ function renderHub(){
     const aiAgentCardHtml=(sc||W.TGAT1AskAI)?`<section class="st-card lh-card" aria-labelledby="lhAgentT">
       <div class="st-inline u-between">
         <div>
-          <div class="st-eyebrow">SILENT AUTOPILOT · จัดแผนและแทรกโจทย์ซ่อมจุดอ่อนอัตโนมัติ (ไม่ต้องกดตั้งค่าเอง)</div>
-          <h2 id="lhAgentT">ระบบปรับคิวอัตโนมัติทำงานอยู่ · กด “เรียนต่อ” ด้านบนได้เลย</h2>
-          <p class="lh-mini">${coachPlan?`<b>แผนล่าสุดที่ปรับให้แล้ว:</b> ${esc(coachPlan.focus)}`:(apRx&&apRx.summaryText?esc(apRx.summaryText):'ระบบคอยสังเกตจังหวะทำข้อสอบและสาเหตุที่ผิดทุกข้อ แล้วแทรกคำศัพท์/โจทย์ซ่อมเข้าในบทเรียนให้เองโดยอัตโนมัติ')}</p>
-          ${apState&&apState.lastAutoReason?`<p class="lh-mini u-mt-4">สาเหตุล่าสุดที่ระบบจับได้เอง: <b>${esc(apState.lastAutoReason.label)}</b>${apState.lastAutoReason.word?' (“'+esc(apState.lastAutoReason.word)+'”)':''} — ${esc(apState.lastAutoReason.detail||'')}</p>`:''}
+          <div class="hc-kicker">พี่ติวคอยปรับคิวให้ตามจุดที่พลาด</div>
+          <h2 id="lhAgentT">จัดลำดับบทให้เรียบร้อย กด “เรียนต่อ” ด้านบนได้เลย</h2>
+          <p class="lh-mini">${coachPlan?`<b>โฟกัสล่าสุด:</b> ${esc(coachPlan.focus)}`:(apRx&&apRx.summaryText?esc(apRx.summaryText):'เวลาตอบผิดหรือลังเลจุดไหน ระบบจะช่วยหยิบคำศัพท์และแนวโจทย์นั้นกลับมาแทรกให้ทวนเอง')}</p>
+          ${apState&&apState.lastAutoReason?`<p class="lh-mini u-mt-4">จุดที่สังเกตเห็นล่าสุด: <b>${esc(apState.lastAutoReason.label)}</b>${apState.lastAutoReason.word?' (“'+esc(apState.lastAutoReason.word)+'”)':''} — ${esc(apState.lastAutoReason.detail||'')}</p>`:''}
         </div>
         ${W.TGAT1AskAI?`<div class="st-inline">
-          <button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1AskAI.open" data-args="[&quot;&quot;,false]">ถามโค้ช AI เพิ่มเติม</button>
+          <button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1AskAI.open" data-args="[&quot;&quot;,false]">ถามพี่ติวเพิ่มเติม</button>
         </div>`:''}
       </div>
     </section>`:'';
     const invStripHtml=inv?`<section class="st-card lh-card" aria-label="ทรัพยากรข้อสอบและคำศัพท์ทั้งหมดใน Learning Hub">
-      <div class="lh-v57-meta-line"><span>MAXIMUM RESOURCE UTILIZATION · 48 บทเรียน</span><span aria-hidden="true">·</span><span>รวมโจทย์สอบ + คลังโจทย์ศัพท์ 9,500+ ข้อ ครบใน Learning Hub</span></div>
+      <div class="lh-v57-meta-line"><span>เส้นทางเรียน 50 บท (5 Worlds)</span><span aria-hidden="true">·</span><span>ครบทุกทักษะสอบ TGAT1</span></div>
       <div class="lh-v57-inv-strip u-mt-8">
-        <div><b>${inv.chaptersTotal} บท</b><small>${inv.coreChapters} บทหลัก + ${inv.boosterChapters} บทพิเศษ</small></div>
-        <div><b>${inv.wordsTotal.toLocaleString()} คำ</b><small>CEFR ครบ 100% + ${inv.phrasesTotal} วลี</small></div>
-        <div><b>${(inv.totalAllQuestions||inv.totalQuestions).toLocaleString()}+ ข้อ</b><small>${inv.totalQuestions.toLocaleString()} ข้อสอบจริง + ${(inv.corpusDrillQuestions||9500).toLocaleString()} คลังศัพท์</small></div>
-        <div><b>${inv.passagesTotal} บทความ</b><small>6 แนว TGAT1 + ${inv.idiomsTotal} สำนวนพูด</small></div>
+        <div><b>${inv.chaptersTotal} บท</b><small>${inv.worldsTotal||5} Worlds · บทละ 1 ทักษะชัด</small></div>
+        <div><b>${inv.wordsTotal.toLocaleString()} คำ</b><small>ครบทุกระดับ + ${inv.phrasesTotal} วลี</small></div>
+        <div><b>${(inv.totalAllQuestions||inv.totalQuestions).toLocaleString()}+ ข้อ</b><small>${inv.totalQuestions.toLocaleString()} ข้อสอบฝึก + ${(inv.corpusDrillQuestions||9500).toLocaleString()} โจทย์ศัพท์</small></div>
+        <div><b>${inv.passagesTotal} บทความ</b><small>6 แนวอ่าน + ${inv.idiomsTotal} สำนวนพูด</small></div>
       </div>
     </section>`:'';
 
     const corpusDrillCardHtml=W.TGAT1_CORPUS_DRILL?`<section class="st-card lh-card" aria-labelledby="lhCorpus9kT">
-      <div class="lh-v57-meta-line"><span>ALL-CORPUS DRILL · ${(inv&&inv.corpusDrillQuestions?inv.corpusDrillQuestions:9500).toLocaleString()}+ ข้อ</span><span aria-hidden="true">·</span><span>ซิงก์คะแนนและคิวทบทวนเข้า Learning Hub อัตโนมัติ</span></div>
-      <h2 id="lhCorpus9kT" class="u-mt-4">คลังโจทย์ศัพท์ วลี &amp; คำเชื่อม 9,500+ ข้อ (เจาะตามบทหรือสุ่มรวม)</h2>
-      <p class="lh-mini">นำคลังศัพท์ ${inv?inv.wordsTotal.toLocaleString():'4,217'} คำ + วลี ${inv?inv.phrasesTotal:654} วลี มาสร้างโจทย์ความหมาย บริบท Cloze กริยาวลี และคำหลายความหมายให้ฝึกใน Learning Hub ได้ทันที</p>
+      <div class="lh-v57-meta-line"><span>คลังโจทย์คำศัพท์และวลี ${(inv&&inv.corpusDrillQuestions?inv.corpusDrillQuestions:9500).toLocaleString()}+ ข้อ</span></div>
+      <h2 id="lhCorpus9kT" class="u-mt-4">ฝึกโจทย์ศัพท์ วลี และคำเชื่อมแบบเลือกโหมดเอง</h2>
+      <p class="lh-mini">ดึงจากคลัง ${inv?inv.wordsTotal.toLocaleString():'4,217'} คำ และ ${inv?inv.phrasesTotal:654} วลี มาฝึกทั้งแปลบริบทและเติมช่องว่าง</p>
       <div class="lh-actions u-mt-10">
-        <button type="button" class="st-btn small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startChapter" data-args="[${curUnitNo},&quot;all&quot;,15]">🎯 โจทย์ศัพท์ตรงบทที่ ${curUnitNo} (15 ข้อ)</button>
-        <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;all&quot;,25,&quot;mixed&quot;]">🔥 สุ่มคลังรวม 9,500+ ข้อ (25 ข้อ)</button>
-        <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;bridge&quot;,15,&quot;mixed&quot;]">⚡ พื้นฐานปราบเซียน A1–B2</button>
-        <button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;polysemy&quot;,15,&quot;mixed&quot;]">🔀 คำหลายความหมาย</button>
-        <button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;phrasal&quot;,15,&quot;cloze&quot;]">🔗 กริยาวลี &amp; คำเชื่อม</button>
-        ${W.TGAT1ClozeSprint?'<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1ClozeSprint.start" data-args="[60]">⏱ 5-Sec Cloze Sprint (60 วิ)</button>':''}
+        <button type="button" class="st-btn small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startChapter" data-args="[${curUnitNo},&quot;all&quot;,15]">โจทย์ศัพท์ตรงบทปัจจุบัน (15 ข้อ)</button>
+        <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;all&quot;,25,&quot;mixed&quot;]">สุ่มคลังรวม 25 ข้อ</button>
+        <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;bridge&quot;,15,&quot;mixed&quot;]">ศัพท์พื้นฐานปราบเซียน</button>
+        <button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;polysemy&quot;,15,&quot;mixed&quot;]">คำหลายความหมาย</button>
+        <button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;phrasal&quot;,15,&quot;cloze&quot;]">กริยาวลีและคำเชื่อม</button>
+        ${W.TGAT1ClozeSprint?'<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1ClozeSprint.start" data-args="[12]">สปรินต์เติมคำ 60 วิ</button>':''}
       </div>
     </section>`:'';
 
-    const curTrack=v57St.track||'full48';
-    const curArch=v57St.archetypeFilter||'all';
-    const orderedChapters=V?V.getOrderedChapters(curTrack,curArch,W):[];
+    const curTrack=v57St.track||'full50';
+    const curFilter=v57St.worldFilter||v57St.archetypeFilter||'all';
+    const orderedChapters=V?V.getOrderedChapters(curTrack,curFilter,W):[];
+    const renderChapterCard=(ch0)=>{
+      const isLab=Boolean(ch0.isLab);
+      const us0=!isLab&&ch0.coreUnit?unitState(ch0.coreUnit):null;
+      const labRec=isLab?((v57St.labDone&&v57St.labDone[String(ch0.n)])||null):null;
+      const isDone=isLab?Boolean(labRec&&labRec.done):Boolean(us0&&us0.st==='done');
+      const isCur=!isLab&&ch0.coreUnit===s.unit;
+      const nDone=!isLab&&ch0.coreUnit?(v57St.nodeDone[String(ch0.coreUnit)]||{}):{};
+      const nCnt=['A','B','C'].filter(k=>nDone[k]&&nDone[k].ok).length;
+      const actionAttr=isLab
+        ? `data-act="call" data-fn="TGAT1HubV57UI.openLab" data-args="[${ch0.n}]"`
+        : hubAct('openUnit',ch0.coreUnit,true);
+      const statusTxt=isLab
+        ? (labRec?`ผ่านแล้ว ${labRec.bestPct}%`:'เข้าฝึกได้ทันที')
+        : (isDone?'ผ่านแล้ว':(isCur?'บทปัจจุบัน':'พร้อมเรียน'));
+      return `<button type="button" class="lh-v57-ch ${isDone?'is-done':(isCur?'is-now':'')} ${isLab?'is-booster':''}" data-world="${esc(ch0.worldId||'')}" ${actionAttr} aria-label="บทที่ ${ch0.n}: ${esc(ch0.title)}">
+        <div class="lh-v57-meta-line">
+          <span>บทที่ ${ch0.n}</span><span aria-hidden="true">·</span>
+          <span>${esc(ch0.archetypeMeta?ch0.archetypeMeta.short:'TGAT1')}</span><span aria-hidden="true">·</span>
+          <span class="lh-v57-val">${esc(ch0.scoreValue?ch0.scoreValue.label:'')}</span>
+        </div>
+        <div class="lh-v57-ch-t">${esc(ch0.title)}</div>
+        <div class="lh-v57-meta-line">
+          <span>${esc(statusTxt)}</span>
+          ${!isLab&&nCnt?`<span aria-hidden="true">·</span><span>เรียนย่อย ${nCnt}/3</span>`:''}
+          ${ch0.fastTrack?`<span aria-hidden="true">·</span><span>คัด 20 บทหลัก</span>`:''}
+          ${ch0.discourseSpine?`<span aria-hidden="true">·</span><span>แกนคำเชื่อม</span>`:''}
+        </div>
+      </button>`;
+    };
+    const groupedWorldsHtml=(V&&curTrack==='full50'&&curFilter==='all'&&Array.isArray(V.WORLDS))
+      ? V.WORLDS.map(wd=>{
+          const wChs=orderedChapters.filter(c=>c.worldId===wd.id);
+          const wDone=wChs.filter(c=>c.isLab?Boolean(v57St.labDone&&v57St.labDone[String(c.n)]&&v57St.labDone[String(c.n)].done):Boolean(c.coreUnit&&unitState(c.coreUnit).st==='done')).length;
+          return `<details class="lh-plan u-mt-10" data-world="${esc(wd.id)}" open>
+            <summary><b>${esc(wd.title)}</b> <small>CEFR ${esc(wd.cefr)} · ผ่านแล้ว ${wDone}/${wChs.length} บท</small></summary>
+            <p class="lh-mini u-mt-4">${esc(wd.outcome)}</p>
+            <div class="lh-v57-grid u-mt-8">${wChs.map(renderChapterCard).join('')}</div>
+          </details>`;
+        }).join('')
+      : `<div class="lh-v57-grid">${orderedChapters.map(renderChapterCard).join('')}</div>`;
     const roadmapHtml=V?`<section class="st-card lh-card" aria-labelledby="lhLadderT">
-      <div class="st-eyebrow">48-CHAPTER BLUEPRINT ARCHITECTURE · 36 บทหลัก + 12 บทพิเศษเฉพาะทาง</div>
-      <h2 id="lhLadderT">เส้นทางเรียน 48 บท (เลือกโหมด Pareto 80/20 หรือ Fast-Track 16 บทได้ทันที)</h2>
-      <p class="lh-mini">บทที่ 1–36 แบ่งเป็น 3 Micro-Nodes ย่อย (~10 นาที/โหนด) พร้อมมูลค่าคะแนนสอบจริง · บทพิเศษที่ 37–48 ปลดล็อกให้เข้าลุยเจาะจุดทำคะแนนสูงสุดได้ทันทีทุกบท</p>
+      <div class="hc-kicker">เส้นทางเรียน 50 บท · 5 หมวดทักษะ</div>
+      <h2 id="lhLadderT">เลือกเข้าฝึกได้ทุกบททันที</h2>
+      <p class="lh-mini">เรียงจากโครงสร้างประโยค ไวยากรณ์ออกบ่อย ศัพท์และคำเชื่อม บทสนทนาและการอ่าน ไปจนถึงแล็บตัดช้อยส์ก่อนสอบ</p>
       <div class="lh-v57-toolbar">
         <div class="lh-v57-seg" role="group" aria-label="เลือกโหมดเส้นทางเรียน">
-          ${[['full48','ครบ 48 บท'],['pareto','Pareto 80/20 (คุ้มคะแนนก่อน)'],['fast16','Fast-Track 16 บท']].map(([k,lbl])=>`<button type="button" class="${curTrack===k?'is-on':''}" aria-pressed="${curTrack===k?'true':'false'}" ${hubAct('setTrack',k)}>${esc(lbl)}</button>`).join('')}
+          ${[['full50','ครบ 50 บท (5 Worlds)'],['pareto','เรียงตามคุ้มคะแนนก่อน'],['fast20','เร่งรัด 20 บทหลัก']].map(([k,lbl])=>`<button type="button" class="${curTrack===k?'is-on':''}" aria-pressed="${curTrack===k?'true':'false'}" ${hubAct('setTrack',k)}>${esc(lbl)}</button>`).join('')}
         </div>
-        <div class="lh-v57-seg" role="group" aria-label="กรองตามสายบทเรียน">
-          ${[['all','ทุกสาย'],['vocab','Vocab-Core'],['speaking','Speaking-Sprint'],['cloze','Cloze-Surgery'],['reading','Passage-Master']].map(([k,lbl])=>`<button type="button" class="${curArch===k?'is-on':''}" aria-pressed="${curArch===k?'true':'false'}" ${hubAct('setArch',k)}>${esc(lbl)}</button>`).join('')}
+        <div class="lh-v57-seg" role="group" aria-label="กรองตาม World ทักษะ">
+          ${[['all','ทุก World (50)'],['w1','W1 โครงสร้าง'],['w2','W2 ไวยากรณ์'],['w3','W3 ศัพท์ & เชื่อม'],['w4','W4 พูด & อ่าน'],['w5','W5 ก่อนสอบ']].map(([k,lbl])=>`<button type="button" class="${curFilter===k?'is-on':''}" aria-pressed="${curFilter===k?'true':'false'}" ${hubAct('setArch',k)}>${esc(lbl)}</button>`).join('')}
         </div>
       </div>
-      <div class="lh-v57-grid">
-        ${orderedChapters.map(ch0=>{
-          const isBooster=Boolean(ch0.isBooster);
-          const us0=!isBooster?unitState(ch0.n):null;
-          const bRec=isBooster?(v57St.boosterDone[String(ch0.n)]||null):null;
-          const isDone=isBooster?Boolean(bRec&&bRec.done):Boolean(us0&&us0.st==='done');
-          const isLk=!isBooster&&locked(ch0.n);
-          const isCur=!isBooster&&ch0.n===s.unit;
-          const nDone=!isBooster?(v57St.nodeDone[String(ch0.n)]||{}):{};
-          const nCnt=['A','B','C'].filter(k=>nDone[k]&&nDone[k].ok).length;
-          const actionAttr=isBooster
-            ? `data-act="call" data-fn="TGAT1HubV57UI.openBooster" data-args="[${ch0.n}]"`
-            : (isLk ? 'disabled' : hubAct('openUnit',ch0.n));
-          const statusTxt=isBooster
-            ? (bRec?`ผ่านแล้ว ${bRec.bestPct}%`:'เปิดลุยได้ทันที')
-            : (isDone?'ผ่านแล้ว':(isCur?'บทปัจจุบัน':(isLk?'ล็อกอยู่':'พร้อมเรียน')));
-          return `<button type="button" class="lh-v57-ch ${isDone?'is-done':(isCur?'is-now':'')} ${isBooster?'is-booster':''}" ${actionAttr} aria-label="บทที่ ${ch0.n}: ${esc(ch0.title)}">
-            <div class="lh-v57-meta-line">
-              <span>${isBooster?'บทพิเศษ':'บทที่'} ${ch0.n}</span><span aria-hidden="true">·</span>
-              <span>${esc(ch0.archetypeMeta?ch0.archetypeMeta.short:'Core')}</span><span aria-hidden="true">·</span>
-              <span class="lh-v57-val">${esc(ch0.scoreValue?ch0.scoreValue.label:'')}</span>
-            </div>
-            <div class="lh-v57-ch-t">${esc(ch0.title)}</div>
-            <div class="lh-v57-meta-line">
-              <span>${esc(statusTxt)}</span>
-              ${!isBooster&&nCnt?`<span aria-hidden="true">·</span><span>โหนดย่อย ${nCnt}/3</span>`:''}
-              ${ch0.fastTrack?`<span aria-hidden="true">·</span><span>Fast-Track</span>`:''}
-              ${ch0.discourseSpine?`<span aria-hidden="true">·</span><span>แกนคำเชื่อม</span>`:''}
-            </div>
-          </button>`;
-        }).join('')}
-      </div>
+      ${groupedWorldsHtml}
     </section>`:(phases.length?`<section class="st-card lh-card" aria-labelledby="lhLadderT">
       <div class="st-eyebrow">3-PHASE CEFR DIFFICULTY LADDER · ไล่ระดับความยาก 36 บท</div>
       <h2 id="lhLadderT">แผนที่บทเรียนตามระดับความยาก (A1–A2+ → B1 → B1+–B2)</h2>
@@ -2507,66 +2520,66 @@ function renderHub(){
     tabBody=`${verifyBannerHtml}${checklistHtml()}${aiAgentCardHtml}${invStripHtml}${corpusDrillCardHtml}${roadmapHtml}${smartStripHtml}${ch?chapterCheatSheetHtml(ch,ch.n,{open:false}):''}`;
   }else if(HUB_TAB==='corpus'){
     const masteryHtml=`<section class="st-card lh-card" aria-labelledby="lhMasteryT">
-      <div class="st-eyebrow">4-STAGE WORD MASTERY · จากจำความหมาย → ใช้ในข้อสอบจริง 100%</div>
-      <h2 id="lhMasteryT">ระดับความแม่นยำคลังศัพท์ปราบเซียน (${masterySum.mastered}/${masterySum.total} คำชัวร์ระดับสอบ · ${masterySum.masteredPct}%)</h2>
-      <p class="lh-mini">อิงหลัก Paul Nation: ขั้น 1 รู้จักคำ (Receptive) → ขั้น 2 แยกหลายความหมาย (Polysemy) → ขั้น 3 เติมในประโยค (Productive Cloze) → ขั้น 4 ปราบตัวลวงระดับสอบจริง · ระบบปรับชนิดโจทย์ให้ตรงขั้นของแต่ละคำอัตโนมัติ</p>
+      <div class="hc-kicker">ความแม่นยำคำศัพท์ 4 ระดับ</div>
+      <h2 id="lhMasteryT">ระดับความแม่นยำคลังศัพท์ปราบเซียน (${masterySum.mastered}/${masterySum.total} คำชัวร์ · ${masterySum.masteredPct}%)</h2>
+      <p class="lh-mini">ไล่จากรู้จักความหมาย → แยกหลายบริบท → เติมประโยคได้ → ตัดตัวลวงในข้อสอบจริง</p>
       <div class="lh-kpis u-mt-10">
         <div><b>${masterySum.s1}</b><small>ขั้น 1 · รู้จักคำ</small></div>
         <div><b>${masterySum.s2}</b><small>ขั้น 2 · รู้บริบท</small></div>
         <div><b>${masterySum.s3}</b><small>ขั้น 3 · เติมประโยคได้</small></div>
         <div><b>${masterySum.s4}</b><small>ขั้น 4 · ชัวร์ 100%</small></div>
-        <div><b>${fuzzyList.length}</b><small>🤔 คุ้นแต่ไม่ชัวร์</small></div>
+        <div><b>${fuzzyList.length}</b><small>คุ้นแต่ไม่ชัวร์</small></div>
       </div>
     </section>`;
 
     const researchLabsHtml=W.TGAT1HubLabs?`<section class="st-card lh-card" aria-labelledby="lhLabsT">
-      <div class="st-eyebrow">RESEARCH-BACKED TGAT1 SKILL LABS · เจาะคอขวดเด็กไทยครบทุกพาร์ท</div>
-      <h2 id="lhLabsT">🧪 ห้องแล็บฝึกทักษะเชิงลึก (ซิงก์ CBM · ตัดช้อยส์ · จับเวลา 1 นาที/ข้อ)</h2>
-      <p class="lh-mini">ออกแบบจากงานวิจัย SLA, Thai EFL Error Analysis และ TGAT1 Blueprint (Speaking 50% + Reading 50%) ทุกห้องแล็บซิงก์คะแนนกลับ Learning Hub อัตโนมัติ</p>
+      <div class="hc-kicker">ห้องแล็บฝึกเฉพาะทักษะ</div>
+      <h2 id="lhLabsT">เจาะทีละจุดอ่อนที่ออกสอบบ่อย</h2>
+      <p class="lh-mini">เลือกฝึกเฉพาะเรื่องที่ยังไม่ถนัด คะแนนและคำที่พลาดจะอัปเดตกลับเข้ามาในแผนเรียนให้อัตโนมัติ</p>
       <div class="st-grid two u-mt-10">
-        <div class="st-card"><span class="st-tag blue">Speaking 50% ROI</span><h3 class="u-mt-6">💬 Speaking Register &amp; Tone</h3><p class="lh-mini">เก็บเต็ม 30 ข้อ Speaking: ความสุภาพ, ปฏิเสธอ้อม และกับดัก Would you mind / couldn’t agree more</p><div class="lh-actions u-mt-8"><button type="button" class="st-btn small" data-act="call" data-fn="TGAT1HubLabs.startSpeakingToneLab" data-args="[12]">เริ่ม Speaking Tone (12 ข้อ)</button></div></div>
-        <div class="st-card"><span class="st-tag blue">Reading Fluency · WPM</span><h3 class="u-mt-6">⏱ Timed Reading + X-Ray + หลักฐาน</h3><p class="lh-mini">วัดสปีดอ่านจริง (เป้า 150+ WPM) พร้อมปุ่ม X-Ray หา S–V และไฮไลต์ประโยคหลักฐาน + Paraphrase</p><div class="lh-actions u-mt-8"><button type="button" class="st-btn small" data-act="call" data-fn="TGAT1HubLabs.startTimedReadingLab" data-args="[0]">เริ่ม Timed Reading${wpmSum&&wpmSum.bestWpm?' (สถิติ '+wpmSum.bestWpm+' WPM)':''}</button></div></div>
-        <div class="st-card"><span class="st-tag">Desirable Interleaving</span><h3 class="u-mt-6">🎯 Mixed Trap Interleaving</h3><p class="lh-mini">โจทย์คละกับดักไม่บอกชื่อบท (Tense/Voice, Although/Despite, S–V, Polysemy) + วัดความมั่นใจ CBM</p><div class="lh-actions u-mt-8"><button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubLabs.startInterleave" data-args="[&quot;all&quot;]">ลุยคละกับดัก (10 ข้อ)</button></div></div>
-        <div class="st-card"><span class="st-tag">Morphology · Thai L1 Fix</span><h3 class="u-mt-6">⚡ Word-Form Slot (5 วิ ผ่าชนิดคำ)</h3><p class="lh-mini">แก้จุดอ่อนภาษาคำโดด ฝึกมองหน้า-หลังช่องว่างแล้วเลือก n / v / adj / adv จาก Suffix ทันที</p><div class="lh-actions u-mt-8"><button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubLabs.startWordFormLab" data-args="[12]">ฝึก Word-Form (12 ข้อ)</button></div></div>
-        <div class="st-card"><span class="st-tag">Lexical Chunking</span><h3 class="u-mt-6">🔗 Collocation &amp; Preposition Chunks</h3><p class="lh-mini">จำคำเป็นก้อน (make a decision, result in/from, committed to) เลิกแปลตรงตัวแบบไทย</p><div class="lh-actions u-mt-8"><button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubLabs.startCollocationLab" data-args="[12]">ฝึก Collocation (12 ข้อ)</button></div></div>
-        <div class="st-card"><span class="st-tag">Contextual Guessing</span><h3 class="u-mt-6">🔍 เดาคำศัพท์ที่ไม่รู้จักจากบริบท</h3><p class="lh-mini">ฝึกอ่านสัญญาณคำเชื่อม (Unlike, in other words, —) เพื่อเดาโทนและความหมายในห้องสอบจริง</p><div class="lh-actions u-mt-8"><button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubLabs.startContextGuessLab" data-args="[10]">ฝึกเดาบริบท (10 ข้อ)</button></div></div>
+        <div class="st-card"><span class="st-tag blue">Speaking 50%</span><h3 class="u-mt-6">น้ำเสียงและความสุภาพ (Speaking Tone)</h3><p class="lh-mini">ฝึกจับความสุภาพ ปฏิเสธอ้อม และกับดัก Would you mind / couldn’t agree more</p><div class="lh-actions u-mt-8"><button type="button" class="st-btn small" data-act="call" data-fn="TGAT1HubLabs.startSpeakingToneLab" data-args="[12]">เริ่ม Speaking Tone (12 ข้อ)</button></div></div>
+        <div class="st-card"><span class="st-tag blue">ฝึกความเร็วอ่าน</span><h3 class="u-mt-6">อ่านจับเวลา + หาประโยคหลักฐาน</h3><p class="lh-mini">วัดสปีดอ่านจริง (เป้า 150+ คำ/นาที) พร้อมโหมดช่วยแยกโครงสร้างประโยค</p><div class="lh-actions u-mt-8"><button type="button" class="st-btn small" data-act="call" data-fn="TGAT1HubLabs.startTimedReadingLab" data-args="[0]">เริ่ม Timed Reading${wpmSum&&wpmSum.bestWpm?' (สถิติ '+wpmSum.bestWpm+' WPM)':''}</button></div></div>
+        <div class="st-card"><span class="st-tag">คละแนวข้อสอบ</span><h3 class="u-mt-6">โจทย์คละกับดักไม่บอกชื่อบท</h3><p class="lh-mini">ฝึกมองโจทย์เองโดยไม่รู้ล่วงหน้าว่าออกเรื่องไหนเหมือนในห้องสอบจริง</p><div class="lh-actions u-mt-8"><button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubLabs.startInterleave" data-args="[&quot;all&quot;]">ลุยคละกับดัก (10 ข้อ)</button></div></div>
+        <div class="st-card"><span class="st-tag">ชนิดคำ</span><h3 class="u-mt-6">ผ่าชนิดคำหน้า–หลังช่องว่าง (5 วิ)</h3><p class="lh-mini">ฝึกมองหน้า-หลังช่องว่างแล้วเลือก n / v / adj / adv จากคำลงท้ายได้ไวขึ้น</p><div class="lh-actions u-mt-8"><button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubLabs.startWordFormLab" data-args="[12]">ฝึก Word-Form (12 ข้อ)</button></div></div>
+        <div class="st-card"><span class="st-tag">คำใช้คู่กัน</span><h3 class="u-mt-6">Collocation และคำบุพบทคู่ตัว</h3><p class="lh-mini">จำคำเป็นก้อน (make a decision, result in/from, committed to) เลิกแปลตรงตัวแบบไทย</p><div class="lh-actions u-mt-8"><button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubLabs.startCollocationLab" data-args="[12]">ฝึก Collocation (12 ข้อ)</button></div></div>
+        <div class="st-card"><span class="st-tag">เดาความหมาย</span><h3 class="u-mt-6">เดาคำศัพท์ที่ไม่รู้จักจากบริบท</h3><p class="lh-mini">ฝึกอ่านคำเชื่อมรอบข้าง (Unlike, in other words) เพื่อเดาความหมายในห้องสอบจริง</p><div class="lh-actions u-mt-8"><button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubLabs.startContextGuessLab" data-args="[10]">ฝึกเดาบริบท (10 ข้อ)</button></div></div>
       </div>
     </section>`:'';
 
     const fuzzyHtml=`<section class="st-card lh-card" aria-labelledby="lhFuzzyT">
       <div class="st-inline u-between">
         <div>
-          <div class="st-eyebrow">FUZZY DETECTOR &amp; CLARITY DRILL</div>
+          <div class="hc-kicker">เคลียร์คำที่ยังไม่ชัวร์</div>
           <h2 id="lhFuzzyT">คำที่ “คุ้นแต่ไม่ชัวร์ 100%” (${fuzzyList.length} คำในคิว)</h2>
-          <p class="lh-mini">ทุกครั้งที่กดปุ่ม 🤔 บนการ์ดคำศัพท์หรือตอบผิดคำหลายความหมาย คำจะมารวมตรงนี้ เพื่อเทียบทุกความหมายข้างกันและซ้อมจนเข้าใจขาด 100%</p>
+          <p class="lh-mini">คำที่คุณปักไว้ว่าไม่ชัวร์หรือตอบพลาดจะมารวมตรงนี้ เพื่อเทียบทุกความหมายข้างกันจนจำขาด</p>
         </div>
-        ${W.TGAT1_CORPUS_DRILL?`<button type="button" class="st-btn" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startFuzzy" data-args="[12]">⚡ เริ่ม Clarity Drill (12 ข้อ)</button>`:''}
+        ${W.TGAT1_CORPUS_DRILL?`<button type="button" class="st-btn" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startFuzzy" data-args="[12]">เริ่ม Clarity Drill (12 ข้อ)</button>`:''}
       </div>
       ${fuzzyList.length?`<div class="st-inline u-mt-10">${fuzzyList.slice(0,12).map(f=>`<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.openWordByKey" data-args="[&quot;${esc(f.w)}&quot;]"><b>${esc(f.w)}</b> · เคลียร์คำนี้</button>`).join('')}</div>`:'<p class="lh-mini u-mt-8">ยังไม่มีคำค้างในคิว — กดเริ่ม Clarity Drill เพื่อซ้อมคำหลายความหมายปราบเซียนได้เลย</p>'}
     </section>`;
 
     const bossHtml=`<section class="st-card lh-card" aria-labelledby="lhBossT">
-      <div class="st-eyebrow">MILESTONE SPIRAL BOSS REVIEWS · ทบทวนสะสมทุก 6 บท</div>
-      <h2 id="lhBossT">🏆 ด่าน Boss ทบทวนสะสม 6 ช่วง (ช่วงละ 20 ข้อ · เกณฑ์ผ่าน 75%)</h2>
-      <p class="lh-mini">รวมคำที่พลาด + คำคุ้นแต่ไม่ชัวร์ + คำหลายความหมาย + กริยาวลี + ตัวเชื่อมของทุก 6 บท มาทดสอบแบบ Spiral Review เพื่อกันลืมระยะยาว</p>
+      <div class="hc-kicker">ทบทวนสะสมทุก 6 บท</div>
+      <h2 id="lhBossT">ด่านทบทวนสะสม 6 ช่วง (ช่วงละ 20 ข้อ · ผ่านที่ 75%)</h2>
+      <p class="lh-mini">รวมคำที่พลาด คำหลายความหมาย กริยาวลี และคำเชื่อมของทุก 6 บท มาทวนรวมกันเพื่อกันลืม</p>
       <div class="st-grid two u-mt-10">
         ${bossBlocks.map(b=>`<div class="st-card">
           <div class="st-inline u-between">
-            <span class="st-tag ${b.passed?'blue':''}">${b.passed?'🏆 ผ่านแล้ว '+b.bestPct+'%':(b.recommended?'⚡ แนะนำตอนนี้':'CEFR '+esc(b.cefr))}</span>
+            <span class="st-tag ${b.passed?'blue':''}">${b.passed?'ผ่านแล้ว '+b.bestPct+'%':(b.recommended?'แนะนำตอนนี้':'CEFR '+esc(b.cefr))}</span>
             <small>จบบทในบล็อก ${b.doneInBlock}/6</small>
           </div>
           <h3 class="u-mt-6">${esc(b.title)}</h3>
-          <p class="lh-mini">${b.attempts?'สถิติสูงสุด: '+b.bestScore+'/'+b.total+' ('+b.bestPct+'%) · ทำแล้ว '+b.attempts+' รอบ':'ยังไม่เคยท้าทายด่านนี้ · 20 ข้อคละ Cloze &amp; Polysemy'}</p>
+          <p class="lh-mini">${b.attempts?'สถิติสูงสุด: '+b.bestScore+'/'+b.total+' ('+b.bestPct+'%) · ทำแล้ว '+b.attempts+' รอบ':'ยังไม่เคยลองด่านนี้ · 20 ข้อคละ Cloze และคำหลายความหมาย'}</p>
           <div class="lh-actions u-mt-8">
-            <button type="button" class="st-btn ${b.passed?'secondary':''} small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startBoss" data-args="[${b.block}]">${b.passed?'🔄 ทำ Boss '+b.block+' อีกรอบ':'🏆 ลุย Boss '+b.block+' (20 ข้อ)'}</button>
+            <button type="button" class="st-btn ${b.passed?'secondary':''} small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startBoss" data-args="[${b.block}]">${b.passed?'ทำช่วงที่ '+b.block+' อีกรอบ':'เริ่มทบทวนช่วงที่ '+b.block+' (20 ข้อ)'}</button>
           </div>
         </div>`).join('')}
       </div>
     </section>`;
 
-    const quickToolsHtml=`<section class="st-card lh-card" aria-labelledby="lhX"><h2 id="lhX">รวมฟีเจอร์ฝึกเข้มทุกพาร์ต (ซิงก์คะแนนเข้า Learning Hub 2 ทาง)</h2><p class="lh-mini">ทุกคำตอบจากโจทย์คลังศัพท์, Word Sprint, Boss Review และ Clarity Drill จะอัปเดตสถิติและคิวทบทวน SRS ใน Learning Hub ทันที</p>
+    const quickToolsHtml=`<section class="st-card lh-card" aria-labelledby="lhX"><h2 id="lhX">ทางลัดเครื่องมือฝึกทุกพาร์ท</h2><p class="lh-mini">ทุกคำตอบจากคลังโจทย์และห้องแล็บจะช่วยอัปเดตคิวทบทวนให้ตรงกับจุดที่คุณยังไม่แม่น</p>
       <div class="lh-actions">
-        ${W.TGAT1_CORPUS_DRILL?`<button type="button" class="st-btn small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startChapter" data-args="[${curUnitNo},&quot;all&quot;,15]">🎯 โจทย์ศัพท์ &amp; วลีบทที่ ${curUnitNo}</button><button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;bridge&quot;,15,&quot;mixed&quot;]">⚡ โจทย์พื้นฐานปราบเซียน A1–B2</button><button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;phrasal&quot;,15,&quot;cloze&quot;]">🔗 โจทย์กริยาวลี &amp; คำเชื่อม</button>`:''}
+        ${W.TGAT1_CORPUS_DRILL?`<button type="button" class="st-btn small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startChapter" data-args="[${curUnitNo},&quot;all&quot;,15]">โจทย์ศัพท์บทที่ ${curUnitNo}</button><button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;bridge&quot;,15,&quot;mixed&quot;]">พื้นฐานปราบเซียน A1–B2</button><button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;phrasal&quot;,15,&quot;cloze&quot;]">กริยาวลีและคำเชื่อม</button>`:''}
         ${W.TGAT1GrammarMastery?`<button type="button" class="st-btn small" data-gm-tc-open="${ch?chapterDeepAssets(ch,ch.n).tcIdx:0}" data-gm-ret="hub">ฝึกย่อหน้า Text Completion (8 บท)</button><button type="button" class="st-btn ghost small" data-gm-drill="all" data-gm-ret="hub">เจาะ 6 หัวข้อไวยากรณ์ (60 ข้อ)</button>`:''}
         <button type="button" class="st-btn ghost small" data-act="nav" data-arg="grammar">Grammar Clinic</button>
         <button type="button" class="st-btn ghost small" data-act="nav" data-arg="reading">Reading Trainer</button>
@@ -2577,9 +2590,9 @@ function renderHub(){
 
     const miniCheckpoints=V?V.getMiniCheckpoints(s):[];
     const miniCpHtml=(V&&W.TGAT1HubV57UI&&miniCheckpoints.length)?`<section class="st-card lh-card" aria-labelledby="lhMiniCpT">
-      <div class="st-eyebrow">12 SIMULATED MINI-TGAT1 CHECKPOINTS · ทุก 4 บท · 15 ข้อ / 15 นาที</div>
-      <h2 id="lhMiniCpT">ด่านเช็กพอยต์จำลองสเกล TGAT1 จริง (Speaking 7 + TC 4 + Reading 4)</h2>
-      <p class="lh-mini">ซ้อมสนามสั้น 15 นาทีจับเวลาจริง สัดส่วนตรงข้อสอบ 60 ข้อ/60 นาทีทุกประการ เพื่อวัดคะแนนคาดการณ์เต็ม 100 เป็นระยะทุก 4 บท</p>
+      <div class="hc-kicker">ด่านเช็กพอยต์ 15 นาที · ทุก 4 บท</div>
+      <h2 id="lhMiniCpT">ซ้อมจับเวลาสเกลข้อสอบจริง (Speaking 7 + TC 4 + Reading 4)</h2>
+      <p class="lh-mini">จำลองจังหวะสนามสอบสั้นๆ 15 ข้อ 15 นาที เพื่อเช็กความเร็วและดูคะแนนคาดการณ์เป็นระยะ</p>
       <div class="st-grid two u-mt-10">
         ${miniCheckpoints.map(cp=>`<div class="st-card">
           <div class="lh-v57-meta-line">
@@ -2597,29 +2610,29 @@ function renderHub(){
     </section>`:'';
 
     const v57ArenasHtml=(V&&W.TGAT1HubV57UI)?`<section class="st-card lh-card" aria-labelledby="lhV57ArenasT">
-      <div class="st-eyebrow">V57 TACTICAL ARENAS · ดวล 2 ช้อยส์ · จับผิดตัวลวง · ตระกูลช้อยส์ · 6 แนวบทความ</div>
-      <h2 id="lhV57ArenasT">สนามฝึกเชิงกลยุทธ์ระดับห้องสอบจริง</h2>
+      <div class="hc-kicker">โหมดซ้อมตัดช้อยส์และบทความ</div>
+      <h2 id="lhV57ArenasT">สนามฝึกกลยุทธ์ก่อนเข้าห้องสอบ</h2>
       <div class="st-grid two u-mt-10">
         <div class="st-card">
-          <div class="lh-v57-meta-line"><span>2-CHOICE SHOWDOWN</span><span aria-hidden="true">·</span><span>ฝึกตัดสินใจ 2 ช้อยส์สุดท้าย</span></div>
+          <div class="lh-v57-meta-line"><span>วัดใจ 2 ช้อยส์สุดท้าย</span></div>
           <h3 class="u-mt-6">ดวล 2 ช้อยส์สุดท้าย</h3>
           <p class="lh-mini">ตัด 2 ช้อยส์ที่ผิดชัดทิ้งให้แล้ว เหลือเฉพาะข้อถูกกับตัวลวงที่ใกล้เคียงที่สุด เพื่อแก้ปัญหาลังเล 50/50 ในห้องสอบ</p>
           <div class="lh-actions u-mt-8"><button type="button" class="st-btn small" data-act="call" data-fn="TGAT1HubV57UI.startShowdownArena" data-args="[10]">เริ่มดวล 2 ช้อยส์ (10 ข้อ)</button></div>
         </div>
         <div class="st-card">
-          <div class="lh-v57-meta-line"><span>REVERSE ENGINEERING</span><span aria-hidden="true">·</span><span>วินิจฉัยกับดัก</span></div>
+          <div class="lh-v57-meta-line"><span>เช็กจุดผิดช้อยส์หลอก</span></div>
           <h3 class="u-mt-6">จับผิดช้อยส์หลอก</h3>
-          <p class="lh-mini">โชว์เฉลยที่ถูกให้เห็นก่อน แล้วฝึกตอบว่า “ทำไมตัวลวงข้อนี้ถึงผิด?” เพื่อสร้างภูมิคุ้มกันตัวลวงถาวร</p>
+          <p class="lh-mini">ดูเฉลยที่ถูกก่อน แล้วฝึกจับไต๋ว่าช้อยส์หลอกผิดตรงไหน จะได้ไม่เผลอเลือกในห้องสอบจริง</p>
           <div class="lh-actions u-mt-8"><button type="button" class="st-btn small" data-act="call" data-fn="TGAT1HubV57UI.startReverseEngArena" data-args="[8]">ฝึกจับผิดช้อยส์หลอก (8 ข้อ)</button></div>
         </div>
         <div class="st-card">
-          <div class="lh-v57-meta-line"><span>EXAM CHOICE-CLUSTERS</span><span aria-hidden="true">·</span><span>${V.EXAM_CHOICE_CLUSTERS.length} ตระกูลคำคู่ปรับ</span></div>
+          <div class="lh-v57-meta-line"><span>คำคู่ปรับที่ออกพร้อมกัน</span><span aria-hidden="true">·</span><span>${V.EXAM_CHOICE_CLUSTERS.length} ตระกูล</span></div>
           <h3 class="u-mt-6">ตระกูลช้อยส์คู่ปรับ TGAT1</h3>
           <p class="lh-mini">เรียนคำที่มักถูกวางเป็น A–B–C–D ในข้อสอบเดียวกัน (เช่น surge/plummet, mitigate/exacerbate, adapt/adopt)</p>
           <div class="lh-actions u-mt-8"><button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubV57UI.startChoiceClusterDrill">ซ้อมตระกูลช้อยส์ (${V.EXAM_CHOICE_CLUSTERS.length} ข้อ)</button></div>
         </div>
         <div class="st-card">
-          <div class="lh-v57-meta-line"><span>6-GENRE READING</span><span aria-hidden="true">·</span><span>${inv?inv.passagesTotal:32} บทความจริง</span></div>
+          <div class="lh-v57-meta-line"><span>ฝึกอ่าน 6 แนวบทความ</span><span aria-hidden="true">·</span><span>${inv?inv.passagesTotal:32} บทความเต็ม</span></div>
           <h3 class="u-mt-6">เจาะ 6 แนวบทความออกสอบจริง</h3>
           <p class="lh-mini">เลือกซ้อมตามแนวเรื่องที่อ่อน: ประกาศ/อีเมล, สิ่งแวดล้อม, สุขภาพ, จิตวิทยา, เทคโนโลยี/ธุรกิจ และทัศนคติผู้เขียน</p>
           <div class="lh-actions u-mt-8">${V.READING_GENRES.map(g=>`<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1HubV57UI.startGenreReading" data-args="[&quot;${esc(g.id)}&quot;]">${esc(g.label)}</button>`).join('')}</div>
@@ -2628,23 +2641,23 @@ function renderHub(){
     </section>`:'';
 
     const corpusDrillTopHtml=W.TGAT1_CORPUS_DRILL?`<section class="st-card lh-card" aria-labelledby="lhCorpusTabT">
-      <div class="lh-v57-meta-line"><span>ALL-CORPUS DRILL · ${(inv&&inv.corpusDrillQuestions?inv.corpusDrillQuestions:9500).toLocaleString()}+ ข้อ</span><span aria-hidden="true">·</span><span>ซิงก์เข้า Learning Hub 2 ทาง</span></div>
-      <h2 id="lhCorpusTabT" class="u-mt-4">คลังโจทย์ศัพท์ วลี &amp; คำเชื่อม 9,500+ ข้อ</h2>
-      <p class="lh-mini">ฝึกสร้างโจทย์อัตโนมัติจากคำศัพท์ทั้งหมด ${inv?inv.wordsTotal.toLocaleString():'4,217'} คำ + วลี ${inv?inv.phrasesTotal:654} วลี (เลือกตามหมวดหรือเจาะเฉพาะบทที่เรียนอยู่ได้เลย)</p>
+      <div class="lh-v57-meta-line"><span>คลังโจทย์คำศัพท์และวลี ${(inv&&inv.corpusDrillQuestions?inv.corpusDrillQuestions:9500).toLocaleString()}+ ข้อ</span></div>
+      <h2 id="lhCorpusTabT" class="u-mt-4">ฝึกโจทย์ศัพท์ วลี และคำเชื่อม</h2>
+      <p class="lh-mini">สุ่มโจทย์จากคำศัพท์ทั้งหมด ${inv?inv.wordsTotal.toLocaleString():'4,217'} คำ + วลี ${inv?inv.phrasesTotal:654} วลี หรือเจาะตรงบทที่กำลังเรียน</p>
       <div class="lh-actions u-mt-10">
-        <button type="button" class="st-btn small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;all&quot;,25,&quot;mixed&quot;]">🔥 คลังรวม 9,500+ ข้อ (25 ข้อ)</button>
-        <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startChapter" data-args="[${curUnitNo},&quot;all&quot;,15]">🎯 โจทย์ศัพท์บทที่ ${curUnitNo}</button>
-        <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;bridge&quot;,15,&quot;mixed&quot;]">⚡ พื้นฐานปราบเซียน A1–B2</button>
-        <button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;polysemy&quot;,15,&quot;mixed&quot;]">🔀 คำหลายความหมาย</button>
-        <button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;phrasal&quot;,15,&quot;cloze&quot;]">🔗 กริยาวลี &amp; คำเชื่อม</button>
-        ${W.TGAT1ClozeSprint?'<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1ClozeSprint.start" data-args="[60]">⏱ 5-Sec Cloze Sprint</button>':''}
+        <button type="button" class="st-btn small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;all&quot;,25,&quot;mixed&quot;]">สุ่มคลังรวม 25 ข้อ</button>
+        <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startChapter" data-args="[${curUnitNo},&quot;all&quot;,15]">โจทย์ศัพท์บทที่ ${curUnitNo}</button>
+        <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;bridge&quot;,15,&quot;mixed&quot;]">พื้นฐานปราบเซียน A1–B2</button>
+        <button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;polysemy&quot;,15,&quot;mixed&quot;]">คำหลายความหมาย</button>
+        <button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;phrasal&quot;,15,&quot;cloze&quot;]">กริยาวลีและคำเชื่อม</button>
+        ${W.TGAT1ClozeSprint?'<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1ClozeSprint.start" data-args="[60]">สปรินต์เติมคำ 60 วิ</button>':''}
       </div>
     </section>`:'';
 
     const secondaryDrawersHtml=`
-      <details class="st-card lh-card lh-plan"><summary><b>🧪 ห้องแล็บฝึกทักษะเชิงลึก 6 โหมด &amp; ความแม่นยำศัพท์ 4 ขั้น</b> <small>Speaking Tone · Timed Reading · Word-Form · Collocation</small></summary><div class="u-mt-10">${masteryHtml}${researchLabsHtml}</div></details>
-      <details class="st-card lh-card lh-plan"><summary><b>🏆 ด่าน Boss ทบทวนสะสม 6 ช่วง &amp; คิวคำคุ้นแต่ไม่ชัวร์ (${fuzzyList.length})</b> <small>Spiral Review ทุก 6 บท + Clarity Drill</small></summary><div class="u-mt-10">${fuzzyHtml}${bossHtml}</div></details>
-      <details class="st-card lh-card lh-plan"><summary><b>🔗 ทางลัดเครื่องมือฝึกพาร์ทอื่น ๆ ทั้งหมด</b> <small>Grammar Clinic · Reading Trainer · คลังศัพท์ · ศูนย์สอบ · เกม</small></summary><div class="u-mt-10">${quickToolsHtml}</div></details>`;
+      <details class="st-card lh-card lh-plan"><summary><b>ห้องแล็บฝึกเฉพาะทักษะ 6 โหมด &amp; ความแม่นยำศัพท์ 4 ขั้น</b> <small>Speaking Tone · Timed Reading · Word-Form · Collocation</small></summary><div class="u-mt-10">${masteryHtml}${researchLabsHtml}</div></details>
+      <details class="st-card lh-card lh-plan"><summary><b>ด่านทบทวนสะสม 6 ช่วง &amp; คิวคำคุ้นแต่ไม่ชัวร์ (${fuzzyList.length})</b> <small>ทบทวนทุก 6 บท + เคลียร์คำไม่ชัวร์</small></summary><div class="u-mt-10">${fuzzyHtml}${bossHtml}</div></details>
+      <details class="st-card lh-card lh-plan"><summary><b>ทางลัดเครื่องมือฝึกพาร์ทอื่น ๆ ทั้งหมด</b> <small>Grammar Clinic · Reading Trainer · คลังศัพท์ · ศูนย์สอบ · เกม</small></summary><div class="u-mt-10">${quickToolsHtml}</div></details>`;
 
     tabBody=`${corpusDrillTopHtml}${miniCpHtml}${v57ArenasHtml}${secondaryDrawersHtml}`;
   }else if(HUB_TAB==='library'){
@@ -2653,15 +2666,15 @@ function renderHub(){
     const roiCardHtml=roiData?`<section class="st-card lh-card" aria-labelledby="lhRoiT">
       <div class="st-inline u-between">
         <div>
-          <div class="st-eyebrow">TGAT1 SCORE-GAIN ROI SIMULATOR · น้ำหนักจริง Speaking 50% + Reading 50%</div>
-          <h2 id="lhRoiT">พยากรณ์คะแนน TGAT1 ปัจจุบัน: <b>${roiData.projectedScore}/100</b> (เป้า ${roiData.targetScore} · ${roiData.gap?'ขาดอีก '+roiData.gap+' คะแนน':'ถึงเป้าแล้ว!'})</h2>
+          <div class="hc-kicker">คาดการณ์คะแนน TGAT1 (Speaking 50% + Reading 50%)</div>
+          <h2 id="lhRoiT">คะแนนคาดการณ์ตอนนี้: <b>${roiData.projectedScore}/100</b> (เป้า ${roiData.targetScore} · ${roiData.gap?'ขาดอีก '+roiData.gap+' คะแนน':'ถึงเป้าแล้ว!'})</h2>
         </div>
-        ${W.TGAT1HubLabs?`<button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubLabs.openFinalTaper">📄 แผ่นสรุปโค้งสุดท้าย 7 วัน</button>`:''}
+        ${W.TGAT1HubLabs?`<button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubLabs.openFinalTaper">สรุปโค้งสุดท้าย 7 วัน</button>`:''}
       </div>
       <div class="lh-kpis u-mt-10">
         <div><b>${roiData.speakingPts}/50</b><small>Speaking (30 ข้อ)</small></div>
         <div><b>${roiData.readingPts}/50</b><small>Reading + TC (30 ข้อ)</small></div>
-        <div><b>${cbmSum?cbmSum.calibrationPct:0}%</b><small>ความแม่นยำ CBM</small></div>
+        <div><b>${cbmSum?cbmSum.calibrationPct:0}%</b><small>ความแม่นยำประเมินตน</small></div>
         <div><b>${wpmSum&&wpmSum.avgWpm?wpmSum.avgWpm:'—'}</b><small>เฉลี่ย WPM</small></div>
         <div><b>${microSum?microSum.totalSessions:0}</b><small>รอบไว 10 นาที</small></div>
       </div>
@@ -2674,17 +2687,17 @@ function renderHub(){
 
     const scienceDiagHtml=(cbmSum&&autoSum&&paceSum)?`<div class="lh-grid">
       <section class="st-card lh-card" aria-labelledby="lhCbmT">
-        <div class="st-eyebrow">METACOGNITION (CBM) &amp; ERROR AUTOPSY</div>
+        <div class="hc-kicker">ความมั่นใจและสาเหตุที่พลาด</div>
         <h2 id="lhCbmT">วัดความมั่นใจ &amp; สาเหตุที่พลาดจริง</h2>
-        <p class="lh-mini">โปรไฟล์การประเมินตน: <b>${esc(cbmSum.profile)}</b> · มั่นใจแต่ผิด ${cbmSum.sureWrong} ข้อ · เดาถูก ${cbmSum.luckyCount} ข้อ</p>
+        <p class="lh-mini">แนวโน้มตอนนี้: <b>${esc(cbmSum.profile)}</b> · มั่นใจแต่ผิด ${cbmSum.sureWrong} ข้อ · เดาถูก ${cbmSum.luckyCount} ข้อ</p>
         ${autoSum.total?`<p class="lh-mini u-mt-6">สาเหตุผิดอันดับ 1: <b>${esc(autoSum.topReason.label)}</b> (${autoSum.topPct}%)</p>
-          <ul class="lh-list u-mt-6">${Object.values(autoSum.reasons).map(r=>`<li><span>${esc(r.label)}</span><small>${autoSum.counts[r.id]||0} ครั้ง</small></li>`).join('')}</ul>`:'<p class="lh-mini u-mt-6">เมื่อพลาดในบทเรียนหรือแล็บ ให้แตะสาเหตุ 1 วิ เพื่อสร้างแผนซ่อมตรงจุด</p>'}
+          <ul class="lh-list u-mt-6">${Object.values(autoSum.reasons).map(r=>`<li><span>${esc(r.label)}</span><small>${autoSum.counts[r.id]||0} ครั้ง</small></li>`).join('')}</ul>`:'<p class="lh-mini u-mt-6">เมื่อพลาดในบทเรียนหรือแล็บ แตะเลือกสาเหตุสั้นๆ ได้เลยเพื่อเก็บสถิติจุดพลาดของตัวเอง</p>'}
       </section>
       <section class="st-card lh-card" aria-labelledby="lhPaceT">
-        <div class="st-eyebrow">1-MINUTE EXAM PACING &amp; WPM FLUENCY</div>
+        <div class="hc-kicker">ความเร็วในการทำข้อสอบ</div>
         <h2 id="lhPaceT">ความเร็วต่อข้อ (เกณฑ์สอบ 60 ข้อ / 60 นาที)</h2>
         <ul class="lh-list">${paceSum.parts.map(p=>`<li><span>${esc(p.label)}</span><small>${p.n?p.avgSec+' วิ/ข้อ ('+p.n+' ข้อ)':'ยังไม่มีข้อมูล'}</small></li>`).join('')}</ul>
-        <p class="lh-mini u-mt-8">ความเร็วอ่าน Timed Reading: ${wpmSum&&wpmSum.count?`เฉลี่ย <b>${wpmSum.avgWpm} WPM</b> · สูงสุด <b>${wpmSum.bestWpm} WPM</b> · แม่นยำ ${wpmSum.avgAcc}%`:'ยังไม่ได้วัด — กดเข้า Timed Reading Lab ในแท็บโจทย์'}</p>
+        <p class="lh-mini u-mt-8">ความเร็วอ่าน Timed Reading: ${wpmSum&&wpmSum.count?`เฉลี่ย <b>${wpmSum.avgWpm} WPM</b> · สูงสุด <b>${wpmSum.bestWpm} WPM</b> · แม่นยำ ${wpmSum.avgAcc}%`:'ยังไม่ได้วัด — กดเข้า Timed Reading ในแท็บโจทย์'}</p>
       </section>
     </div>`:'';
 
@@ -2714,29 +2727,30 @@ function renderHub(){
       <label class="lh-field">เวลาเรียนต่อวัน <select id="lhMin">${[60,90,120,150,180].map(m=>`<option value="${m}" ${m===pi.minutes?'selected':''}>${m} นาที</option>`).join('')}</select></label>
       <div class="lh-actions"><button type="button" class="st-btn small" data-act="hub" data-fn="savePlan">บันทึกแผน</button></div>
       ${W.TGAT1FX?`<p class="lh-mini">แอนิเมชัน (ตามระบบ = ตามการตั้งค่าลดการเคลื่อนไหวของเครื่อง)</p>${W.TGAT1FX.controlHtml()}`:''}
-      <p class="lh-mini">โครงสร้าง: 48 บท (${UNITS} บทหลัก + 12 บทพิเศษเฉพาะทาง) + สอบจำลองเต็มชุด 2 ครั้ง + 12 Mini-TGAT1 Checkpoints + วันเผื่อ 3 วัน · ช่วงท้ายจัดอัตโนมัติจากวันสอบ</p>
+      <p class="lh-mini">โครงสร้าง: 50 บทเรียน (5 Worlds × 10 บท) + สอบจำลองเต็มชุด 2 ครั้ง + 12 Mini-TGAT1 Checkpoints + วันเผื่อ 3 วัน · ช่วงท้ายจัดอัตโนมัติจากวันสอบ</p>
       <h3 class="lh-h3">ตารางจากวันนี้</h3><div class="lh-actions"><button type="button" class="st-btn ghost small" data-act="hub" data-fn="ics">เพิ่มตารางลงปฏิทินมือถือ (.ics มีแจ้งเตือน)</button></div>${calendarHtml()}</details>
     ${aiSettingsHtml()}`;
   }
 
-  const microBtn=(!wait&&a.k!=='finished'&&!READONLY)?`<button type="button" class="st-btn secondary small" ${hubAct('startMicro',curUnitNo)} title="เรียนรอบไว 10 นาที (12 การ์ดสำคัญ)">⚡ รอบไว 10 นาที</button>`:'';
+  const microBtn=(!wait&&a.k!=='finished'&&!READONLY)?`<button type="button" class="st-btn secondary small" ${hubAct('startMicro',curUnitNo)} title="เรียนรอบไว 10 นาที">รอบไว 10 นาที</button>`:'';
+  const hcBtns=W.TGAT1HumanCraft?`<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1HumanCraft.startGentleFive">วันเหนื่อย 5 นาที</button><button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1HumanCraft.openPlaybook">คู่มือห้องสอบจริง</button>`:'';
 
   el.innerHTML=`
   ${NOTICE?`<div class="st-card lh-notice" role="status">${esc(NOTICE)}</div>`:''}
   <section class="st-card lh-main lh-hero-compact" aria-labelledby="lhHeroTitle">
     <div class="st-inline u-between">
-      <div class="st-eyebrow">เรียนวันละบท · ${esc(curPhase.badge)}${roiData?' · คาดการณ์ ~'+roiData.projectedScore+'/100':''}</div>
+      <div class="hc-kicker">เรียนวันละบท · ${esc(curPhase.badge)}${roiData?' · คาดการณ์ ~'+roiData.projectedScore+'/100':''}</div>
       <span class="st-tag blue lh-cefr-tag">CEFR ${esc(curPhase.cefr)}</span>
     </div>
     <h1 class="st-title" id="lhHeroTitle">${wait?'วันนี้ทำครบแล้ว':e?esc(entryTitle(e)):'เรียนครบทั้งเส้นทางแล้ว'}</h1>
-    <p class="st-subtitle">${ch?`Speaking: ${esc(ch.parts.s)} · Reading: ${esc(ch.parts.r)} · ศัพท์ใหม่ ${ch.srs||SRS_DEFAULT} คำ + คำผ่านตา ${Math.max(0,ch.words.length-(ch.srs||SRS_DEFAULT))} · ~${ch.minutes} นาที`:wait?'พรุ่งนี้: '+esc(e.label):''}</p>
+    <p class="st-subtitle">${ch?`Speaking: ${esc(ch.parts.s)} · Reading: ${esc(ch.parts.r)} · แบ่งเรียนได้ · รอบละ 10–15 นาที`:wait?'พรุ่งนี้: '+esc(e.label):''}</p>
     <div class="lh-countdown"><b>อีก ${pi.daysLeft} วัน</b> ถึงวันสอบ (${esc(thDate(pi.exam))} · ${esc(pi.examTime)} น.) <button type="button" class="lh-link" data-act="hub" data-fn="editPlan">เปลี่ยนวันสอบ</button> · <span class="lh-mini">${esc(pi.status)}</span></div>
-    <div class="lh-progress-row"><span>ผ่านแล้ว <b>${doneCh+doneBoosters}</b> / ${V?48:UNITS} บท (${doneCh}/${UNITS} บทหลัก${V?` · ${doneBoosters}/12 บทพิเศษ`:''}) · เรียนมาแล้ว ${pi.studied} วัน · ศัพท์ชัวร์แล้ว ${wordsLearned} คำ</span>${bar((doneCh+doneBoosters)/(V?48:UNITS)*100,'ความคืบหน้าบทเรียน 48 บท')}</div>
+    <div class="lh-progress-row"><span>ผ่านแล้ว <b>${doneCh+doneLabs}</b> / ${V?50:UNITS} บท · เรียนมาแล้ว ${pi.studied} วัน · ศัพท์ชัวร์แล้ว ${wordsLearned} คำ</span>${bar((doneCh+doneLabs)/(V?50:UNITS)*100,'ความคืบหน้าบทเรียน 50 บท')}</div>
     <div class="lh-hero-foot">
-      <div class="lh-next st-inline">${actBtn}${microBtn}</div>
+      <div class="lh-next st-inline">${actBtn}${microBtn}${hcBtns}</div>
       ${wait?`<p class="lh-mini">อยากทำต่อเลยก็ได้: <button type="button" class="lh-link" data-act="hub" data-fn="ahead">ทำของพรุ่งนี้ล่วงหน้า</button></p>`:(nx&&a.k!=='finished'?`<p class="lh-mini">ถัดไป: ${esc(entryTitle(nx))}</p>`:'')}
     </div>
-    ${e&&e.k==='buffer'&&!s.flow&&!wait?`<p class="lh-mini">วันนี้เป็นวันเผื่อ: ทบทวนสะสม ~45 นาที หรือ <button type="button" class="lh-link" data-act="hub" data-fn="skipBuffer">ใช้วันเผื่อไปเรียนบทถัดไป</button></p>`:''}
+    ${e&&e.k==='buffer'&&!s.flow&&!wait?`<p class="lh-mini">วันนี้เป็นวันเผื่อ: ทบทวนสะสมหรือ <button type="button" class="lh-link" data-act="hub" data-fn="skipBuffer">ข้ามไปเรียนบทถัดไปเลย</button></p>`:''}
     ${a.k==='external'?`<p class="lh-mini">กำลังทำสอบจำลองในศูนย์สอบ ระบบจะนับเมื่อส่งข้อสอบ · <button type="button" class="lh-link" data-act="hub" data-fn="cancelPending">ยกเลิกไว้ก่อน</button></p>`:''}
   </section>
   ${weakCardHtml}
@@ -2745,8 +2759,8 @@ function renderHub(){
 }
 function openDay(i){const d=DAYS[i];const s=st();if(!d)return;if(i>s.pos){toast('ยังไม่ถึงวันนี้ · ทำตามลำดับเพื่อให้ทบทวนได้ถูกจังหวะ');return}
   if(d.k==='chapter')return openUnit(d.n);if(d.k==='mock')return showMockDay(d);if(i===s.pos)return cont();toast('ทำวันนี้ไปแล้ว')}
-function openUnit(n){
-  if(locked(n)){toast('บทที่ '+n+' ยังไม่ถึง · ต้องจบบทที่ '+st().unit+' ก่อน');return}
+function openUnit(n,allowFreeJump){
+  if(!allowFreeJump&&locked(n)){toast('บทที่ '+n+' ยังไม่ถึง · ต้องจบบทที่ '+st().unit+' ก่อน');return}
   ensureCorpusReady(n);
   const el=app(),ch=unitDef(n),us=unitState(n);if(!el||!ch)return;chrome('บทที่ '+n);
   const ws=(ch.words||[]).map(wordObj).filter(Boolean);
@@ -2763,11 +2777,11 @@ function openUnit(n){
     preCheckHtml=`<section class="st-card lh-card u-mt-12" data-precheck-panel="${n}">
       <div class="st-inline u-between">
         <div>
-          <div class="st-eyebrow">15-SECOND PRE-CHECK · คัดกรองคำก่อนเริ่มบท</div>
-          <h2 class="lh-h u-mt-4">เช็กคำที่รู้ชัวร์แล้ว (ข้ามพื้นฐานที่แม่นแล้ว + ปักหมุดคำไม่ชัวร์)</h2>
-          <p class="lh-mini">${preSaved.at?'บันทึกล่าสุด: ข้ามคำที่รู้ชัวร์แล้ว '+preSaved.known.length+' คำ · ส่งเข้า Clarity Drill '+preSaved.fuzzy.length+' คำ':'ใช้เวลา 15 วิ คัดคำพื้นฐานที่รู้ชัวร์แล้วออก เพื่อให้บทเรียนโฟกัสคำใหม่และคำหลายความหมาย'}</p>
+          <div class="hc-kicker">คัดกรองคำก่อนเริ่มบท (15 วินาที)</div>
+          <h2 class="lh-h u-mt-4">เช็กคำที่รู้ชัวร์แล้ว เพื่อโฟกัสเฉพาะคำใหม่</h2>
+          <p class="lh-mini">${preSaved.at?'บันทึกล่าสุด: ข้ามคำที่รู้ชัวร์แล้ว '+preSaved.known.length+' คำ · ส่งเข้าทวนเพิ่ม '+preSaved.fuzzy.length+' คำ':'ติ๊กข้ามคำที่แม่นแล้ว เพื่อให้บทเรียนเน้นคำใหม่และคำหลายความหมาย'}</p>
         </div>
-        <button type="button" class="st-btn secondary small" ${hubAct('openPreCheck',n)}>${PRECHECK_OPEN_UNIT===n?'ซ่อนรายการ Pre-Check':'⚡ เปิด Pre-Check บทที่ '+n}</button>
+        <button type="button" class="st-btn secondary small" ${hubAct('openPreCheck',n)}>${PRECHECK_OPEN_UNIT===n?'ซ่อนรายการ':'เปิดเช็กคำบทที่ '+n}</button>
       </div>
       ${PRECHECK_OPEN_UNIT===n?`<div class="u-mt-10">
         <ul class="lh-list">${uniquePre.map(item=>{
@@ -2775,13 +2789,13 @@ function openUnit(n){
           return `<li>
             <span><b lang="en">${esc(item.w)}</b> — ${esc(item.th||'')}</span>
             <span class="st-inline">
-              <button type="button" class="st-btn ${curSt==='known'?'':'ghost'} small" ${hubAct('preCheckMark',n,item.w,'known')}>✓ รู้ชัวร์แล้ว</button>
-              <button type="button" class="st-btn ${curSt==='fuzzy'?'secondary':'ghost'} small" ${hubAct('preCheckMark',n,item.w,'fuzzy')}>🤔 คุ้นแต่ไม่ชัวร์</button>
+              <button type="button" class="st-btn ${curSt==='known'?'':'ghost'} small" ${hubAct('preCheckMark',n,item.w,'known')}>รู้ชัวร์แล้ว</button>
+              <button type="button" class="st-btn ${curSt==='fuzzy'?'secondary':'ghost'} small" ${hubAct('preCheckMark',n,item.w,'fuzzy')}>คุ้นแต่ไม่ชัวร์</button>
             </span>
           </li>`;
         }).join('')}</ul>
         <div class="lh-actions u-mt-10">
-          <button type="button" class="st-btn small" ${hubAct('savePreCheck',n)}>✓ บันทึก Pre-Check &amp; ปรับบทเรียนบทที่ ${n}</button>
+          <button type="button" class="st-btn small" ${hubAct('savePreCheck',n)}>บันทึกและปรับบทเรียนบทที่ ${n}</button>
         </div>
       </div>`:''}
     </section>`;
@@ -2790,18 +2804,18 @@ function openUnit(n){
   const bossBanner=(n%6===0&&W.TGAT1_CORPUS_DRILL)?`<section class="st-card st-bridge-banner lh-card u-mt-12">
     <div class="st-inline u-between">
       <div>
-        <div class="st-eyebrow">MILESTONE SPIRAL BOSS · ครบรอบ 6 บท</div>
-        <h2 class="u-mt-4">🏆 ด่าน Boss ทบทวนสะสม บทที่ ${n-5}–${n}</h2>
-        <p class="lh-mini">หลังจบบทที่ ${n} แนะนำท้าทายด่าน Boss 20 ข้อเพื่อล็อกความจำระยะยาวก่อนขึ้นช่วงถัดไป</p>
+        <div class="hc-kicker">ทบทวนสะสมครบรอบ 6 บท</div>
+        <h2 class="u-mt-4">ด่านทบทวนรวม บทที่ ${n-5}–${n}</h2>
+        <p class="lh-mini">หลังจบบทที่ ${n} ลองทำด่านทบทวน 20 ข้อเพื่อล็อกความจำก่อนขึ้นช่วงถัดไป</p>
       </div>
-      <button type="button" class="st-btn" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startBoss" data-args="[${n/6}]">🏆 ลุย Boss ${n/6} (20 ข้อ)</button>
+      <button type="button" class="st-btn" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startBoss" data-args="[${n/6}]">เริ่มทบทวนช่วงที่ ${n/6} (20 ข้อ)</button>
     </div>
   </section>`:'';
 
   const l1Traps=(W.TGAT1HubScience&&W.TGAT1HubScience.getL1TrapsForChapter)?W.TGAT1HubScience.getL1TrapsForChapter(n):[];
   const l1ShieldHtml=l1Traps.length?`<section class="st-card lh-card u-mt-12" aria-label="กับดักคิดแบบไทยประจำบทนี้">
-    <div class="st-eyebrow">THAI L1 INTERFERENCE SHIELD · แก้กับดักแปลตรงตัวแบบไทย</div>
-    <h2 class="lh-h u-mt-4">🇹🇭 จุดที่นักเรียนไทยเผลอพลาดบ่อยในบทที่ ${n}</h2>
+    <div class="hc-kicker">กันหลงแปลตรงตัวแบบไทย</div>
+    <h2 class="lh-h u-mt-4">จุดที่คนไทยเผลอพลาดบ่อยในบทที่ ${n}</h2>
     <div class="st-grid two u-mt-8">${l1Traps.map(t=>`<div class="st-clarity-box">
       <div class="st-clarity-head">${esc(t.tag)}</div>
       <p class="lh-mini"><b>✗ แปลไทย (ผิด):</b> <span lang="en">${esc(t.thaiThink)}</span></p>
@@ -2811,14 +2825,18 @@ function openUnit(n){
   </section>`:'';
 
   const V=W.TGAT1HubV57||null;
-  const vMeta=V?V.getChapterMeta(n,W):null;
+  const _v50Ch=(V&&V.getChapterByCoreUnit)?V.getChapterByCoreUnit(n,W):null;
+  const _u50=_v50Ch?_v50Ch.n:n;
+  const vMeta=V?V.getChapterMeta(_u50,W):null;
   const nodeDone=V?V.getNodeDone(n):{};
   const morph=V?V.computeAdaptiveMorph(st()):null;
-  const primedWords=V?V.extractPrimedVocabForChapter(n,W):[];
-  const allocWords=V?V.getChapterAllocatedWords(n,W):[];
+  const primedWords=V?V.extractPrimedVocabForChapter(_u50,W):[];
+  const allocWords=V?V.getChapterAllocatedWords(_u50,W):[];
   const formula=vMeta&&vMeta.clozeFormula?vMeta.clozeFormula:(V?V.getClozeFormulaForConcepts(ch.concepts):null);
+  const hookText=(W.TGAT1HumanCraft&&W.TGAT1HumanCraft.getChapterHook)?W.TGAT1HumanCraft.getChapterHook(_u50):'';
+  const hookHtml=hookText?`<div class="hc-hook"><span class="hc-hook-lbl">ทริคจำพี่ติว</span><p>${esc(hookText)}</p></div>`:'';
 
-  const microNodesHtml=(vMeta&&Array.isArray(vMeta.microNodes))?`<h2 class="lh-h">3 Micro-Nodes ย่อย (~10 นาที/โหนด · เรียนแยกหรือรวดเดียวก็ได้)</h2>
+  const microNodesHtml=(vMeta&&Array.isArray(vMeta.microNodes))?`<h2 class="lh-h">แบ่งเรียนเป็น 3 ช่วงสั้นๆ (ช่วงละ ~10 นาที · เรียนแยกหรือรวดเดียวก็ได้)</h2>
    <div class="lh-v57-nodes">${vMeta.microNodes.map(nd=>{
      const doneRec=nodeDone[nd.id]||null;
      return `<div class="lh-v57-node ${doneRec&&doneRec.ok?'is-done':''}">
@@ -2832,27 +2850,28 @@ function openUnit(n){
    }).join('')}</div>`:'';
 
   const formulaHtml=formula?`<div class="lh-v57-formula u-mt-12">
-    <div class="lh-v57-formula-head">สูตรมองช่องว่าง 5 วินาทีประจำบทนี้ (Grammar-for-Cloze)</div>
+    <div class="lh-v57-formula-head">สูตรมองช่องว่าง 5 วินาทีประจำบทนี้</div>
     <p class="lh-mini"><b>หน้าช่อง:</b> ${esc(formula.before)}</p>
     <p class="lh-mini"><b>หลังช่อง:</b> ${esc(formula.after)}</p>
     <p class="lh-mini"><b>ตัดช้อยส์ทันที:</b> ${esc(formula.elim)}</p>
   </div>`:'';
 
-  const primedHtml=primedWords.length?`<h2 class="lh-h">Pre-Passage Lexical Priming (ศัพท์ที่โผล่จริงในบทสนทนา/บทอ่านของบทนี้)</h2>
+  const primedHtml=primedWords.length?`<h2 class="lh-h">ดูคำยากก่อนอ่านบทสนทนาและบทความของบทนี้</h2>
    <div class="lh-vocab-words">${primedWords.slice(0,10).map(x=>`<button type="button" class="lh-vocab-word" data-act="vocab-open-term" data-arg="${esc(x.w)}"><b lang="en">${esc(x.w)}</b><small>${esc(x.th||x.pos||'')}</small></button>`).join('')}</div>`:'';
 
-  const allocHtml=allocWords.length?`<details class="lh-plan u-mt-10"><summary><b>คลังศัพท์ขยายประจำบทจากคลังใหญ่ 4,017+ คำ</b> <small>(${allocWords.length} คำที่จัดสรรให้บทที่ ${n})</small></summary>
+  const allocHtml=allocWords.length?`<details class="lh-plan u-mt-10"><summary><b>คลังศัพท์ขยายประจำบทจากคลังใหญ่ 4,017+ คำ</b> <small>(${allocWords.length} คำที่จัดสรรให้บทที่ ${_u50})</small></summary>
    <div class="lh-vocab-words u-mt-8">${allocWords.slice(0,42).map(x=>`<button type="button" class="lh-vocab-word" data-act="vocab-open-term" data-arg="${esc(x.w)}"><b lang="en">${esc(x.w)}</b><small>${esc(x.th||'')}</small></button>`).join('')}</div></details>`:'';
 
-  el.innerHTML=`<div class="lh-top"><button type="button" class="st-btn ghost small" data-act="hub" data-fn="open">← Learning Hub</button></div>
-  <section class="st-card lh-card">
+  el.innerHTML=`<div class="lh-top"><button type="button" class="st-btn ghost small" data-act="hub" data-fn="open">← กลับหน้าเรียน</button></div>
+  <section class="st-card lh-card" data-world="${esc(_v50Ch?_v50Ch.worldId:'')}">
    <div class="lh-v57-meta-line">
-     <span>บทที่ ${n}/48</span><span aria-hidden="true">·</span>
-     <span>${esc(vMeta&&vMeta.archetypeMeta?vMeta.archetypeMeta.label:ph.badge)}</span><span aria-hidden="true">·</span>
+     <span>บทที่ ${_u50}/50</span><span aria-hidden="true">·</span>
+     <span>${esc(_v50Ch?_v50Ch.worldShort:(vMeta&&vMeta.archetypeMeta?vMeta.archetypeMeta.label:ph.badge))}</span><span aria-hidden="true">·</span>
      <span>CEFR ${esc(ph.cefr)}</span>
-     ${vMeta&&vMeta.scoreValue?`<span aria-hidden="true">·</span><span class="lh-v57-val">มูลค่าสอบจริง: ${esc(vMeta.scoreValue.label)}</span>`:''}
+     ${vMeta&&vMeta.scoreValue?`<span aria-hidden="true">·</span><span class="lh-v57-val">${esc(vMeta.scoreValue.label)}</span>`:''}
    </div>
    <h1 class="st-title u-mt-6">${esc(ch.title)}</h1><p class="st-subtitle">${esc(ch.en||'')}</p>
+   ${hookHtml}
    ${morph?`<div class="lh-v57-callout"><b>${esc(morph.label)}</b> — ${esc(morph.reason)}</div>`:''}
    ${chMastery?`<p class="lh-mini">ความแม่นยำศัพท์บทนี้: ชัวร์ระดับสอบแล้ว <b>${chMastery.mastered}/${chMastery.total} คำ</b> (${chMastery.masteredPct}%)${chMastery.fuzzy?' · คุ้นแต่ไม่ชัวร์ '+chMastery.fuzzy+' คำ':''}</p>`:''}
    ${microNodesHtml}
@@ -2861,11 +2880,11 @@ function openUnit(n){
    <h2 class="lh-h">เป้าหมาย</h2><ul class="lh-obj">${(ch.obj||[]).filter(Boolean).map(o=>`<li>${esc(o)}</li>`).join('')}</ul>
    ${primedHtml}
    <h2 class="lh-h">ศัพท์หลักประจำบท (${ws.length} คำ)</h2>
-   <div class="lh-vocab-words">${ws.map(x=>{const m=opt?opt.getWordMasteryStage(x.w,st().words):null;const mk=m&&m.fuzzy?' 🤔':(m&&m.stage>=3?' ✓':'');return `<button type="button" class="lh-vocab-word" data-act="vocab-open-term" data-arg="${esc(x.w)}"><b lang="en">${esc(x.w)}${mk}</b><small>${esc(x.th)}</small></button>`}).join('')}</div>
+   <div class="lh-vocab-words">${ws.map(x=>{const m=opt?opt.getWordMasteryStage(x.w,st().words):null;const mk=m&&m.fuzzy?' · ไม่ชัวร์':(m&&m.stage>=3?' ✓':'');return `<button type="button" class="lh-vocab-word" data-act="vocab-open-term" data-arg="${esc(x.w)}"><b lang="en">${esc(x.w)}${mk}</b><small>${esc(x.th)}</small></button>`}).join('')}</div>
    ${allocHtml}
-   <h2 class="lh-h">ขั้นตอนเต็มบท</h2><ol class="lh-steplist">${[['lesson','บทเรียนเต็มรูปแบบ (Pre-Test Fast-Forward · สูตร 5 วิ · ศัพท์ 3 มิติ · ดวล 2 ช้อยส์ · บทสนทนา · การอ่าน)'],['assess','แบบทดสอบท้ายบท ~20 ข้อ']].map(([k,t])=>{const r=us.res[k];const can=us.st==='done'||k==='lesson'||us.done.lesson;
+   <h2 class="lh-h">ขั้นตอนเต็มบท</h2><ol class="lh-steplist">${[['lesson','บทเรียนเต็มรูปแบบ (สรุปหลัก สูตรมอง 5 วิ ศัพท์ บทสนทนา และการอ่าน)'],['assess','แบบทดสอบท้ายบท ~20 ข้อ']].map(([k,t])=>{const r=us.res[k];const can=us.st==='done'||k==='lesson'||us.done.lesson;
      return `<li class="${us.done[k]?'done':''}"><div><b>${t}</b>${r?`<small>ผล: ${r.score}/${r.total} (${r.pct}%)</small>`:''}</div>${can?`<button type="button" class="st-btn small ${us.done[k]?'ghost':''}" ${hubAct('step',n,String(k))}>${us.done[k]?(k==='assess'?'ดูผล':'เรียนอีกครั้ง'):'เริ่ม'}</button>`:'<small>เรียนบทเรียนก่อน</small>'}</li>`}).join('')}</ol>
-   <div class="lh-actions u-mt-8"><button type="button" class="st-btn secondary small" ${hubAct('startMicro',n)}>⚡ เรียนรอบไว 10 นาที (บทที่ ${n})</button>${us.st==='done'?`<button type="button" class="st-btn ghost small" ${hubAct('extra',n)}>ฝึกเพิ่ม 8 ข้อ</button>`:''}</div>
+   <div class="lh-actions u-mt-8"><button type="button" class="st-btn secondary small" ${hubAct('startMicro',n)}>เรียนรอบไว 10 นาที (บทที่ ${n})</button>${us.st==='done'?`<button type="button" class="st-btn ghost small" ${hubAct('extra',n)}>ฝึกเพิ่ม 8 ข้อ</button>`:''}</div>
    ${us.att&&us.att.length?`<h2 class="lh-h">ประวัติแบบทดสอบ</h2><ul class="lh-list">${us.att.slice(-5).reverse().map(x=>`<li><span>${fmtDate(x.t)}</span><small>${x.k}/${x.n} · ${x.pct}% · ${x.pass?'ผ่าน':'ยังไม่ผ่าน'}</small></li>`).join('')}</ul>`:''}
   </section>${l1ShieldHtml}${preCheckHtml}${bossBanner}${W.TGAT1_CORPUS_DRILL&&W.TGAT1_CORPUS_DRILL.renderChapterHubBox?W.TGAT1_CORPUS_DRILL.renderChapterHubBox(n):''}${chapterCheatSheetHtml(ch,n,{open:true})}`;scrollTop();
 }
@@ -2877,8 +2896,8 @@ function stepEntry(n,key){const us=unitState(n);
 function showErrors(){
   const el=app(),s=st();chrome('ข้อที่เคยผิด');
   const rows=Object.values(s.errors).filter(e=>e&&(e.wrong>0||e.type==='guess')).sort((a,b)=>(b.last||0)-(a.last||0)).slice(0,60);
-  el.innerHTML=`<div class="lh-top"><button type="button" class="st-btn ghost small" data-act="hub" data-fn="open">← Learning Hub</button></div>
-  <section class="st-card lh-card"><div class="st-eyebrow">ERROR MEMORY</div><h1 class="st-title">ข้อที่เคยผิด</h1><p class="lh-p">ระบบไม่ถามข้อเดิมซ้ำทันที แต่จะนำโจทย์แนวเดียวกันกลับมาฝึกในบทถัด ๆ ไปตามจังหวะ</p>
+  el.innerHTML=`<div class="lh-top"><button type="button" class="st-btn ghost small" data-act="hub" data-fn="open">← กลับหน้าเรียน</button></div>
+  <section class="st-card lh-card"><div class="hc-kicker">สมุดข้อที่เคยพลาด</div><h1 class="st-title">ข้อที่เคยผิด</h1><p class="lh-p">รวมข้อที่เคยพลาดไว้ให้กลับมาดูจุดหลอกและทวนซ้ำก่อนสอบ</p>
   ${rows.length?`<ul class="lh-err">${rows.map(e=>`<li><div><b>${esc(conceptDef(e.c).t)}</b><small>${esc(TYPE_TH[e.type]||'')} · ผิด ${e.wrong}/${e.att} ครั้ง</small></div><p><b>ตอบ:</b> <span lang="en">${esc(e.sel)}</span> · <b>ที่ถูก:</b> <span lang="en">${esc(e.ans)}</span></p><p>${esc(e.why)}</p></li>`).join('')}</ul>`:'<p class="lh-mini">ยังไม่มีข้อผิด</p>'}</section>`;scrollTop();
 }
 
@@ -2935,8 +2954,8 @@ function analyticsCard(){
      เพิ่มการนับจากหลักฐานจริง: มีผลทบทวน (res) หรือมีคำศัพท์ที่เรียนแล้วของบทนั้น */
   const s=st();
   const V=W.TGAT1HubV57||null;
-  const totalCh=V?48:UNITS;
-  const bDone=V?Object.values(V.getState().boosterDone||{}).filter(x=>x&&x.done).length:0;
+  const totalCh=V?50:UNITS;
+  const bDone=V?Object.values(V.getState().labDone||V.getState().boosterDone||{}).filter(x=>x&&x.done).length:0;
   const learned=Object.values(s.units).filter(unitLearned).length+bDone,
         passed=Object.values(s.units).filter(unitPassed).length+bDone,
         acc=s.stats.answered?Math.round(s.stats.correct/s.stats.answered*100):0;
@@ -3032,7 +3051,7 @@ W.TGAT1Hub=Object.freeze({
     return {minutes:goalMinutes(s),exam:examOf(s)}}catch(e){(W.TGAT1_ERR||Object)(e,'learning-hub');return null}},
   goal(){try{return goalMinutes(st())}catch(_){return 120}},calendar:()=>calendar().map(x=>({d:x.d,k:x.e.k,n:x.e.n||null,set:x.e.set||null,label:entryTitle(x.e)})),
   step:(n,k)=>{try{STUDIO_PAGE='hub';W.studioUpdateChrome('hub')}catch(_){(W.TGAT1_ERR||Object)(_,'learning-hub')}stepEntry(n,k)},
-  openUnit:n=>{try{STUDIO_PAGE='hub';W.studioUpdateChrome('hub')}catch(_){(W.TGAT1_ERR||Object)(_,'learning-hub')}openUnit(n)},
+  openUnit:(n,allowFreeJump)=>{try{STUDIO_PAGE='hub';W.studioUpdateChrome('hub')}catch(_){(W.TGAT1_ERR||Object)(_,'learning-hub')}openUnit(n,allowFreeJump)},
   openDay:i=>{try{STUDIO_PAGE='hub';W.studioUpdateChrome('hub')}catch(_){(W.TGAT1_ERR||Object)(_,'learning-hub')}openDay(i)},
   pick:pickOption,conf:setConf,next:nextQ,pause:pauseRun,extra:startExtra,dk:dontKnow,
   lesson:n=>{try{STUDIO_PAGE='hub';W.studioUpdateChrome('hub')}catch(_){(W.TGAT1_ERR||Object)(_,'learning-hub')}startLesson(n||st().unit)},

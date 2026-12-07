@@ -64,6 +64,10 @@ export function minifyCss(css) {
       .replace(/\(\s+/g, '(')
       .replace(/\s+\)/g, ')')
       .replace(/#([0-9a-f])\1([0-9a-f])\2([0-9a-f])\3\b/gi, '#$1$2$3')
+      .replace(/(^|[;{])(border|outline):none([;}])/g, '$1$2:0$3')
+      .replace(/\b(margin|padding|border-radius):([0-9a-z.%-]+) \2 \2 \2([;}])/gi, '$1:$2$3')
+      .replace(/\b(margin|padding|border-radius):([0-9a-z.%-]+) ([0-9a-z.%-]+) \2 \3([;}])/gi, '$1:$2 $3$4')
+      .replace(/\b(margin|padding):([0-9a-z.%-]+) \2([;}])/gi, '$1:$2$3')
       .replace(/;}/g, '}');
   }).join('');
 
@@ -75,7 +79,7 @@ export function minifyCss(css) {
     merged = next;
   }
 
-  // Lossless intra-block dedupe + exact duplicate flat ruleset dedupe
+  // Lossless intra-block dedupe
   const dedupedBlocks = merged
     .replace(/\{([^{}]+)\}/g, (_m, body) => {
       const decls = body.split(';').filter(Boolean);
@@ -94,28 +98,80 @@ export function minifyCss(css) {
     .replace(/;}/g, '}')
     .trim();
 
-  // Drop exact duplicate flat selector{decls} rules when an identical one appears later (keeps last cascade position)
-  const seenRule = new Set();
-  const flatRe = /(^|\}|\{)([^{}@;]+\{[^{}]+\})/g;
-  const matches = [];
-  let rm;
-  while ((rm = flatRe.exec(dedupedBlocks))) {
-    matches.push({ start: rm.index + rm[1].length, end: rm.index + rm[0].length, rule: rm[2] });
-  }
-  const drop = new Set();
-  for (let i = matches.length - 1; i >= 0; i--) {
-    if (seenRule.has(matches[i].rule)) drop.add(i);
-    else seenRule.add(matches[i].rule);
-  }
-  if (!drop.size) return dedupedBlocks;
-  let res = '', pos = 0;
-  for (let i = 0; i < matches.length; i++) {
-    if (drop.has(i)) {
-      res += dedupedBlocks.slice(pos, matches[i].start);
-      pos = matches[i].end;
+  // Lossless same-selector dead-override dedupe inside a block list (top-level or @layer)
+  function dedupeScope(scopeCss) {
+    const items = [];
+    let i = 0, n = scopeCss.length;
+    while (i < n) {
+      let start = i;
+      let depth = 0;
+      let inStr = null;
+      while (i < n) {
+        const ch = scopeCss[i];
+        if (inStr) {
+          if (ch === '\\') { i += 2; continue; }
+          if (ch === inStr) inStr = null;
+        } else if (ch === '"' || ch === "'") {
+          inStr = ch;
+        } else if (ch === '{') {
+          depth++;
+        } else if (ch === '}') {
+          depth--;
+          if (depth === 0) { i++; break; }
+        } else if (ch === ';' && depth === 0) {
+          i++; break;
+        }
+        i++;
+      }
+      const chunk = scopeCss.slice(start, i);
+      if (!chunk) continue;
+      if (chunk.startsWith('@layer ') && chunk.includes('{') && chunk.endsWith('}')) {
+        const b = chunk.indexOf('{');
+        const head = chunk.slice(0, b + 1);
+        const inner = chunk.slice(b + 1, -1);
+        items.push({ raw: head + dedupeScope(inner) + '}', flat: false });
+      } else if (!chunk.startsWith('@') && chunk.includes('{') && chunk.endsWith('}') && chunk.indexOf('{') === chunk.lastIndexOf('{')) {
+        const b = chunk.indexOf('{');
+        const sel = chunk.slice(0, b);
+        const body = chunk.slice(b + 1, -1);
+        items.push({ flat: true, sel, body, raw: chunk });
+      } else {
+        items.push({ raw: chunk, flat: false });
+      }
     }
+    const covered = new Map();
+    const outItems = new Array(items.length);
+    for (let k = items.length - 1; k >= 0; k--) {
+      const it = items[k];
+      if (!it.flat) { outItems[k] = it.raw; continue; }
+      let map = covered.get(it.sel);
+      if (!map) { map = new Map(); covered.set(it.sel, map); }
+      const decls = it.body.split(';').filter(Boolean);
+      const kept = [];
+      for (let d = decls.length - 1; d >= 0; d--) {
+        const rawDecl = decls[d];
+        const ci = rawDecl.indexOf(':');
+        if (ci <= 0) { kept.push(rawDecl); continue; }
+        const prop = rawDecl.slice(0, ci);
+        const val = rawDecl.slice(ci + 1);
+        const isImp = val.endsWith('!important');
+        const later = map.get(prop);
+        // Only drop if unconditionally overridden later by a safe standard value with >= priority
+        if (later && (!isImp || later.isImp) && !later.maybeFallback) continue;
+        kept.push(rawDecl);
+        const maybeFallback = /color-mix\(|dvh|svh|lvh|-webkit-|env\(/i.test(val);
+        if (!later || (isImp && !later.isImp)) {
+          map.set(prop, { isImp, maybeFallback });
+        }
+      }
+      if (!kept.length) { outItems[k] = ''; continue; }
+      kept.reverse();
+      outItems[k] = it.sel + '{' + kept.join(';') + '}';
+    }
+    return outItems.join('');
   }
-  return res + dedupedBlocks.slice(pos);
+
+  return dedupeScope(dedupedBlocks);
 }
 
 export function buildBundleCss() {

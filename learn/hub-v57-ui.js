@@ -80,22 +80,27 @@
     });
   }
 
-  /* ------------------------------------------------------------------ 1) Booster Chapter Detail View (Ch 37-48) */
-  function openBooster(unitNo) {
+  /* ------------------------------------------------------------------ 1) Mastery Lab Chapter Detail View (Unified 1..50) */
+  function openLab(chapterNo) {
     stopTimer();
     RUN = null;
     ensureBankThen(function () {
       var V = W.TGAT1HubV57;
       var el = appEl();
       if (!V || !el) return;
-      var u = Math.max(37, Math.min(48, Number(unitNo) || 37));
-      var session = V.buildBoosterSession(u, W);
+      var u = Math.max(1, Math.min(50, Number(chapterNo) || 29));
+      var meta = V.getChapterMeta(u, W);
+      if (meta && !meta.isLab && meta.coreUnit && W.TGAT1Hub && typeof W.TGAT1Hub.openUnit === 'function') {
+        W.TGAT1Hub.openUnit(meta.coreUnit, true);
+        return;
+      }
+      var session = V.buildLabSession(u, W);
       if (!session) return;
-      var meta = session.meta;
+      meta = session.meta;
       var st = V.getState();
-      var doneRec = st.boosterDone[String(u)] || null;
+      var doneRec = (st.labDone && st.labDone[String(u)]) || null;
       var formula = meta.clozeFormula || V.getClozeFormulaForConcepts(meta.concepts);
-      setChrome('บทที่ ' + u + ' · ' + meta.archetypeMeta.short);
+      setChrome('บทที่ ' + u + ' · ' + (meta.worldShort || meta.archetypeMeta.short));
 
       var primedHtml = session.primedWords.length
         ? '<div class="lh-vocab-words u-mt-8">' + session.primedWords.slice(0, 10).map(function (w) {
@@ -111,51 +116,57 @@
           }).join('') + '</ul>'
         : '';
 
+      var hookText = (W.TGAT1HumanCraft && typeof W.TGAT1HumanCraft.getChapterHook === 'function')
+        ? W.TGAT1HumanCraft.getChapterHook(u)
+        : '';
+      var drillScope = ({ functional: 'all', speaking: 'phrasal', phrasal: 'phrasal', polysemy: 'polysemy', cluster: 'bridge', confused: 'bridge', frame: 'frame', nuance: 'polysemy', env_health: 'all', psych_tech: 'all', opinion: 'all' })[meta.vocabGroup] || 'all';
+
       el.innerHTML =
-        '<div class="lh-top"><button type="button" class="st-btn ghost small" data-act="hub" data-fn="open">← กลับ Learning Hub</button></div>' +
-        '<section class="st-card lh-card">' +
+        '<div class="lh-top"><button type="button" class="st-btn ghost small" data-act="hub" data-fn="open">← กลับหน้าเรียน</button></div>' +
+        '<section class="st-card lh-card" data-world="' + esc(meta.worldId || 'w1') + '">' +
           '<div class="lh-v57-meta-line">' +
-            '<span>บทพิเศษที่ ' + u + '/48</span><span aria-hidden="true">·</span>' +
-            '<span>' + esc(meta.archetypeMeta.label) + '</span><span aria-hidden="true">·</span>' +
-            '<span>CEFR ' + esc(meta.cefr) + '</span><span aria-hidden="true">·</span>' +
-            '<span class="lh-v57-val">มูลค่าสอบจริง: ' + esc(meta.scoreValue.label) + '</span>' +
+            '<span>บทที่ ' + u + '/50</span><span aria-hidden="true">·</span>' +
+            '<span>' + esc(meta.worldShort || meta.archetypeMeta.label) + '</span><span aria-hidden="true">·</span>' +
+            '<span class="lh-v57-val">' + esc(meta.scoreValue.label) + '</span>' +
           '</div>' +
           '<h1 class="st-title u-mt-6">' + esc(meta.title) + '</h1>' +
-          '<p class="st-subtitle" lang="en">' + esc(meta.en) + '</p>' +
-          '<p class="lh-mini u-mt-6">ใช้ทรัพยากรในแอป: โจทย์ฝึกตรงบท <b>' + session.items.length + ' ข้อ</b> · คลังศัพท์ประจำบท <b>' + session.allocatedWordCount + ' คำ</b>' + (doneRec ? ' · สถิติสูงสุด <b>' + doneRec.bestPct + '%</b>' : '') + '</p>' +
-          '<div class="lh-actions u-mt-10">' +
-            '<button type="button" class="st-btn" ' + callAct('startBooster', [u]) + '>เริ่มลุยบทพิเศษที่ ' + u + ' (' + session.items.length + ' ข้อ) →</button>' +
-            (W.TGAT1_CORPUS_DRILL ? '<button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="' + esc(JSON.stringify([({ functional: 'all', speaking: 'phrasal', phrasal: 'phrasal', polysemy: 'polysemy', cluster: 'bridge', confused: 'bridge', frame: 'frame', nuance: 'polysemy', env_health: 'all', psych_tech: 'all', opinion: 'all' })[meta.vocabGroup] || 'all', 20, 'mixed'])) + '">🎯 ตะลุยคลังศัพท์ 9,500+ ข้อ (ตรงบทนี้)</button>' : '') +
-            '<button type="button" class="st-btn secondary small" ' + callAct('startShowdownArena', [8]) + '>ดวล 2 ช้อยส์สุดท้าย</button>' +
-            '<button type="button" class="st-btn ghost small" ' + callAct('startReverseEngArena', [6]) + '>ฝึกจับผิดช้อยส์หลอก</button>' +
+          '<p class="lh-mini u-mt-6">โจทย์ฝึกตรงบท <b>' + session.items.length + ' ข้อ</b> · คลังศัพท์ประจำบท <b>' + session.allocatedWordCount + ' คำ</b>' + (doneRec ? ' · สูงสุด <b>' + doneRec.bestPct + '%</b>' : '') + '</p>' +
+          (hookText ? '<div class="hc-hook u-mt-10"><span class="hc-hook-lbl">ทริคจำพี่ติว</span><p>' + esc(hookText) + '</p></div>' : '') +
+          '<div class="lh-actions u-mt-12">' +
+            '<button type="button" class="st-btn" ' + callAct('startLab', [u]) + '>เริ่มฝึกบทที่ ' + u + ' (' + session.items.length + ' ข้อ) →</button>' +
           '</div>' +
-          '<h2 class="lh-h">เป้าหมายเก็บคะแนนของบทนี้</h2>' +
+          '<div class="hc-link-list u-mt-10">' +
+            (W.TGAT1_CORPUS_DRILL ? '<button type="button" class="hc-link-row" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="' + esc(JSON.stringify([drillScope, 20, 'mixed'])) + '"><span><b>ตะลุยโจทย์คลังศัพท์ตรงบทนี้</b><small>สุ่ม 20 ข้อจากคลังศัพท์และคำเชื่อมที่เกี่ยวข้อง</small></span><span aria-hidden="true">›</span></button>' : '') +
+            '<button type="button" class="hc-link-row" ' + callAct('startShowdownArena', [8]) + '><span><b>วัดใจ 2 ช้อยส์สุดท้าย</b><small>ตัด 2 ข้อผิดชัดให้ก่อน เหลือเฉพาะคู่ที่ใกล้กัน</small></span><span aria-hidden="true">›</span></button>' +
+            '<button type="button" class="hc-link-row" ' + callAct('startReverseEngArena', [6]) + '><span><b>เช็กจุดผิดช้อยส์หลอก</b><small>ฝึกดูให้ออกว่าตัวลวงพลาดตรงจุดไหน</small></span><span aria-hidden="true">›</span></button>' +
+          '</div>' +
+          '<h2 class="lh-h">สิ่งที่ได้จากบทนี้</h2>' +
           '<ul class="lh-obj">' + (meta.obj || []).map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul>' +
           '<div class="lh-v57-formula u-mt-10">' +
-            '<div class="lh-v57-formula-head">สูตรมองช่องว่าง 5 วินาที (Grammar-for-Cloze)</div>' +
+            '<div class="lh-v57-formula-head">จุดเช็กไวหน้า–หลังช่องว่าง (5 วินาที)</div>' +
             '<p class="lh-mini"><b>หน้าช่อง:</b> ' + esc(formula.before) + '</p>' +
             '<p class="lh-mini"><b>หลังช่อง:</b> ' + esc(formula.after) + '</p>' +
-            '<p class="lh-mini"><b>ตัดช้อยส์ทันที:</b> ' + esc(formula.elim) + '</p>' +
+            '<p class="lh-mini"><b>วิธีตัดช้อยส์:</b> ' + esc(formula.elim) + '</p>' +
           '</div>' +
-          (primedHtml ? '<h2 class="lh-h">Pre-Passage Lexical Priming (ศัพท์สำคัญในบทนี้)</h2>' + primedHtml : '') +
-          (passagesHtml ? '<h2 class="lh-h">บทความจริงที่เชื่อมกับบทนี้</h2>' + passagesHtml : '') +
+          (primedHtml ? '<h2 class="lh-h">ดูคำยากก่อนอ่าน (ศัพท์ที่เจอในบทนี้)</h2>' + primedHtml : '') +
+          (passagesHtml ? '<h2 class="lh-h">บทความเต็มที่เชื่อมกับบทนี้</h2>' + passagesHtml : '') +
         '</section>';
       scrollTop();
     });
   }
 
-  function startBooster(unitNo) {
+  function startLab(chapterNo) {
     ensureBankThen(function () {
       var V = W.TGAT1HubV57;
       if (!V) return;
-      var u = Math.max(37, Math.min(48, Number(unitNo) || 37));
-      var session = V.buildBoosterSession(u, W);
+      var u = Math.max(1, Math.min(50, Number(chapterNo) || 29));
+      var session = V.buildLabSession(u, W);
       if (!session || !session.items.length) return;
       startRun({
-        kind: 'booster',
+        kind: 'lab',
         unit: u,
-        title: session.meta.title,
-        subtitle: session.meta.archetypeMeta.label + ' · มูลค่า ' + session.meta.scoreValue.label,
+        title: 'บทที่ ' + u + ' · ' + session.meta.title,
+        subtitle: (session.meta.worldShort || session.meta.archetypeMeta.label) + ' · มูลค่า ' + session.meta.scoreValue.label,
         items: session.items.map(function (it) { return it.t === 'showdown' || it.t === 'reveng' ? it : shuffleOpts(it); }),
         timedSec: 0
       });
@@ -208,13 +219,13 @@
       var items = [];
       for (var k = 0; k < pool.length && items.length < n; k++) {
         var sd = V.buildTwoChoiceShowdown(pool[k]);
-        if (sd) items.push(Object.assign(sd, { tag: '2-Choice Showdown · เหลือ 2 ช้อยส์สุดท้าย' }));
+        if (sd) items.push(Object.assign(sd, { tag: 'วัดใจ 2 ช้อยส์สุดท้าย' }));
       }
       if (!items.length) return;
       startRun({
         kind: 'showdown',
-        title: '2-Choice Showdown · ดวล 2 ช้อยส์สุดท้าย',
-        subtitle: 'ระบบตัด 2 ช้อยส์ที่ผิดชัดออกให้แล้ว เหลือเฉพาะข้อถูก vs ตัวลวงที่ใกล้เคียงที่สุด',
+        title: 'วัดใจ 2 ช้อยส์สุดท้าย',
+        subtitle: 'ตัด 2 ข้อผิดชัดให้แล้ว เหลือแค่ข้อถูกกับตัวหลอกที่ใกล้กันที่สุด',
         items: items,
         timedSec: 0
       });
@@ -247,13 +258,13 @@
       var items = [];
       for (var k = 0; k < pool.length && items.length < n; k++) {
         var re = V.buildReverseEngineeringCard(pool[k]);
-        if (re) items.push(Object.assign(re, { tag: 'Wrong-Choice Reverse Engineering' }));
+        if (re) items.push(Object.assign(re, { tag: 'เช็กจุดผิดช้อยส์หลอก' }));
       }
       if (!items.length) return;
       startRun({
         kind: 'reveng',
-        title: 'จับผิดช้อยส์หลอก (Wrong-Choice Reverse Engineering)',
-        subtitle: 'เฉลยข้อถูกให้เห็นก่อน แล้วฝึกวินิจฉัยว่าทำไมตัวลวงข้อนี้ถึงผิด',
+        title: 'เช็กจุดผิดช้อยส์หลอก',
+        subtitle: 'ดูเฉลยข้อถูกก่อน แล้วลองจับจุดว่าทำไมตัวหลอกข้อนี้ถึงใช้ไม่ได้',
         items: items,
         timedSec: 0
       });
@@ -290,12 +301,14 @@
     ensureBankThen(function () {
       var V = W.TGAT1HubV57;
       if (!V) return;
-      var u = Math.max(1, Math.min(48, Number(unitNo) || 1));
+      var u = Math.max(1, Math.min(50, Number(unitNo) || 1));
       var items = [];
       var bank = Array.isArray(W.VLT_BANK) ? W.VLT_BANK : [];
       var sx = (W.TGAT1_STRUCTURE_EXTRA && Array.isArray(W.TGAT1_STRUCTURE_EXTRA.items)) ? W.TGAT1_STRUCTURE_EXTRA.items : [];
       var pd = W.TGAT1_PATH_DATA;
-      var coreCh = (pd && pd.chapters && pd.chapters[u - 1]) || null;
+      var chMeta = V.getChapterMeta ? V.getChapterMeta(u, W) : null;
+      var coreNo = (chMeta && chMeta.coreUnit) ? chMeta.coreUnit : (u <= 36 ? u : 0);
+      var coreCh = (coreNo && pd && pd.chapters && pd.chapters[coreNo - 1]) || null;
       if (coreCh && coreCh.practice) {
         var refs = [].concat(coreCh.practice.g || [], coreCh.practice.s || [], coreCh.practice.r || []);
         refs.forEach(function (r) {
@@ -338,13 +351,8 @@
     if (!V) return;
     var g = String(genreId || 'functional');
     var gMeta = V.READING_GENRES.find(function (x) { return x.id === g; }) || V.READING_GENRES[0];
-    var allP = V.getPassagesForChapter(37, W); // ensure loaded
-    var passages = [];
-    var r1 = (W.TGAT1_READING && Array.isArray(W.TGAT1_READING.passages)) ? W.TGAT1_READING.passages : [];
-    var r2 = (W.TGAT1_EXAM_PACK_V56 && Array.isArray(W.TGAT1_EXAM_PACK_V56.realPassages)) ? W.TGAT1_EXAM_PACK_V56.realPassages : [];
-    r1.concat(r2).forEach(function (p) {
-      if (V.classifyReadingGenre(p) === g) passages.push(p);
-    });
+    var allP = V.getAllPassages ? V.getAllPassages(W) : V.getPassagesForChapter(34, W);
+    var passages = allP.filter(function (p) { return V.classifyReadingGenre(p) === g; });
     if (!passages.length) passages = allP;
     var items = [];
     passages.slice(0, 2).forEach(function (p) {
@@ -422,13 +430,13 @@
 
     var specialBox = '';
     if (it.t === 'showdown') {
-      specialBox = '<div class="lh-v57-callout"><b>ดวล 2 ช้อยส์สุดท้าย (2-Choice Showdown):</b> ตัดช้อยส์ที่ผิดชัดทิ้งไปแล้ว 2 ข้อ (' +
-        esc((it.eliminated || []).join(' / ')) + ') — จับจุดชี้ขาดระหว่าง 2 ข้อด้านล่างนี้</div>';
+      specialBox = '<div class="lh-v57-callout"><b>วัดใจ 2 ช้อยส์สุดท้าย:</b> ตัด 2 ข้อที่ผิดชัดออกให้แล้ว (' +
+        esc((it.eliminated || []).join(' / ')) + ') — ลองเลือกข้อที่ตรงบริบทที่สุด</div>';
     } else if (it.t === 'reveng') {
       specialBox = '<div class="lh-v57-callout">' +
-        '<div><b>เฉลยที่ถูกคือ:</b> <span lang="en">' + esc(it.correctChoice) + '</span></div>' +
-        '<div class="u-mt-4"><b>ช้อยส์หลอกที่ต้องวินิจฉัย:</b> <span class="lh-v57-wrong-spot" lang="en">' + esc(it.wrongChoice) + '</span></div>' +
-        '<div class="lh-mini u-mt-4">ถามกลับ: <b>ทำไมช้อยส์หลอกข้อนี้ถึงผิด?</b> เลือกเหตุผลด้านล่าง</div>' +
+        '<div><b>คำตอบที่ถูก:</b> <span lang="en">' + esc(it.correctChoice) + '</span></div>' +
+        '<div class="u-mt-4"><b>ตัวหลอกที่ต้องดู:</b> <span class="lh-v57-wrong-spot" lang="en">' + esc(it.wrongChoice) + '</span></div>' +
+        '<div class="lh-mini u-mt-4">ตัวหลอกข้อนี้พลาดตรงไหน? เลือกเหตุผลด้านล่าง</div>' +
         '</div>';
     }
 
@@ -449,11 +457,16 @@
         '</button>';
     }).join('');
 
+    var fbHeadline = done
+      ? ((W.TGAT1HumanCraft && typeof W.TGAT1HumanCraft.pickHumanFeedback === 'function')
+          ? W.TGAT1HumanCraft.pickHumanFeedback({ ok: a.ok, streak: RUN.streak || 0, elapsedSec: a.elapsedSec || 0, seed: RUN.i + RUN.score })
+          : (a.ok ? 'ถูกต้อง' : 'ยังไม่ถูก'))
+      : '';
     var fbHtml = done
       ? '<div class="lh-fb ' + (a.ok ? 'good' : 'bad') + '" role="status" id="lhV57Fb">' +
-          '<b>' + (a.ok ? 'ถูกต้อง' : 'ยังไม่ถูก') + '</b>' +
-          (it.why ? '<p><b>เหตุผล:</b> ' + esc(it.why) + '</p>' : '') +
-          (!a.ok && a.autoCause ? '<p class="lh-mini u-mt-6">✓ ระบบวิเคราะห์สาเหตุและปรับคิวให้อัตโนมัติแล้ว: <b>' + esc(a.autoCause.label) + '</b></p>' : '') +
+          '<b>' + esc(fbHeadline) + '</b>' +
+          (it.why ? '<p>' + esc(it.why) + '</p>' : '') +
+          (!a.ok && a.autoCause ? '<p class="lh-mini u-mt-6">เก็บจุดนี้ไว้ทวนให้แล้ว: <b>' + esc(a.autoCause.label) + '</b></p>' : '') +
         '</div>'
       : '';
 
@@ -486,7 +499,12 @@
     if (!it) return;
     var sel = Number(idx);
     var ok = sel === Number(it.ans);
-    if (ok) RUN.score++;
+    if (ok) {
+      RUN.score++;
+      RUN.streak = (RUN.streak || 0) + 1;
+    } else {
+      RUN.streak = 0;
+    }
     if (it.part && RUN.partStats[it.part]) {
       RUN.partStats[it.part].t++;
       if (ok) RUN.partStats[it.part].k++;
@@ -521,7 +539,7 @@
       }
     } catch (_) {}
 
-    RUN.ans[RUN.i] = { sel: sel, ok: ok, done: true, autoCause: autoCause };
+    RUN.ans[RUN.i] = { sel: sel, ok: ok, done: true, autoCause: autoCause, elapsedSec: elapsedSec };
     renderRun();
   }
 
@@ -550,17 +568,17 @@
     var summaryNote = '';
 
     if (V) {
-      if (r.kind === 'booster' && r.unit >= 37) {
-        V.markBoosterDone(r.unit, r.score, total);
-        summaryNote = 'บันทึกความคืบหน้าบทพิเศษที่ ' + r.unit + ' และตั้งคิวเช็กความจำหลัง 48 ชม. ให้อัตโนมัติแล้ว';
+      if ((r.kind === 'lab' || r.kind === 'booster') && r.unit >= 1) {
+        V.markLabDone(r.unit, r.score, total);
+        summaryNote = 'จบบทที่ ' + r.unit + '/50 แล้ว เดี๋ยวอีก 2 วันค่อยมาลองทวนสั้นๆ อีกทีนะ';
       } else if (r.kind === 'checkpoint' && r.cp >= 1) {
         V.saveMiniCheckpointResult(r.cp, r.score, total, r.partStats);
-        summaryNote = 'คะแนนเทียบสเกล TGAT1 เต็ม 100 ของ Checkpoint ' + r.cp + ' ≈ ' + pct + '/100 คะแนน';
+        summaryNote = 'เทียบสเกล TGAT1 เต็ม 100 ของชุด ' + r.cp + ' ประมาณ ' + pct + '/100 คะแนน';
       } else if (r.kind === 'verify48' && r.unit >= 1) {
         var ver = V.completeVerification(r.unit, r.score, total);
         summaryNote = ver.verified
-          ? 'ยอดเยี่ยม! บทที่ ' + r.unit + ' ผ่านการเช็กความจำระยะยาวและล็อกสถานะ Verified Mastered แล้ว'
-          : 'ยังจำได้ไม่ครบ 100% — Silent Autopilot จัดจุดที่ลืมเข้าคิวซ่อมในบทถัดไปให้อัตโนมัติแล้ว';
+          ? 'แม่นเลย! บทที่ ' + r.unit + ' จำได้ข้ามวันแล้ว'
+          : 'ยังมีบางจุดที่เลือนนิดหน่อย เก็บไว้ให้เจอรอบหน้าอีกทีนะ';
       }
     }
 
@@ -581,7 +599,7 @@
         breakdownHtml +
         '<div class="lh-actions u-mt-12">' +
           '<button type="button" class="st-btn" ' + callAct('exit') + '>กลับ Learning Hub</button>' +
-          (r.kind === 'booster' && r.unit < 48 ? '<button type="button" class="st-btn secondary" ' + callAct('openBooster', [r.unit + 1]) + '>ไปบทพิเศษที่ ' + (r.unit + 1) + ' →</button>' : '') +
+          ((r.kind === 'lab' || r.kind === 'booster') && r.unit < 50 ? '<button type="button" class="st-btn secondary" ' + callAct('openLab', [r.unit + 1]) + '>ไปบทที่ ' + (r.unit + 1) + ' →</button>' : '') +
           (r.kind === 'checkpoint' && r.cp < 12 ? '<button type="button" class="st-btn secondary" ' + callAct('startMiniCheckpoint', [r.cp + 1]) + '>ลุย Checkpoint ' + (r.cp + 1) + ' →</button>' : '') +
         '</div>' +
       '</section>';
@@ -597,8 +615,10 @@
   }
 
   var API = Object.freeze({
-    openBooster: openBooster,
-    startBooster: startBooster,
+    openLab: openLab,
+    startLab: startLab,
+    openBooster: openLab,
+    startBooster: startLab,
     startMiniCheckpoint: startMiniCheckpoint,
     startShowdownArena: startShowdownArena,
     startReverseEngArena: startReverseEngArena,

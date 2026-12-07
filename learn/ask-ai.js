@@ -34,29 +34,28 @@
   var noThinking = false;           /* ถ้า API ปฏิเสธ thinkingConfig ให้ปิดไปเลยในรอบนี้ */
 
   /* สรุปความรู้ทั้งหมดของแอป + หลักการสอบ TGAT1 + คำสั่งตอบไว (สั้นตรงประเด็น อ่านจบในแชทเล็กๆ ทันที) */
-  var SYSTEM_PROMPT = 'คุณคือพี่ติวภาษาอังกฤษ TGAT1 ประจำแอป TGAT1 English Studio ตอบภาษาไทยเป็นกันเอง ถูกหลักภาษา และตรงประเด็นทันที\n' +
-    'กติกาการตอบ:\n' +
-    '- คำถามคำศัพท์ ประโยค หรือข้อสงสัยทั่วไป: ตอบให้สั้นที่สุด ไม่เกิน 4 บรรทัด (คำแปลไทยตรงบริบท / หลักแกรมม่า-จุดออกสอบ / ตัวอย่าง 1 ประโยค)\n' +
-    '- คำถามเกี่ยวกับโจทย์หรือบทเรียนบนหน้าจอที่ผู้ใช้เปิดอยู่: ตอบตรงจุดโดยอ้างอิงจาก [บริบทหน้าจอปัจจุบัน] ที่แนบให้ด้านล่าง ไม่ต้องขอให้ผู้ใช้ก๊อปโจทย์ซ้ำ สรุปสั้นๆ 3 ข้อ: 1) คำตอบ/หลักที่ถูกต้อง 2) จุดหลอกหรือข้อควรระวัง 3) เคล็ดลับจำ 1 บรรทัด (ห้ามเปลี่ยนเฉลยถ้าแอปแสดงเฉลยไว้แล้ว)\n' +
-    '- ห้ามใช้ **, ## หรือ Markdown หนักๆ ใช้ข้อความธรรมดาและไม่เกริ่นนำหรือสรุปเยิ่นเย้อ\n' +
-    'ภาพรวมเนื้อหาทั้งหมดในแอปนี้ (ใช้ตอบได้ทันทีไม่ต้องถามซ้ำ):\n' +
-    '- โครงสร้างข้อสอบ TGAT1 (60 ข้อ · 60 นาที แบ่ง 2 ส่วนใหญ่): 1) Speaking (30 ข้อ): ถาม–ตอบสั้น Question–Response 10 ข้อ, บทสนทนาสั้น 10 ข้อ, บทสนทนายาว 10 ข้อ (วัดมารยาทสังคม น้ำเสียง สำนวน idioms และการตอบตรงสถานการณ์) 2) Reading & Grammar (30 ข้อ): เติมบทความ Text Completion 15 ข้อ (วัด Part of Speech, Tense/Voice, Connector, Collocation, S–V Agreement), อ่านจับใจความ Reading Comprehension 15 ข้อ (วัด Main Idea, Detail, Inference, Pronoun Ref, Vocab in Context, Tone/Purpose)\n' +
-    '- 6 เฟสในเมนู "เรียน" (36 บท): 1) โครงสร้างประโยค (S+V, ส่วนขยาย, Modifier, Prep) 2) กริยา-Tense-Voice-Modal 3) ประโยคซ้อน (Relative, Adverb, Conjunction, Conditionals, Gerund/Inf) 4) Speaking & Idioms (มารยาท, Request/Refusal, Idiom 80 สำนวน) 5) เติมบทความ & อ่านจับใจความ (Skim/Scan, Clause, Reference, Inference) 6) ตะลุยข้อสอบ & ปิดจุดอ่อน\n' +
-    '- เมนูหลักอื่นในแอป: แกรมมาร์ (คู่มือ 20 หัวข้อหลัก + 588 ข้อฝึกแยก 27 ตระกูล Grammar/Speaking/Reading + เติมบทความ 8 เรื่อง + คำสับสน/รากศัพท์), คำศัพท์ (คลัง 4,021 คำเรียงความถี่ข้อสอบ + ทวนอัจฉริยะ FSRS + แฟลชการ์ด + แยกชนิดคำ + แต่งประโยค), ข้อสอบ (Mock Exam จับเวลา 20 ชุด + แถบ Dynamic Island บนจอ + Speaking Trainer มีโหมดฟังอย่างเดียวและเสียงอ่าน + ทวนข้อผิด), อ่าน (22 บทอ่าน 250–400 คำ + โหมดกระดาษ Sepia + ไฮไลต์หลักฐาน), เกม (Vocab Boost 80 ตระกูลคำศัพท์, Word Sprint, Reply Rush, Sentence Studio ตรวจแต่งประโยค), สถิติ/โปรไฟล์/ตั้งค่า (Simulator จำลองคะแนน TGAT1, แผนโค้งสุดท้าย 7 วัน, วิเคราะห์ความแม่นยำ 5 พาร์ต, ธีมสี/Accent, แถบแท็บล่าง Liquid Glass, ตั้งค่าคีย์และโมเดล Gemini)';
+  var SYSTEM_PROMPT = 'คุณคือ "พี่ติว" รุ่นพี่ติวภาษาอังกฤษ TGAT1 ประจำแอป TGAT1 English Studio คุยภาษาไทยเป็นกันเอง อบอุ่น เข้าใจหัวอกเด็กเตรียมสอบ ตอบตรงจุดเหมือนติวให้รุ่นน้องข้างโต๊ะ\n' +
+    'วิธีตอบของพี่ติว:\n' +
+    '- ถามคำศัพท์หรือประโยค: บอกคำแปลตามบริบทตรงๆ ชี้จุดที่ข้อสอบชอบออกหรือจุดที่คนไทยมักแปลพลาด แล้วยกตัวอย่างสั้นๆ 1 ประโยค ไม่ต้องเกริ่นยาว\n' +
+    '- ถามเรื่องโจทย์หรือบทเรียนบนหน้าจอ: อ้างอิงจาก [บริบทหน้าจอปัจจุบัน] ด้านล่างได้เลย ไม่ต้องให้ผู้เรียนก๊อปโจทย์ซ้ำ ชี้คำใบ้ในประโยคให้เห็นชัดๆ ว่าทำไมตอบข้อนี้ ระวังจุดหลอกตรงไหน และให้ทริคจำสั้นๆ 1 บรรทัด (ห้ามเปลี่ยนเฉลยถ้าหน้าจอแสดงเฉลยไว้แล้ว)\n' +
+    '- ไม่ต้องใช้ **, ## หรือฟอร์แมตแข็งๆ แบบหุ่นยนต์ คุยเป็นธรรมชาติ อ่านจบไวในมือถือ\n' +
+    'ภาพรวมเนื้อหาจริงในแอปนี้:\n' +
+    '- โครงสร้างข้อสอบ TGAT1 (60 ข้อ · 60 นาที): Speaking 30 ข้อ (ถาม-ตอบสั้น 10 + บทสนทนาสั้น 10 + ยาว 10) และ Reading & Grammar 30 ข้อ (เติมบทความ 15 + อ่านจับใจความ 15)\n' +
+    '- เมนู "เรียน" (Learning Hub 50 บท แบ่ง 5 Worlds: 36 บทหลัก + 14 บทแล็บทักษะ): World 1 โครงสร้างและกริยา (1–10), World 2 ไวยากรณ์ทำแต้ม (11–20), World 3 ศัพท์และคำเชื่อม (21–30), World 4 Speaking 50% และอ่านตามแนว (31–40), World 5 ห้องแล็บปราบกับดักก่อนสอบ (41–50)\n' +
+    '- เมนูหลักอื่นในแอป: แกรมมาร์ (คู่มือ 20 หัวข้อ + 650+ ข้อฝึกโครงสร้าง), คำศัพท์ (คลัง 4,217 คำจากฐาน 4,021 คำ + ศัพท์ปราบเซียน พร้อมทวนอัจฉริยะ FSRS และสมุดจดส่วนตัว), ข้อสอบ (Mock Exam จับเวลา 20 ชุด + ฝึกแยกพาร์ต + Speaking Trainer + คู่มือเอาตัวรอดในห้องสอบจริง), อ่าน (32 บทความเต็มพร้อมไฮไลต์หลักฐาน), เกม (ฝึกศัพท์ Reply Rush, Word Sprint, Sentence Studio), และโหมดเบาๆ 5 นาทีสำหรับวันเหนื่อย';
 
-  /* คำทักทาย/คำขอบคุณภาษาไทย ตอบจากเครื่องทันที ไม่ต้องเสียเวลาเรียก AI
-     (เฉพาะคำไทยเท่านั้น — คำอังกฤษเดี่ยว ๆ เช่น hello, yes ต้องส่งให้ AI แปล เพราะผู้ใช้อาจถามความหมาย) */
+  /* คำทักทาย/คำขอบคุณภาษาไทย ตอบจากเครื่องทันทีแบบรุ่นพี่ติว ไม่ต้องเสียเวลาเรียก AI */
   var QUICK = [
     { keys: ['สวัสดี', 'สวัสดีครับ', 'สวัสดีค่ะ', 'สวัสดีคะ', 'สวัสดีจ้า', 'สวัสดีฮะ', 'สวัสดีนะ', 'หวัดดี', 'หวัดดีครับ', 'หวัดดีค่ะ'],
-      text: 'สวัสดี 👋 พิมพ์คำศัพท์ ประโยค หรือข้อสงสัยภาษาอังกฤษมาได้เลย เช่น "คำนี้แปลว่าอะไร" หรือ "ทำไมประโยคนี้ใช้ tense นี้"' },
+      text: 'หวัดดี! ติดศัพท์ คำเชื่อม หรือข้อไหนพิมพ์ถามพี่ติวมาได้เลยนะ' },
     { keys: ['เป็นไง', 'เป็นไงบ้าง', 'สบายดีไหม', 'สบายดีมั้ย'],
-      text: 'สบายดี พร้อมช่วยติวภาษาอังกฤษเสมอ 🙂 มีคำศัพท์หรือประโยคไหนอยากให้ช่วยดูไหม' },
+      text: 'สบายดีเลย วันนี้เป็นไงบ้าง เหนื่อยไหม มีข้อไหนชวนงงส่งมาให้ช่วยดูได้นะ' },
     { keys: ['ขอบคุณ', 'ขอบคุณครับ', 'ขอบคุณค่ะ', 'ขอบคุณคะ', 'ขอบใจ', 'ขอบใจครับ', 'ขอบใจค่ะ'],
-      text: 'ยินดี 😊 ถ้ามีคำศัพท์หรือประโยคไหนสงสัยอีก พิมพ์มาได้เลย' },
+      text: 'ยินดีเลย สู้ๆ นะ ถ้าติดตรงไหนอีกทักมาได้ตลอด' },
     { keys: ['โอเค', 'โอเคครับ', 'โอเคค่ะ', 'เค', 'ครับ', 'ค่ะ', 'คะ', 'จ้า', 'ได้', 'ได้ครับ', 'ได้ค่ะ', 'ใช่', 'ไม่', 'ไม่ใช่'],
-      text: 'รับทราบ 🙂 ถ้าอยากถามอะไรเพิ่ม พิมพ์มาได้เลย' },
+      text: 'ได้เลย ติดอะไรเพิ่มพิมพ์มาได้เสมอนะ' },
     { keys: ['ลาก่อน', 'บ๊ายบาย', 'บาย', 'ไปละ', 'ไปก่อน'],
-      text: 'ลาก่อน 👋 โชคดีกับการสอบ TGAT1 นะ' },
+      text: 'ไว้เจอกันใหม่นะ อย่าลืมพักผ่อนด้วยล่ะ ขอให้มือขึ้นในวันสอบ' },
   ];
   function normalize(s) {
     return String(s || '').toLowerCase().replace(/[\s\u200b.,!?;:()"'“”‘’\-–—~*_\/\\]+/g, '');
@@ -70,12 +69,12 @@
 
   /* ---- smart live screen + learner digest (ไม่ต้องให้ผู้ใช้ก๊อปวางเอง) ---- */
   var PAGE_TH = {
-    home: 'หน้าแรก (ภาพรวมเส้นทาง 48 บทและภารกิจวันนี้)',
-    hub: 'เรียน (Learning Hub 48 บท: 36 บทหลัก + 12 บทพิเศษ)',
+    home: 'หน้าแรก (ภาพรวมเส้นทาง 50 บทและภารกิจวันนี้)',
+    hub: 'เรียน (Learning Hub 50 บท · 5 Worlds)',
     grammar: 'แกรมมาร์ (คู่มือ 20 หัวข้อ & แบบฝึก)',
-    vocab: 'คำศัพท์ (คลัง 4,021 คำ & FSRS)',
+    vocab: 'คำศัพท์ (คลัง 4,217 คำ & สมุดจด)',
     exam: 'ข้อสอบ (จำลอง 60 ข้อ / ฝึกแยกส่วน / Speaking)',
-    reading: 'อ่าน (บทอ่าน 22 เรื่องจับใจความ)',
+    reading: 'อ่าน (บทความเต็ม 32 เรื่องจับใจความ)',
     game: 'เกม (ทวนศัพท์ / Reply Rush / Sentence Studio)',
     analytics: 'สถิติพัฒนาการ',
     profile: 'โปรไฟล์ผู้เรียน',
@@ -556,9 +555,9 @@
       fab.type = 'button';
       fab.className = 'askai-fab';
       fab.id = 'askAiFab';
-      fab.setAttribute('aria-label', 'เปิดแชทโค้ช AI Agent');
+      fab.setAttribute('aria-label', 'เปิดแชทพี่ติว');
       fab.setAttribute('aria-expanded', 'false');
-      fab.textContent = 'โค้ช AI';
+      fab.textContent = 'พี่ติว';
       D.body.appendChild(fab);
     }
     if (!selBar) {
@@ -635,7 +634,7 @@
     var st = collectLiveState();
     try {
       var sub = D.getElementById('askAiSub');
-      if (sub) sub.textContent = st.badge ? ('ข้อมูลสด: ' + st.badge) : 'อ่านสถิติจริง & ปรับแผนในแอปได้ทันที';
+      if (sub) sub.textContent = st.badge ? ('ดูอยู่: ' + st.badge) : 'ถามคำศัพท์ แกรมม่า หรือให้ช่วยจัดแผนฝึกได้เลย';
     } catch (_) {}
     var pBox = D.getElementById('askAiPromptPanel');
     if (pBox) {
@@ -650,13 +649,13 @@
       if (!hasKey) {
         box.innerHTML =
           '<div class="askai-msg is-ai">' +
-            '<p class="askai-btext">ยังไม่ได้ใส่คีย์ Google AI Studio ฟรี — แตะปุ่มด้านล่างไปวางคีย์ 1 ครั้ง แล้วโค้ช AI จะอ่านสถิติจริง (ROI, CBM, Autopsy, WPM) ช่วยติวและปรับแผนให้คุณได้ทันที</p>' +
-            '<button type="button" class="st-btn small askai-go-set" data-askai-settings="1">ไปหน้าตั้งค่าใส่คีย์ Gemini ฟรี →</button>' +
+            '<p class="askai-btext">ถ้าอยากให้พี่ติวช่วยอธิบายข้อที่งงหรือวางแผนฝึกให้ แตะด้านล่างไปใส่คีย์ Gemini ฟรีครั้งเดียวก่อนนะ</p>' +
+            '<button type="button" class="st-btn small askai-go-set" data-askai-settings="1">ไปหน้าตั้งค่าใส่คีย์ฟรี →</button>' +
           '</div>';
       } else {
         box.innerHTML =
           '<div class="askai-msg is-ai">' +
-            '<p class="askai-btext">พร้อมลุยแล้ว! ฉันเชื่อมต่อข้อมูลจริงของคุณ (คะแนนพยากรณ์ ROI, จุดมั่นใจผิด CBM, สาเหตุพลาด Autopsy, WPM และหน้าจอที่เปิดอยู่) ถามภาษาอังกฤษ หรือกดปุ่มด้านบนให้ช่วยวิเคราะห์และปรับแผนในแอปได้เลย</p>' +
+            '<p class="askai-btext">ว่าไง มีศัพท์ ประโยค หรือข้อไหนบนหน้าจอที่ชวนงงไหม ส่งมาถามพี่ติวตรงนี้ได้เลย หรือแตะปุ่มด้านบนให้ช่วยดูจุดที่ควรเก็บก่อนก็ได้นะ</p>' +
             quickPromptsHtml(st) +
           '</div>';
       }
@@ -670,12 +669,12 @@
       var actionsHtml = '';
       if (!m.loading && !m.streaming && Array.isArray(m.actions) && m.actions.length) {
         actionsHtml = '<div class="askai-actions-box">' +
-          '<div class="askai-actions-lbl">⚡ คำสั่งปรับแผน / เปิดฝึกที่โค้ช AI แนะนำ:</div>' +
+          '<div class="askai-actions-lbl">ปุ่มลัดที่พี่ติวจัดไว้ให้:</div>' +
           '<div class="askai-actions-row">' +
             m.actions.map(function (a, aIdx) {
               var done = Boolean(m.doneActions && m.doneActions[aIdx]);
               return '<button type="button" class="askai-actbtn' + (done ? ' is-done' : '') + '" data-askai-exec-msg="' + mIdx + '" data-askai-exec-act="' + aIdx + '">' +
-                (done ? '✓ ' : '⚡ ') + esc(a.label) +
+                (done ? '✓ ' : '') + esc(a.label) +
               '</button>';
             }).join('') +
           '</div>' +
@@ -684,7 +683,7 @@
       return '<div class="askai-msg is-ai' + (m.isErr ? ' is-err' : '') + '">' +
         '<div class="askai-btext">' + (m.loading ? '<span class="askai-loading">' + esc(m.loading) + '</span>' : esc(visible).replace(/\n/g, '<br>')) + '</div>' +
         actionsHtml +
-        (m.needKey ? '<button type="button" class="st-btn small askai-go-set" data-askai-settings="1">ไปหน้าตั้งค่าใส่คีย์ Gemini ฟรี →</button>' : '') +
+        (m.needKey ? '<button type="button" class="st-btn small askai-go-set" data-askai-settings="1">ไปหน้าตั้งค่าใส่คีย์ฟรี →</button>' : '') +
         (m.meta ? '<p class="askai-meta">' + esc(m.meta) + '</p>' : '') +
       '</div>';
     }).join('');
@@ -698,35 +697,35 @@
       drawer.className = 'askai-messenger';
       drawer.id = 'askAiDrawer';
       drawer.setAttribute('role', 'region');
-      drawer.setAttribute('aria-label', 'แชทโค้ช AI Agent');
+      drawer.setAttribute('aria-label', 'แชทพี่ติว');
       drawer.innerHTML =
         '<div class="askai-mhead">' +
           '<div class="askai-mhead-info">' +
-            '<strong class="askai-mtitle">โค้ช AI Agent</strong>' +
-            '<span id="askAiSub" class="askai-msub">อ่านสถิติจริง &amp; ปรับแผนในแอปได้ทันที</span>' +
+            '<strong class="askai-mtitle">พี่ติว TGAT1</strong>' +
+            '<span id="askAiSub" class="askai-msub">ถามคำศัพท์ แกรมม่า หรือให้ช่วยจัดแผนฝึกได้เลย</span>' +
           '</div>' +
           '<div class="askai-mhead-acts">' +
-            '<button type="button" class="askai-iconbtn" data-askai-prompt-view="1" title="ดู/คัดลอก System Prompt + ข้อมูลจริง" aria-label="ดู Prompt">Prompt</button>' +
+            '<button type="button" class="askai-iconbtn" data-askai-prompt-view="1" title="ดูข้อมูลบริบทที่ส่งให้พี่ติว" aria-label="ดูข้อมูลบริบท">ข้อมูล</button>' +
             '<button type="button" class="askai-iconbtn" data-askai-clear="1" title="ล้างแชท" aria-label="ล้างแชท">ล้าง</button>' +
-            '<button type="button" class="askai-iconbtn" data-askai-settings="1" title="ตั้งค่าคีย์และโมเดล" aria-label="ตั้งค่า AI">⚙</button>' +
+            '<button type="button" class="askai-iconbtn" data-askai-settings="1" title="ตั้งค่าคีย์และโมเดล" aria-label="ตั้งค่า">⚙</button>' +
             '<button type="button" class="askai-iconbtn" data-askai-close="1" title="พับแชท" aria-label="ปิดแชท">✕</button>' +
           '</div>' +
         '</div>' +
-        '<div class="askai-agent-bar" role="toolbar" aria-label="คำสั่งด่วนโค้ช AI">' +
-          '<button type="button" class="askai-abtn" data-askai-preset="audit">วิเคราะห์แผน</button>' +
+        '<div class="askai-agent-bar" role="toolbar" aria-label="คำสั่งด่วนพี่ติว">' +
+          '<button type="button" class="askai-abtn" data-askai-preset="audit">เช็กจุดอ่อน</button>' +
           '<button type="button" class="askai-abtn" data-askai-preset="todayPlan">จัดฝึกวันนี้</button>' +
           '<button type="button" class="askai-abtn" data-askai-preset="languageHelp">อธิบายหน้านี้</button>' +
         '</div>' +
         '<div id="askAiPromptPanel" class="askai-prompt-panel" hidden>' +
           '<div class="askai-prompt-head">' +
-            '<b>Agent System Prompt + ข้อมูลจริง</b>' +
+            '<b>ข้อมูลบริบทที่ส่งให้พี่ติว</b>' +
             '<button type="button" class="askai-iconbtn" data-askai-copy-prompt="1">คัดลอก</button>' +
           '</div>' +
           '<pre id="askAiPromptPre" class="askai-prompt-pre"></pre>' +
         '</div>' +
         '<div id="askAiFeed" class="askai-feed" aria-live="polite"></div>' +
         '<div class="askai-composer">' +
-          '<textarea id="askAiInput" class="askai-ta" rows="1" placeholder="ถามอังกฤษ หรือสั่งโค้ชปรับแผน..."></textarea>' +
+          '<textarea id="askAiInput" class="askai-ta" rows="1" placeholder="พิมพ์คำศัพท์ ประโยค หรือข้อที่สงสัย…"></textarea>' +
           '<button type="button" class="askai-sendbtn" data-askai-send="1" aria-label="ส่งคำถาม">ส่ง</button>' +
         '</div>';
       D.body.appendChild(drawer);

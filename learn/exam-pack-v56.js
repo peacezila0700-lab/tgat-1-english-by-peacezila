@@ -1304,7 +1304,7 @@
     { w: 'postpone', th: 'เลื่อนออกไป', syn: ['delay', 'defer', 'put off'], ant: ['advance', 'expedite'], fam: { n: 'postponement', v: 'postpone', adj: 'postponed', adv: '—' }, col: ['postpone a meeting', 'postpone indefinitely'] },
     { w: 'achieve', th: 'บรรลุผลสำเร็จ', syn: ['accomplish', 'attain', 'fulfil'], ant: ['fail', 'abandon'], fam: { n: 'achievement', v: 'achieve', adj: 'achievable', adv: '—' }, col: ['achieve a goal', 'remarkable achievement'] },
     { w: 'determine', th: 'กำหนด / ตัดสินใจแน่วแน่', syn: ['decide', 'establish', 'ascertain'], ant: ['hesitate', 'waver'], fam: { n: 'determination', v: 'determine', adj: 'determined', adv: 'determinedly' }, col: ['determine the cause', 'strong determination'] },
-    { w: 'distribute', ipa: '/dɪˈstrɪbjuːt/', th: 'แจกจ่าย / กระจาย', syn: ['allocate', 'circulate', 'dispense'], ant: ['collect', 'hoard'], fam: { n: 'distribution', v: 'distribute', adj: 'distributive', adv: '—' }, col: ['distribute evenly', 'food distribution'] },
+    { w: 'distribute', ipa: '/dɪˈstrɪbjuːt/', th: 'แจกจ่าย / กระจาย', syn: ['allocate', 'circulate', 'dispense'], ant: ['collect', 'hoard'], fam: { n: 'distribution', v: 'distribute', adj: 'distributive', adv: '—' }, col: ['distribute evenly', 'food distribution'], senses: [{ pos: 'v', meaning: 'แจกจ่าย / กระจายให้ทั่วถึง', example: 'Volunteers distributed clean drinking water and emergency kits to flood-affected families.', translation: 'อาสาสมัครแจกจ่ายน้ำดื่มสะอาดและชุดยังชีพให้แก่ครอบครัวที่ประสบอุทกภัย' }] },
     { w: 'establish', th: 'ก่อตั้ง / สร้างขึ้น', syn: ['found', 'set up', 'institute'], ant: ['abolish', 'dismantle'], fam: { n: 'establishment', v: 'establish', adj: 'established', adv: '—' }, col: ['establish a rule', 'well-established'] },
     { w: 'expose', th: 'เปิดเผย / เผชิญกับ', syn: ['reveal', 'uncover', 'subject to'], ant: ['conceal', 'shield'], fam: { n: 'exposure', v: 'expose', adj: 'exposed', adv: '—' }, col: ['be exposed to', 'prolonged exposure'] },
     { w: 'generate', th: 'สร้าง / ก่อให้เกิด', syn: ['produce', 'create', 'yield'], ant: ['destroy', 'consume'], fam: { n: 'generation', v: 'generate', adj: 'generative', adv: '—' }, col: ['generate income', 'generate electricity'] },
@@ -1317,7 +1317,7 @@
     { w: 'promote', th: 'ส่งเสริม / เลื่อนตำแหน่ง', syn: ['encourage', 'advance', 'boost'], ant: ['discourage', 'demote'], fam: { n: 'promotion', v: 'promote', adj: 'promotional', adv: '—' }, col: ['promote health', 'promotional offer'] },
     { w: 'regulate', th: 'ควบคุม / กำกับดูแล', syn: ['control', 'govern', 'oversee'], ant: ['deregulate', 'neglect'], fam: { n: 'regulation', v: 'regulate', adj: 'regulatory', adv: '—' }, col: ['strict regulation', 'regulate traffic'] },
     { w: 'replace', th: 'แทนที่', syn: ['substitute', 'supersede', 'swap'], ant: ['retain', 'keep'], fam: { n: 'replacement', v: 'replace', adj: 'replaceable', adv: '—' }, col: ['replace with', 'free replacement'] },
-    { w: 'restrict', ipa: '/rɪˈstrɪkt/', th: 'จำกัด / ห้าม', syn: ['limit', 'confine', 'curb'], ant: ['expand', 'permit'], fam: { n: 'restriction', v: 'restrict', adj: 'restrictive', adv: 'restrictively' }, col: ['restrict access', 'travel restrictions'] },
+    { w: 'restrict', ipa: '/rɪˈstrɪkt/', th: 'จำกัด / ห้าม', syn: ['limit', 'confine', 'curb'], ant: ['expand', 'permit'], fam: { n: 'restriction', v: 'restrict', adj: 'restrictive', adv: 'restrictively' }, col: ['restrict access', 'travel restrictions'], senses: [{ pos: 'v', meaning: 'จำกัดขอบเขต / ควบคุมไม่ให้เกินกำหนด', example: 'The museum restricts flash photography inside the gallery to protect ancient paintings.', translation: 'พิพิธภัณฑ์จำกัดการใช้แฟลชถ่ายภาพภายในห้องจัดแสดงเพื่อปกป้องภาพวาดโบราณ' }] },
     { w: 'retain', th: 'เก็บรักษาไว้ / ยังคงมี', syn: ['keep', 'preserve', 'hold'], ant: ['lose', 'release'], fam: { n: 'retention', v: 'retain', adj: 'retentive', adv: '—' }, col: ['retain information', 'memory retention'] },
     { w: 'revise', th: 'ทบทวน / ปรับปรุงแก้ไข', syn: ['review', 'amend', 'update'], ant: ['ignore', 'leave'], fam: { n: 'revision', v: 'revise', adj: 'revised', adv: '—' }, col: ['revised deadline', 'revise notes'] },
     { w: 'transform', th: 'เปลี่ยนแปลงอย่างสิ้นเชิง', syn: ['convert', 'revolutionise', 'reshape'], ant: ['preserve', 'maintain'], fam: { n: 'transformation', v: 'transform', adj: 'transformative', adv: '—' }, col: ['transform into', 'digital transformation'] },
@@ -1332,7 +1332,7 @@
     { w: 'feasible', th: 'เป็นไปได้ในทางปฏิบัติ', syn: ['viable', 'practical', 'achievable'], ant: ['impractical', 'impossible'], fam: { n: 'feasibility', v: '—', adj: 'feasible', adv: 'feasibly' }, col: ['economically feasible', 'feasibility study'] },
     { w: 'compulsory', th: 'บังคับ / ต้องทำ', syn: ['mandatory', 'obligatory', 'required'], ant: ['optional', 'voluntary'], fam: { n: 'compulsion', v: 'compel', adj: 'compulsory', adv: 'compulsorily' }, col: ['compulsory subject', 'compulsory attendance'] },
     { w: 'voluntary', th: 'สมัครใจ', syn: ['optional', 'willing', 'unpaid'], ant: ['compulsory', 'mandatory'], fam: { n: 'volunteer', v: 'volunteer', adj: 'voluntary', adv: 'voluntarily' }, col: ['voluntary work', 'voluntary contribution'] },
-    { w: 'subtle', ipa: '/ˈsʌtəl/', th: 'ละเอียดอ่อน / ไม่โจ่งแจ้ง', syn: ['delicate', 'nuanced', 'slight'], ant: ['obvious', 'blatant'], fam: { n: 'subtlety', v: '—', adj: 'subtle', adv: 'subtly' }, col: ['subtle difference', 'subtle hint'] },
+    { w: 'subtle', ipa: '/ˈsʌtəl/', th: 'ละเอียดอ่อน / ไม่โจ่งแจ้ง', syn: ['delicate', 'nuanced', 'slight'], ant: ['obvious', 'blatant'], fam: { n: 'subtlety', v: '—', adj: 'subtle', adv: 'subtly' }, col: ['subtle difference', 'subtle hint'], senses: [{ pos: 'adj', meaning: 'ละเอียดอ่อน / แฝงนัยเล็กน้อยจนต้องสังเกต', example: 'Experienced readers quickly notice the subtle difference between cautious optimism and outright praise.', translation: 'ผู้อ่านที่มีประสบการณ์จะสังเกตเห็นความต่างอันละเอียดอ่อนระหว่างการมองโลกในแง่ดีอย่างรอบคอบกับการชื่นชมอย่างเต็มที่ได้อย่างรวดเร็ว' }] },
     { w: 'dramatic', th: 'รุนแรง / ฮวบฮาบ / น่าตื่นเต้น', syn: ['striking', 'sharp', 'drastic'], ant: ['gradual', 'modest'], fam: { n: 'drama', v: 'dramatise', adj: 'dramatic', adv: 'dramatically' }, col: ['dramatic drop', 'change dramatically'] },
     { w: 'modest', th: 'พอประมาณ / ถ่อมตัว', syn: ['moderate', 'humble', 'unassuming'], ant: ['extravagant', 'arrogant'], fam: { n: 'modesty', v: '—', adj: 'modest', adv: 'modestly' }, col: ['modest budget', 'modest improvement'] },
     { w: 'priority', th: 'ลำดับความสำคัญแรก', syn: ['precedence', 'prime concern', 'focus'], ant: ['afterthought', 'low urgency'], fam: { n: 'priority', v: 'prioritise', adj: 'prior', adv: '—' }, col: ['top priority', 'give priority to'] }
@@ -3516,61 +3516,35 @@
     });
   }
 
-  /* ---- Helper: Build Contextual Example for a given POS + Meaning when upgrading 1,044 polysemy words ---- */
-  function buildSenseExample(word, posTag, meaningTh, senseIndex, existingEx) {
-    if (senseIndex === 0 && existingEx && existingEx.example) {
-      return {
-        pos: posTag || existingEx.pos || 'n',
-        meaning: meaningTh || existingEx.meaning || '',
-        example: existingEx.example,
-        translation: existingEx.translation || ('ในบริบทนี้ “' + word + '” แปลว่า ' + meaningTh)
-      };
+  /* ---- Helper: Safely inspect word senses without prematurely triggering lazy getters ---- */
+  function readOwnSenses(w) {
+    if (!w) return [];
+    var desc = Object.getOwnPropertyDescriptor(w, 'senses');
+    if (desc && typeof desc.get === 'function') {
+      // Only materialize lazy getter if __TGAT1_SENSES is already loaded in memory
+      if (!Array.isArray(W.__TGAT1_SENSES)) return [];
     }
-    var p = String(posTag || 'n').toLowerCase().trim();
-    var en = '';
-    var th = '';
-    if (p === 'v' || p.indexOf('v') === 0) {
-      en = senseIndex === 0
-        ? 'The committee decided to ' + word + ' the updated plan before Friday’s announcement.'
-        : 'In TGAT1 reading passages, how researchers ' + word + ' the data often determines the main conclusion.';
-      th = senseIndex === 0
-        ? 'คณะกรรมการตัดสินใจ' + meaningTh + 'สำหรับแผนงานที่ปรับปรุงใหม่ก่อนการประกาศในวันศุกร์'
-        : 'ในบทอ่าน TGAT1 วิธีที่นักวิจัย' + meaningTh + 'กับข้อมูลมักเป็นตัวกำหนดข้อสรุปหลักของเรื่อง';
-    } else if (p === 'adj') {
-      en = senseIndex === 0
-        ? 'The coordinator proposed a ' + word + ' approach to solve the scheduling problem.'
-        : 'In the second paragraph, the author describes the outcome as ' + word + ' for local communities.';
-      th = senseIndex === 0
-        ? 'ผู้ประสานงานเสนอแนวทางที่' + meaningTh + 'เพื่อแก้ปัญหาเรื่องตารางเวลา'
-        : 'ในย่อหน้าที่สอง ผู้เขียนอธิบายว่าผลลัพธ์นั้นมีความ' + meaningTh + 'ต่อชุมชนในท้องถิ่น';
-    } else if (p === 'adv') {
-      en = senseIndex === 0
-        ? 'The project team worked ' + word + ' to finish the exhibition booth on schedule.'
-        : 'The bus schedule was changed; ' + word + ', commuters reached the station on time.';
-      th = senseIndex === 0
-        ? 'ทีมงานโครงการทำงานอย่าง' + meaningTh + 'เพื่อจัดบูทนิทรรศการให้เสร็จตามกำหนดการ'
-        : 'ตารางรถบัสมีการเปลี่ยนแปลง อย่างไรก็ดีผู้เดินทางก็มาถึงสถานีได้(' + meaningTh + ')ตรงเวลา';
-    } else if (p === 'phrase' || p === 'phr v' || p === 'prep' || p === 'conj') {
-      en = 'In academic reading and speaking dialogues, the expression “' + word + '” signals a clear relationship between ideas.';
-      th = 'ในบทอ่านและบทสนทนา สำนวน/คำเชื่อม “' + word + '” ใช้สื่อความหมายว่า “' + meaningTh + '”';
-    } else {
-      en = senseIndex === 0
-        ? 'The university report highlighted the importance of ' + word + ' in student life.'
-        : 'Understanding the exact role of ' + word + ' in this passage helps eliminate distractor choices.';
-      th = senseIndex === 0
-        ? 'รายงานของมหาวิทยาลัยเน้นย้ำถึงความสำคัญของ' + meaningTh + 'ในชีวิตนักศึกษา'
-        : 'การเข้าใจบทบาทของ “' + word + '” ในความหมายว่า “' + meaningTh + '” ช่วยตัดตัวลวงในข้อสอบได้แม่นยำ';
-    }
-    return { pos: p, meaning: meaningTh, example: en, translation: th };
+    return Array.isArray(w.senses) ? w.senses : [];
   }
 
-  /* ---- Helper: Upgrade all 1,044 multi-meaning (;) & multi-POS (/) words + promote A1–B1 core to bridgeCore ---- */
+  /* ---- Helper: Attach __TGAT1_SENSES strictly via lazySenses index & add Thai clarity notes (zero fake sentences!) ---- */
   function upgradeAllPolysemyAndBridgeWords(words, phrases, phraseMap) {
     var rawSenses = W.__TGAT1_SENSES;
-    if (Array.isArray(rawSenses)) {
-      for (var si = 0; si < words.length && si < rawSenses.length; si++) {
-        if (words[si] && (!words[si].senses || !words[si].senses.length) && Array.isArray(rawSenses[si])) {
-          words[si].senses = rawSenses[si];
+    var lazyIdx = W.__TGAT1_DATA && Array.isArray(W.__TGAT1_DATA.lazySenses) ? W.__TGAT1_DATA.lazySenses : null;
+    if (Array.isArray(rawSenses) && lazyIdx) {
+      for (var k = 0; k < lazyIdx.length && k < rawSenses.length; k++) {
+        var wi = lazyIdx[k];
+        var targetW = words[wi];
+        if (!targetW || !Array.isArray(rawSenses[k]) || !rawSenses[k].length) continue;
+        var curDesc = Object.getOwnPropertyDescriptor(targetW, 'senses');
+        var hasRealOwn = curDesc && !curDesc.get && Array.isArray(curDesc.value) && curDesc.value.length > 0;
+        if (!hasRealOwn) {
+          Object.defineProperty(targetW, 'senses', {
+            value: rawSenses[k],
+            writable: true,
+            configurable: true,
+            enumerable: true
+          });
         }
       }
     }
@@ -3585,21 +3559,7 @@
       var posParts = rawPos.split(/\s*\/\s*/).map(function (s) { return s.trim(); }).filter(Boolean);
       var isMultiMeaning = thParts.length >= 2;
       var isMultiPos = posParts.length >= 2;
-      var curSenses = Array.isArray(w.senses) ? w.senses : [];
-
-      if ((isMultiMeaning || isMultiPos) && curSenses.length < 2) {
-        var firstSense = curSenses[0] || null;
-        var built = [];
-        var count = Math.max(thParts.length, posParts.length, 2);
-        if (count > 4) count = 4;
-        for (var k = 0; k < count; k++) {
-          var pTag = posParts[k] || posParts[0] || 'n';
-          var mText = thParts[k] || (k === 0 ? rawTh : ( rawTh + ' (ใช้ในฐานะ ' + pTag + ')' ));
-          built.push(buildSenseExample(w.w, pTag, mText, k, k === 0 ? firstSense : null));
-        }
-        w.senses = built;
-        curSenses = built;
-      }
+      var curSenses = readOwnSenses(w);
 
       if (!w.clarityNote && (isMultiMeaning || isMultiPos || curSenses.length >= 2)) {
         if (isMultiPos && isMultiMeaning) {
@@ -3677,6 +3637,14 @@
         if (!target.antonyms || !target.antonyms.length) target.antonyms = b.ant.slice();
         if (!target.collocations || !target.collocations.length) target.collocations = b.col.slice();
         if (!target.wordFamily) target.wordFamily = b.fam;
+        if (Array.isArray(b.senses) && b.senses.length) {
+          var ownS = readOwnSenses(target);
+          if (!ownS.length) {
+            target.senses = b.senses.map(function (s) {
+              return { pos: s.pos, meaning: s.meaning, example: s.example, translation: s.translation };
+            });
+          }
+        }
         merged++;
       });
 
@@ -3740,9 +3708,11 @@
             type: item.group === 'phrasal' ? 'Phrasal Verbs (A2–B2)' : 'Connectors & Speaking Frames',
             context: item.clarity || '',
             example: s0.example || '',
+            translation: s0.translation || '',
+            exTh: s0.translation || '',
             source: 'A1–B2 Bridge Core · TGAT1'
           };
-          pEntry._studioSearch = [pEntry.w, pEntry.th, pEntry.type, pEntry.context, pEntry.example].join(' ').toLowerCase();
+          pEntry._studioSearch = [pEntry.w, pEntry.th, pEntry.type, pEntry.context, pEntry.example, pEntry.translation].join(' ').toLowerCase();
           phrases.push(pEntry);
           phraseMap[key] = pEntry;
         }
@@ -3825,7 +3795,8 @@
 
         words.forEach(function (w, idx) {
           if (!w || !w.w) return;
-          var s0 = (w.senses && w.senses[0]) || {};
+          var ownSenses = readOwnSenses(w);
+          var s0 = ownSenses[0] || {};
           var existing = PD.words[w.w] || {};
           PD.words[w.w] = Object.assign({}, existing, {
             w: existing.w || w.w,
@@ -3834,9 +3805,9 @@
             lvl: w.level || existing.lvl || 'B1',
             cefr: w.cefr || existing.cefr || '',
             ex: existing.ex || s0.example || '',
-            exTh: existing.exTh || s0.translation || cleanThaiGloss(w.th),
+            exTh: existing.exTh || s0.translation || '',
             clarityNote: w.clarityNote || existing.clarityNote || '',
-            senses: (Array.isArray(w.senses) && w.senses.length) ? w.senses : (existing.senses || []),
+            senses: ownSenses.length ? ownSenses : (existing.senses || []),
             bridgeCore: !!(w.bridgeCore || existing.bridgeCore),
             bridgeGroup: w.bridgeGroup || existing.bridgeGroup || '',
             _studioIndex: Number.isInteger(w._studioIndex) ? w._studioIndex : idx
@@ -3846,12 +3817,13 @@
         phrases.forEach(function (p, idx) {
           if (!p || !p.w) return;
           var existing = PD.phrases[p.w] || {};
+          var realExTh = existing.exTh || p.translation || p.exTh || '';
           PD.phrases[p.w] = Object.assign({}, existing, {
             w: existing.w || p.w,
             th: existing.th || p.th || '',
             cat: p.type || existing.cat || 'phrase',
             ex: existing.ex || p.example || '',
-            exTh: existing.exTh || p.context || cleanThaiGloss(p.th),
+            exTh: realExTh,
             context: p.context || existing.context || '',
             _phraseIndex: idx
           });
@@ -3939,27 +3911,128 @@
     return parts[0];
   }
 
+  var IRREGULAR_FORMS = {
+    be: ['am', 'is', 'are', 'was', 'were', 'been', 'being'],
+    become: ['became', 'becoming'],
+    begin: ['began', 'begun', 'beginning'],
+    break: ['broke', 'broken', 'breaking'],
+    bring: ['brought', 'bringing'],
+    build: ['built', 'building'],
+    buy: ['bought', 'buying'],
+    catch: ['caught', 'catching'],
+    choose: ['chose', 'chosen', 'choosing'],
+    come: ['came', 'coming'],
+    cut: ['cutting'],
+    do: ['does', 'did', 'done', 'doing'],
+    draw: ['drew', 'drawn', 'drawing'],
+    drive: ['drove', 'driven', 'driving'],
+    fall: ['fell', 'fallen', 'falling'],
+    feel: ['felt', 'feeling'],
+    find: ['found', 'finding'],
+    get: ['got', 'gotten', 'getting'],
+    give: ['gave', 'given', 'giving'],
+    go: ['goes', 'went', 'gone', 'going'],
+    grow: ['grew', 'grown', 'growing'],
+    have: ['has', 'had', 'having'],
+    hear: ['heard', 'hearing'],
+    hold: ['held', 'holding'],
+    keep: ['kept', 'keeping'],
+    know: ['knew', 'known', 'knowing'],
+    lay: ['laid', 'laying'],
+    lead: ['led', 'leading'],
+    leave: ['left', 'leaving'],
+    let: ['letting'],
+    lie: ['lay', 'lain', 'lying'],
+    lose: ['lost', 'losing'],
+    make: ['made', 'making'],
+    mean: ['meant', 'meaning'],
+    meet: ['met', 'meeting'],
+    pay: ['paid', 'paying'],
+    put: ['putting'],
+    read: ['reading'],
+    rise: ['rose', 'risen', 'rising'],
+    run: ['ran', 'running'],
+    say: ['said', 'saying'],
+    see: ['saw', 'seen', 'seeing'],
+    seek: ['sought', 'seeking'],
+    sell: ['sold', 'selling'],
+    send: ['sent', 'sending'],
+    set: ['setting'],
+    show: ['showed', 'shown', 'showing'],
+    sit: ['sat', 'sitting'],
+    speak: ['spoke', 'spoken', 'speaking'],
+    spend: ['spent', 'spending'],
+    stand: ['stood', 'standing'],
+    stick: ['stuck', 'sticking'],
+    strike: ['struck', 'striking'],
+    take: ['took', 'taken', 'taking'],
+    teach: ['taught', 'teaching'],
+    tear: ['tore', 'torn', 'tearing'],
+    tell: ['told', 'telling'],
+    think: ['thought', 'thinking'],
+    throw: ['threw', 'thrown', 'throwing'],
+    understand: ['understood', 'understanding'],
+    wear: ['wore', 'worn', 'wearing'],
+    win: ['won', 'winning'],
+    write: ['wrote', 'written', 'writing']
+  };
+
+  function escapeRx(s) {
+    return String(s || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function buildWordFormPattern(singleWord) {
+    var w = String(singleWord || '').trim().toLowerCase();
+    var variants = [escapeRx(w) + '(?:s|es|ed|ing|d|er|est|ly)?'];
+    if (/[^aeiou]y$/.test(w) && w.length >= 3) {
+      variants.push(escapeRx(w.slice(0, -1)) + '(?:ies|ied|ier|iest|ily)');
+    }
+    if (/[^e]e$/.test(w) && w.length >= 3) {
+      variants.push(escapeRx(w.slice(0, -1)) + '(?:ing|ed|er|est)');
+    }
+    if (/[aeiou][bcdfgklmnprtvz]$/.test(w) && w.length >= 3) {
+      var last = w.charAt(w.length - 1);
+      variants.push(escapeRx(w + last) + '(?:ed|ing|er|est)');
+    }
+    if (IRREGULAR_FORMS[w]) {
+      IRREGULAR_FORMS[w].forEach(function (f) { variants.push(escapeRx(f)); });
+    }
+    return '(?:' + variants.join('|') + ')';
+  }
+
   function maskTargetInSentence(sentence, word) {
     var raw = String(sentence || '').trim();
     var w = String(word || '').trim();
-    if (!raw || !w) return 'In the passage, ________ plays an essential role in the outcome.';
-    var escaped = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+    if (!raw || !w) return null;
     try {
-      var rx = new RegExp('(^|[^A-Za-z])(' + escaped + '(?:s|es|ed|ing|d)?)(?=$|[^A-Za-z])', 'i');
-      if (rx.test(raw)) {
-        return raw.replace(rx, function (_, pre) { return pre + '________'; });
-      }
-      var tokens = w.split(/\s+/);
-      if (tokens.length >= 2) {
-        var head = tokens[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        var tail = tokens.slice(1).map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('\\s+');
-        var phrRx = new RegExp('(^|[^A-Za-z])(' + head + '(?:s|es|ed|ing|d)?|ran|took|made|brought|came|went|got|put|set|cut|held|kept|left|let|paid|laid|stood|turned|broke|fell|grew|wore|tore)\\s+' + tail + '(?=$|[^A-Za-z])', 'i');
-        if (phrRx.test(raw)) {
-          return raw.replace(phrRx, function (_, pre) { return pre + '________'; });
+      var tokens = w.split(/\s+/).filter(Boolean);
+      if (tokens.length === 1) {
+        var rx1 = new RegExp('(^|[^A-Za-z])(' + buildWordFormPattern(tokens[0]) + ')(?=$|[^A-Za-z])', 'i');
+        if (rx1.test(raw)) {
+          return raw.replace(rx1, function (_, pre) { return pre + '________'; });
+        }
+      } else if (tokens.length >= 2) {
+        var exact = escapeRx(w).replace(/\s+/g, '\\s+');
+        var rxExact = new RegExp('(^|[^A-Za-z])(' + exact + ')(?=$|[^A-Za-z])', 'i');
+        if (rxExact.test(raw)) {
+          return raw.replace(rxExact, function (_, pre) { return pre + '________'; });
+        }
+        var headPat = buildWordFormPattern(tokens[0]);
+        var tailPat = tokens.slice(1).map(escapeRx).join('\\s+');
+        var rxPhr = new RegExp('(^|[^A-Za-z])(' + headPat + '\\s+' + tailPat + ')(?=$|[^A-Za-z])', 'i');
+        if (rxPhr.test(raw)) {
+          return raw.replace(rxPhr, function (_, pre) { return pre + '________'; });
+        }
+        // Handle separable phrasal verbs with 1-2 short words in between (e.g. "turn it off", "point the error out")
+        if (tokens.length === 2) {
+          var rxSep = new RegExp('(^|[^A-Za-z])(' + headPat + ')(\\s+(?:it|them|him|her|me|us|this|that|the\\s+[A-Za-z]+)\\s+)(' + escapeRx(tokens[1]) + ')(?=$|[^A-Za-z])', 'i');
+          if (rxSep.test(raw)) {
+            return raw.replace(rxSep, function (_, pre, _h, mid) { return pre + '____' + mid + '____'; });
+          }
         }
       }
     } catch (_) {}
-    return raw + ' (Select the expression that fits: ________)';
+    return null;
   }
 
   function pickSentenceAndTranslation(item, preferredSenseIdx) {
@@ -3971,7 +4044,7 @@
     if (chosenSense && chosenSense.example && chosenSense.example.length > 12) {
       return {
         en: chosenSense.example,
-        th: chosenSense.translation || cleanThaiGloss(item.th),
+        th: chosenSense.translation || '',
         senseMeaning: chosenSense.meaning || cleanThaiGloss(item.th),
         sensePos: chosenSense.pos || item.pos || 'n',
         senseIdx: idx
@@ -3980,7 +4053,7 @@
     if (item.example && String(item.example).length > 12) {
       return {
         en: String(item.example),
-        th: cleanThaiGloss(item.th),
+        th: item.translation || item.exTh || '',
         senseMeaning: cleanThaiGloss(item.th),
         sensePos: item.pos || item.type || 'phrase',
         senseIdx: 0
@@ -3991,18 +4064,28 @@
     if (exList.length && String(exList[0]).length > 12) {
       return {
         en: String(exList[0]),
-        th: cleanThaiGloss(item.th),
+        th: item.exTh || '',
         senseMeaning: cleanThaiGloss(item.th),
         sensePos: item.pos || 'n',
         senseIdx: 0
       };
     }
-    var built = buildSenseExample(item.w, item.pos || 'n', cleanThaiGloss(item.th), 0, null);
+    var pdWord = (W.TGAT1_PATH_DATA && W.TGAT1_PATH_DATA.words && W.TGAT1_PATH_DATA.words[item.w]) ||
+      (W.TGAT1_PATH_DATA && W.TGAT1_PATH_DATA.phrases && W.TGAT1_PATH_DATA.phrases[item.w]) || null;
+    if (pdWord && pdWord.ex && String(pdWord.ex).length > 12) {
+      return {
+        en: String(pdWord.ex),
+        th: pdWord.exTh || '',
+        senseMeaning: cleanThaiGloss(item.th),
+        sensePos: item.pos || item.type || 'n',
+        senseIdx: 0
+      };
+    }
     return {
-      en: built.example,
-      th: built.translation,
-      senseMeaning: built.meaning,
-      sensePos: built.pos,
+      en: '',
+      th: '',
+      senseMeaning: cleanThaiGloss(item.th),
+      sensePos: item.pos || item.type || 'n',
       senseIdx: 0
     };
   }
@@ -4027,12 +4110,13 @@
     var fallbackPool = [];
     var targetWLower = String(item.w || '').toLowerCase();
     var targetThKey = cleanThaiGloss(item.th).toLowerCase();
+    var targetSenseKey = String(sentInfo.senseMeaning || '').trim().toLowerCase();
 
     for (var i = 0; i < allPool.length; i++) {
       var cand = allPool[i];
       if (!cand || !cand.w || String(cand.w).toLowerCase() === targetWLower) continue;
       var candTh = cleanThaiGloss(cand.th).toLowerCase();
-      if (!candTh || candTh === targetThKey) continue;
+      if (!candTh || candTh === targetThKey || (targetSenseKey && candTh === targetSenseKey)) continue;
       var matchPos = primaryPos(cand.pos || cand.type, cand.w) === pGroup;
       if (matchPos && item.bridgeGroup && cand.bridgeGroup === item.bridgeGroup) sameGroupAndPos.push(cand);
       else if (matchPos) samePos.push(cand);
@@ -4042,17 +4126,46 @@
     var distractorSource = (opts.hardTrap && sameGroupAndPos.length >= 4)
       ? sameGroupAndPos.concat(samePos)
       : (samePos.length >= 6 ? samePos : sameGroupAndPos.concat(samePos, fallbackPool));
+    // Prefer distractors close in character length to the target answer so learners can't guess by length
+    var wantClozeLen = (qType === 'cloze');
+    var targetLen = wantClozeLen
+      ? String(item.w || '').trim().length
+      : String(sentInfo.senseMeaning || cleanThaiGloss(item.th) || '').trim().length;
+    var rankedPool = distractorSource.slice().sort(function (a, b) {
+      var la = wantClozeLen ? String(a.w || '').trim().length : cleanThaiGloss(a.th).length;
+      var lb = wantClozeLen ? String(b.w || '').trim().length : cleanThaiGloss(b.th).length;
+      return Math.abs(la - targetLen) - Math.abs(lb - targetLen);
+    });
+    var lengthBand = rankedPool.slice(0, Math.min(rankedPool.length, Math.max(18, Math.ceil(rankedPool.length * 0.4))));
     var pickedDistractors = [];
     var usedWords = {};
+    var usedMeanings = {};
     usedWords[targetWLower] = 1;
-    var step = 7 + (seed % 11);
-    var startIdx = (seed * 13) % Math.max(1, distractorSource.length);
-    for (var j = 0; j < distractorSource.length && pickedDistractors.length < 3; j++) {
-      var d = distractorSource[(startIdx + j * step) % distractorSource.length];
+    usedMeanings[targetThKey] = 1;
+    if (targetSenseKey) usedMeanings[targetSenseKey] = 1;
+    var step = 3 + (seed % 5);
+    var startIdx = (seed * 7) % Math.max(1, lengthBand.length);
+    for (var j = 0; j < lengthBand.length && pickedDistractors.length < 3; j++) {
+      var d = lengthBand[(startIdx + j * step) % lengthBand.length];
       var dw = String(d.w || '').toLowerCase();
-      if (!usedWords[dw]) {
+      var dth = cleanThaiGloss(d.th).toLowerCase();
+      if (!usedWords[dw] && !usedMeanings[dth]) {
         usedWords[dw] = 1;
+        usedMeanings[dth] = 1;
         pickedDistractors.push(d);
+      }
+    }
+    if (pickedDistractors.length < 3) {
+      var backstop = rankedPool.concat(fallbackPool);
+      for (var jb = 0; jb < backstop.length && pickedDistractors.length < 3; jb++) {
+        var db = backstop[(startIdx + jb) % backstop.length];
+        var dbw = String(db.w || '').toLowerCase();
+        var dbth = cleanThaiGloss(db.th).toLowerCase();
+        if (!usedWords[dbw] && !usedMeanings[dbth]) {
+          usedWords[dbw] = 1;
+          usedMeanings[dbth] = 1;
+          pickedDistractors.push(db);
+        }
       }
     }
 
@@ -4065,7 +4178,11 @@
     }
     var answerIdx = allChoices.indexOf(item);
 
-    if (qType === 'meaning') {
+    // If cloze was requested, verify clean masking first; if sentence is missing or word cannot be masked cleanly, switch to meaning MCQ (0% broken cloze!)
+    var masked = qType === 'cloze' ? maskTargetInSentence(sentInfo.en, item.w) : null;
+    var finalKind = (qType === 'cloze' && masked) ? 'cloze' : 'meaning';
+
+    if (finalKind === 'meaning') {
       return {
         kind: 'meaning',
         target: item,
@@ -4074,7 +4191,9 @@
         categoryLabel: item.bridgeCore ? ('พื้นฐานปราบเซียน · CEFR ' + (item.cefr || 'A2–B1')) : (item.cat || item.type || 'TGAT1 Vocabulary'),
         context: sentInfo.en,
         contextTh: sentInfo.th,
-        prompt: 'จากบริบทประโยคข้างต้น คำหรือสำนวน “' + item.w + '” มีความหมายตรงกับข้อใดมากที่สุด?',
+        prompt: sentInfo.en
+          ? 'จากบริบทประโยคข้างต้น คำหรือสำนวน “' + item.w + '” มีความหมายตรงกับข้อใดมากที่สุด?'
+          : 'คำหรือสำนวน “' + item.w + '” (' + (item.pos || item.type || 'TGAT1') + ') มีความหมายตรงกับข้อใดมากที่สุด?',
         options: allChoices.map(function (c) {
           return (c === item && sentInfo.senseMeaning) ? sentInfo.senseMeaning : cleanThaiGloss(c.th);
         }),
@@ -4086,7 +4205,6 @@
       };
     }
 
-    var masked = maskTargetInSentence(sentInfo.en, item.w);
     return {
       kind: 'cloze',
       target: item,
@@ -4102,7 +4220,7 @@
         return { w: c.w, pos: c.pos || c.type || '', th: cleanThaiGloss(c.th) };
       }),
       answer: answerIdx,
-      clarityNote: item.clarityNote || item.context || ('“' + item.w + '” แปลว่า ' + (sentInfo.senseMeaning || cleanThaiGloss(item.th)) + ' จึงสอดคล้องกับโครงสร้างและบริบทของประโยคนี้')
+      clarityNote: item.clarityNote || item.context || ('เช็กคำหน้า–หลังช่องว่างจะเห็นว่า “' + item.w + '” (' + (sentInfo.senseMeaning || cleanThaiGloss(item.th)) + ') ลงตัวที่สุดกับประโยคนี้')
     };
   }
 
@@ -4400,7 +4518,7 @@
     CORPUS_RUN = {
       scope: 'boss-' + b,
       bossBlock: b,
-      customTitle: '🏆 ' + bossTitle,
+      customTitle: bossTitle,
       format: 'mixed',
       count: questions.length,
       items: questions,
@@ -4524,40 +4642,39 @@
         var m = (W.TGAT1HubOpt && typeof W.TGAT1HubOpt.getWordMasteryStage === 'function')
           ? W.TGAT1HubOpt.getWordMasteryStage(item.w)
           : null;
-        var mark = m && m.fuzzy ? ' 🤔' : (m && m.stage >= 3 ? ' ✓' : '');
+        var mark = m && m.fuzzy ? ' · ไม่ชัวร์' : (m && m.stage >= 3 ? ' · แม่นแล้ว' : '');
         return '<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.openWordByKey" data-args="[&quot;' + escHtml(item.w) + '&quot;]">' +
-          '<b>' + escHtml(item.w) + mark + '</b> · ' + escHtml(cleanThaiGloss(item.th)) +
+          '<b>' + escHtml(item.w) + '</b> · ' + escHtml(cleanThaiGloss(item.th)) + (mark ? '<small>' + mark + '</small>' : '') +
         '</button>';
       }).join('');
     };
 
     var bossCta = (n % 6 === 0)
-      ? '<button type="button" class="st-btn small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startBoss" data-args="[' + (n / 6) + ']">🏆 ด่าน Boss ทบทวนสะสม บทที่ ' + (n - 5) + '–' + n + ' (20 ข้อ)</button>'
+      ? '<button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startBoss" data-args="[' + (n / 6) + ']">ด่านทบทวนรวม บทที่ ' + (n - 5) + '–' + n + ' (20 ข้อ)</button>'
       : '';
 
     return (
       '<section class="st-card st-bridge-banner u-mt-14" data-chapter-corpus-box="' + n + '">' +
         '<div class="st-inline u-between">' +
           '<div>' +
-            '<div class="st-eyebrow">CHAPTER ' + n + ' CORPUS LINK · ' + escHtml(ph.badge) + '</div>' +
-            '<h3 class="u-mt-4">คลังศัพท์พื้นฐานปราบเซียน กริยาวลี &amp; คำเชื่อมประจำบทที่ ' + n + '</h3>' +
-            '<p class="st-subtitle">' + escHtml(ph.focus || 'เชื่อมคำศัพท์หลายความหมาย (Polysemy), คู่คำสับสน, กริยาวลี และคำเชื่อมของบทนี้เข้ากับชุดโจทย์ TGAT1 โดยตรง') + '</p>' +
+            '<div class="hc-kicker">คลังศัพท์ประจำบทที่ ' + n + ' · ' + escHtml(ph.badge) + '</div>' +
+            '<h3 class="u-mt-4">คำศัพท์ กริยาวลี และคำเชื่อมของบทนี้</h3>' +
+            '<p class="st-subtitle">' + escHtml(ph.focus || 'รวมคำหลายความหมาย คู่คำสับสน กริยาวลี และคำเชื่อมที่เจอในบทนี้ไว้ฝึกต่อได้เลย') + '</p>' +
           '</div>' +
           '<div class="st-inline">' +
-            '<button type="button" class="st-btn" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startChapter" data-args="[' + n + ',&quot;all&quot;,15]">🎯 ตะลุยโจทย์ประจำบทที่ ' + n + ' (15 ข้อ)</button>' +
+            '<button type="button" class="st-btn" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startChapter" data-args="[' + n + ',&quot;all&quot;,15]">ฝึกโจทย์ศัพท์บทนี้ (15 ข้อ)</button>' +
             bossCta +
-            '<button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startChapter" data-args="[' + n + ',&quot;bridge&quot;,10]">⚡ โจทย์คำหลายความหมายบทนี้</button>' +
-            '<button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startChapter" data-args="[' + n + ',&quot;phrasal&quot;,10]">🔗 โจทย์กริยาวลี &amp; คำเชื่อมบทนี้</button>' +
-            '<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1WordSprint.open" data-args="[&quot;bridge&quot;]">🎮 มินิเกมสปรินต์ศัพท์</button>' +
+            '<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startChapter" data-args="[' + n + ',&quot;bridge&quot;,10]">คำหลายความหมาย</button>' +
+            '<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startChapter" data-args="[' + n + ',&quot;phrasal&quot;,10]">กริยาวลี &amp; คำเชื่อม</button>' +
           '</div>' +
         '</div>' +
         '<div class="st-grid two u-mt-12">' +
           '<div class="st-card">' +
-            '<b>1) คำพื้นฐานหลายความหมาย &amp; คู่สับสน (Polysemy &amp; Nuance)</b>' +
+            '<b>คำหลายความหมาย &amp; คู่คำสับสน</b>' +
             '<div class="st-inline u-mt-8">' + renderChipGroup(cData.polysemy.concat(cData.nuance)) + '</div>' +
           '</div>' +
           '<div class="st-card">' +
-            '<b>2) กริยาวลี คำเชื่อม &amp; สำนวนประจำบท (Phrasal Verbs &amp; Connectors)</b>' +
+            '<b>กริยาวลี คำเชื่อม &amp; สำนวนประจำบท</b>' +
             '<div class="st-inline u-mt-8">' + renderChipGroup(cData.phrasal.concat(cData.frame, cData.phrases)) + '</div>' +
           '</div>' +
         '</div>' +
@@ -4737,13 +4854,13 @@
     var elimMap = CORPUS_RUN.eliminated || {};
 
     var scopeLabels = {
-      bridge: '⚡ พื้นฐานปราบเซียนครบทุกหมวด (A1–B2)',
-      polysemy: 'คำพื้นฐานหลายความหมาย (Polysemy)',
-      nuance: 'คำบอกระดับ & คู่คำสับสน (Nuance & Confusables)',
-      phrasal: 'กริยาวลีออกสอบ (Phrasal Verbs)',
-      frame: 'คำเชื่อม & โครงสร้างพูด/อ่าน (Connectors & Frames)',
-      phrases: 'คลังวลี สำนวน และคำเชื่อมทั้งหมด',
-      all: 'คลังคำศัพท์และวลีทั้งหมด (All-Corpus TGAT1)'
+      bridge: 'ศัพท์ปราบเซียนครบทุกหมวด',
+      polysemy: 'คำหลายความหมาย',
+      nuance: 'คู่คำสับสนและระดับความหมาย',
+      phrasal: 'กริยาวลีออกสอบ',
+      frame: 'คำเชื่อมและโครงสร้างประโยค',
+      phrases: 'คลังวลีและสำนวน',
+      all: 'คลังศัพท์และวลีทั้งหมด'
     };
 
     var scopeBar = ['bridge', 'polysemy', 'nuance', 'phrasal', 'frame', 'phrases', 'all'].map(function (k) {
@@ -4755,9 +4872,9 @@
     }).join('');
 
     var formatBar = [
-      ['mixed', 'ผสม (เติมคำ + ตีความบริบท)'],
-      ['cloze', 'เติมคำ/คำเชื่อมในช่องว่าง (Cloze)'],
-      ['meaning', 'ตีความหมายจากบริบท (Meaning)']
+      ['mixed', 'ผสม (เติมคำ + ความหมาย)'],
+      ['cloze', 'เติมคำในช่องว่าง'],
+      ['meaning', 'เลือกความหมายจากบริบท']
     ].map(function (f) {
       return '<button type="button" class="st-btn ' + (CORPUS_RUN.format === f[0] ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;' + (CORPUS_RUN.bossBlock || CORPUS_RUN.isFuzzyMode || CORPUS_RUN.chapterNo ? 'bridge' : CORPUS_RUN.scope) + '&quot;,' + CORPUS_RUN.count + ',&quot;' + f[0] + '&quot;]">' + escHtml(f[1]) + '</button>';
     }).join('');
@@ -4785,14 +4902,23 @@
       '</button>';
     }).join('');
 
-    var cbmBarHtml = !answered ? (
-      '<div class="lh-cbm-bar u-mt-10">' +
-        '<span class="st-subtitle">ความมั่นใจก่อนตอบ (CBM):</span>' +
-        '<button type="button" class="st-btn ' + (conf === 'sure' ? '' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.setConf" data-args="[&quot;sure&quot;]">ชัวร์ 100%</button>' +
-        '<button type="button" class="st-btn ' + (conf === 'unsure' ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.setConf" data-args="[&quot;unsure&quot;]">ลังเล 50/50</button>' +
-        '<button type="button" class="st-btn ' + (conf === 'guess' ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.setConf" data-args="[&quot;guess&quot;]">เดา</button>' +
-        '<button type="button" class="st-btn ' + (CORPUS_RUN.elimMode ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.toggleElimMode">' + (CORPUS_RUN.elimMode ? '✕ โหมดตัดช้อยส์เปิดอยู่ (แตะตัวเลือกเพื่อขีดฆ่า)' : '✕ ตัดช้อยส์ผิด') + '</button>' +
-      '</div>'
+    var toolsHtml = !answered ? (
+      '<details class="hc-tools u-mt-10">' +
+        '<summary>ตัวช่วยทำข้อสอบ (ตัดช้อยส์ · โครงสร้างประโยค · ความมั่นใจ)</summary>' +
+        '<div class="hc-tools-body">' +
+          '<div class="st-inline">' +
+            '<span class="hc-muted">มั่นใจแค่ไหน:</span>' +
+            '<button type="button" class="st-btn ' + (conf === 'sure' ? '' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.setConf" data-args="[&quot;sure&quot;]">ชัวร์</button>' +
+            '<button type="button" class="st-btn ' + (conf === 'unsure' ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.setConf" data-args="[&quot;unsure&quot;]">ลังเล</button>' +
+            '<button type="button" class="st-btn ' + (conf === 'guess' ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.setConf" data-args="[&quot;guess&quot;]">เดา</button>' +
+          '</div>' +
+          '<div class="st-inline u-mt-8">' +
+            '<button type="button" class="st-btn ' + (CORPUS_RUN.elimMode ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.toggleElimMode">' + (CORPUS_RUN.elimMode ? 'ปิดโหมดขีดฆ่าช้อยส์' : 'ขีดฆ่าช้อยส์ผิด') + '</button>' +
+            '<button type="button" class="st-btn ' + (CORPUS_RUN.showXRay ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.toggleXRay">' + (CORPUS_RUN.showXRay ? 'ซ่อนโครงสร้าง [S]/[V]' : 'ดูโครงสร้าง [S]/[V]') + '</button>' +
+            '<button type="button" class="st-btn ' + (isFuzzyNow ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.toggleFuzzyCurrent">' + (isFuzzyNow ? 'อยู่ในคิวคำไม่ชัวร์แล้ว' : 'เก็บไว้ทวนคำนี้') + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</details>'
     ) : '';
 
     var ctxHtml = (CORPUS_RUN.showXRay && W.TGAT1HubLabs && typeof W.TGAT1HubLabs.renderXRayHtml === 'function')
@@ -4802,13 +4928,13 @@
     var explainHtml = '';
     if (answered) {
       var breakdownRows = q.optionMeta.map(function (m, idx) {
-        var mark = idx === q.answer ? '✓ คำตอบที่ถูก' : (idx === sel ? '✗ ตัวเลือกที่คุณเลือก' : '• ตัวลวง');
-        return '<div class="u-mt-4"><b>' + String.fromCharCode(65 + idx) + '. ' + escHtml(m.w) + '</b> (' + escHtml(m.pos || 'คำศัพท์') + ') = ' + escHtml(m.th) + ' <span class="st-tag">' + mark + '</span></div>';
+        var mark = idx === q.answer ? 'ถูก' : (idx === sel ? 'ที่เลือก' : '');
+        return '<div class="u-mt-4"><b>' + String.fromCharCode(65 + idx) + '. ' + escHtml(m.w) + '</b> (' + escHtml(m.pos || 'คำศัพท์') + ') = ' + escHtml(m.th) + (mark ? ' <span class="st-tag">' + mark + '</span>' : '') + '</div>';
       }).join('');
 
       var sensesCompareHtml = '';
       if (q.target && Array.isArray(q.target.senses) && q.target.senses.length >= 2) {
-        sensesCompareHtml = '<div class="st-clarity-box u-mt-8"><div class="st-clarity-head">🔍 เทียบทุกความหมายของ “' + escHtml(q.target.w) + '” ให้ขาด 100%</div>' +
+        sensesCompareHtml = '<div class="st-clarity-box u-mt-8"><div class="st-clarity-head">เทียบหลายความหมายของ “' + escHtml(q.target.w) + '”</div>' +
           q.target.senses.slice(0, 3).map(function (sn, sIdx) {
             return '<div class="u-mt-6"><b>ความหมายที่ ' + (sIdx + 1) + ' (' + escHtml(sn.pos || q.target.pos || '') + '):</b> ' + escHtml(sn.meaning || '') +
               (sn.example ? '<br><small lang="en">' + escHtml(sn.example) + '</small>' : '') +
@@ -4819,89 +4945,71 @@
       var cbmPaceBadges = '';
       if (CORPUS_RUN.lastCbm || CORPUS_RUN.lastPace) {
         var parts = [];
-        if (CORPUS_RUN.lastCbm) {
-          var cbCls = CORPUS_RUN.lastCbm.code === 'danger_misconception' ? 'is-slow' : (CORPUS_RUN.lastCbm.code === 'lucky_guess' ? 'is-warn' : 'is-ok');
-          parts.push('<span class="lh-pace-pill ' + cbCls + '">' + escHtml(CORPUS_RUN.lastCbm.label) + '</span>');
+        if (CORPUS_RUN.lastCbm && CORPUS_RUN.lastCbm.code === 'danger_misconception') {
+          parts.push('<span class="lh-pace-pill is-slow">มั่นใจแต่พลาด — เก็บไว้ทวนแล้ว</span>');
         }
         if (CORPUS_RUN.lastPace) {
           var pcCls = CORPUS_RUN.lastPace.zone === 'slow' ? 'is-slow' : (CORPUS_RUN.lastPace.zone === 'warn' ? 'is-warn' : 'is-ok');
-          parts.push('<span class="lh-pace-pill ' + pcCls + '">⏱ ' + CORPUS_RUN.lastPace.sec + ' วิ · ' + escHtml(CORPUS_RUN.lastPace.label) + '</span>');
+          parts.push('<span class="lh-pace-pill ' + pcCls + '">' + CORPUS_RUN.lastPace.sec + ' วิ</span>');
         }
-        cbmPaceBadges = '<div class="st-inline u-mt-6">' + parts.join('') + '</div>';
+        if (parts.length) cbmPaceBadges = '<div class="st-inline u-mt-6">' + parts.join('') + '</div>';
       }
 
-      var autopsyHtml = '';
-      if (!isOk && sci) {
-        var autoC = CORPUS_RUN.autoCause;
-        var causeLabel = autoC ? autoC.label : (sci.AUTOPSY_REASONS[CORPUS_RUN.autopsyPicked || 'vocab'] ? sci.AUTOPSY_REASONS[CORPUS_RUN.autopsyPicked || 'vocab'].label : 'ขาดศัพท์/ความหมายรอง');
-        var causeDetail = autoC && autoC.detail ? (' — ' + escHtml(autoC.detail)) : '';
-        autopsyHtml = '<p class="lh-mini u-mt-8">✓ ระบบบันทึกสาเหตุและปรับคิวซ่อมให้อัตโนมัติแล้ว: <b>' + escHtml(causeLabel) + '</b>' + causeDetail + '</p>';
-      }
+      var fbMsg = (W.TGAT1HumanCraft && typeof W.TGAT1HumanCraft.pickHumanFeedback === 'function')
+        ? W.TGAT1HumanCraft.pickHumanFeedback({ ok: isOk, streak: CORPUS_RUN.streak || 0, elapsedSec: (CORPUS_RUN.lastPace && CORPUS_RUN.lastPace.sec) || 0, seed: n + CORPUS_RUN.correct })
+        : (isOk ? 'ถูกต้อง' : 'ยังไม่ถูก ลองดูจุดสังเกตด้านล่างนะ');
 
       explainHtml =
-        '<div class="st-alert ' + (isOk ? '' : 'bad') + ' u-mt-16">' +
-          '<b>' + (isOk ? '✓ ถูกต้องแม่นยำ! (ซิงก์เข้า Learning Hub แล้ว)' : '✗ ยังไม่ถูก · ดูจุดสังเกตและโครงสร้างด้านล่าง') + '</b>' +
+        '<div class="st-alert ' + (isOk ? '' : 'bad') + ' u-mt-14">' +
+          '<b>' + escHtml(fbMsg) + '</b>' +
           cbmPaceBadges +
-          (q.fullSentence ? '<p class="u-mt-6" lang="en"><b>ประโยคสมบูรณ์:</b> ' + escHtml(q.fullSentence) + '</p>' : '') +
-          '<p class="u-mt-4"><b>คำแปลประโยค:</b> ' + escHtml(q.contextTh) + '</p>' +
-          '<div class="st-clarity-box u-mt-8"><div class="st-clarity-head">💡 เคลียร์ให้ชัด 100% · ทำไมต้องตอบ “' + escHtml(q.target.w) + '”</div><p>' + escHtml(q.clarityNote) + '</p></div>' +
+          (q.fullSentence ? '<p class="u-mt-6" lang="en"><b>ประโยคเต็ม:</b> ' + escHtml(q.fullSentence) + '</p>' : '') +
+          (q.contextTh ? '<p class="u-mt-4"><b>แปล:</b> ' + escHtml(q.contextTh) + '</p>' : '') +
+          '<div class="st-clarity-box u-mt-8"><div class="st-clarity-head">จุดสังเกต · ทำไมตอบ “' + escHtml(q.target.w) + '”</div><p>' + escHtml(q.clarityNote) + '</p></div>' +
           sensesCompareHtml +
-          '<div class="u-mt-8"><b>ผ่าตัวเลือก A–D ครบทุกข้อ:</b>' + breakdownRows + '</div>' +
-          autopsyHtml +
+          '<div class="u-mt-8"><b>ความหมายแต่ละช้อยส์:</b>' + breakdownRows + '</div>' +
           '<div class="st-inline u-mt-14">' +
-            '<button type="button" class="st-btn" data-act="call" data-fn="TGAT1_CORPUS_DRILL.next">' + (n === total ? 'ดูสรุปผลคะแนน →' : 'ข้อต่อไป (' + (n + 1) + '/' + total + ') →') + '</button>' +
-            (isFuzzyNow ? '<button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.clearFuzzyCurrent">✓ เข้าใจขาดแล้ว 100% (ปลดออกจากคิว)</button>' : '<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.toggleFuzzyCurrent">🤔 คุ้นแต่ไม่ชัวร์ (ส่งเข้า Clarity Drill)</button>') +
-            (Number.isInteger(q.target._studioIndex) ? '<button type="button" class="st-btn secondary small" data-act="call" data-fn="studioWordDetail" data-args="[' + q.target._studioIndex + ']">📖 เปิดการ์ดคำศัพท์ + 10 ประโยคช่วยจำ</button>' : '') +
+            '<button type="button" class="st-btn" data-act="call" data-fn="TGAT1_CORPUS_DRILL.next">' + (n === total ? 'ดูสรุปคะแนน →' : 'ข้อต่อไป (' + (n + 1) + '/' + total + ') →') + '</button>' +
+            (isFuzzyNow ? '<button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.clearFuzzyCurrent">จำได้แม่นแล้ว (เอาออกจากคิว)</button>' : '<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.toggleFuzzyCurrent">ยังไม่ชัวร์ (เก็บไว้ทวน)</button>') +
+            (Number.isInteger(q.target._studioIndex) ? '<button type="button" class="st-btn ghost small" data-act="call" data-fn="studioWordDetail" data-args="[' + q.target._studioIndex + ']">ดูรายละเอียดคำนี้</button>' : '') +
           '</div>' +
         '</div>';
     }
 
-    var titleText = CORPUS_RUN.customTitle || 'ตะลุยโจทย์คลังศัพท์ วลี & คำเชื่อม';
-    var exitLabel = CORPUS_RUN.returnTo === 'chapter' ? ('✕ กลับบทที่ ' + CORPUS_RUN.chapterNo) :
-                    CORPUS_RUN.returnTo === 'hub' ? '✕ กลับ Learning Hub' :
-                    CORPUS_RUN.returnTo === 'grammar' ? '✕ กลับคลินิกไวยากรณ์' :
-                    CORPUS_RUN.returnTo === 'reading' ? '✕ กลับห้องฝึกอ่าน' : '✕ กลับคลังคำศัพท์';
+    var titleText = CORPUS_RUN.customTitle || 'ฝึกโจทย์คลังศัพท์และคำเชื่อม';
+    var exitLabel = CORPUS_RUN.returnTo === 'chapter' ? ('← บทที่ ' + CORPUS_RUN.chapterNo) :
+                    CORPUS_RUN.returnTo === 'hub' ? '← หน้าเรียน' :
+                    CORPUS_RUN.returnTo === 'grammar' ? '← แกรมมาร์' :
+                    CORPUS_RUN.returnTo === 'reading' ? '← ห้องอ่าน' : '← คลังศัพท์';
 
     app.innerHTML =
-      '<div class="st-inline u-between">' +
-        '<div>' +
-          '<div class="st-eyebrow">TGAT1 ALL-CORPUS QUESTION STUDIO · ' + escHtml(q.categoryLabel) + '</div>' +
-          '<h1 class="st-title">' + escHtml(titleText) + ' · ข้อ ' + n + '/' + total + '</h1>' +
-          '<p class="st-subtitle">ตอบถูก ' + CORPUS_RUN.correct + '/' + (answered ? n : n - 1) + ' ข้อ · ซิงก์คะแนน, CBM, Pacing &amp; ระบบทบทวน SRS เข้า Learning Hub อัตโนมัติ</p>' +
+      '<div class="hc-drill-top">' +
+        '<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.exit">' + escHtml(exitLabel) + '</button>' +
+        '<span class="hc-drill-title">' + escHtml(titleText) + '</span>' +
+        '<span class="hc-drill-count">' + n + '/' + total + ' · ถูก ' + CORPUS_RUN.correct + '</span>' +
+      '</div>' +
+      '<div class="st-card u-w-820 u-mt-8">' +
+        '<div class="st-progress"><i style="width:' + Math.round((n / total) * 100) + '%"></i></div>' +
+        '<div class="hc-drill-meta u-mt-10">' +
+          '<span>' + (q.kind === 'cloze' ? 'เติมคำในช่องว่าง' : 'ตีความหมายจากบริบท') + '</span>' +
+          '<span>' + escHtml(q.target.pos || q.target.type || 'vocab') + (q.target.cefr ? ' · ' + escHtml(q.target.cefr) : '') + '</span>' +
         '</div>' +
-        '<button type="button" class="st-btn ghost" data-act="call" data-fn="TGAT1_CORPUS_DRILL.exit">' + escHtml(exitLabel) + '</button>' +
+        (q.context ? '<blockquote class="tgat-vocab-context hc-drill-quote" lang="en">' + ctxHtml + '</blockquote>' : '') +
+        '<h3 class="hc-drill-q">' + escHtml(q.prompt) + '</h3>' +
+        '<div class="st-grid two u-mt-10">' + choicesHtml + '</div>' +
+        toolsHtml +
+        explainHtml +
       '</div>' +
       (!CORPUS_RUN.bossBlock && !CORPUS_RUN.isFuzzyMode ? (
-        '<details class="st-card u-mt-10">' +
-          '<summary class="st-eyebrow">⚙️ ปรับหมวดคลังโจทย์ / รูปแบบ / จำนวนข้อ (แตะเพื่อเปิด)</summary>' +
+        '<details class="st-card u-w-820 u-mt-10">' +
+          '<summary class="hc-muted">เปลี่ยนหมวดโจทย์ รูปแบบ หรือจำนวนข้อ</summary>' +
           '<div class="st-bridge-subtabs u-mt-10">' + scopeBar + '</div>' +
           '<div class="st-inline u-between u-mt-10">' +
             '<div class="st-inline">' + formatBar + '</div>' +
             '<div class="st-inline">' + countBar + '</div>' +
           '</div>' +
         '</details>'
-      ) : '') +
-      '<div class="st-card u-w-820 u-mt-14">' +
-        '<div class="st-progress"><i style="width:' + Math.round((n / total) * 100) + '%"></i></div>' +
-        '<div class="st-inline u-between u-mt-14">' +
-          '<div class="st-inline">' +
-            '<span class="st-tag blue">' + (q.kind === 'cloze' ? 'TGAT1 Text Completion · เติมคำ/วลี/ตัวเชื่อม' : 'TGAT1 Reading &amp; Speaking · ความหมายตามบริบท') + '</span>' +
-            (q.stageLabel ? '<span class="st-tag">' + escHtml(q.stageLabel) + '</span>' : (masteryNow ? '<span class="st-tag">' + escHtml(masteryNow.short) + '</span>' : '')) +
-          '</div>' +
-          '<div class="st-inline">' +
-            '<span class="st-tag">' + escHtml(q.target.pos || q.target.type || 'vocab') + (q.target.cefr ? ' · CEFR ' + escHtml(q.target.cefr) : '') + '</span>' +
-            '<button type="button" class="st-btn ' + (CORPUS_RUN.showXRay ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.toggleXRay">' + (CORPUS_RUN.showXRay ? '🩻 ปิด X-Ray โครงสร้าง' : '🩻 X-Ray [S]/[V]') + '</button>' +
-            '<button type="button" class="st-btn ' + (isFuzzyNow ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.toggleFuzzyCurrent">' + (isFuzzyNow ? '🤔 อยู่ใน Clarity Queue' : '🤔 คุ้นแต่ไม่ชัวร์') + '</button>' +
-          '</div>' +
-        '</div>' +
-        '<blockquote class="tgat-vocab-context" style="margin:14px 0 16px;padding:16px 20px;border-left:4px solid var(--accent,#2563eb);background:color-mix(in srgb,var(--accent,#2563eb) 8%,transparent);border-radius:12px;font-size:18px;line-height:1.75" lang="en">' +
-          ctxHtml +
-        '</blockquote>' +
-        '<h3 style="margin:0 0 12px;font-size:17px">' + escHtml(q.prompt) + '</h3>' +
-        cbmBarHtml +
-        '<div class="st-grid two u-mt-10">' + choicesHtml + '</div>' +
-        explainHtml +
-      '</div>';
+      ) : '');
   }
 
   function answerCorpusDrill(choiceIdx) {
@@ -4910,7 +5018,12 @@
     CORPUS_RUN.answered = true;
     var q = CORPUS_RUN.items[CORPUS_RUN.index];
     var isOk = CORPUS_RUN.selected === q.answer;
-    if (isOk) CORPUS_RUN.correct++;
+    if (isOk) {
+      CORPUS_RUN.correct++;
+      CORPUS_RUN.streak = (CORPUS_RUN.streak || 0) + 1;
+    } else {
+      CORPUS_RUN.streak = 0;
+    }
 
     // 0. Record CBM, Pacing & Silent Auto-Autopsy in one zero-click pass
     var conf = CORPUS_RUN.conf || 'unsure';
@@ -5017,22 +5130,21 @@
       if (CORPUS_RUN.bossBlock && W.TGAT1HubOpt && typeof W.TGAT1HubOpt.saveBossResult === 'function') {
         var bRes = W.TGAT1HubOpt.saveBossResult(CORPUS_RUN.bossBlock, score, total);
         bossHtml = '<div class="st-alert ' + (bRes.passed ? '' : 'bad') + ' u-mt-10"><b>' +
-          (bRes.passed ? '🏆 ผ่านด่าน Boss ' + CORPUS_RUN.bossBlock + ' แล้ว! (สถิติสูงสุด ' + bRes.bestPct + '%)' : 'ยังไม่ถึงเกณฑ์ 75% (ได้ ' + pct + '%) · ระบบส่งคำที่พลาดเข้าทบทวนอัตโนมัติแล้ว') +
+          (bRes.passed ? 'ผ่านด่านทบทวนที่ ' + CORPUS_RUN.bossBlock + ' แล้ว (สูงสุด ' + bRes.bestPct + '%)' : 'ได้ ' + pct + '% ยังไม่ถึงเกณฑ์ 75% — เก็บคำที่พลาดไว้ให้ทวนรอบหน้าแล้วนะ') +
         '</b></div>';
       }
       if (typeof W.studioModal === 'function') {
         W.studioModal(
-          '<div class="st-eyebrow">' + (CORPUS_RUN.bossBlock ? 'SPIRAL BOSS REVIEW RESULT' : (CORPUS_RUN.isFuzzyMode ? 'CLARITY DRILL RESULT' : 'TGAT1 ALL-CORPUS DRILL RESULT')) + '</div>' +
-          '<div class="st-title u-fs-28">สรุปผลตะลุยโจทย์</div>' +
+          '<div class="st-title u-fs-28">จบชุดฝึกแล้ว</div>' +
           '<h2>ตอบถูก ' + score + ' / ' + total + ' ข้อ (' + pct + '%)</h2>' +
           bossHtml +
-          '<p class="st-subtitle">ผลการตอบทุกข้อถูกซิงก์เข้าสถิติ Learning Hub, ตารางทบทวน SRS และ Error Memory เรียบร้อยแล้ว</p>' +
+          '<p class="st-subtitle">บันทึกความคืบหน้าและเก็บข้อที่พลาดไว้ทวนให้เรียบร้อยแล้ว</p>' +
           '<div class="st-inline u-mt-14">' +
             (CORPUS_RUN.bossBlock
-              ? '<button type="button" class="st-btn" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startBoss" data-args="[' + CORPUS_RUN.bossBlock + ']">🔄 ท้าทายด่าน Boss ' + CORPUS_RUN.bossBlock + ' อีกรอบ</button>'
+              ? '<button type="button" class="st-btn" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startBoss" data-args="[' + CORPUS_RUN.bossBlock + ']">ลองด่านนี้ใหม่อีกรอบ</button>'
               : CORPUS_RUN.isFuzzyMode
-                ? '<button type="button" class="st-btn" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startFuzzy" data-args="[12]">⚡ ลุย Clarity Drill ต่อ</button>'
-                : '<button type="button" class="st-btn" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;' + (CORPUS_RUN.chapterNo ? 'bridge' : sc) + '&quot;,' + total + ',&quot;' + fmt + '&quot;]">🔄 สุ่มชุดใหม่อีก ' + total + ' ข้อ</button>') +
+                ? '<button type="button" class="st-btn" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startFuzzy" data-args="[12]">ทวนคำไม่ชัวร์ต่อ</button>'
+                : '<button type="button" class="st-btn" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;' + (CORPUS_RUN.chapterNo ? 'bridge' : sc) + '&quot;,' + total + ',&quot;' + fmt + '&quot;]">สุ่มชุดใหม่อีก ' + total + ' ข้อ</button>') +
             '<button type="button" class="st-btn secondary" data-act="call" data-fn="TGAT1_CORPUS_DRILL.exit">กลับหน้าหลัก</button>' +
           '</div>'
         );
