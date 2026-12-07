@@ -1,6 +1,6 @@
 {
   "name": "tgat1-english-studio",
-  "version": "55.4.1",
+  "version": "56.0.0",
   "private": true,
   "description": "TGAT1 English Studio static web server for AI Studio",
   "scripts": {

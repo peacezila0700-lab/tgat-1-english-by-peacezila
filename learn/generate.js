@@ -276,7 +276,7 @@
 
   function callGeminiModel(model, apiKey, word, sentence, timeoutMs, withThinking, customPrompt) {
     var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model.id) + ':generateContent';
-    var gen = { maxOutputTokens: 600, responseMimeType: 'application/json' };
+    var gen = { maxOutputTokens: customPrompt ? 1100 : 600, responseMimeType: 'application/json' };
     if (withThinking && model.thinking) gen.thinkingConfig = { thinkingLevel: model.thinking };
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (_) {} }, timeoutMs) : 0;
@@ -395,7 +395,14 @@
   }
 
   /* ---- Multi-source Real Example Collector & Optional AI Example Generator ---- */
-  var AI_EX_CACHE = {};
+  var AI_EX_STORE = 'tgat1_ai_examples_v1';
+  var TTS_RATE_STORE = 'tgat1_tts_rate_v1';
+  var AI_EX_CACHE = (function () {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(AI_EX_STORE) || '{}');
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (_) { return {}; }
+  })();
   var BANK_EX_CACHE = {};
   var VOCAB_IDX_CACHE = { len: -1, map: {} };
   var SENSE_POS_CACHE = { len: -1, map: null };
@@ -404,6 +411,28 @@
   var VAULT_STR_CACHE = { sig: '', list: null };
   var PLAY_TOKEN = 0;
   var GEN_UID = 0;
+
+  function saveAiExamplesCache() {
+    try {
+      var keys = Object.keys(AI_EX_CACHE);
+      if (keys.length > 200) {
+        keys.slice(0, keys.length - 200).forEach(function (k) { delete AI_EX_CACHE[k]; });
+      }
+      localStorage.setItem(AI_EX_STORE, JSON.stringify(AI_EX_CACHE));
+    } catch (_) {}
+  }
+
+  function getSavedTtsRate() {
+    try {
+      var r = parseFloat(localStorage.getItem(TTS_RATE_STORE) || '');
+      if (r === 0.72 || r === 0.96) return r;
+    } catch (_) {}
+    return 0.96;
+  }
+
+  function setSavedTtsRate(rate) {
+    try { localStorage.setItem(TTS_RATE_STORE, String(rate)); } catch (_) {}
+  }
 
   function normSentKey(s) {
     return normQuotes(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -719,23 +748,30 @@
     var shown = alreadyShownKeys || {};
     var items = [], seen = {};
 
-    function add(en, th, tag) {
+    function add(en, th, tag, cat) {
       var text = String(en || '').replace(/\s+/g, ' ').trim();
       if (!text || text.length < 10) return;
       var nk = normSentKey(text);
       if (!nk || seen[nk]) return;
       seen[nk] = true;
-      items.push({
+      var item = {
         en: text,
         th: String(th || '').trim(),
         tag: String(tag || '').trim(),
+        cat: cat || '',
         onCard: Boolean(shown[nk]),
-      });
+      };
+      if (W.TGAT1CoreLogic && typeof W.TGAT1CoreLogic.classifyExampleCategory === 'function') {
+        item.cat = W.TGAT1CoreLogic.classifyExampleCategory(item);
+      } else {
+        item.cat = item.cat || 'daily';
+      }
+      items.push(item);
     }
 
-    // 1. AI-generated examples cached in this session
+    // 1. AI-generated examples cached permanently in localStorage
     if (Array.isArray(AI_EX_CACHE[lo])) {
-      AI_EX_CACHE[lo].forEach(function (x) { add(x.en, x.th, x.tag || 'ตัวอย่างจาก AI'); });
+      AI_EX_CACHE[lo].forEach(function (x) { add(x.en, x.th, x.tag || 'ตัวอย่างจาก AI', x.cat); });
     }
 
     // 2. Multi-sense dictionary (inline row.senses first, then lazySenses reverse-mapped __TGAT1_SENSES)
@@ -757,12 +793,12 @@
       var pMap = getPhraseMap();
       var pHits = pMap[lo];
       if (Array.isArray(pHits)) {
-        pHits.forEach(function (ph) { add(ph.en, ph.th, ph.tag); });
+        pHits.forEach(function (ph) { add(ph.en, ph.th, ph.tag, 'idiom'); });
       }
     } catch (_) {}
 
     // 4. Cross-dictionary & idiom real sentences with Thai translations (O(1) inverted index)
-    lookupCrossCorpus(clean, 6).forEach(function (cx) {
+    lookupCrossCorpus(clean, 8).forEach(function (cx) {
       add(cx.en, cx.th, cx.tag || 'ตัวอย่างบริบทอื่น');
     });
 
@@ -781,7 +817,7 @@
             var matched = Array.isArray(p.words) && p.words.some(function (pw) { return cleanTerm(pw).toLowerCase() === lo; });
             if (matched || uses(p.text, clean)) {
               var sents = extractMatchingSentences(p.text, clean, 2);
-              sents.forEach(function (st) { add(st, '', 'จากบทอ่าน · ' + (p.title || 'บริบทจริง')); });
+              sents.forEach(function (st) { add(st, '', 'จากบทอ่าน · ' + (p.title || 'บริบทจริง'), 'exam'); });
             }
           }
         }
@@ -789,12 +825,12 @@
       var RD = W.TGAT1_READING;
       if (RD && Array.isArray(RD.passages)) {
         var rAdded = 0;
-        for (var ri = 0; ri < RD.passages.length && rAdded < 2; ri++) {
+        for (var ri = 0; ri < RD.passages.length && rAdded < 3; ri++) {
           var rp = RD.passages[ri];
           var body = rp && (rp.text || rp.passage || (Array.isArray(rp.paragraphs) ? rp.paragraphs.join(' ') : ''));
           if (!body || !uses(body, clean)) continue;
           var rs = extractMatchingSentences(body, clean, 1);
-          if (rs.length) { add(rs[0], '', 'จากบทอ่าน TGAT1'); rAdded++; }
+          if (rs.length) { add(rs[0], '', 'จากบทอ่าน TGAT1', 'exam'); rAdded++; }
         }
       }
     } catch (_) {}
@@ -806,25 +842,71 @@
     } catch (_) {}
 
     // 7. Real TGAT1 Exam Vault sentences (VLT_BANK or compressed __TGAT1_DATA.vault string pool)
-    scanVaultExamples(clean).forEach(function (x) { add(x.en, x.th, x.tag); });
+    scanVaultExamples(clean).forEach(function (x) { add(x.en, x.th, x.tag, 'exam'); });
 
-    // 8. Curriculum & Structure extra contexts if still sparse
-    if (items.filter(function (x) { return !x.onCard; }).length < 2) {
-      scanExtraLearningExamples(clean, 2).forEach(function (x) { add(x.en, x.th, x.tag); });
+    // 8. Curriculum & Structure extra contexts if still under 10
+    if (items.filter(function (x) { return !x.onCard; }).length < 10) {
+      scanExtraLearningExamples(clean, 3).forEach(function (x) { add(x.en, x.th, x.tag, 'exam'); });
     }
 
     // 9. Learner's own saved sentences
     var mine = load()[lo] || load()[w.toLowerCase()] || [];
-    mine.forEach(function (ms) { add(ms, 'ประโยคที่คุณเคยแต่งเอง', 'สมุดของฉัน'); });
+    mine.forEach(function (ms) { add(ms, 'ประโยคที่คุณเคยแต่งเอง', 'สมุดของฉัน', 'daily'); });
 
-    // Sort so fresh sentences not already duplicated at the top of the card appear first,
-    // preferring sentences with Thai translations first
+    // Sort real corpus sentences first: fresh (not duplicated on card) + Thai translation first
     items.sort(function (a, b) {
       if (a.onCard !== b.onCard) return a.onCard ? 1 : -1;
       if (Boolean(a.th) !== Boolean(b.th)) return a.th ? -1 : 1;
       return 0;
     });
+
+    // 10. Top up to >= 10 balanced bilingual sentences offline via POS- & meaning-aware synthesizer
+    var meta = (hit && hit.w) || lookupMeta(clean) || lookupPhraseMeta(clean);
+    if (W.TGAT1CoreLogic && typeof W.TGAT1CoreLogic.synthesizeMemorySentences === 'function') {
+      items = W.TGAT1CoreLogic.synthesizeMemorySentences({
+        word: clean || w,
+        pos: meta && meta.pos,
+        th: meta && meta.th,
+        collocations: meta && meta.collocations,
+        synonyms: meta && meta.synonymsV12,
+        existing: items,
+        targetCount: 10
+      });
+    }
+
+    // Ensure non-card real sentences stay ahead of card duplicates, while keeping real corpus ahead of synthesized
+    items.sort(function (a, b) {
+      if (Boolean(a.onCard) !== Boolean(b.onCard)) return a.onCard ? 1 : -1;
+      if (Boolean(a.synthesized) !== Boolean(b.synthesized)) return a.synthesized ? 1 : -1;
+      if (Boolean(a.th) !== Boolean(b.th)) return a.th ? -1 : 1;
+      return 0;
+    });
+
     return items;
+  }
+
+  function lookupPhraseMeta(word) {
+    var lo = cleanTerm(word).toLowerCase();
+    if (!lo) return null;
+    try {
+      var phrases = W.STUDIO_DATA && Array.isArray(W.STUDIO_DATA.phrases) ? W.STUDIO_DATA.phrases : [];
+      for (var i = 0; i < phrases.length; i++) {
+        if (phrases[i] && cleanTerm(phrases[i].w).toLowerCase() === lo) {
+          return { w: phrases[i].w, pos: phrases[i].type || 'phrase', th: phrases[i].th || '' };
+        }
+      }
+      var pPath = W.TGAT1_PATH_DATA && W.TGAT1_PATH_DATA.phrases;
+      if (pPath && typeof pPath === 'object') {
+        var ks = Object.keys(pPath);
+        for (var j = 0; j < ks.length; j++) {
+          var p = pPath[ks[j]];
+          if (p && cleanTerm(p.w || ks[j]).toLowerCase() === lo) {
+            return { w: p.w || ks[j], pos: p.type || 'phrase', th: p.th || '' };
+          }
+        }
+      }
+    } catch (_) {}
+    return null;
   }
 
   function fetchMoreExamplesGemini(word, thaiHint, existingSentences) {
@@ -837,13 +919,13 @@
     var ids = [pref].concat(GEMINI_MODELS.map(function (m) { return m.id; })).filter(function (id, i, a) { return id && a.indexOf(id) === i; });
     var models = ids.map(geminiFindModel);
     var t0 = Date.now(), last = null;
-    var avoid = (existingSentences || []).slice(0, 6).map(function (s) { return '- ' + s; }).join('\n');
+    var avoid = (existingSentences || []).slice(0, 8).map(function (s) { return '- ' + s; }).join('\n');
     var prompt =
-      'You are a Thai TGAT1 English tutor helping a student remember the word "' + word + '"' + (thaiHint ? ' (meaning: ' + thaiHint + ')' : '') + '.\n' +
-      'Write 3 distinct, natural, everyday English example sentences (8-16 words each) using "' + word + '" in different real-life situations (school, daily life, news/work).\n' +
+      'You are a Thai TGAT1 English tutor helping a student master the word "' + word + '"' + (thaiHint ? ' (meaning: ' + thaiHint + ')' : '') + '.\n' +
+      'Write 5 distinct, natural, grammatical English example sentences (9-18 words each) using "' + word + '" across everyday life ("daily"), TGAT1 exam/academic reading ("exam"), and speaking dialogue or collocations ("idiom").\n' +
       (avoid ? 'Do NOT repeat these existing sentences:\n' + avoid + '\n' : '') +
       'Reply strictly in JSON (no markdown fences) with shape:\n' +
-      '{"items":[{"en":"English sentence","th":"คำแปลภาษาไทยธรรมชาติ","note":"บริบทสั้น 2-4 คำ"}]}';
+      '{"items":[{"en":"English sentence","th":"คำแปลภาษาไทยธรรมชาติ","cat":"daily|exam|idiom","note":"บริบทสั้น 2-4 คำ"}]}';
 
     function parseList(res) {
       var cand = res.json && res.json.candidates && res.json.candidates[0];
@@ -854,10 +936,13 @@
       try {
         var parsed = JSON.parse(cleaned);
         var arr = Array.isArray(parsed && parsed.items) ? parsed.items : (Array.isArray(parsed) ? parsed : []);
-        var good = arr.filter(function (x) { return x && typeof x.en === 'string' && x.en.trim().length >= 10; }).slice(0, 3).map(function (x) {
+        var good = arr.filter(function (x) { return x && typeof x.en === 'string' && x.en.trim().length >= 10; }).slice(0, 5).map(function (x) {
+          var c = String(x.cat || '').toLowerCase();
+          if (c !== 'daily' && c !== 'exam' && c !== 'idiom') c = 'daily';
           return {
             en: x.en.trim(),
             th: String(x.th || '').trim(),
+            cat: c,
             tag: 'ตัวอย่างจาก AI' + (x.note ? ' · ' + String(x.note).trim() : ''),
           };
         });
@@ -921,21 +1006,23 @@
     root.querySelectorAll('.gen-ex-item.is-speaking').forEach(function (el) { el.classList.remove('is-speaking'); });
     root.querySelectorAll('[data-gen-playall]').forEach(function (b) {
       b.setAttribute('data-playing', '0');
-      b.textContent = 'ฟังเรียงทุกประโยค';
+      b.textContent = 'ฟังทุกประโยค';
     });
   }
 
-  function speakText(txt) {
+  function speakText(txt, rateOverride) {
     stopPlayAll();
+    var rate = Number(rateOverride) || getSavedTtsRate();
     try {
-      if (W.TGAT1_AUDIO && typeof W.TGAT1_AUDIO.speak === 'function') { W.TGAT1_AUDIO.speak(txt); return; }
-      if (W.speechSynthesis) {
+      if (W.speechSynthesis && typeof W.SpeechSynthesisUtterance === 'function') {
         W.speechSynthesis.cancel();
-        var u = new SpeechSynthesisUtterance(txt);
+        var u = new W.SpeechSynthesisUtterance(txt);
         u.lang = 'en-US';
-        u.rate = 0.95;
+        u.rate = rate;
         W.speechSynthesis.speak(u);
+        return;
       }
+      if (W.TGAT1_AUDIO && typeof W.TGAT1_AUDIO.speak === 'function') { W.TGAT1_AUDIO.speak(txt); return; }
     } catch (_) {}
   }
 
@@ -957,19 +1044,21 @@
       rows.forEach(function (r) { r.classList.remove('is-speaking'); });
       var row = rows[i];
       row.classList.add('is-speaking');
+      try { row.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
       var txt = row.getAttribute('data-ex-en') || '';
+      var curRate = (sec._genExState && sec._genExState.ttsRate) || getSavedTtsRate();
       if (W.speechSynthesis && typeof W.SpeechSynthesisUtterance === 'function') {
         try {
           W.speechSynthesis.cancel();
           var u = new W.SpeechSynthesisUtterance(txt);
           u.lang = 'en-US';
-          u.rate = 0.94;
-          u.onend = function () { setTimeout(function () { next(i + 1); }, 320); };
+          u.rate = curRate;
+          u.onend = function () { setTimeout(function () { next(i + 1); }, 340); };
           u.onerror = function () { stopPlayAll(sec); };
           W.speechSynthesis.speak(u);
         } catch (_) { stopPlayAll(sec); }
       } else {
-        speakText(txt);
+        speakText(txt, curRate);
         stopPlayAll(sec);
       }
     }
@@ -1146,12 +1235,45 @@
       '</div>';
   }
 
-  var VIEW_LIMIT = 3;
+  var VIEW_LIMIT = 10;
+  var CAT_LABELS = {
+    all: 'ทั้งหมด',
+    daily: 'ชีวิตประจำวัน',
+    exam: 'ห้องสอบ TGAT1',
+    idiom: 'สำนวน/คู่คำ'
+  };
 
-  function selectDisplayItems(items) {
+  function defaultExState() {
+    return {
+      offset: 0,
+      showAll: false,
+      catFilter: 'all',
+      hideThai: false,
+      revealed: {},
+      clozeMode: false,
+      clozeAns: {},
+      ttsRate: getSavedTtsRate()
+    };
+  }
+
+  function selectDisplayItems(items, catFilter) {
     if (!Array.isArray(items) || !items.length) return [];
     var fresh = items.filter(function (x) { return !x.onCard; });
-    return fresh.length ? fresh : items;
+    var base = fresh.length >= VIEW_LIMIT ? fresh : items;
+    if (catFilter && catFilter !== 'all') {
+      var byCat = base.filter(function (x) { return x.cat === catFilter; });
+      return byCat.length ? byCat : items.filter(function (x) { return x.cat === catFilter; });
+    }
+    return base;
+  }
+
+  function countByCategory(rawItems) {
+    var base = selectDisplayItems(rawItems, 'all');
+    var c = { all: base.length, daily: 0, exam: 0, idiom: 0 };
+    base.forEach(function (x) {
+      if (x && c[x.cat] !== undefined) c[x.cat]++;
+    });
+    return c;
   }
 
   function hasPendingRichLoads() {
@@ -1161,41 +1283,132 @@
     return Boolean(needVocab || needSenses || needVault);
   }
 
-  function renderExampleItemsHtml(sec, word, rawItems, offset, showAll, opts) {
-    var items = selectDisplayItems(rawItems);
+  function buildClozeItemForRow(sentence, word, posCode, rowIdx) {
+    if (W.TGAT1CoreLogic && typeof W.TGAT1CoreLogic.buildClozeOptions === 'function') {
+      return W.TGAT1CoreLogic.buildClozeOptions({
+        sentence: sentence,
+        word: word,
+        forms: matchForms(word),
+        vocabPool: getVocabWordsArray(),
+        pos: posCode,
+        seed: rowIdx
+      });
+    }
+    var masked = maskWordInSentence(sentence, word);
+    return { masked: masked, answerText: word, options: [word, 'consider', 'maintain', 'approach'], answerIndex: 0 };
+  }
+
+  function renderExampleItemsHtml(sec, word, rawItems, state, opts) {
+    var st = state || defaultExState();
+    var items = selectDisplayItems(rawItems, st.catFilter);
     var total = items.length;
     var hideWrite = Boolean((opts && opts.hideWrite) || (sec && sec.getAttribute('data-gen-nowrite') === '1'));
     var richDone = Boolean((opts && opts.richDone) || (sec && sec._genRichDone) || !hasPendingRichLoads());
+    var meta = lookupMeta(word) || lookupPhraseMeta(word);
+    var posCode = (sec && sec.getAttribute('data-gen-pos')) || normPos(meta && meta.pos);
+    var fallbackGloss = (meta && meta.th) ? ('ความหมายคำหลัก: ' + String(meta.th).split(/[;；]/)[0].trim()) : 'แตะปุ่ม AI หรือคลังศัพท์เพื่อดูคำแปลเสริม';
+
     var slice;
-    if (showAll || total <= VIEW_LIMIT) {
+    if (st.showAll || total <= VIEW_LIMIT) {
       slice = items.slice();
     } else {
       slice = [];
       for (var i = 0; i < VIEW_LIMIT; i++) {
-        slice.push(items[(offset + i) % total]);
+        slice.push(items[(st.offset + i) % total]);
       }
     }
+
+    var clozeDone = 0, clozeOk = 0;
     var emptyMsg = richDone
-      ? 'ยังไม่มีประโยคเพิ่มเติมในเครื่องสำหรับคำนี้ — กด “สร้างประโยคเพิ่มด้วย AI” เพื่อสร้างตัวอย่างใหม่ 3 ประโยค' + (hideWrite ? '' : ' หรือลองแต่งเองด้านล่างได้เลย')
+      ? 'ยังไม่มีประโยคในหมวดนี้ — เลือกหมวด “ทั้งหมด” หรือกด “สร้างประโยคเพิ่มด้วย AI” ได้เลย'
       : 'กำลังค้นหาประโยคตัวอย่างเพิ่มเติม…';
+
     var listHtml = slice.length
-      ? slice.map(function (it) {
-          var tag = it.onCard ? 'ประโยคหลัก · กดปุ่ม AI เพื่อเพิ่มตัวอย่างใหม่' : it.tag;
+      ? slice.map(function (it, idx) {
+          var numStr = String(idx + 1).padStart(2, '0');
+          var sKey = normSentKey(it.en);
+          var catName = CAT_LABELS[it.cat] || 'บริบททั่วไป';
+          var tagLabel = it.onCard ? 'ประโยคหลัก' : (it.tag || '');
+          var metaText = numStr + ' · ' + catName + (tagLabel && tagLabel.indexOf(catName) < 0 ? ' · ' + tagLabel : '');
+          var thaiText = it.th || fallbackGloss;
+
+          if (st.clozeMode) {
+            var cz = buildClozeItemForRow(it.en, word, posCode, idx);
+            var picked = st.clozeAns && st.clozeAns[sKey] !== undefined ? st.clozeAns[sKey] : -1;
+            var locked = picked >= 0;
+            if (locked) {
+              clozeDone++;
+              if (picked === cz.answerIndex) clozeOk++;
+            }
+            var enLine = locked
+              ? '<p class="gen-ex-en" lang="en">' + highlightWord(it.en, word) + '</p>'
+              : '<p class="gen-ex-en" lang="en">' + esc(cz.masked).replace('________', '<span class="gen-blank">________</span>') + '</p>';
+            var optsHtml = '<div class="gen-cloze-opts">' + cz.options.map(function (opt, oi) {
+              var cls = 'gen-cloze-opt';
+              var badge = '';
+              if (locked) {
+                if (oi === cz.answerIndex) { cls += ' is-ok'; badge = '✓ '; }
+                else if (oi === picked) { cls += ' is-bad'; badge = '✕ '; }
+              }
+              return '<button type="button" class="' + cls + '" data-gen-cpick="' + oi + '" data-gen-ckey="' + esc(sKey) + '" data-gen-cans="' + cz.answerIndex + '"' + (locked ? ' disabled' : '') + '>' + badge + esc(opt) + '</button>';
+            }).join('') + '</div>';
+            var feedbackHtml = locked
+              ? '<p class="gen-ex-th">' + (picked === cz.answerIndex ? '✓ ถูกต้อง · ' : '✕ คำที่ถูกคือ “' + esc(cz.answerText) + '” · ') + esc(thaiText) + '</p>'
+              : '';
+            return '<li class="gen-ex-item is-cloze" data-ex-en="' + esc(it.en) + '">' +
+              '<div class="gen-ex-body">' +
+                '<div class="gen-ex-meta">' + esc(metaText) + '</div>' +
+                enLine +
+                optsHtml +
+                feedbackHtml +
+              '</div>' +
+              '<div class="gen-ex-acts">' +
+                '<button type="button" class="gen-ex-spk" data-gen-speak="' + esc(it.en) + '" aria-label="ฟังประโยคที่ ' + (idx + 1) + '" title="ฟังเสียง">🔊</button>' +
+              '</div>' +
+            '</li>';
+          }
+
+          var isRevealed = !st.hideThai || Boolean(st.revealed && st.revealed[sKey]);
+          var thaiBlock = st.hideThai
+            ? (isRevealed
+                ? '<button type="button" class="gen-th-reveal is-open" data-gen-reveal="' + esc(sKey) + '" aria-expanded="true">' + esc(thaiText) + ' <span class="gen-th-toggle-hint">ซ่อน</span></button>'
+                : '<button type="button" class="gen-th-reveal" data-gen-reveal="' + esc(sKey) + '" aria-expanded="false">แตะเพื่อเฉลยคำแปลไทย</button>')
+            : (it.th ? '<p class="gen-ex-th">' + esc(it.th) + '</p>' : '');
+
           return '<li class="gen-ex-item" data-ex-en="' + esc(it.en) + '">' +
             '<div class="gen-ex-body">' +
-              (tag ? '<div class="gen-ex-meta">' + esc(tag) + '</div>' : '') +
+              '<div class="gen-ex-meta">' + esc(metaText) + '</div>' +
               '<p class="gen-ex-en" lang="en">' + highlightWord(it.en, word) + '</p>' +
-              (it.th ? '<p class="gen-ex-th">' + esc(it.th) + '</p>' : '') +
+              thaiBlock +
             '</div>' +
             '<div class="gen-ex-acts">' +
-              '<button type="button" class="gen-ex-spk" data-gen-speak="' + esc(it.en) + '" aria-label="ฟังประโยคนี้" title="ฟังเสียง">🔊</button>' +
+              '<button type="button" class="gen-ex-spk" data-gen-speak="' + esc(it.en) + '" aria-label="ฟังประโยคที่ ' + (idx + 1) + '" title="ฟังเสียง">🔊</button>' +
               (hideWrite ? '' : '<button type="button" class="gen-ex-adapt" data-gen-adapt="' + esc(it.en) + '" title="นำไปดัดแปลงเป็นประโยคของฉัน">นำไปปรับแต่ง</button>') +
             '</div>' +
           '</li>';
         }).join('')
       : '<li class="gen-ex-empty">' + emptyMsg + '</li>';
 
-    return { html: listHtml, shownCount: slice.length, total: total, items: items, richDone: richDone };
+    return {
+      html: listHtml,
+      shownCount: slice.length,
+      total: total,
+      items: items,
+      richDone: richDone,
+      catCounts: countByCategory(rawItems),
+      clozeDone: clozeDone,
+      clozeOk: clozeOk
+    };
+  }
+
+  function renderCatTabsHtml(catCounts, activeCat) {
+    var tabs = ['all', 'daily', 'exam', 'idiom'];
+    return tabs.map(function (c) {
+      var active = (activeCat || 'all') === c;
+      var cnt = catCounts ? (catCounts[c] || 0) : 0;
+      return '<button type="button" role="tab" aria-selected="' + (active ? 'true' : 'false') + '" class="gen-cat-tab' + (active ? ' is-active' : '') + '" data-gen-cat="' + c + '">' +
+        esc(CAT_LABELS[c]) + ' <span class="gen-cat-n">' + cnt + '</span></button>';
+    }).join('');
   }
 
   function refreshExamplesDOM(sec, opts) {
@@ -1203,8 +1416,13 @@
     var word = sec.getAttribute('data-gen-word') || '';
     var already = sec._genShownOnCard || {};
     var rawItems = collectExamples(word, already);
-    var items = selectDisplayItems(rawItems);
-    var state = sec._genExState || { offset: 0, showAll: false };
+    var state = sec._genExState || defaultExState();
+    if (opts && opts.catFilter) {
+      state.catFilter = opts.catFilter;
+      state.offset = 0;
+      state.showAll = false;
+    }
+    var items = selectDisplayItems(rawItems, state.catFilter);
     if (opts && opts.shuffle) {
       if (items.length > VIEW_LIMIT) {
         state.offset = (state.offset + VIEW_LIMIT) % items.length;
@@ -1214,18 +1432,59 @@
       }
     }
     if (opts && typeof opts.showAll === 'boolean') state.showAll = opts.showAll;
+    if (opts && typeof opts.hideThai === 'boolean') {
+      state.hideThai = opts.hideThai;
+      if (opts.hideThai) state.revealed = {};
+    }
+    if (opts && typeof opts.clozeMode === 'boolean') state.clozeMode = opts.clozeMode;
+    if (opts && opts.resetCloze) state.clozeAns = {};
+    if (opts && opts.ttsRate) state.ttsRate = opts.ttsRate;
     if (opts && opts.resetOffset) state.offset = 0;
     sec._genExState = state;
     sec._genExamples = items;
 
-    var res = renderExampleItemsHtml(sec, word, rawItems, state.offset, state.showAll);
+    var res = renderExampleItemsHtml(sec, word, rawItems, state);
     var ul = sec.querySelector('.gen-ex-list');
     if (ul) ul.innerHTML = res.html;
+    var tabsEl = sec.querySelector('.gen-cat-tabs');
+    if (tabsEl) tabsEl.innerHTML = renderCatTabsHtml(res.catCounts, state.catFilter);
+
     var meta = sec.querySelector('.gen-ex-count');
     if (meta) {
       meta.textContent = res.total
         ? ('แสดง ' + res.shownCount + ' จาก ' + res.total + ' ประโยค')
-        : (res.richDone ? 'ยังไม่มีประโยคเพิ่มเติมในเครื่อง' : 'กำลังค้นหาประโยคตัวอย่าง…');
+        : (res.richDone ? 'ยังไม่มีประโยคในหมวดนี้' : 'กำลังค้นหาประโยคตัวอย่าง…');
+    }
+    var clozeStatus = sec.querySelector('.gen-cloze-bar');
+    if (clozeStatus) {
+      if (state.clozeMode) {
+        clozeStatus.hidden = false;
+        clozeStatus.innerHTML =
+          '<span>โหมดทายคำจากประโยค · ตอบแล้ว <b>' + res.clozeDone + '/' + res.shownCount + '</b> · ถูก <b>' + res.clozeOk + '</b></span>' +
+          '<button type="button" class="gen-frame" data-gen-cloze-reset="1">เริ่มทายใหม่</button>';
+      } else {
+        clozeStatus.hidden = true;
+        clozeStatus.innerHTML = '';
+      }
+    }
+    var maskBtn = sec.querySelector('[data-gen-mask-th]');
+    if (maskBtn) {
+      maskBtn.classList.toggle('is-active', Boolean(state.hideThai));
+      maskBtn.setAttribute('aria-pressed', state.hideThai ? 'true' : 'false');
+      maskBtn.textContent = state.hideThai ? 'เปิดคำแปล' : 'ซ่อนคำแปล';
+    }
+    var clozeBtn = sec.querySelector('[data-gen-cloze-mode]');
+    if (clozeBtn) {
+      clozeBtn.classList.toggle('is-active', Boolean(state.clozeMode));
+      clozeBtn.setAttribute('aria-pressed', state.clozeMode ? 'true' : 'false');
+      clozeBtn.textContent = state.clozeMode ? 'โหมดอ่านปกติ' : 'ทายคำ (Cloze)';
+    }
+    var rateBtn = sec.querySelector('[data-gen-rate]');
+    if (rateBtn) {
+      var isSlow = state.ttsRate <= 0.8;
+      rateBtn.classList.toggle('is-active', isSlow);
+      rateBtn.setAttribute('aria-pressed', isSlow ? 'true' : 'false');
+      rateBtn.textContent = isSlow ? '0.75x ช้า' : '1.0x ปกติ';
     }
     var moreBtn = sec.querySelector('[data-gen-showall]');
     if (moreBtn) {
@@ -1239,7 +1498,7 @@
     var shufBtn = sec.querySelector('[data-gen-shuffle]');
     if (shufBtn) {
       shufBtn.hidden = res.total <= 1;
-      shufBtn.textContent = res.total > VIEW_LIMIT ? 'สุ่มชุดประโยคอื่น' : 'สุ่มเรียงใหม่';
+      shufBtn.textContent = res.total > VIEW_LIMIT ? 'สุ่มชุด 10 ประโยคอื่น' : 'สุ่มเรียงใหม่';
     }
     var playBtn = sec.querySelector('[data-gen-playall]');
     if (playBtn) {
@@ -1253,15 +1512,17 @@
     opts = opts || {};
     var compact = Boolean(opts.compact);
     var hideWrite = Boolean(opts.hideWrite);
-    var meta = lookupMeta(word);
+    var meta = lookupMeta(word) || lookupPhraseMeta(word);
     var posCode = normPos(meta && meta.pos);
     var frames = buildFrames(word, posCode);
     var list = (load()[cleanTerm(word).toLowerCase()] || load()[word.toLowerCase()] || []);
     var savedAll = totalSavedCount();
     var hasKey = Boolean(getGeminiKey());
+    var initState = defaultExState();
     var rawExamples = collectExamples(word, alreadyShownKeys || {});
-    var initial = renderExampleItemsHtml(null, word, rawExamples, 0, false, { hideWrite: hideWrite });
+    var initial = renderExampleItemsHtml(null, word, rawExamples, initState, { hideWrite: hideWrite });
     var inputId = 'genIn_' + (++GEN_UID);
+    var isSlow = initState.ttsRate <= 0.8;
 
     var frameBtns = frames.map(function (f) {
       return '<button type="button" class="gen-frame" data-gen-tpl="' + esc(f.tpl) + '">' + esc(f.label) + '</button>';
@@ -1271,7 +1532,7 @@
       ? ('✓ แต่งแล้ว ' + list.length + ' ประโยค')
       : 'ไม่บังคับ · อ่านประโยคด้านบนแทนได้';
 
-    var heading = compact ? 'อ่านประโยคตัวอย่างเพิ่มเติม' : 'ขั้นที่ 1 · อ่านประโยคช่วยจำ';
+    var heading = compact ? 'อ่านประโยคช่วยจำ (10 ประโยค)' : 'ขั้นที่ 1 · อ่านประโยคช่วยจำ (10 ประโยค)';
     var countText = initial.total
       ? ('แสดง ' + initial.shownCount + ' จาก ' + initial.total + ' ประโยค')
       : (initial.richDone ? 'ยังไม่มีประโยคเพิ่มเติมในเครื่อง' : 'กำลังโหลดประโยคตัวอย่าง…');
@@ -1317,15 +1578,22 @@
         '<div class="gen-top">' +
           '<div>' +
             '<h2 class="gen-h">' + heading + '</h2>' +
-            '<p class="gen-sub"><span class="gen-ex-count">' + countText + '</span> · กดสุ่มหรือฟังเสียงเพื่อจำบริบท</p>' +
+            '<p class="gen-sub"><span class="gen-ex-count">' + countText + '</span> · ฝึกอ่าน ฟังเสียง หรือทายคำในบริบทจริง</p>' +
           '</div>' +
           (!compact && savedAll > 0 ? '<button type="button" class="gen-bank-btn" data-gen-bank="1">สมุดประโยคของฉัน (' + savedAll + ')</button>' : '') +
         '</div>' +
+        '<div class="gen-cat-tabs" role="tablist" aria-label="กรองตามหมวดบริบท">' + renderCatTabsHtml(initial.catCounts, 'all') + '</div>' +
+        '<div class="gen-drill-bar" aria-label="เครื่องมือฝึกอ่าน">' +
+          '<button type="button" class="gen-frame" data-gen-mask-th="1" aria-pressed="false">ซ่อนคำแปล</button>' +
+          '<button type="button" class="gen-frame" data-gen-cloze-mode="1" aria-pressed="false">ทายคำ (Cloze)</button>' +
+          '<button type="button" class="gen-frame" data-gen-playall="1" data-playing="0"' + (initial.total > 1 ? '' : ' hidden') + '>ฟังทุกประโยค</button>' +
+          '<button type="button" class="gen-frame' + (isSlow ? ' is-active' : '') + '" data-gen-rate="1" aria-pressed="' + (isSlow ? 'true' : 'false') + '">' + (isSlow ? '0.75x ช้า' : '1.0x ปกติ') + '</button>' +
+        '</div>' +
+        '<div class="gen-cloze-bar" hidden role="status" aria-live="polite"></div>' +
         '<ul class="gen-ex-list" aria-live="polite">' + initial.html + '</ul>' +
         '<div class="gen-ex-bar">' +
-          '<button type="button" class="gen-frame" data-gen-shuffle="1"' + (initial.total > 1 ? '' : ' hidden') + '>' + (initial.total > VIEW_LIMIT ? 'สุ่มชุดประโยคอื่น' : 'สุ่มเรียงใหม่') + '</button>' +
+          '<button type="button" class="gen-frame" data-gen-shuffle="1"' + (initial.total > 1 ? '' : ' hidden') + '>' + (initial.total > VIEW_LIMIT ? 'สุ่มชุด 10 ประโยคอื่น' : 'สุ่มเรียงใหม่') + '</button>' +
           '<button type="button" class="gen-frame" data-gen-showall="1"' + (initial.total > VIEW_LIMIT ? '' : ' hidden') + '>ดูทั้งหมด (' + initial.total + ' ประโยค)</button>' +
-          '<button type="button" class="gen-frame" data-gen-playall="1" data-playing="0"' + (initial.total > 1 ? '' : ' hidden') + '>ฟังเรียงทุกประโยค</button>' +
           '<button type="button" class="gen-frame" data-gen-ai-ex="1">สร้างประโยคเพิ่มด้วย AI' + (hasKey ? '' : ' (ตั้งคีย์ฟรี)') + '</button>' +
         '</div>' +
         '<div class="gen-ex-note" role="status" aria-live="polite"></div>' +
@@ -1380,7 +1648,7 @@
     var el = tmp.firstChild;
     if (!el) return null;
     el._genShownOnCard = shownOnCard;
-    el._genExState = { offset: 0, showAll: false };
+    el._genExState = defaultExState();
     if (opts.insertBefore && opts.insertBefore.parentNode === container) {
       container.insertBefore(el, opts.insertBefore);
     } else {
@@ -1478,15 +1746,107 @@
     var t = e.target && e.target.closest ? e.target : null;
     if (!t) return;
 
+    var catTab = t.closest('[data-gen-cat]');
+    if (catTab) {
+      e.preventDefault();
+      var secCat = catTab.closest('.gen');
+      if (!secCat) return;
+      stopPlayAll(secCat);
+      refreshExamplesDOM(secCat, { catFilter: catTab.getAttribute('data-gen-cat') || 'all', note: '' });
+      return;
+    }
+
+    var maskBtn = t.closest('[data-gen-mask-th]');
+    if (maskBtn) {
+      e.preventDefault();
+      var secMk = maskBtn.closest('.gen');
+      if (!secMk) return;
+      var curMask = Boolean(secMk._genExState && secMk._genExState.hideThai);
+      refreshExamplesDOM(secMk, {
+        hideThai: !curMask,
+        note: !curMask ? 'ซ่อนคำแปลไทยแล้ว · ลองอ่านภาษาอังกฤษก่อนแล้วแตะที่แต่ละประโยคเพื่อเฉลย' : ''
+      });
+      return;
+    }
+
+    var revBtn = t.closest('[data-gen-reveal]');
+    if (revBtn) {
+      e.preventDefault();
+      var secRv = revBtn.closest('.gen');
+      if (!secRv) return;
+      var stRv = secRv._genExState || defaultExState();
+      stRv.revealed = stRv.revealed || {};
+      var rk = revBtn.getAttribute('data-gen-reveal') || '';
+      if (rk) stRv.revealed[rk] = !stRv.revealed[rk];
+      secRv._genExState = stRv;
+      refreshExamplesDOM(secRv);
+      return;
+    }
+
+    var rateBtn = t.closest('[data-gen-rate]');
+    if (rateBtn) {
+      e.preventDefault();
+      var secRt = rateBtn.closest('.gen');
+      if (!secRt) return;
+      var curRate = (secRt._genExState && secRt._genExState.ttsRate) || getSavedTtsRate();
+      var nextRate = curRate <= 0.8 ? 0.96 : 0.72;
+      setSavedTtsRate(nextRate);
+      refreshExamplesDOM(secRt, {
+        ttsRate: nextRate,
+        note: nextRate <= 0.8 ? 'ปรับเสียงอ่านเป็นความเร็วช้าชัด (0.75x) แล้ว' : 'ปรับเสียงอ่านกลับเป็นความเร็วปกติ (1.0x) แล้ว'
+      });
+      return;
+    }
+
+    var clozeModeBtn = t.closest('[data-gen-cloze-mode]');
+    if (clozeModeBtn) {
+      e.preventDefault();
+      var secCz = clozeModeBtn.closest('.gen');
+      if (!secCz) return;
+      stopPlayAll(secCz);
+      var curCz = Boolean(secCz._genExState && secCz._genExState.clozeMode);
+      refreshExamplesDOM(secCz, {
+        clozeMode: !curCz,
+        note: !curCz ? 'เลือกคำที่หายไปในแต่ละประโยคเพื่อฝึกจับบริบทจริง' : ''
+      });
+      return;
+    }
+
+    var clozeResetBtn = t.closest('[data-gen-cloze-reset]');
+    if (clozeResetBtn) {
+      e.preventDefault();
+      var secCr = clozeResetBtn.closest('.gen');
+      if (secCr) refreshExamplesDOM(secCr, { resetCloze: true, note: 'รีเซ็ตแบบฝึกเติมคำแล้ว ลองทายใหม่อีกรอบได้เลย' });
+      return;
+    }
+
+    var clozePickBtn = t.closest('[data-gen-cpick]');
+    if (clozePickBtn && !clozePickBtn.disabled) {
+      e.preventDefault();
+      var secCp = clozePickBtn.closest('.gen');
+      if (!secCp) return;
+      var stCp = secCp._genExState || defaultExState();
+      stCp.clozeAns = stCp.clozeAns || {};
+      var cKey = clozePickBtn.getAttribute('data-gen-ckey') || '';
+      var pickedIdx = parseInt(clozePickBtn.getAttribute('data-gen-cpick'), 10);
+      if (cKey && Number.isFinite(pickedIdx) && stCp.clozeAns[cKey] === undefined) {
+        stCp.clozeAns[cKey] = pickedIdx;
+        secCp._genExState = stCp;
+        refreshExamplesDOM(secCp);
+      }
+      return;
+    }
+
     var shufBtn = t.closest('[data-gen-shuffle]');
     if (shufBtn) {
       e.preventDefault();
       var secSh = shufBtn.closest('.gen');
       if (!secSh) return;
       stopPlayAll(secSh);
-      var pool = selectDisplayItems(collectExamples(secSh.getAttribute('data-gen-word') || '', secSh._genShownOnCard || {}));
+      var curCatSh = (secSh._genExState && secSh._genExState.catFilter) || 'all';
+      var pool = selectDisplayItems(collectExamples(secSh.getAttribute('data-gen-word') || '', secSh._genShownOnCard || {}), curCatSh);
       var note = pool.length <= VIEW_LIMIT
-        ? 'แสดงครบทุกประโยคในเครื่องแล้ว (' + pool.length + ' ประโยค) · กด “สร้างประโยคเพิ่มด้วย AI” เพื่อเพิ่มชุดใหม่ได้'
+        ? 'แสดงครบ ' + pool.length + ' ประโยคแล้ว · กด “สร้างประโยคเพิ่มด้วย AI” เพื่อเพิ่มชุดใหม่ได้'
         : '';
       refreshExamplesDOM(secSh, { shuffle: true, note: note });
       return;
@@ -1545,10 +1905,10 @@
         return;
       }
       var wAx = secAx.getAttribute('data-gen-word') || '';
-      var metaAx = lookupMeta(wAx);
+      var metaAx = lookupMeta(wAx) || lookupPhraseMeta(wAx);
       var existing = collectExamples(wAx, secAx._genShownOnCard || {}).map(function (x) { return x.en; });
       aiExBtn.disabled = true;
-      if (noteAx) noteAx.textContent = 'กำลังสร้างประโยคตัวอย่างใหม่ 3 ประโยคด้วย AI…';
+      if (noteAx) noteAx.textContent = 'กำลังสร้างประโยคตัวอย่างใหม่ 5 ประโยคด้วย AI…';
       fetchMoreExamplesGemini(wAx, metaAx && metaAx.th, existing).then(function (res) {
         aiExBtn.disabled = false;
         if (!secAx.isConnected) return;
@@ -1556,9 +1916,10 @@
           if (noteAx) noteAx.textContent = 'สร้างประโยคเพิ่มไม่สำเร็จ (' + (res.error || 'ลองใหม่อีกครั้ง') + ')';
           return;
         }
-        var loAx = wAx.toLowerCase();
-        AI_EX_CACHE[loAx] = res.items.concat(AI_EX_CACHE[loAx] || []);
-        refreshExamplesDOM(secAx, { resetOffset: true, showAll: false, note: 'เพิ่มประโยคใหม่แล้ว ' + res.items.length + ' ประโยค' });
+        var loAx = cleanTerm(wAx).toLowerCase();
+        AI_EX_CACHE[loAx] = res.items.concat(AI_EX_CACHE[loAx] || []).slice(0, 20);
+        saveAiExamplesCache();
+        refreshExamplesDOM(secAx, { resetOffset: true, showAll: false, catFilter: 'all', note: 'เพิ่มประโยคใหม่แล้ว ' + res.items.length + ' ประโยค (บันทึกไว้ในเครื่องถาวรแล้ว)' });
       }, function () {
         aiExBtn.disabled = false;
         if (secAx.isConnected && noteAx) noteAx.textContent = 'สร้างประโยคเพิ่มไม่สำเร็จ ลองใหม่อีกครั้ง';
@@ -1702,7 +2063,13 @@
     }
 
     var spk = t.closest('[data-gen-speak]');
-    if (spk) { e.preventDefault(); speakText(spk.getAttribute('data-gen-speak') || ''); return; }
+    if (spk) {
+      e.preventDefault();
+      var secSpk = spk.closest('.gen');
+      var rSpk = (secSpk && secSpk._genExState && secSpk._genExState.ttsRate) || getSavedTtsRate();
+      speakText(spk.getAttribute('data-gen-speak') || '', rSpk);
+      return;
+    }
 
     if (t.closest('[data-gen-bank]')) { e.preventDefault(); openSentenceBank('bank'); return; }
     if (t.closest('[data-gen-quiz]')) { e.preventDefault(); openSentenceBank('quiz'); return; }

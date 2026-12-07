@@ -93,11 +93,15 @@ D.addEventListener('keydown',function(e){
 });
 /* entry card at the top of Game Center: the one featured game */
 function feature(){
-  var a=app();if(!a||a.querySelector('.rr-feature,.rr'))return;var p='';try{p=STUDIO_PAGE}catch(e){}if(p!=='game')return;
-  var anchor=a.querySelector('.module-hero');var b=best();
-  var el=D.createElement('section');el.className='rr-feature';el.setAttribute('aria-labelledby','rrFeatH');
+  var a=app();if(!a||a.querySelector('.rr-feature:not(.mg-card),.rr'))return;var p='';try{p=STUDIO_PAGE}catch(e){}if(p!=='game')return;
+  var b=best();
+  var el=D.createElement('section');el.className='rr-feature';el.setAttribute('aria-labelledby','rrFeatH');el.setAttribute('data-gc-sec','exam');
   el.innerHTML='<div class="rr-feature-copy"><p class="rr-k">เกมใหม่ · ฝึกครึ่งแรกของข้อสอบ</p><h2 id="rrFeatH">Reply Rush</h2><p>10 คำถามแบบ Question–Response เลือกคำตอบที่ฟังเป็นธรรมชาติที่สุด ตอบถูกต่อกันได้คอมโบ ตอบมั่วเร็ว ๆ คอมโบหลุด ทุกข้อที่พลาดมีเฉลยพร้อมเหตุผล</p>'+(b?'<p class="rr-mini">สถิติดีที่สุดของคุณ '+b+' คะแนน</p>':'')+'</div><button type="button" class="st-btn rr-play" data-rr="start">เล่น Reply Rush</button>';
-  if(anchor&&anchor.parentNode===a)a.insertBefore(el,anchor.nextSibling);else a.insertBefore(el,a.firstChild);
+  var examSec=a.querySelector('[data-gc-sec="exam"]');
+  if(examSec&&examSec.parentNode===a)examSec.insertBefore(el,examSec.firstChild);
+  else{var anchor=a.querySelector('#gcCatBar,.module-hero');if(anchor&&anchor.parentNode===a)a.insertBefore(el,anchor.nextSibling);else a.insertBefore(el,a.firstChild)}
+  var active=a.querySelector('#gcCatBar .is-active');
+  if(active&&typeof W.studioGameFilter==='function')W.studioGameFilter(active.getAttribute('data-gc-tab')||'exam');
 }
 if(typeof W.TGAT1_addGameHook==='function')W.TGAT1_addGameHook(function(){setTimeout(feature,0)});
 function boot(){

@@ -32,9 +32,14 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',wrapNav);else 
   var DEFAULTS = { theme: 'daylight', fontSize: 17, animSpeed: '0.25s' };
   var THEMES = [
     { id: 'daylight', label: 'Daylight Paper' },
-    { id: 'midnight', label: 'Midnight Navy' },
+    { id: 'cream',    label: 'Apple Books Cream' },
+    { id: 'sepia',    label: 'Sepia Cream' },
+    { id: 'lavender', label: 'Soft Lavender' },
     { id: 'noir',     label: 'Noir Minimal' },
-    { id: 'matcha',   label: 'Matcha Focus' }
+    { id: 'matcha',   label: 'Matcha Focus' },
+    { id: 'midnight', label: 'Midnight Navy' },
+    { id: 'slate',    label: 'Soft Slate Dark' },
+    { id: 'dark-matcha', label: 'Dark Matcha' }
   ];
   var FONTS = [
     { val: 15, label: 'เล็ก 15px' },
@@ -47,13 +52,15 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',wrapNav);else 
     { val: '0s',    label: 'ปิด 0s' }
   ];
 
+  var VALID_THEMES = ['daylight', 'cream', 'sepia', 'lavender', 'noir', 'matcha', 'midnight', 'slate', 'dark-matcha'];
+  var DARK_THEMES = ['midnight', 'slate', 'dark-matcha'];
   function loadPrefs() {
     try {
       var raw = localStorage.getItem(PREF_KEY);
       if (raw) {
         var p = JSON.parse(raw);
         return {
-          theme: (p.theme === 'daylight' || p.theme === 'midnight' || p.theme === 'noir' || p.theme === 'matcha') ? p.theme : DEFAULTS.theme,
+          theme: VALID_THEMES.indexOf(p.theme) >= 0 ? p.theme : DEFAULTS.theme,
           fontSize: (p.fontSize === 15 || p.fontSize === 17 || p.fontSize === 19) ? p.fontSize : DEFAULTS.fontSize,
           animSpeed: (p.animSpeed === '0.1s' || p.animSpeed === '0.25s' || p.animSpeed === '0s') ? p.animSpeed : DEFAULTS.animSpeed
         };
@@ -69,7 +76,7 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',wrapNav);else 
   function applyPrefs(p) {
     var root = D.documentElement;
     root.setAttribute('data-ui-theme', p.theme);
-    root.setAttribute('data-theme', p.theme === 'midnight' ? 'dark' : 'light');
+    root.setAttribute('data-theme', DARK_THEMES.indexOf(p.theme) >= 0 ? 'dark' : 'light');
     root.style.setProperty('--p-font-size', p.fontSize + 'px');
     var fxLevel = '';
     try { fxLevel = W.TGAT1FX && typeof W.TGAT1FX.motion === 'function' ? W.TGAT1FX.motion() : ''; } catch (_) {}
@@ -88,7 +95,7 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',wrapNav);else 
       root.removeAttribute('data-motion');
       root.style.setProperty('--anim-speed', p.animSpeed);
     }
-    var metaColors = { daylight: '#F7F6F2', midnight: '#0B1120', noir: '#FAFAFA', matcha: '#F2F6F3' };
+    var metaColors = { daylight: '#F7F6F2', cream: '#FAF6EE', sepia: '#FAF5EB', lavender: '#F5F3FF', noir: '#FAFAFA', matcha: '#F2F6F3', midnight: '#0B1120', slate: '#141820', 'dark-matcha': '#0F1914' };
     D.querySelectorAll('meta[name="theme-color"]').forEach(function(m) {
       m.setAttribute('content', metaColors[p.theme] || '#F7F6F2');
     });
@@ -106,11 +113,12 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',wrapNav);else 
       b.setAttribute('aria-pressed', String(b.getAttribute('data-pref-speed') === p.animSpeed));
     });
     var sel = D.querySelector('select[aria-label="ธีมการแสดงผล"]');
-    if (sel) sel.value = (p.theme === 'midnight' ? 'dark' : 'light');
+    if (sel) sel.value = (DARK_THEMES.indexOf(p.theme) >= 0 ? 'dark' : 'light');
   }
 
   function syncLegacyTheme(theme) {
-    var dark = (theme === 'midnight');
+    var dark = (DARK_THEMES.indexOf(theme) >= 0);
+    var modeName = theme === 'dark-matcha' ? 'dark-matcha' : (theme === 'slate' ? 'slate' : (dark ? 'dark' : 'light'));
     try {
       var raw = JSON.parse(localStorage.getItem('tgat1_english_studio_v1') || '{}');
       raw.theme = dark ? 'dark' : 'light';
@@ -124,14 +132,14 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',wrapNav);else 
     try {
       var cz = JSON.parse(localStorage.getItem('tgat1_custom_v1') || '{}');
       if (cz && typeof cz === 'object' && !Array.isArray(cz)) {
-        cz.mode = dark ? 'dark' : 'light';
+        cz.mode = modeName;
         localStorage.setItem('tgat1_custom_v1', JSON.stringify(cz));
       }
-      if (!dark && ['daylight', 'noir', 'matcha'].indexOf(theme) >= 0) {
+      if (!dark && ['daylight', 'cream', 'sepia', 'lavender', 'noir', 'matcha'].indexOf(theme) >= 0) {
         localStorage.setItem('tgat1_custom_light_theme', theme);
       }
       if (W.TGAT1Custom && typeof W.TGAT1Custom.syncMode === 'function') {
-        W.TGAT1Custom.syncMode(dark ? 'dark' : 'light', dark ? null : theme);
+        W.TGAT1Custom.syncMode(modeName, dark ? null : theme);
       }
     } catch (_) {}
   }
@@ -152,7 +160,7 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',wrapNav);else 
 
   function updatePref(patch) {
     var p = loadPrefs();
-    if (patch.theme && ['daylight','midnight','noir','matcha'].indexOf(patch.theme) >= 0) {
+    if (patch.theme && VALID_THEMES.indexOf(patch.theme) >= 0) {
       p.theme = patch.theme;
       syncLegacyTheme(p.theme);
     }

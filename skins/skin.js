@@ -81,8 +81,18 @@ function pickerHtml(){var c=get();return '<section class="st-card sk-picker" ari
 function settingsHook(){var app=D.getElementById('app');if(W.TGAT1Custom||!app||cur()!=='settings'||app.querySelector('.sk-picker'))return;var d=D.createElement('div');d.innerHTML=pickerHtml();app.insertBefore(d.firstChild,app.firstChild)}
 function set(id){
   id=id==='101'?id:'103';try{if(id==='103')localStorage.removeItem(KEY);else localStorage.setItem(KEY,id)}catch(e){}
+  H.setAttribute('data-theme-swap','1');
   if(id==='103')H.removeAttribute('data-skin');else H.setAttribute('data-skin',id);
-  chrome();var p=cur();go(p);setTimeout(function(){decorate();var pk=D.querySelector('.sk-picker');if(pk){pk.outerHTML=pickerHtml()}else settingsHook()},0);
+  void H.offsetHeight;
+  (W.requestAnimationFrame||setTimeout)(function(){H.removeAttribute('data-theme-swap')},16);
+  chrome();
+  var p=cur();
+  if(p==='settings'&&W.TGAT1Custom){
+    D.querySelectorAll('.sk-choice[data-sk-set]').forEach(function(b){b.setAttribute('aria-checked',String(b.getAttribute('data-sk-set')===id))});
+    decorate();
+  }else{
+    go(p);setTimeout(function(){decorate();var pk=D.querySelector('.sk-picker');if(pk){pk.outerHTML=pickerHtml()}else settingsHook()},0);
+  }
 }
 var pending=false;
 function onMut(){if(pending)return;pending=true;(W.requestAnimationFrame||setTimeout)(function(){pending=false;decorate();settingsHook()})}

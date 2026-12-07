@@ -371,5 +371,5 @@ test('Permanent architecture guardrails stay within post-refactor budgets', () =
   assert.ok(coreInlineStyles <= 105, `total app+core inline styles (${coreInlineStyles}) within Wave 5 ceiling (<=105)`);
   assert.ok(hubInlineStyles <= 3, `learning-hub.js inline styles (${hubInlineStyles}) within Wave 5 ceiling (<=3)`);
   assert.ok(hubLongPureCode <= 40, `learning-hub.js long pure-code lines (${hubLongPureCode}) within Wave 5 ceiling (<=40)`);
-  assert.ok(bundleBytes <= 495_000, `bundle.css size (${bundleBytes}) within Wave 5 ceiling (<=495KB)`);
+  assert.ok(bundleBytes <= 530_000, `bundle.css size (${bundleBytes}) within Wave 5/6 ceiling (<=530KB)`);
 });

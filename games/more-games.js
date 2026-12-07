@@ -80,11 +80,16 @@ D.addEventListener('keydown',function(e){if(!C||!D.querySelector('#app .cc'))ret
 function cards(){
   var a=app();if(!a||C||a.querySelector('.mg-cards,.rr,.cc'))return;var p='';try{p=STUDIO_PAGE}catch(e){}if(p!=='game')return;
   var info=dailyInfo();
-  var el=D.createElement('section');el.className='mg-cards';el.setAttribute('aria-label','เกมใหม่');
+  var el=D.createElement('section');el.className='mg-cards';el.setAttribute('aria-label','เกมใหม่');el.setAttribute('data-gc-sec','exam');
   el.innerHTML='<article class="rr-feature mg-card"><div class="rr-feature-copy"><p class="rr-k">ทุกวัน · 10 ข้อ ครบ 5 พาร์ต</p><h2>TGAT ประจำวัน</h2><p>'+(info.done?'วันนี้ทำแล้ว '+info.today.correct+'/'+info.today.total+' ข้อ · พรุ่งนี้มีชุดใหม่ ทำซ้ำได้แต่ไม่นับคะแนน':'ชุดเดียวกันทั้งวัน ข้อละพาร์ตละ 2 ข้อ นับคะแนนครั้งแรกของวัน')+(info.streak?' · ทำต่อเนื่อง '+info.streak+' วัน':'')+'</p></div><button type="button" class="st-btn" data-mg="daily">'+(info.done?'ฝึกชุดวันนี้อีกครั้ง':'เริ่มชุดวันนี้')+'</button></article>'+
     '<article class="rr-feature mg-card"><div class="rr-feature-copy"><p class="rr-k">เติมบทความ · ไต่บันได</p><h2>Cloze Climb</h2><p>ตอบถูกขึ้น 1 ขั้น ผิดลง 1 ขั้น ปีนให้ถึงขั้น '+TOP+' ภายใน '+MAXQ+' ข้อ ทุกข้อที่พลาดมีเหตุผล</p></div><button type="button" class="st-btn" data-mg="climb">เริ่มปีน</button></article>';
-  var rr=a.querySelector('.rr-feature:not(.mg-card)'),anchor=rr||a.querySelector('.module-hero');
-  if(anchor&&anchor.parentNode===a)a.insertBefore(el,anchor.nextSibling);else a.insertBefore(el,a.firstChild);
+  var examSec=a.querySelector('[data-gc-sec="exam"]');
+  var rr=examSec&&examSec.querySelector('.rr-feature:not(.mg-card)');
+  if(rr&&rr.parentNode===examSec)examSec.insertBefore(el,rr.nextSibling);
+  else if(examSec&&examSec.parentNode===a)examSec.insertBefore(el,examSec.firstChild);
+  else{var anchor=a.querySelector('#gcCatBar,.rr-feature:not(.mg-card),.module-hero');if(anchor&&anchor.parentNode===a)a.insertBefore(el,anchor.nextSibling);else a.insertBefore(el,a.firstChild)}
+  var active=a.querySelector('#gcCatBar .is-active');
+  if(active&&typeof W.studioGameFilter==='function')W.studioGameFilter(active.getAttribute('data-gc-tab')||'exam');
 }
 function boot(){
   W.addEventListener('tgat1:nav',function(){if(!launchingClimb&&C)C=null});

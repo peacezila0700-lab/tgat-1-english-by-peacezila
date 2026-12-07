@@ -79,12 +79,40 @@ function tidy(){
   if(anBar){
     var activeBtn=anBar.querySelector('.is-active'),curTab=activeBtn?activeBtn.getAttribute('data-an-tab'):'skills';
     var missedHost=app.querySelector('[data-an-sec="missed"]'),trendHost=app.querySelector('[data-an-sec="trend"]'),skillsHost=app.querySelector('[data-an-sec="skills"]');
+    var devIds={'tgat19-quality-center':1,'tgat1-v20-evidence':1,'tg36ContentEvidence':1,'tgDeepAuditCard':1};
+    function ensureDevFold(){
+      if(!trendHost)return null;
+      var fold=app.querySelector('#anDevAuditFold');
+      if(!fold){
+        fold=D.createElement('details');fold.id='anDevAuditFold';fold.className='st-adv-health';
+        fold.innerHTML='<summary>ข้อมูลตรวจคุณภาพคลังข้อสอบ (ขั้นสูง / QA)</summary><div class="an-dev-body"></div>';
+        trendHost.appendChild(fold);
+      }
+      return fold.querySelector('.an-dev-body');
+    }
     Array.prototype.slice.call(app.children).forEach(function(ch){
-      if(ch===anBar||ch.hasAttribute('data-an-sec')||ch.classList.contains('st-section-head')||ch.classList.contains('st-grid'))return;
+      if(ch===anBar||ch.hasAttribute('data-an-sec')||ch.classList.contains('module-hero')||ch.classList.contains('st-section-head')||ch.classList.contains('st-grid'))return;
+      if(devIds[ch.id]||/CONTENT EVIDENCE|DEEP QUALITY AUDIT|ส่งออกทะเบียน/.test(ch.textContent||'')){var db=ensureDevFold();if(db)db.appendChild(ch);return}
       if(ch.classList.contains('v14-panel')||ch.classList.contains('v14-card')||/สมุดข้อผิดพลาด/.test(ch.textContent||'')){if(missedHost)missedHost.appendChild(ch)}
-      else if(/กราฟ|ประวัติ|สัปดาห์|วัน|จำลอง/.test((ch.querySelector('h2,h3,.st-eyebrow')||{}).textContent||'')){if(trendHost)trendHost.appendChild(ch)}
+      else if(ch.classList.contains('v16-dashboard')){
+        var subCards=Array.prototype.slice.call(ch.querySelectorAll(':scope > .v16-grid > *'));
+        if(subCards.length>=2){
+          subCards.forEach(function(sc){
+            if(/EXAM PERFORMANCE|กราฟ|สถิติ|สัปดาห์|คะแนน/.test(sc.textContent||'')){if(trendHost)trendHost.appendChild(sc)}
+            else if(skillsHost){skillsHost.appendChild(sc)}
+          });
+          ch.hidden=true;
+        }else if(trendHost){trendHost.appendChild(ch)}
+      }
+      else if(/EXAM PERFORMANCE|กราฟ|ประวัติ|สัปดาห์|วัน|จำลอง/i.test((ch.querySelector('h2,h3,.st-eyebrow')||{}).textContent||'')){if(trendHost)trendHost.appendChild(ch)}
       else if(skillsHost&&ch.matches('section,div.st-card,div[id]')){skillsHost.appendChild(ch)}
     });
+    if(skillsHost){
+      Object.keys(devIds).forEach(function(id){
+        var el=skillsHost.querySelector('#'+id);
+        if(el){var db=ensureDevFold();if(db)db.appendChild(el)}
+      });
+    }
     app.querySelectorAll('[data-an-sec]').forEach(function(sec){sec.hidden=(sec.getAttribute('data-an-sec')!==curTab)});
   }
 }

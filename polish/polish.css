@@ -19,7 +19,7 @@ html:not([data-skin="101"]) .studio-topbar{justify-content:flex-end;min-height:0
 /* ---------- Studio 103: dark "module hero" boxes become a plain page heading
    (they were the largest element on the page, held a decorative orbit, and usually no action) */
 html:not([data-skin="101"]) #app .module-hero,
-html:not([data-skin="101"]) #app .pf-hero{background:none;border:0;box-shadow:none;border-radius:0;min-height:0;padding:4px 0 4px;color:var(--ui-text,#121a2b);display:flex;flex-wrap:wrap;align-items:center;gap:16px;overflow:visible}
+html:not([data-skin="101"]) #app .pf-hero:not([hidden]){background:none;border:0;box-shadow:none;border-radius:0;min-height:0;padding:4px 0 4px;color:var(--ui-text,#121a2b);display:flex;flex-wrap:wrap;align-items:center;gap:16px;overflow:visible}
 html:not([data-skin="101"]) #app .module-hero::before,
 html:not([data-skin="101"]) #app .module-hero::after,
 html:not([data-skin="101"]) #app .module-hero-art{display:none}
@@ -46,8 +46,9 @@ html:not([data-skin="101"]) #app .module-eyebrow i{display:none}
 /* centred hero text left the page heading floating in the middle; headings read left-aligned like the rest */
 html:not([data-skin="101"]) #app .module-hero,
 html:not([data-skin="101"]) #app .module-hero-copy,
-html:not([data-skin="101"]) #app .pf-hero,
+html:not([data-skin="101"]) #app .pf-hero:not([hidden]),
 html:not([data-skin="101"]) #app .pf-id{text-align:left;justify-content:flex-start;align-items:flex-start}
+#app .pf-hero[hidden],[data-cz-pane][hidden],[data-an-sec][hidden]{display:none!important}
 html:not([data-skin="101"]) #app .module-hero-copy>*,
 html:not([data-skin="101"]) #app .pf-id>*{margin-left:0;margin-right:0}
 html:not([data-skin="101"]) #app .module-chips,html:not([data-skin="101"]) #app .pf-chips,

@@ -138,16 +138,16 @@ const navWorked = await p.evaluate(() => {
 });
 check('8) ui-nav.js ทำงานได้ตอนออฟไลน์ (เปิด/ปิดเมนูมือถือ)', navWorked);
 
-// ---- ขั้นที่ 3: เข้า Vocabulary Center ตอนออฟไลน์ (ต้องโหลด data-vocab.js ครบ 4,017 คำ)
+// ---- ขั้นที่ 3: เข้า Vocabulary Center ตอนออฟไลน์ (ต้องโหลด data-vocab.js ครบ >= 4,017 คำ)
 await p.evaluate(() => studioNav('vocab'));
-await p.waitForFunction(() => window.__vocabLoaded === true && window.__TGAT1_DATA?.studio?.words?.length === 4017, { timeout: 15000 }).catch(() => {});
+await p.waitForFunction(() => window.__vocabLoaded === true && (window.__TGAT1_DATA?.studio?.words?.length || 0) >= 4017, { timeout: 15000 }).catch(() => {});
 await p.waitForTimeout(800);
 const vocabOffline = await p.evaluate(() => ({
   loaded: window.__vocabLoaded === true,
   words: window.__TGAT1_DATA?.studio?.words?.length || 0,
   text: ((document.getElementById('app') || {}).innerText || '').slice(0, 120),
 }));
-check('9) Vocabulary Center โหลดครบ 4,017 คำตอนออฟไลน์', vocabOffline.loaded && vocabOffline.words === 4017, JSON.stringify(vocabOffline));
+check('9) Vocabulary Center โหลดครบ 4,017+ คำตอนออฟไลน์', vocabOffline.loaded && vocabOffline.words >= 4017, JSON.stringify(vocabOffline));
 
 // ---- ขั้นที่ 4: เข้า Exam Center ตอนออฟไลน์ (ต้องโหลด data-vault.js ครบ 1,200 ข้อ + เริ่มชุด 1 ได้ 60 ข้อ)
 await p.evaluate(() => studioNav('exam'));

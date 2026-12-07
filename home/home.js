@@ -31,16 +31,27 @@ function ic(n,cls){return '<svg class="hm-ic'+(cls?' '+cls:'')+'" viewBox="0 0 2
 /* ---------- data */
 function data(){
   var pl={},na={};try{pl=W.TGAT1Hub&&W.TGAT1Hub.plan()||{}}catch(e){}try{na=W.TGAT1Hub&&W.TGAT1Hub.nextAction()||{}}catch(e){}
-  var P=W.TGAT1_PATH_DATA||{},chs=P.chapters||[],total=chs.length||36;
+  var P=W.TGAT1_PATH_DATA||{},coreChs=P.chapters||[],coreTotal=coreChs.length||36;
+  var V=W.TGAT1HubV57||null;
+  var chs=(V&&typeof V.getAllChapters==='function')?V.getAllChapters(W):coreChs;
+  var total=chs.length||coreTotal;
   var u=Math.max(1,Math.min(total,+na.u||1));
   var tasks=[],done=new Set();try{tasks=W.TGAT1Plan.tasks()||[];done=W.TGAT1Plan.doneForToday()}catch(e){}
   var due=(fn('studioDueWords')||[]).length,mocks=fn('studioMockHistory')||[],parts=fn('studioPartStats')||[];
   var prof=profile(),exam=pl.exam||prof.examDate||P.examDefault||'';
-  var chDone=Math.max(0,total-(pl.remainCh==null?total:+pl.remainCh));
+  var coreDone=Math.max(0,coreTotal-(pl.remainCh==null?coreTotal:+pl.remainCh));
+  var boosterDone=0;
+  try{if(V&&typeof V.getState==='function'){var bd=V.getState().boosterDone||{};boosterDone=Object.keys(bd).filter(function(k){return bd[k]&&bd[k].done}).length}}catch(e){}
+  var chDone=coreDone+boosterDone;
   var words=0;try{words=(STUDIO_DATA.words||[]).length}catch(e){}
-  return {pl:pl,na:na,chs:chs,total:total,u:u,ch:chs[u-1]||{},tasks:tasks,done:done,due:due,mocks:mocks,parts:parts,
-    target:Number(prof.target)||75,exam:exam,daysLeft:pl.daysLeft,chDone:chDone,streak:fn('studioStreak')||0,words:words,
-    reading:((W.TGAT1_READING||{}).passages||[]).length};
+  var rSeen=Object.create(null),rCount=0;
+  function addRead(arr){if(!Array.isArray(arr))return;for(var i=0;i<arr.length;i++){var p=arr[i];if(!p)continue;var pid=p.id||('r_'+rCount+'_'+i);if(!rSeen[pid]){rSeen[pid]=1;rCount++}}}
+  addRead((W.TGAT1_READING||{}).passages);
+  addRead((W.TGAT1_EXAM_PACK_V56||{}).realPassages);
+  try{addRead(STUDIO_DATA.reading)}catch(e){}
+  return {pl:pl,na:na,chs:chs,total:total,coreTotal:coreTotal,u:u,ch:chs[u-1]||{},tasks:tasks,done:done,due:due,mocks:mocks,parts:parts,
+    target:Number(prof.target)||75,exam:exam,daysLeft:pl.daysLeft,chDone:chDone,coreDone:coreDone,boosterDone:boosterDone,streak:fn('studioStreak')||0,words:words,
+    reading:rCount};
 }
 
 /* ---------- the one next step */
@@ -59,6 +70,7 @@ function next(d){
   return '<article class="hm-next" aria-labelledby="hmNextT"><p class="hm-k">'+esc(kick)+'</p><h1 class="hm-next-t" id="hmNextT">'+esc(title)+'</h1><p class="hm-next-m">'+esc(meta)+'</p>'+
     '<div class="hm-prog" role="img" aria-label="ผ่านแล้ว '+d.chDone+' จาก '+d.total+' บท"><span class="hm-bar"><i style="width:'+Math.max(pct,1)+'%"></i></span><span class="hm-prog-l">ผ่านแล้ว '+d.chDone+'/'+d.total+' บท</span></div>'+
     '<button type="button" class="hm-cta" data-hm-go="continue">'+esc(btn)+'</button>'+
+    '<button type="button" class="hm-skip" data-hm-nav="hub">ดูเส้นทางครบ '+d.total+' บท (36 หลัก + 12 บทพิเศษ · โหมด Pareto / Fast-Track) →</button>'+
     (k==='step'&&na.step!=='assess'&&!ch.dyn?'<button type="button" class="hm-skip" data-hm-skip="'+u+'">รู้เรื่องนี้แล้ว? สอบข้ามบท (ได้ 85% ขึ้นไปนับว่าจบบท)</button>':'')+'</article>';
 }
 /* ---------- countdown: one calm line, can be hidden */
@@ -79,11 +91,12 @@ function today(d){
 /* ---------- ways into each area: quiet rows, real status text, no zero-stat tiles */
 function areas(d){
   var m=d.mocks.length,rows=[
-    ['vocab','cards','คำศัพท์',d.due?'ถึงรอบทวน '+num(d.due)+' คำ':num(d.words||4017)+' คำ เรียงตามความถี่ในข้อสอบ'],
-    ['exam','sheet','ข้อสอบจำลอง',m?'ทำแล้ว '+m+' จาก 20 ชุด · ล่าสุด '+d.mocks[0].score+' คะแนน':'60 ข้อ 60 นาที มี 20 ชุด'],
-    ['reading','read','ฝึกอ่าน',d.reading?d.reading+' บทอ่านเชิงลึก & ข้อสอบจริง 250–400 คำ':'บทอ่านพร้อมคำถาม'],
-    ['grammar','gram','ไวยากรณ์','20 หัวข้อหลัก · 520+ ข้อฝึก & เติมบทความ'],
-    ['replyrush','talk','Reply Rush','เกมตอบบทสนทนา 10 ข้อ ฝึกครึ่งแรกของข้อสอบ']];
+    ['vocab','cards','คำศัพท์',d.due?'ถึงรอบทวน '+num(d.due)+' คำ':num(d.words||4217)+' คำ · คลังโจทย์ศัพท์ 9,500+ ข้อ'],
+    ['exam','sheet','ข้อสอบจำลอง',m?'ทำแล้ว '+m+' จาก 20 ชุด · ล่าสุด '+d.mocks[0].score+' คะแนน':'60 ข้อ 60 นาที มี 20 ชุด (1,200 ข้อ)'],
+    ['reading','read','ฝึกอ่าน',d.reading?d.reading+' บทความเต็ม (250–400 คำ) + 60 ย่อหน้าคลังสอบ':'บทอ่านพร้อมคำถาม'],
+    ['grammar','gram','ไวยากรณ์','20 หัวข้อหลัก · 650+ ข้อฝึก & เติมบทความ'],
+    ['speaking','talk','Speaking & สนทนา','QR · Short/Long ครบชุด · 80 สำนวน & ฟังเสียง'],
+    ['replyrush','talk','Reply Rush','เกมตอบบทสนทนา 10 ข้อ ฝึกความไว']];
   return '<section class="hm-sec hm-areas" aria-labelledby="hmAreasH"><h2 id="hmAreasH">ฝึกแยกส่วน</h2><div class="hm-area-list">'+rows.map(function(r){
     return '<button type="button" class="hm-area hm-a-'+r[0]+'" data-hm-nav="'+r[0]+'"><span class="hm-tile" aria-hidden="true">'+ic(r[1],'hm-area-i')+'</span><span><b>'+r[2]+'</b><small>'+esc(r[3])+'</small></span>'+ic('chev','hm-chev')+'</button>'}).join('')+'</div></section>';
 }
@@ -100,7 +113,7 @@ function path(d){
   var from=Math.max(1,d.u-1),to=Math.min(d.total,from+4),out='';
   for(var n=from;n<=to;n++){var c=d.chs[n-1]||{},st=n<d.u?'done':n===d.u?'now':'next';
     out+='<li class="hm-node is-'+st+'"><span class="hm-dot" aria-hidden="true">'+(st==='done'?ic('check'):st==='next'?ic('lock'):'')+'</span><span><small>บทที่ '+n+'</small><b>'+esc(c.title||'')+'</b></span></li>'}
-  return '<section class="hm-sec hm-path" aria-labelledby="hmPathH"><h2 id="hmPathH">เส้นทาง 36 บท</h2><ol class="hm-nodes">'+out+'</ol><button type="button" class="hm-link" data-hm-nav="hub">ดูทั้งเส้นทาง</button></section>';
+  return '<section class="hm-sec hm-path" aria-labelledby="hmPathH"><h2 id="hmPathH">เส้นทาง '+d.total+' บท</h2><ol class="hm-nodes">'+out+'</ol><button type="button" class="hm-link" data-hm-nav="hub">ดูทั้งเส้นทาง</button></section>';
 }
 /* ---------- coach variant: the five parts of the real exam */
 function parts(d){
@@ -134,7 +147,7 @@ D.addEventListener('click',function(e){
   var t=e.target.closest&&e.target.closest('[data-hm-go],[data-hm-nav],[data-hm-task],[data-hm-toggle],[data-hm-skip]');if(!t||!t.closest('.hm'))return;e.preventDefault();
   if(t.hasAttribute('data-hm-skip')){try{W.TGAT1Hub.testOut(+t.getAttribute('data-hm-skip'))}catch(_){}return}
   if(t.hasAttribute('data-hm-go')){try{W.TGAT1Hub.continue()}catch(_){fn('studioNav','hub')}return}
-  if(t.hasAttribute('data-hm-nav')){var to=t.getAttribute('data-hm-nav');if(to==='replyrush'){fn('studioNav','game');if(W.TGAT1ReplyRush)setTimeout(function(){W.TGAT1ReplyRush.start()},0);return}fn('studioNav',to);return}
+  if(t.hasAttribute('data-hm-nav')){var to=t.getAttribute('data-hm-nav');if(to==='speaking'){if(W.TGAT1SpeakingTrainer){W.TGAT1SpeakingTrainer.open();return}fn('studioNav','exam');return}if(to==='replyrush'){fn('studioNav','game');if(W.TGAT1ReplyRush)setTimeout(function(){W.TGAT1ReplyRush.start()},0);return}fn('studioNav',to);return}
   var id=t.getAttribute('data-hm-task')||t.getAttribute('data-hm-toggle'),task=null;try{task=(W.TGAT1Plan.tasks()||[]).filter(function(x){return x.id===id})[0]}catch(_){}
   if(t.hasAttribute('data-hm-toggle')){try{W.TGAT1Plan.toggle(id)}catch(_){}render(true);return}
   if(task){try{W.TGAT1Plan.start(task.kind,task.cat)}catch(_){}}

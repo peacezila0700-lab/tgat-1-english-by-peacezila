@@ -5,31 +5,77 @@
 (function(){
 'use strict';
 var D=document,W=window,H=D.documentElement,KEY='tgat1_custom_v1';
-var DEF={fontPx:17,density:'normal',mode:'light',fx:'on',ambient:'off',confetti:'on',sound:'off',haptics:'off',fsrs:'on',readable:false,contrast:false,solid:false,big:false};
-var activeTab='theme';
+var DEF={fontPx:17,density:'normal',mode:'light',accent:'theme',fx:'on',ambient:'on',cardStagger:'on',buttonShimmer:'on',dockBloom:'on',progressPulse:'on',pageSpring:'on',confetti:'on',sound:'off',haptics:'off',fsrs:'on',readable:false,contrast:false,solid:false,big:false,dockStyle:'liquid',dockAlpha:22,dockFade:false};
+var FX_KEYS=['ambient','cardStagger','buttonShimmer','dockBloom','progressPulse','pageSpring','confetti'];
+var LIGHT_THEMES=['daylight','cream','sepia','lavender','noir','matcha'];
+var ACCENTS=[['theme','ตามธีม'],['blue','Blue'],['teal','Academic Teal'],['indigo','Indigo'],['sage','Sage'],['amber','Amber'],['coral','Coral']];
+var activeTab='theme',swapSeq=0,syncing=false;
 
 function load(){var o={};try{o=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}var p={};for(var k in DEF)p[k]=(o[k]===undefined?DEF[k]:o[k]);
   if(o.fontPx===undefined){try{var pr=W.TGAT1Prefs&&W.TGAT1Prefs.get();if(pr&&pr.fontSize)p.fontPx=+pr.fontSize}catch(e){}}
-  if(o.mode===undefined){try{var pr2=W.TGAT1Prefs&&W.TGAT1Prefs.get();if(pr2&&pr2.theme==='midnight')p.mode='dark'}catch(e){}}
-  p.fontPx=Math.max(14,Math.min(24,Math.round(+p.fontPx||17)));return p}
+  if(o.mode===undefined){try{var pr2=W.TGAT1Prefs&&W.TGAT1Prefs.get();if(pr2&&pr2.theme==='midnight')p.mode='dark';else if(pr2&&pr2.theme==='slate')p.mode='slate';else if(pr2&&pr2.theme==='dark-matcha')p.mode='dark-matcha'}catch(e){}}
+  p.fontPx=Math.max(14,Math.min(24,Math.round(+p.fontPx||17)));
+  if(['theme','blue','teal','indigo','sage','amber','coral'].indexOf(p.accent)<0)p.accent='theme';
+  if(['liquid','soft','solid'].indexOf(p.dockStyle)<0)p.dockStyle='liquid';
+  var da=Number(p.dockAlpha);p.dockAlpha=Math.max(8,Math.min(75,Math.round(isFinite(da)?da:22)));
+  p.dockFade=!!p.dockFade;
+  return p}
 function save(p){try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}}
 var MQ=W.matchMedia?W.matchMedia('(prefers-color-scheme: dark)'):null;
-function wantDark(p){return p.mode==='dark'||p.mode==='oled'||(p.mode==='system'&&MQ&&MQ.matches)}
+function wantDark(p){return p.mode==='dark'||p.mode==='slate'||p.mode==='dark-matcha'||p.mode==='oled'||(p.mode==='system'&&MQ&&MQ.matches)}
 function attr(n,on,v){if(on)H.setAttribute(n,v===undefined?'1':v);else H.removeAttribute(n)}
+function swapThemeFast(fn){
+  var seq=++swapSeq;
+  H.setAttribute('data-theme-swap','1');
+  try{fn()}finally{
+    var clear=function(){if(seq===swapSeq)H.removeAttribute('data-theme-swap')};
+    if(W.requestAnimationFrame)W.requestAnimationFrame(function(){if(seq===swapSeq)W.requestAnimationFrame(clear)});
+    else setTimeout(clear,16);
+  }
+}
 function apply(p){
   H.style.setProperty('--p-font-size',p.fontPx+'px');H.style.setProperty('--cz-fs',p.fontPx+'px');attr('data-cz-fs',p.fontPx!==17,String(p.fontPx));
   attr('data-cz-density',p.density!=='normal',p.density);attr('data-cz-readable',!!p.readable);attr('data-cz-contrast',!!p.contrast);attr('data-cz-solid',!!p.solid);attr('data-cz-big',!!p.big);
-  attr('data-cz-fx',p.fx==='off','off');attr('data-cz-ambient',p.ambient==='off'||p.fx==='off','off');attr('data-cz-confetti',p.confetti==='off'||p.fx==='off','off');
+  attr('data-cz-accent',p.accent&&p.accent!=='theme',p.accent);
+  var offAll=(p.fx==='off');
+  attr('data-cz-fx',offAll,'off');
+  attr('data-cz-ambient',true,(offAll||p.ambient==='off')?'off':'on');
+  attr('data-cz-stagger',true,(offAll||p.cardStagger==='off')?'off':'on');
+  attr('data-cz-shimmer',true,(offAll||p.buttonShimmer==='off')?'off':'on');
+  attr('data-cz-bloom',true,(offAll||p.dockBloom==='off')?'off':'on');
+  attr('data-cz-prog',true,(offAll||p.progressPulse==='off')?'off':'on');
+  attr('data-cz-pagespring',true,(offAll||p.pageSpring==='off')?'off':'on');
+  attr('data-cz-confetti',offAll||p.confetti==='off','off');
   attr('data-oled',p.mode==='oled','1');
-  try{var pr=W.TGAT1Prefs&&W.TGAT1Prefs.get();if(pr){var dark=wantDark(p);var isDark=pr.theme==='midnight';if(dark!==isDark){var light=(function(){try{return localStorage.getItem('tgat1_custom_light_theme')||'daylight'}catch(e){return 'daylight'}})();W.TGAT1Prefs.setTheme(dark?'midnight':light)}}}catch(e){}
+  attr('data-dock-style',true,p.dockStyle||'liquid');
+  attr('data-dock-fade',!!p.dockFade);
+  H.style.setProperty('--tg-dock-alpha',(Math.max(8,Math.min(75,+p.dockAlpha||22))/100).toFixed(2));
+  if(!syncing){
+    try{var pr=W.TGAT1Prefs&&W.TGAT1Prefs.get();if(pr){var dark=wantDark(p);var light=(function(){try{var l=localStorage.getItem('tgat1_custom_light_theme');return LIGHT_THEMES.indexOf(l)>=0?l:'daylight'}catch(e){return 'daylight'}})();var targetTheme=dark?(p.mode==='dark-matcha'?'dark-matcha':(p.mode==='slate'?'slate':'midnight')):light;if(pr.theme!==targetTheme){syncing=true;try{W.TGAT1Prefs.setTheme(targetTheme)}finally{syncing=false}}}}catch(e){syncing=false}
+  }
   try{if(W.TGAT1FX&&p.fx==='off'&&W.TGAT1FX.motion()!=='off')W.TGAT1FX.setMotion('off');if(W.TGAT1Prefs&&p.fx==='off'){var pr3=W.TGAT1Prefs.get();if(pr3.animSpeed!=='0s')W.TGAT1Prefs.setAnimSpeed('0s')}}catch(e){}
 }
 var P=load();apply(P);
-if(MQ&&MQ.addEventListener)MQ.addEventListener('change',function(){if(P.mode==='system')apply(P)});
-function set(k,v){P[k]=v;
-  if(k==='fx'&&v==='on'){try{if(W.TGAT1FX&&W.TGAT1FX.motion()==='off')W.TGAT1FX.setMotion('');if(W.TGAT1Prefs&&W.TGAT1Prefs.get().animSpeed==='0s')W.TGAT1Prefs.setAnimSpeed('0.25s')}catch(e){}}
+if(MQ&&MQ.addEventListener)MQ.addEventListener('change',function(){if(P.mode==='system'){swapThemeFast(function(){apply(P)});syncUi()}});
+function set(k,v){
+  P[k]=v;
+  if(FX_KEYS.indexOf(k)>=0&&v==='on'&&P.fx==='off'){P.fx='on';v='on'}
+  if(P.fx==='on'){try{if(W.TGAT1FX&&W.TGAT1FX.motion()==='off')W.TGAT1FX.setMotion('');if(W.TGAT1Prefs&&W.TGAT1Prefs.get().animSpeed==='0s')W.TGAT1Prefs.setAnimSpeed('0.25s')}catch(e){}}
   if(k==='fontPx'){try{if(W.TGAT1Prefs&&[15,17,19].indexOf(+v)>=0)W.TGAT1Prefs.setFontSize(+v)}catch(e){}}
-  save(P);apply(P);refresh()}
+  save(P);
+  if(k==='mode'||k==='accent'){swapThemeFast(function(){apply(P)})}else{apply(P)}
+  syncUi();
+}
+function setAllFx(on){
+  var v=on?'on':'off';
+  P.fx=v;
+  for(var i=0;i<FX_KEYS.length;i++)P[FX_KEYS[i]]=v;
+  try{
+    if(W.TGAT1FX)W.TGAT1FX.setMotion(on?'full':'off');
+    if(W.TGAT1Prefs)W.TGAT1Prefs.setAnimSpeed(on?'0.25s':'0s');
+  }catch(e){}
+  save(P);apply(P);syncUi();
+}
 
 /* ---- sound + haptics on answer (WebAudio tones, no files) ---- */
 var AC=null;function tone(ok){if(P.sound!=='on')return;try{if(W.TGAT1Sound&&W.TGAT1Sound.play(ok?'ok':'bad'))return}catch(e){}try{AC=AC||new (W.AudioContext||W.webkitAudioContext)();var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.connect(g);g.connect(AC.destination);
@@ -68,8 +114,14 @@ function geminiSection(){
     '</div><p class="cz-note" id="czGemStatus" aria-live="polite" style="margin-top:8px"></p></div>';
 }
 
-function colourThemes(){var pr={};try{pr=W.TGAT1Prefs.get()}catch(e){}var cur=pr.theme||'daylight';var T=[['daylight','Daylight Paper'],['noir','Noir Minimal'],['matcha','Matcha Focus']];
-  return '<div class="cz-sec"><b>โทนสีของธีม Studio</b><div class="cz-row">'+T.map(function(t){return '<button type="button" class="cz-chip" data-cz-light="'+t[0]+'" aria-pressed="'+(cur===t[0]&&P.mode!=='dark'&&P.mode!=='oled')+'">'+t[1]+'</button>'}).join('')+'</div><p class="cz-note">โหมดสว่าง 3 โทน · โหมดมืดเลือก Midnight Navy หรือ ดำ OLED แท้ได้ด้านซ้าย</p></div>'}
+function curLightTheme(){
+  try{var pr=W.TGAT1Prefs&&W.TGAT1Prefs.get();if(pr&&LIGHT_THEMES.indexOf(pr.theme)>=0)return pr.theme}catch(e){}
+  try{var s=localStorage.getItem('tgat1_custom_light_theme');if(s&&LIGHT_THEMES.indexOf(s)>=0)return s}catch(e){}
+  return 'daylight';
+}
+
+function colourThemes(){var cur=curLightTheme();var darkNow=(P.mode==='dark'||P.mode==='slate'||P.mode==='dark-matcha'||P.mode==='oled');var T=[['daylight','Daylight Paper'],['cream','Apple Books Cream'],['sepia','Sepia Cream'],['lavender','Soft Lavender'],['noir','Noir Minimal'],['matcha','Matcha Focus']];
+  return '<div class="cz-sec"><b>โทนสีสว่าง &amp; สีเน้นปุ่ม (Accent)</b><div class="cz-row">'+T.map(function(t){return '<button type="button" class="cz-chip" data-cz-light="'+t[0]+'" aria-pressed="'+(!darkNow&&cur===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><b style="margin-top:12px">สีเน้นปุ่มและแถบหลัก</b><div class="cz-row">'+ACCENTS.map(function(a){return '<button type="button" class="cz-chip" data-cz="accent" data-v="'+a[0]+'" data-cz-acc="'+a[0]+'" aria-pressed="'+(P.accent===a[0])+'">'+a[1]+'</button>'}).join('')+'</div><p class="cz-note">ใหม่: Apple Books Cream (#FAF6EE) อ่านนานไม่แสบตา · Soft Slate Dark · สีเน้น Academic Teal</p></div>'}
 
 function segTabsHtml(){
   var tabs=[['theme','หน้าตา & ธีม'],['read','การอ่าน & เสียง'],['ai','ผู้ช่วย AI'],['data','สำรองข้อมูล']];
@@ -81,24 +133,50 @@ function segTabsHtml(){
 
 function html(){
   var skin=(W.TGAT1Skin&&W.TGAT1Skin.pickerHtml)?W.TGAT1Skin.pickerHtml():'';
+  var curMot='';try{curMot=W.TGAT1FX.motion()}catch(e){}
   return '<section class="st-card cz-panel" id="czPanel" aria-labelledby="czH">'+
     '<div class="cz-head"><div><h2 id="czH" class="st-title" style="font-size:22px">ตั้งค่าและการปรับแต่ง</h2><p class="st-subtitle">ทุกค่าจำไว้ในเครื่องนี้ เปลี่ยนเมื่อไรก็ได้ ข้อมูลการเรียนไม่หาย</p></div></div>'+
     segTabsHtml()+
     '<div class="cz-pane" data-cz-pane="theme"'+(activeTab==='theme'?'':' hidden')+'>'+
       skin+
       '<div class="cz-grid">'+
-        '<div class="cz-sec"><b>โหมดสี</b><div class="cz-row">'+chip('mode','light','สว่าง')+chip('mode','dark','มืด (Midnight)')+chip('mode','oled','ดำ OLED')+chip('mode','system','ตามเครื่อง')+'</div><p class="cz-note">ดำ OLED ใช้พื้นดำสนิท #000 ประหยัดแบตและสบายตาตอนอ่านกลางคืน</p></div>'+
+        '<div class="cz-sec"><b>โหมดสี</b><div class="cz-row">'+chip('mode','light','สว่าง')+chip('mode','slate','มืดนุ่ม (Slate)')+chip('mode','dark','มืด (Midnight)')+chip('mode','dark-matcha','มืด Matcha')+chip('mode','oled','ดำ OLED')+chip('mode','system','ตามเครื่อง')+'</div><p class="cz-note">มืดนุ่ม (Soft Slate #141820) ลดแสงตัดจัดตอนอ่านดึก · ดำ OLED ใช้พื้นดำสนิท #000 · มืด Matcha โทนธรรมชาติ</p></div>'+
         colourThemes()+
         '<div class="cz-sec"><b>ขนาดตัวอักษร: <span id="czFsV">'+P.fontPx+'</span> px</b><div class="cz-range"><span aria-hidden="true" style="font-size:13px">ก</span><input type="range" min="14" max="24" step="1" value="'+P.fontPx+'" data-cz-range="fontPx" aria-label="ขนาดตัวอักษร"><span aria-hidden="true" style="font-size:22px">ก</span></div><div class="cz-prev">ตัวอย่าง: The library lends small packets of seeds to its members. · ห้องสมุดให้ยืมเมล็ดพันธุ์</div></div>'+
         '<div class="cz-sec"><b>ความหนาแน่นของหน้าจอ</b><div class="cz-row">'+chip('density','compact','กระชับ (เลื่อนน้อย)')+chip('density','normal','ปกติ')+chip('density','comfy','โปร่ง')+'</div></div>'+
+        '<div class="cz-sec cz-sec-wide" id="czDockSection"><b>แถบแท็บล่าง (Liquid Glass · iOS 27)</b>'+
+          '<div class="cz-row" style="margin-bottom:10px">'+chip('dockStyle','liquid','ใสไร้ขอบ (iOS 27)')+chip('dockStyle','soft','กระจกฝ้ามีขอบ')+chip('dockStyle','solid','ทึบคมชัด')+'</div>'+
+          '<label class="cz-field-lbl" for="czDkAlphaRange">ความเข้มกระจก: <span id="czDkAlphaV">'+P.dockAlpha+'</span>%</label>'+
+          '<div class="cz-range" style="margin-bottom:6px"><span aria-hidden="true" style="font-size:12px;opacity:.75">ใสสุด</span><input id="czDkAlphaRange" type="range" min="8" max="75" step="1" value="'+P.dockAlpha+'" data-cz-range="dockAlpha" aria-label="ความเข้มกระจกแถบแท็บล่าง"><span aria-hidden="true" style="font-size:12px;opacity:.75">เข้ม</span></div>'+
+          sw('dockFade','แผ่นเบลอขอบล่างจอ','เพิ่มแถบเบลอไล่ระดับใต้แท็บล่าง (ปิดไว้เพื่อให้เห็นเนื้อหากลืนเต็มตา)')+
+          '<p class="cz-note">ค่าเริ่มต้นเป็นแถบใสไร้ขอบแบบ iOS 27 ให้เนื้อหาด้านล่างกลืนต่อเนื่อง ปรับความใสหรือสลับเป็นกระจกฝ้ามีขอบได้ทันที</p>'+
+        '</div>'+
       '</div>'+
       '<div class="cz-row" style="margin-top:12px"><button type="button" class="cz-chip" data-cz-reset="1">คืนค่าเริ่มต้นทั้งหมด</button></div>'+
     '</div>'+
     '<div class="cz-pane" data-cz-pane="read"'+(activeTab==='read'?'':' hidden')+'>'+
       '<div class="cz-grid">'+
-        '<div class="cz-sec"><b>เอฟเฟกต์และเสียง</b>'+sw('fx','แอนิเมชันและการเคลื่อนไหว','ปิดแล้วทุกอย่างนิ่ง เหมาะกับคนเวียนหัวหรือเครื่องช้า')+
-          '<div class="cz-row" style="margin:6px 0 8px">'+['full','calm'].map(function(v){var cur='';try{cur=W.TGAT1FX.motion()}catch(e){}return '<button type="button" class="cz-chip" data-cz-motion="'+v+'" aria-pressed="'+(cur===v)+'">'+(v==='full'?'เต็มที่':'นุ่มนวล')+'</button>'}).join('')+'</div>'+
-          sw('ambient','แอนิเมชันตกแต่งวนลูป','แสงวาบและลูกเล่นหมุน/ลอยบนการ์ด (ปิดไว้เพื่อโฟกัสตอนอ่าน)')+sw('confetti','คอนเฟตติเมื่อทำได้ดี')+sw('sound','เสียงตอนตอบถูก/ผิด','เสียงสั้น ๆ เบา ๆ')+sw('haptics','สั่นเบา ๆ ตอนตอบ','เฉพาะมือถือที่รองรับ')+'</div>'+
+        '<div class="cz-sec cz-sec-wide" id="czFxSection"><b>เอฟเฟกต์แอนิเมชัน (เปิด–ปิดทีละตัวได้)</b>'+
+          sw('fx','แอนิเมชันหลักทั้งหมด','ปิดทีเดียวทุกเอฟเฟกต์ หรือเปิดไว้เพื่อไล่เลือกปิดทีละตัวด้านล่าง')+
+          '<div class="cz-row" style="margin:6px 0 10px">'+
+            ['full','calm'].map(function(v){return '<button type="button" class="cz-chip" data-cz-motion="'+v+'" aria-pressed="'+(curMot===v&&P.fx!=='off')+'">'+(v==='full'?'เต็มที่':'นุ่มนวล')+'</button>'}).join('')+
+            '<button type="button" class="cz-chip" data-cz-fxall="on">เปิดครบทุกตัว</button>'+
+            '<button type="button" class="cz-chip" data-cz-fxall="off">ปิดลูกเล่นทั้งหมด</button>'+
+          '</div>'+
+          '<div class="cz-fx-grid">'+
+            sw('ambient','ออร่าพื้นหลังละมุน','แสงไล่เฉดพื้นหลังและออร่าบนการ์ดขยับช้าๆ สบายตา')+
+            sw('cardStagger','การ์ดลอยเรียงตัวเมื่อเปิดหน้า','การ์ดค่อยๆ เลื่อนขึ้นทีละใบเวลาสลับหน้าหรือเริ่มบท')+
+            sw('buttonShimmer','แสงพาดผ่านปุ่มสำคัญ','แถบแสงอ่อนๆ วิ่งผ่านปุ่มเริ่มเรียน และยกตัวเบาๆ เมื่อชี้')+
+            sw('dockBloom','แสงกระจกบนแถบแท็บล่าง','ประกายแสงแผ่ใต้ปลายนิ้วและไอคอนลอยเบาๆ ตอนแตะ')+
+            sw('progressPulse','แถบความคืบหน้าไหลนุ่ม','คลื่นแสงอ่อนๆ วิ่งผ่านแถบเปอร์เซ็นต์และหลอดความคืบหน้า')+
+            sw('pageSpring','สปริงเปลี่ยนหน้าและเด้งเวลาแตะ','หน้าจอเลื่อนเข้าด้วยสปริงนุ่มและปุ่มย่อ–เด้งตอนกด')+
+            sw('confetti','พลุฉลองเมื่อทำคะแนนได้ดี','โปรยพลุสีสันเมื่อสอบผ่านหรือจบบทได้คะแนนสูง')+
+          '</div>'+
+        '</div>'+
+        '<div class="cz-sec"><b>เสียงและการสั่น</b>'+
+          sw('sound','เสียงตอนตอบถูก/ผิด','เสียงสั้น ๆ เบา ๆ')+
+          sw('haptics','สั่นเบา ๆ ตอนตอบ','เฉพาะมือถือที่รองรับ')+
+        '</div>'+
         '<div class="cz-sec"><b>การอ่านและทบทวนศัพท์</b>'+sw('readable','โหมดอ่านง่าย','ตัวอักษรไทยแบบมีหัว ระยะบรรทัดและตัวอักษรกว้างขึ้น')+sw('contrast','เพิ่มความคมของตัวอักษร')+sw('solid','ปิดพื้นหลังโปร่งแสง/เบลอ','ช่วยให้เครื่องเก่าลื่นขึ้น')+sw('big','ปุ่มใหญ่ขึ้น','กดง่ายบนมือถือ/แท็บเล็ต')+sw('fsrs','ทบทวนศัพท์อัจฉริยะ (FSRS)','คำนวณรอบทบทวนแม่นยำขึ้น ลดจำนวนรอบซ้ำโดยไม่ลืม')+'</div>'+
       '</div>'+
     '</div>'+
@@ -140,6 +218,40 @@ function syncSettingsVisibility(){
   if(adv)adv.hidden=!showData;
 }
 
+function syncUi(){
+  var panel=D.getElementById('czPanel');
+  if(!panel)return;
+  var darkMode=(P.mode==='dark'||P.mode==='slate'||P.mode==='dark-matcha'||P.mode==='oled');
+  var light=curLightTheme();
+  var mot='';try{mot=W.TGAT1FX&&W.TGAT1FX.motion?W.TGAT1FX.motion():''}catch(e){}
+  panel.querySelectorAll('[data-cz]').forEach(function(b){
+    var k=b.getAttribute('data-cz'),v=b.getAttribute('data-v');
+    b.setAttribute('aria-pressed',String(String(P[k])===String(v)));
+  });
+  panel.querySelectorAll('[data-cz-light]').forEach(function(b){
+    var t=b.getAttribute('data-cz-light');
+    b.setAttribute('aria-pressed',String(!darkMode&&light===t));
+  });
+  panel.querySelectorAll('[data-cz-motion]').forEach(function(b){
+    var v=b.getAttribute('data-cz-motion');
+    b.setAttribute('aria-pressed',String(P.fx!=='off'&&mot===v));
+  });
+  panel.querySelectorAll('[data-cz-sw]').forEach(function(inp){
+    var k=inp.getAttribute('data-cz-sw');
+    inp.checked=(typeof DEF[k]==='boolean')?!!P[k]:(P[k]==='on');
+  });
+  var fsR=panel.querySelector('[data-cz-range="fontPx"]');if(fsR)fsR.value=String(P.fontPx);
+  var fsV=D.getElementById('czFsV');if(fsV)fsV.textContent=String(P.fontPx);
+  var dkR=panel.querySelector('[data-cz-range="dockAlpha"]');if(dkR)dkR.value=String(P.dockAlpha);
+  var dkV=D.getElementById('czDkAlphaV');if(dkV)dkV.textContent=String(P.dockAlpha);
+  if(W.TGAT1Skin&&W.TGAT1Skin.get){
+    var sk=W.TGAT1Skin.get();
+    panel.querySelectorAll('.sk-choice[data-sk-set]').forEach(function(b){
+      b.setAttribute('aria-checked',String(b.getAttribute('data-sk-set')===sk));
+    });
+  }
+}
+
 function setTab(tab){
   if(['theme','read','ai','data'].indexOf(tab)<0)tab='theme';
   activeTab=tab;
@@ -172,12 +284,43 @@ function hook(){
 D.addEventListener('click',function(e){
   var tb=e.target&&e.target.closest?e.target.closest('[data-cz-tab]'):null;
   if(tb){setTab(tb.getAttribute('data-cz-tab'));return}
-  var b=e.target&&e.target.closest?e.target.closest('[data-cz],[data-cz-light],[data-cz-motion],[data-cz-reset]'):null;
+  var b=e.target&&e.target.closest?e.target.closest('[data-cz],[data-cz-light],[data-cz-motion],[data-cz-fxall],[data-cz-reset]'):null;
   if(!b)return;
   if(b.hasAttribute('data-cz'))set(b.getAttribute('data-cz'),b.getAttribute('data-v'));
-  else if(b.hasAttribute('data-cz-light')){var t=b.getAttribute('data-cz-light');try{localStorage.setItem('tgat1_custom_light_theme',t)}catch(_){}P.mode='light';save(P);apply(P);try{W.TGAT1Prefs.setTheme(t);if(W.TGAT1Skin&&W.TGAT1Skin.get&&W.TGAT1Skin.get()==='101')W.TGAT1Skin.set('103')}catch(_){}refresh()}
-  else if(b.hasAttribute('data-cz-motion')){try{W.TGAT1FX.setMotion(b.getAttribute('data-cz-motion'));W.TGAT1Prefs.setAnimSpeed(b.getAttribute('data-cz-motion')==='calm'?'0.1s':'0.25s')}catch(_){}if(P.fx==='off')set('fx','on');else refresh()}
-  else if(b.hasAttribute('data-cz-reset')){P=JSON.parse(JSON.stringify(DEF));save(P);try{localStorage.removeItem('tgat1_custom_light_theme');W.TGAT1FX.setMotion('');W.TGAT1Prefs.setAnimSpeed('0.25s');W.TGAT1Prefs.setFontSize(17);W.TGAT1Prefs.setTheme('daylight');if(W.TGAT1Skin&&W.TGAT1Skin.get&&W.TGAT1Skin.get()!=='103')W.TGAT1Skin.set('103')}catch(_){}apply(P);refresh()}
+  else if(b.hasAttribute('data-cz-light')){
+    var t=b.getAttribute('data-cz-light');
+    try{localStorage.setItem('tgat1_custom_light_theme',t)}catch(_){}
+    swapThemeFast(function(){
+      P.mode='light';save(P);
+      syncing=true;
+      try{
+        apply(P);
+        if(W.TGAT1Prefs&&W.TGAT1Prefs.setTheme)W.TGAT1Prefs.setTheme(t);
+        if(W.TGAT1Skin&&W.TGAT1Skin.get&&W.TGAT1Skin.get()==='101')W.TGAT1Skin.set('103');
+      }catch(_){}finally{syncing=false}
+    });
+    syncUi();
+  }
+  else if(b.hasAttribute('data-cz-motion')){
+    var mv=b.getAttribute('data-cz-motion');
+    try{W.TGAT1FX.setMotion(mv);W.TGAT1Prefs.setAnimSpeed(mv==='calm'?'0.1s':'0.25s')}catch(_){}
+    if(P.fx==='off')set('fx','on');else syncUi();
+  }
+  else if(b.hasAttribute('data-cz-fxall')){setAllFx(b.getAttribute('data-cz-fxall')==='on')}
+  else if(b.hasAttribute('data-cz-reset')){
+    swapThemeFast(function(){
+      P=JSON.parse(JSON.stringify(DEF));save(P);
+      syncing=true;
+      try{
+        localStorage.removeItem('tgat1_custom_light_theme');
+        if(W.TGAT1FX)W.TGAT1FX.setMotion('');
+        if(W.TGAT1Prefs){W.TGAT1Prefs.setAnimSpeed('0.25s');W.TGAT1Prefs.setFontSize(17);W.TGAT1Prefs.setTheme('daylight')}
+        if(W.TGAT1Skin&&W.TGAT1Skin.get&&W.TGAT1Skin.get()!=='103')W.TGAT1Skin.set('103');
+      }catch(_){}finally{syncing=false}
+      apply(P);
+    });
+    syncUi();
+  }
 });
 
 D.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target:null;if(!t)return;
@@ -191,13 +334,17 @@ D.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target
 });
 
 D.addEventListener('change',function(e){var t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-cz-gem-model')){setGemModel(t.value);return}if(t.hasAttribute&&t.hasAttribute('data-cz-sw')){var k=t.getAttribute('data-cz-sw');set(k,typeof DEF[k]==='boolean'?t.checked:(t.checked?'on':'off'))}});
-D.addEventListener('input',function(e){var t=e.target;if(t.getAttribute&&t.getAttribute('data-cz-range')==='fontPx'){P.fontPx=+t.value;save(P);apply(P);var v=D.getElementById('czFsV');if(v)v.textContent=t.value}});
+D.addEventListener('input',function(e){var t=e.target,r=t.getAttribute&&t.getAttribute('data-cz-range');if(r==='fontPx'){P.fontPx=+t.value;save(P);apply(P);var v=D.getElementById('czFsV');if(v)v.textContent=t.value}else if(r==='dockAlpha'){P.dockAlpha=Math.max(8,Math.min(75,Math.round(+t.value||22)));save(P);apply(P);var dv=D.getElementById('czDkAlphaV');if(dv)dv.textContent=String(P.dockAlpha)}});
 
 var pend=false;function onMut(){if(pend)return;pend=true;(W.requestAnimationFrame||setTimeout)(function(){pend=false;hook()})}
 function syncMode(mode,lightTheme){
-  if(mode==='dark'||mode==='oled'||mode==='light'||mode==='system'){P.mode=mode;save(P);apply(P)}
-  if(lightTheme&&['daylight','noir','matcha'].indexOf(lightTheme)>=0){try{localStorage.setItem('tgat1_custom_light_theme',lightTheme)}catch(_){}}
-  if(D.getElementById('czPanel'))refresh();
+  if(syncing)return;
+  syncing=true;
+  try{
+    if(lightTheme&&LIGHT_THEMES.indexOf(lightTheme)>=0){try{localStorage.setItem('tgat1_custom_light_theme',lightTheme)}catch(_){}}
+    if(mode==='dark'||mode==='slate'||mode==='dark-matcha'||mode==='oled'||mode==='light'||mode==='system'){P.mode=mode;save(P);swapThemeFast(function(){apply(P)})}
+    syncUi();
+  }finally{syncing=false}
 }
 function openTab(tab){
   activeTab=(['theme','read','ai','data'].indexOf(tab)>=0)?tab:'theme';

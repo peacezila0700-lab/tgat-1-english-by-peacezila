@@ -18,86 +18,236 @@ function saveBest(o){try{localStorage.setItem(STORE_KEY,JSON.stringify(o))}catch
 
 function pool(){
   var pack=W.TGAT1_EXAM_PACK_V56;
-  return (pack&&Array.isArray(pack.vocabBoost))?pack.vocabBoost:[];
+  var base=(pack&&Array.isArray(pack.vocabBoost))?pack.vocabBoost.slice():[];
+  var seen={};
+  base.forEach(function(x){if(x&&x.w)seen[String(x.w).toLowerCase()]=1});
+  var studio=(W.__TGAT1_DATA&&W.__TGAT1_DATA.studio)||W.STUDIO_DATA;
+  if(studio&&Array.isArray(studio.words)){
+    var synMap=studio.synonyms||{};
+    var antMap=studio.antonyms||{};
+    studio.words.forEach(function(w){
+      if(!w||!w.w||seen[String(w.w).toLowerCase()])return;
+      var rawSyn=w.synonyms||synMap[w.w]||[];
+      var rawAnt=w.antonyms||antMap[w.w]||[];
+      var syn=Array.isArray(rawSyn)?rawSyn.filter(Boolean):[];
+      var ant=Array.isArray(rawAnt)?rawAnt.filter(Boolean):[];
+      if(syn.length>=1||w.bridgeCore){
+        seen[String(w.w).toLowerCase()]=1;
+        base.push({
+          w:w.w,
+          th:w.th||'',
+          pos:w.pos||'n',
+          syn:syn.length?syn:[w.w],
+          ant:ant,
+          fam:w.family||null,
+          col:w.collocations||[],
+          bridgeCore:!!w.bridgeCore,
+          bridgeGroup:w.bridgeGroup||''
+        });
+      }
+    });
+  }
+  return base;
 }
 
-function parseForms(formsStr){
-  var out=[];
-  String(formsStr||'').split('/').forEach(function(part){
-    var p=part.trim();
-    var m=/^(.+?)\s*\(([^)]+)\)$/.exec(p);
-    if(m)out.push({word:m[1].trim(),pos:m[2].trim().toLowerCase()});
-  });
+function corpusSubpool(kind){
+  if(packEnsure)packEnsure();
+  var studio=(W.__TGAT1_DATA&&W.__TGAT1_DATA.studio)||W.STUDIO_DATA||{};
+  var words=Array.isArray(studio.words)?studio.words:[];
+  var phrases=Array.isArray(studio.phrases)?studio.phrases:[];
+  if(kind==='bridge'){
+    return words.filter(function(w){return w&&w.bridgeCore&&(w.bridgeGroup==='polysemy'||w.bridgeGroup==='nuance')});
+  }
+  if(kind==='phrasal'){
+    var pWords=words.filter(function(w){return w&&w.bridgeCore&&w.bridgeGroup==='phrasal'});
+    return pWords.concat(phrases.filter(function(p){return p&&/phrasal|idiom/i.test(p.type||p.cat||'')}));
+  }
+  if(kind==='conn'){
+    var fWords=words.filter(function(w){return w&&w.bridgeCore&&w.bridgeGroup==='frame'});
+    return fWords.concat(phrases.filter(function(p){return p&&/connector|conj|prep|frame|collocation/i.test(p.type||p.cat||'')}));
+  }
+  return words.filter(function(w){return w&&w.bridgeCore});
+}
+
+function packEnsure(){
+  try{
+    if(W.TGAT1_EXAM_PACK_V56&&typeof W.TGAT1_EXAM_PACK_V56.mergeVocabBoost==='function'){
+      W.TGAT1_EXAM_PACK_V56.mergeVocabBoost();
+    }
+  }catch(_){}
+}
+
+function makeCorpusQ(item,allPool,tagLabel,qFormat){
+  var drill=W.TGAT1_CORPUS_DRILL;
+  if(drill&&typeof drill.buildQuestionForItem==='function'){
+    var built=drill.buildQuestionForItem(item,allPool,qFormat||'cloze',Math.floor(Math.random()*97)+1);
+    if(built&&Array.isArray(built.options)&&built.options.length===4){
+      return {
+        type:tagLabel,
+        tag:tagLabel,
+        word:item.w,
+        meaning:item.th||'',
+        prompt:built.kind==='cloze'?(built.context+' — Fill in the blank:'):(built.context+' — What does "'+item.w+'" mean here?'),
+        hint:built.contextTh?('บริบท: '+built.contextTh):'',
+        options:built.options,
+        answer:built.answer,
+        explain:built.clarityNote||('คำตอบที่ถูกคือ "'+built.options[built.answer]+'"')
+      };
+    }
+  }
+  return null;
+}
+
+function fmtCol(col){
+  return Array.isArray(col)?col.join(' · '):String(col||'');
+}
+
+function parseForms(item){
+  var out=[],seen={};
+  if(item&&item.fam&&typeof item.fam==='object'){
+    ['n','v','adj','adv'].forEach(function(pos){
+      var w=String(item.fam[pos]||'').trim();
+      if(w&&w!=='—'&&w!=='-'&&!seen[w.toLowerCase()]){
+        seen[w.toLowerCase()]=1;
+        out.push({word:w,pos:pos});
+      }
+    });
+  }
+  if(!out.length&&item&&item.forms){
+    String(item.forms).split('/').forEach(function(part){
+      var m=/^(.+?)\s*\(([^)]+)\)$/.exec(part.trim());
+      if(m)out.push({word:m[1].trim(),pos:m[2].trim().toLowerCase()});
+    });
+  }
   return out;
 }
 
 function makeSynQ(item,all){
   var correct=item.syn[Math.floor(Math.random()*item.syn.length)];
-  var distractors=shuffle(all.filter(function(x){return x.w!==item.w})).slice(0,3).map(function(x){
+  var lg=W.TGAT1CoreLogic;
+  var rawPool=(lg&&typeof lg.pickPosMatchedDistractors==='function')
+    ? lg.pickPosMatchedDistractors({w:correct},all,'',5)
+    : shuffle(all.filter(function(x){return x.w!==item.w}));
+  var distractors=rawPool.filter(function(x){return x.w!==item.w}).slice(0,3).map(function(x){
     return x.syn&&x.syn.length?x.syn[0]:x.w;
   });
   var choices=shuffle([correct].concat(distractors));
+  var colTxt=fmtCol(item.col);
   return {
     type:'Synonym',
     tag:'คำพ้องความหมาย (Synonym)',
     word:item.w,
     meaning:item.th,
     prompt:'Which word is closest in meaning to "'+item.w+'"?',
-    hint:item.col?'วลีที่พบบ่อย: '+item.col:'',
+    hint:colTxt?'วลีที่พบบ่อย: '+colTxt:'',
     options:choices,
     answer:choices.indexOf(correct),
-    explain:'"'+item.w+'" ('+item.th+') มีความหมายใกล้เคียงกับ "'+correct+'"'+(item.ant&&item.ant.length?' · ตรงข้าม: '+item.ant.join(', '):'')+(item.col?' · Collocation: '+item.col:'')
+    explain:'"'+item.w+'" ('+item.th+') มีความหมายใกล้เคียงกับ "'+correct+'"'+(item.ant&&item.ant.length?' · ตรงข้าม: '+item.ant.join(', '):'')+(colTxt?' · Collocation: '+colTxt:'')
   };
 }
 
 function makeAntQ(item,all){
   if(!item.ant||!item.ant.length)return makeSynQ(item,all);
   var correct=item.ant[Math.floor(Math.random()*item.ant.length)];
-  var distractors=shuffle(all.filter(function(x){return x.w!==item.w&&x.syn&&x.syn.length})).slice(0,3).map(function(x){return x.syn[0]});
+  var lg=W.TGAT1CoreLogic;
+  var candPool=all.filter(function(x){return x.w!==item.w&&x.syn&&x.syn.length});
+  var picked=(lg&&typeof lg.pickPosMatchedDistractors==='function')
+    ? lg.pickPosMatchedDistractors({w:correct},candPool,'',5)
+    : shuffle(candPool);
+  var distractors=picked.filter(function(x){return x.w!==item.w}).slice(0,3).map(function(x){return x.syn[0]});
   var choices=shuffle([correct].concat(distractors));
+  var colTxt=fmtCol(item.col);
   return {
     type:'Antonym',
     tag:'คำตรงข้าม (Antonym)',
     word:item.w,
     meaning:item.th,
     prompt:'Which word is OPPOSITE in meaning to "'+item.w+'"?',
-    hint:item.col?'บริบทที่พบบ่อย: '+item.col:'',
+    hint:colTxt?'บริบทที่พบบ่อย: '+colTxt:'',
     options:choices,
     answer:choices.indexOf(correct),
     explain:'"'+item.w+'" ('+item.th+') มีความหมายตรงข้ามกับ "'+correct+'" (คำพ้อง: '+item.syn.join(', ')+')'
   };
 }
 
-function makeWordFormQ(item){
-  var forms=parseForms(item.forms);
+function makeWordFormQ(item,all){
+  var forms=parseForms(item);
   if(forms.length<3)return null;
-  var templates=[
-    {pos:'n',prompt:'Choose the NOUN form related to "'+item.w+'" to complete: "The ______ was discussed at the meeting."'},
-    {pos:'v',prompt:'Choose the VERB form related to "'+item.w+'" to complete: "The team plans to ______ the system this week."'},
-    {pos:'adj',prompt:'Choose the ADJECTIVE form related to "'+item.w+'" to complete: "This is a very ______ approach for students."'},
-    {pos:'adv',prompt:'Choose the ADVERB form related to "'+item.w+'" to complete: "The new policy works ______ across all branches."'}
-  ];
-  var valid=templates.filter(function(t){return forms.some(function(f){return f.pos===t.pos})});
-  if(!valid.length)return null;
-  var pick=valid[Math.floor(Math.random()*valid.length)];
-  var target=forms.find(function(f){return f.pos===pick.pos});
+  var tplByPos={
+    n:[
+      'Complete the sentence ("'+item.w+'"): "The ______ was discussed in detail at the meeting."',
+      'Complete the sentence ("'+item.w+'"): "We observed a clear ______ after collecting the data."',
+      'Complete the sentence ("'+item.w+'"): "Proper ______ helps prevent unnecessary delays."'
+    ],
+    v:[
+      'Complete the sentence ("'+item.w+'"): "The committee plans to ______ the procedure next month."',
+      'Complete the sentence ("'+item.w+'"): "Good leaders learn how to ______ resources fairly."',
+      'Complete the sentence ("'+item.w+'"): "We need to ______ this issue before submitting the report."'
+    ],
+    adj:[
+      'Complete the sentence ("'+item.w+'"): "This is a very ______ method for first-year students."',
+      'Complete the sentence ("'+item.w+'"): "The manager proposed an ______ plan to cut expenses."',
+      'Complete the sentence ("'+item.w+'"): "Their schedule remains remarkably ______ during finals."'
+    ],
+    adv:[
+      'Complete the sentence ("'+item.w+'"): "The new software performs ______ under heavy traffic."',
+      'Complete the sentence ("'+item.w+'"): "Conditions changed ______ over the past five years."',
+      'Complete the sentence ("'+item.w+'"): "Please state your expectations ______ at the start."'
+    ]
+  };
+  var validPos=Object.keys(tplByPos).filter(function(pos){return forms.some(function(f){return f.pos===pos})});
+  if(!validPos.length)return null;
+  var pickPos=validPos[Math.floor(Math.random()*validPos.length)];
+  var tplList=tplByPos[pickPos];
+  var pickPrompt=tplList[Math.floor(Math.random()*tplList.length)];
+  var target=forms.find(function(f){return f.pos===pickPos});
   var others=forms.filter(function(f){return f.word!==target.word}).map(function(f){return f.word});
-  if(others.length<3&&item.syn&&item.syn.length)others.push(item.syn[0]);
+  if(others.length<3&&item.syn&&item.syn.length){
+    for(var si=0;si<item.syn.length&&others.length<3;si++){
+      if(others.indexOf(item.syn[si])<0&&item.syn[si]!==target.word)others.push(item.syn[si]);
+    }
+  }
+  if(others.length<3&&Array.isArray(all)){
+    var extra=shuffle(all.filter(function(x){return x.w!==item.w})).slice(0,3);
+    for(var ei=0;ei<extra.length&&others.length<3;ei++){
+      if(others.indexOf(extra[ei].w)<0&&extra[ei].w!==target.word)others.push(extra[ei].w);
+    }
+  }
   var choices=shuffle([target.word].concat(others.slice(0,3)));
+  var famSummary=forms.map(function(f){return f.pos+'. '+f.word}).join(' / ');
   return {
     type:'Word Form',
     tag:'รูปคำ (Word Family · POS)',
     word:item.w,
     meaning:item.th,
-    prompt:pick.prompt,
-    hint:'ตระกูลคำของ '+item.w+' ('+item.th+')',
+    prompt:pickPrompt,
+    hint:'วิเคราะห์ตำแหน่งในประโยค (tense / a,an,the / adj / -ly) · ตระกูลคำ: '+item.th,
     options:choices,
     answer:choices.indexOf(target.word),
-    explain:'ตอบ "'+target.word+'" ('+pick.pos+'.) · ตระกูลคำครบชุด: '+item.forms
+    explain:'ตอบ "'+target.word+'" ('+pickPos+'.) · ตระกูลคำครบชุด: '+famSummary
   };
 }
 
 function buildQuestions(mode){
+  packEnsure();
+  if(mode==='bridge'||mode==='phrasal'||mode==='conn'){
+    var cPool=corpusSubpool(mode);
+    if(cPool.length>=4){
+      var pickedC=shuffle(cPool).slice(0,16);
+      var cQs=[];
+      var tagMap={
+        bridge:'⚡ พื้นฐานปราบเซียน A1–B2 (Polysemy & Nuance)',
+        phrasal:'กริยาวลี & สำนวนออกสอบ (Phrasal Verbs & Idioms)',
+        conn:'คำเชื่อม & โครงสร้างประโยค (Connectors & Frames)'
+      };
+      for(var ci=0;ci<pickedC.length&&cQs.length<12;ci++){
+        var fmt=(mode==='conn')?'cloze':(ci%2===0?'cloze':'meaning');
+        var cq=makeCorpusQ(pickedC[ci],cPool,tagMap[mode],fmt);
+        if(cq&&cq.options.length===4&&cq.answer>=0)cQs.push(cq);
+      }
+      if(cQs.length)return cQs;
+    }
+  }
   var all=pool();
   if(!all.length)return [];
   var picked=shuffle(all).slice(0,16);
@@ -105,12 +255,12 @@ function buildQuestions(mode){
   for(var i=0;i<picked.length&&qs.length<12;i++){
     var it=picked[i],q=null;
     if(mode==='syn')q=makeSynQ(it,all);
-    else if(mode==='wf')q=makeWordFormQ(it)||makeSynQ(it,all);
+    else if(mode==='wf')q=makeWordFormQ(it,all)||makeSynQ(it,all);
     else if(mode==='ant')q=makeAntQ(it,all);
     else{
       var r=i%3;
       if(r===0)q=makeSynQ(it,all);
-      else if(r===1)q=makeWordFormQ(it)||makeAntQ(it,all);
+      else if(r===1)q=makeWordFormQ(it,all)||makeAntQ(it,all);
       else q=makeAntQ(it,all);
     }
     if(q&&q.options.length===4&&q.answer>=0)qs.push(q);
@@ -118,7 +268,15 @@ function buildQuestions(mode){
   return qs;
 }
 
-var MODE_LABELS={mix:'คละทุกแนว (12 ข้อ)',syn:'Synonym Match',wf:'Word Form (POS)',ant:'Antonym & Contrast'};
+var MODE_LABELS={
+  mix:'คละทุกแนว (12 ข้อ)',
+  bridge:'⚡ พื้นฐานปราบเซียน A1–B2',
+  phrasal:'กริยาวลี & สำนวน',
+  conn:'คำเชื่อม & โครงสร้าง',
+  syn:'Synonym Match',
+  wf:'Word Form (POS)',
+  ant:'Antonym & Contrast'
+};
 
 function start(mode){
   var m=MODE_LABELS[mode]?mode:'mix';
@@ -138,7 +296,7 @@ function render(){
     return '<button type="button" class="'+cls+'" data-ws-pick="'+idx+'"'+(an?' disabled':'')+'><span class="rr-l">'+'ABCD'[idx]+'</span><span class="rr-t" lang="en">'+esc(o)+'</span></button>';
   }).join('');
   var fb=an?'<div class="rr-fb '+(an.ok?'is-ok':'is-bad')+'" role="status"><b>'+(an.ok?'ถูกต้อง! +10 คะแนน'+(S.combo>=3?' · คอมโบ '+S.combo+'x':''):'ยังไม่ใช่ · คำตอบคือ '+'ABCD'[q.answer]+' ('+esc(q.options[q.answer])+')')+'</b><p>'+esc(q.explain)+'</p><button type="button" class="st-btn rr-next" data-ws="next">'+(S.i>=S.qs.length-1?'ดูสรุปคะแนน':'ข้อต่อไป')+'</button></div>':'';
-  var modeBtns=['mix','syn','wf','ant'].map(function(k){
+  var modeBtns=['mix','bridge','phrasal','conn','syn','wf','ant'].map(function(k){
     return '<button type="button" class="ws-mode-btn'+(S.mode===k?' is-on':'')+'" data-ws-mode="'+k+'">'+MODE_LABELS[k]+'</button>';
   }).join('');
   a.innerHTML='<section class="rr ws" aria-label="Synonym & Word-Form Sprint">'+
@@ -158,6 +316,32 @@ function pick(idx){
   S.ans[S.i]={pick:idx,ok:ok};
   if(ok){S.combo++;S.maxCombo=Math.max(S.maxCombo,S.combo);S.score+=10+(S.combo>=3?2:0)}
   else{S.combo=0}
+  try{
+    if(W.STUDIO_VSTATE&&W.STUDIO_VSTATE.items&&q&&q.word){
+      var old=W.STUDIO_VSTATE.items[q.word]||{reps:0};
+      W.STUDIO_VSTATE.items[q.word]={
+        status:ok?'known':'again',
+        reps:(Number(old.reps)||0)+1,
+        interval:ok?3:0,
+        due:ok?(Date.now()+3*86400000):Date.now(),
+        last:Date.now()
+      };
+      if(typeof W.studioSaveVState==='function')W.studioSaveVState();
+    }
+    if(W.TGAT1Hub&&typeof W.TGAT1Hub.syncExternalResult==='function'&&q){
+      W.TGAT1Hub.syncExternalResult({
+        word:q.word,
+        ok:ok,
+        category:S.mode==='conn'?'tc.connector':(S.mode==='wf'?'tc.word-form':(S.mode==='phrasal'?'qr.idiom':'tc.vocab')),
+        topic:q.tag,
+        prompt:q.prompt,
+        selected:q.options[idx]||'',
+        answer:q.options[q.answer]||'',
+        why:q.explain||'',
+        source:'word-sprint'
+      });
+    }
+  }catch(_){}
   render();
   var el=app().querySelector('.rr-opt.'+(ok?'is-correct':'is-wrong'));
   if(el&&!calm())el.classList.add(ok?'rr-pop':'rr-shake');
@@ -198,14 +382,18 @@ function injectCard(){
   var card=D.createElement('article');
   card.className='rr-feature mg-card';
   card.setAttribute('data-ws-card','1');
-  card.innerHTML='<div class="rr-feature-copy"><p class="rr-k">ศัพท์ออกสอบ TGAT1 · 80 ตระกูลคำ</p><h2>Synonym &amp; Word-Form Sprint</h2><p>ฝึกจับคู่ Synonym · Antonym · รูปคำ (N/V/Adj/Adv) 12 ข้อรวด สลับช้อยส์ทุกครั้ง'+(best.high?' · สถิติสูงสุด '+best.high+' คะแนน':'')+'</p></div><button type="button" class="st-btn" data-ws="start">เริ่มสปรินต์</button>';
-  var host=a.querySelector('.mg-cards');
-  if(host)host.appendChild(card);
+  card.setAttribute('data-gc-sec','vocab');
+  card.innerHTML='<div class="rr-feature-copy"><p class="rr-k">ศัพท์ วลี &amp; คำเชื่อม TGAT1 · 7 โหมดสปรินต์</p><h2>Vocab, Phrasal &amp; Connector Sprint</h2><p>ฝึกจับคู่ Synonym · Antonym · รูปคำ (POS) · พื้นฐานปราบเซียน A1–B2 · กริยาวลี · คำเชื่อม 12 ข้อรวด'+(best.high?' · สถิติสูงสุด '+best.high+' คะแนน':'')+'</p></div>'+
+    '<div class="st-inline"><button type="button" class="st-btn" data-ws="start">เริ่มคละหมวด</button><button type="button" class="st-btn secondary small" data-ws-mode="bridge">⚡ พื้นฐาน A1–B2</button><button type="button" class="st-btn secondary small" data-ws-mode="phrasal">🔗 กริยาวลี</button><button type="button" class="st-btn secondary small" data-ws-mode="conn">🧭 คำเชื่อม</button></div>';
+  var vocabSec=a.querySelector('[data-gc-sec="vocab"]');
+  if(vocabSec&&vocabSec.parentNode===a)vocabSec.insertBefore(card,vocabSec.firstChild);
   else{
-    var anchor=a.querySelector('.rr-feature,.st-hero');
+    var anchor=a.querySelector('#gcCatBar,.rr-feature,.st-hero');
     if(anchor&&anchor.parentNode===a)a.insertBefore(card,anchor.nextSibling);
     else a.insertBefore(card,a.firstChild);
   }
+  var active=a.querySelector('#gcCatBar .is-active');
+  if(active&&typeof W.studioGameFilter==='function')W.studioGameFilter(active.getAttribute('data-gc-tab')||'exam');
 }
 
 D.addEventListener('click',function(e){
@@ -236,5 +424,10 @@ function boot(){
 }
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boot();
 
-W.TGAT1WordSprint=Object.freeze({start:start,poolCount:function(){return pool().length}});
+W.TGAT1WordSprint=Object.freeze({
+  start:start,
+  open:start,
+  modes:Object.keys(MODE_LABELS),
+  poolCount:function(){return pool().length}
+});
 })();

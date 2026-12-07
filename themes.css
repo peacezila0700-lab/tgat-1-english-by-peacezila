@@ -148,17 +148,98 @@
   color-scheme:light}
 
 /* ---------------------------------------------------------------------------
-   5 · แถบนำทางล่าง: ให้พื้นตามธีม ไม่ใช่ขาวตายตัว
-   (เดิม premium.css ให้ var(--st-white) ซึ่งในธีมสว่าง = ขาวทุกธีม)
+   4b · SEPIA — กระดาษครีมถนอมสายตา (อ่านบทความยาวๆ สบายตา)
    --------------------------------------------------------------------------- */
 
+:root[data-ui-theme="sepia"]{
+  --ui-bg:#FAF5EB;      --ui-text:#2A2118;   --ui-muted:#6B5B47;
+  --ui-surface:#FFFDF8; --ui-line:#E6DAC6;   --ui-accent:#7C4D12;
+  --ui-accent-hover:#9A6119; --ui-accent-soft:#F3EADB;
+
+  --tp-paper:#FAF5EB;   --tp-card:#FFFDF8;   --tp-ink:#2A2118;
+  --tp-ink-2:#3D3022;   --tp-muted:#6B5B47;  --tp-line:#E6DAC6;
+  --tp-navy:#2A2118;    --tp-violet:#7C4D12; --tp-gold:#7C4D12;
+  --tp-green:#2D6A4F;   --tp-red:#B43B2E;
+
+  --c-bg:#FAF5EB;       --c-surface:#FFFDF8; --c-surface-2:#F4ECDC;
+  --c-surface-3:#EDE2CE;--c-ink:#2A2118;     --c-ink-2:#4A3A28;
+  --c-ink-3:#6B5B47;    --c-line:#E6DAC6;
+
+  --bg:#FAF5EB;         --card:#FFFDF8;      --ink:#2A2118;
+  --mute:#6B5B47;       --line:#E6DAC6;      --acc:#7C4D12;
+  --accent:#7C4D12;     --primary:#7C4D12;   --surface:#FFFDF8; --surface-2:#F4ECDC;
+  --on:#FFFFFF;
+
+  --st-paper:#FAF5EB;   --st-white:#FFFDF8;  --st-ink:#2A2118;
+  --st-muted:#6B5B47;   --st-line:#E6DAC6;
+
+  --p-glass-bg:rgba(255,253,248,.84);
+  color-scheme:light}
+
 /* ---------------------------------------------------------------------------
-   6 · พื้นหลังหน้า: ให้ทั้ง 4 ธีมวาดจาก token เดียว
-   เดิม app.css มี body{background:var(--st-paper)!important} ซึ่งชนะ
-   ui-refresh.css ที่ตั้ง --ui-bg ไว้ -> ธีมสว่างทุกตัวจึงได้สีเดียวกัน
-   ไฟล์นี้โหลดสุดท้าย specificity :root[data-ui-theme] + !important = ชนะแน่นอน
+   4c · LAVENDER — ม่วงพาสเทลนุ่มตา (โมเดิร์น iOS)
    --------------------------------------------------------------------------- */
-/* การ์ดทุกใบใช้ surface + line ของธีม */
+
+:root[data-ui-theme="lavender"]{
+  --ui-bg:#F5F3FF;      --ui-text:#1E1B3A;   --ui-muted:#5A5478;
+  --ui-surface:#FFFFFF; --ui-line:#E4DEF7;   --ui-accent:#5B3CC4;
+  --ui-accent-hover:#4B2FB0; --ui-accent-soft:#EDE9FE;
+
+  --tp-paper:#F5F3FF;   --tp-card:#FFFFFF;   --tp-ink:#1E1B3A;
+  --tp-ink-2:#2F2A54;   --tp-muted:#5A5478;  --tp-line:#E4DEF7;
+  --tp-navy:#1E1B3A;    --tp-violet:#5B3CC4; --tp-gold:#6D5CA8;
+  --tp-green:#1E7A55;   --tp-red:#B93848;
+
+  --c-bg:#F5F3FF;       --c-surface:#FFFFFF; --c-surface-2:#EFEBFD;
+  --c-surface-3:#E6E0FB;--c-ink:#1E1B3A;     --c-ink-2:#3C3663;
+  --c-ink-3:#5A5478;    --c-line:#E4DEF7;
+
+  --bg:#F5F3FF;         --card:#FFFFFF;      --ink:#1E1B3A;
+  --mute:#5A5478;       --line:#E4DEF7;      --acc:#5B3CC4;
+  --accent:#5B3CC4;     --primary:#5B3CC4;   --surface:#FFFFFF; --surface-2:#EFEBFD;
+  --on:#FFFFFF;
+
+  --st-paper:#F5F3FF;   --st-white:#FFFFFF;  --st-ink:#1E1B3A;
+  --st-muted:#5A5478;   --st-line:#E4DEF7;
+
+  --p-glass-bg:rgba(255,255,255,.82);
+  color-scheme:light}
+
+/* ---------------------------------------------------------------------------
+   4d · DARK MATCHA — เขียวเข้มกลางคืน (ถนอมสายตาโทนธรรมชาติ)
+   --------------------------------------------------------------------------- */
+
+:root[data-ui-theme="dark-matcha"]{
+  --ui-bg:#0F1914;      --ui-text:#E8F3EC;   --ui-muted:#A3C2B0;
+  --ui-surface:#17251E; --ui-line:#263B30;   --ui-accent:#2F855A;
+  --ui-accent-hover:#38A169; --ui-accent-soft:#1B3126;
+
+  --tp-paper:#0F1914;   --tp-card:#17251E;   --tp-ink:#E8F3EC;
+  --tp-ink-2:#D3E7DA;   --tp-muted:#A3C2B0;  --tp-line:#263B30;
+  --tp-navy:#0F1914;    --tp-violet:#86EFAC; --tp-gold:#A7D7BE;
+  --tp-green:#4ADE80;   --tp-red:#F87171;
+
+  --c-bg:#0F1914;       --c-surface:#17251E; --c-surface-2:#1E3027;
+  --c-surface-3:#22362C;--c-ink:#E8F3EC;     --c-ink-2:#C8E0D1;
+  --c-ink-3:#A3C2B0;    --c-line:#263B30;
+
+  --bg:#0F1914;         --card:#17251E;      --ink:#E8F3EC;
+  --mute:#A3C2B0;       --line:#263B30;      --acc:#2F855A;
+  --accent:#2F855A;     --primary:#2F855A;   --surface:#17251E; --surface-2:#1E3027;
+  --on:#FFFFFF;
+
+  --st-paper:#0F1914;   --st-white:#17251E;  --st-ink:#E8F3EC;
+  --st-muted:#A3C2B0;   --st-line:#263B30;
+
+  --p-glass-bg:rgba(23,37,30,.84);
+  color-scheme:dark}
+
+/* 4e · APPLE BOOKS CREAM */
+:root[data-ui-theme="cream"]{--ui-bg:#FAF6EE;--ui-text:#241F19;--ui-muted:#62584B;--ui-surface:#FFFDF7;--ui-line:#E6DEC9;--ui-accent:#1F5E5B;--ui-accent-hover:#174946;--ui-accent-soft:#E4F2F0;--tp-paper:#FAF6EE;--tp-card:#FFFDF7;--tp-ink:#241F19;--tp-ink-2:#3C342A;--tp-muted:#62584B;--tp-line:#E6DEC9;--tp-navy:#1F5E5B;--tp-violet:#2A7A76;--tp-gold:#8C6226;--tp-green:#1B6B4B;--tp-red:#B93848;--c-bg:#FAF6EE;--c-surface:#FFFDF7;--c-surface-2:#F3ECE0;--c-surface-3:#EAE1D1;--c-ink:#241F19;--c-ink-2:#3C342A;--c-ink-3:#62584B;--c-line:#E6DEC9;--bg:#FAF6EE;--card:#FFFDF7;--ink:#241F19;--mute:#62584B;--line:#E6DEC9;--acc:#1F5E5B;--accent:#1F5E5B;--primary:#1F5E5B;--surface:#FFFDF7;--surface-2:#F3ECE0;--st-paper:#FAF6EE;--st-white:#FFFDF7;--st-ink:#241F19;--st-muted:#62584B;--st-line:#E6DEC9;--p-glass-bg:rgba(255,253,247,.84)}
+/* 4f · SOFT SLATE DARK */
+:root[data-ui-theme="slate"]{--ui-bg:#141820;--ui-text:#E8ECF4;--ui-muted:#A6B2C6;--ui-surface:#1C222D;--ui-line:#2B3344;--ui-accent:#3B82F6;--ui-accent-hover:#60A5FA;--ui-accent-soft:#1E2C44;--tp-paper:#141820;--tp-card:#1C222D;--tp-ink:#E8ECF4;--tp-ink-2:#D1D9E8;--tp-muted:#A6B2C6;--tp-line:#2B3344;--tp-navy:#141820;--tp-violet:#93C5FD;--tp-gold:#FCD34D;--tp-green:#4ADE80;--tp-red:#F87171;--c-bg:#141820;--c-surface:#1C222D;--c-surface-2:#232A38;--c-surface-3:#2A3344;--c-ink:#E8ECF4;--c-ink-2:#CBD5E1;--c-ink-3:#A6B2C6;--c-line:#2B3344;--bg:#141820;--card:#1C222D;--ink:#E8ECF4;--mute:#A6B2C6;--line:#2B3344;--acc:#3B82F6;--accent:#3B82F6;--primary:#3B82F6;--surface:#1C222D;--surface-2:#232A38;--st-paper:#141820;--st-white:#1C222D;--st-ink:#E8ECF4;--st-muted:#A6B2C6;--st-line:#2B3344;--p-glass-bg:rgba(28,34,45,.84);color-scheme:dark}
+
+/* sections 5-6 consolidated into theme tokens */
 
 /* ---------------------------------------------------------------------------
    7 · การ์ด KPI: ให้ label สูงเท่ากันทุกใบ ไม่ว่าข้อความจะห่อ 1 หรือ 2 บรรทัด
@@ -203,6 +284,21 @@
 :root[data-ui-theme="daylight"]{
   --hero-grad-1:#2B3A67;--hero-grad-2:#3D4E80;--hero-grad-3:#55639A}
 
+:root[data-ui-theme="sepia"]{
+  --hero-grad-1:#7C4D12;--hero-grad-2:#9A6119;--hero-grad-3:#B87A2A}
+
+:root[data-ui-theme="lavender"]{
+  --hero-grad-1:#4B2FB0;--hero-grad-2:#5B3CC4;--hero-grad-3:#7A5CE0}
+
+:root[data-ui-theme="dark-matcha"]{
+  --hero-grad-1:#143326;--hero-grad-2:#1D4A36;--hero-grad-3:#276348}
+
+:root[data-ui-theme="cream"]{
+  --hero-grad-1:#1F5E5B;--hero-grad-2:#2A7A76;--hero-grad-3:#3A948F}
+
+:root[data-ui-theme="slate"]{
+  --hero-grad-1:#1E2738;--hero-grad-2:#2B384F;--hero-grad-3:#3B4C6B}
+
 :root[data-ui-theme] .module-hero{
   --module-accent:var(--hero-grad-1);
   --module-accent2:var(--hero-grad-3)}
@@ -216,7 +312,9 @@
   --card-shadow:0 1px 2px rgba(16,24,40,.05), 0 4px 14px rgba(16,24,40,.06);
   --card-shadow-hover:0 2px 4px rgba(16,24,40,.06), 0 12px 28px rgba(16,24,40,.10)}
 
-:root[data-ui-theme="midnight"]{
+:root[data-ui-theme="midnight"],
+:root[data-ui-theme="slate"],
+:root[data-ui-theme="dark-matcha"]{
   --card-shadow:0 1px 2px rgba(0,0,0,.35), 0 6px 18px rgba(0,0,0,.30);
   --card-shadow-hover:0 2px 6px rgba(0,0,0,.40), 0 14px 34px rgba(0,0,0,.40)}
 

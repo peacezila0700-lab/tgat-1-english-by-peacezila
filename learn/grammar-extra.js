@@ -231,28 +231,36 @@
     var st = loadState();
     var mastered = Object.keys(st.done || {}).filter(function (k) { return st.done[k] === 'ok'; }).length;
 
-    // Group grammar-focused families first
-    var fams = (bank.families || []).filter(function (f) { return f.indexOf('tc.') === 0; });
+    var allFams = Array.isArray(bank.families) ? bank.families : [];
+    var groups = [
+      { title: 'Grammar & Text Completion (22 หัวข้อ)', list: allFams.filter(function (f) { return f.indexOf('tc.') === 0; }) },
+      { title: 'Speaking · ตอบโต้ & เสนอแนะ', list: allFams.filter(function (f) { return f.indexOf('qr.') === 0; }) },
+      { title: 'Reading · Reference / Inference / Paraphrase', list: allFams.filter(function (f) { return f.indexOf('rc.') === 0; }) }
+    ];
     var sec = D.createElement('section');
     sec.className = 'st-card ge-card';
     sec.id = 'geBankCard';
 
-    var chipsHtml = fams.map(function (f) {
-      var cnt = bank.countFamily ? bank.countFamily(f) : ((bank.byFamily && bank.byFamily[f] && bank.byFamily[f].length) || 0);
-      return '<button type="button" class="ge-chip" data-ge-start="' + esc(f) + '">' +
-        '<span>' + esc(familyLabel(f)) + '</span><small>' + cnt + '</small></button>';
-    }).join('');
+    function renderGroup(g) {
+      if (!g.list.length) return '';
+      var chips = g.list.map(function (f) {
+        var cnt = bank.countFamily ? bank.countFamily(f) : ((bank.byFamily && bank.byFamily[f] && bank.byFamily[f].length) || 0);
+        return '<button type="button" class="ge-chip" data-ge-start="' + esc(f) + '">' +
+          '<span>' + esc(familyLabel(f)) + '</span><small>' + cnt + '</small></button>';
+      }).join('');
+      return '<div class="ge-group u-mt-12"><div class="st-eyebrow" style="margin-bottom:8px">' + esc(g.title) + '</div><div class="ge-chips">' + chips + '</div></div>';
+    }
 
     sec.innerHTML =
       '<div class="ge-head">' +
         '<div>' +
-          '<div class="st-eyebrow">EXTRA GRAMMAR BANK · 460 QUESTIONS</div>' +
-          '<h2 class="ge-title">คลังโจทย์ไวยากรณ์เสริม 460 ข้อ</h2>' +
-          '<p class="st-subtitle">ฝึกเจาะทีละหัวข้อ ชุดละ 10 ข้อ พร้อมคำใบ้ เฉลยละเอียด และเก็บข้อผิดเข้า Mistake Box อัตโนมัติ (ทำถูกแล้ว ' + mastered + '/' + bank.items.length + ' ข้อ)</p>' +
+          '<div class="st-eyebrow">EXTRA PRACTICE BANK · ' + bank.items.length + ' QUESTIONS</div>' +
+          '<h2 class="ge-title">คลังโจทย์เสริม ' + allFams.length + ' หัวข้อ (' + bank.items.length + ' ข้อ)</h2>' +
+          '<p class="st-subtitle">ฝึกเจาะทีละหัวข้อ ชุดละ 10 ข้อ ครบทั้ง Grammar, Speaking และ Reading พร้อมคำใบ้ เฉลยละเอียด และเก็บข้อผิดเข้า Mistake Box (ทำถูกแล้ว ' + mastered + '/' + bank.items.length + ' ข้อ)</p>' +
         '</div>' +
         '<button type="button" class="st-btn" data-ge-start="all">สุ่มฝึก 10 ข้อทันที</button>' +
       '</div>' +
-      '<div class="ge-chips">' + chipsHtml + '</div>';
+      groups.map(renderGroup).join('');
     return sec;
   }
 

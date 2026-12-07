@@ -41,7 +41,7 @@
       "purpose": "maskable"
     }
   ],
-  "version": "v55.4.1",
+  "version": "v58.0.0",
   "display_override": [
     "standalone",
     "minimal-ui"

@@ -91,32 +91,35 @@ function renderGrammar(){
  const review=[...latest.values()].filter(h=>!h.correct).sort((a,b)=>(b.at||0)-(a.at||0));
  const gm=window.TGAT1GrammarMastery;
  const tcCount=gm?gm.passages().length:0;
+ const se=window.TGAT1_STRUCTURE_EXTRA;
+ const extraCount=(se&&Array.isArray(se.items)&&se.items.length)||588;
+ const extraFams=(se&&Array.isArray(se.families)&&se.families.length)||27;
  const tabs=[
    ['core','บทเรียน 3 ขั้น + ฝึกหลัก (8 หัวข้อ)'],
    ['tc','ย่อหน้า Text Completion ('+tcCount+' บท)'],
-   ['extra','คลังเสริม 27 หัวข้อ (+520 ข้อ)'],
+   ['extra','คลังเสริม '+extraFams+' หัวข้อ ('+extraCount+' ข้อ)'],
    ['review','ข้อที่ต้องทบทวน ('+review.length+')']
  ];
  let bodyHtml='';
- if(gTab==='core'){
-   bodyHtml=`<div class="st-grid two u-mt-14">${grammar.map((x,i)=>`<article class="st-card gm-topic-card"><div class="st-eyebrow">TOPIC ${i+1} · ${x.qs.length} ข้อฝึก</div><h2 class="u-h-sm">${esc(x.t)}</h2><p class="st-subtitle">${esc(x.rule)}</p><div class="st-alert" style="margin:10px 0"><b>${esc(x.ex)}</b><br>${esc(x.th)}</div>${gm?gm.renderBridgeHtml(x.t,{collapsible:true}):''}<div class="st-inline u-mt-10"><button class="st-btn" ${__act('STG_start',i)}>ฝึกหัวข้อนี้ ${x.qs.length} ข้อ</button><span class="st-tag">${gState.topics?.[i]?.total||0} ข้อ · ${gState.topics?.[i]?.total?Math.round(gState.topics[i].correct/gState.topics[i].total*100):0}%</span></div></article>`).join('')}</div>`;
- }else if(gTab==='tc'){
-   bodyHtml=`<div class="u-mt-14">${gm?gm.renderTextCompletionListHtml():'<div class="st-card"><p class="st-subtitle">กำลังโหลดชุด Text Completion…</p></div>'}</div>`;
- }else if(gTab==='extra'){
-   bodyHtml=`<div class="u-mt-14">${gm?gm.renderTargetedDrillsHtml():''}<div id="geMountSlot" class="u-mt-14"></div></div>`;
- }else{
-   bodyHtml=`<div class="st-card u-mt-14"><div class="st-section-head"><div><h2>ข้อ Grammar ที่ต้องทบทวน</h2><p>แสดงข้อที่คำตอบล่าสุดยังผิด โดยรวมประวัติซ้ำของข้อเดียวกัน</p></div><span class="st-tag">${review.length} ข้อ</span></div>${review.map((h,i)=>`<div class="st-row" data-stg-wrong-extra="${i>=20?'1':'0'}" style="${i>=20?'display:none':''}"><div><b>${esc(grammar[h.topic]?.t||'Grammar')} · ข้อ ${h.question+1}</b><small>${esc(h.prompt)} · ตอบล่าสุดยังไม่ถูก</small></div><button class="st-btn secondary small" ${__act('STG_review',h.topic,h.question)}>ดูเฉลย</button></div>`).join('')||'<p class="st-subtitle">ยังไม่มีข้อที่ต้องทบทวน</p>'}${review.length>20?`<button class="st-btn secondary small" type="button" data-total="${review.length}" data-expanded="false" data-act="call" data-fn="STG_toggleWrongQueue" data-pass="el">ดูทั้งหมด ${review.length} ข้อ</button>`:''}</div>`;
- }
- app.innerHTML=`<div class="st-section-head"><div><div class="st-eyebrow">GRAMMAR CLINIC · บทเรียน 3 ขั้น + TEXT COMPLETION + คลังเสริม</div><h1 class="st-title">Grammar Clinic</h1><p class="st-subtitle">เชื่อมจากกฎง่าย → จุดหลอกข้อสอบจริง TGAT1 → สูตรตัดตัวเลือก 3 ขั้น พร้อมฝึกเติมคำในย่อหน้าจริง</p></div></div>
- <div class="st-grid three"><div class="st-card st-kpi"><div class="st-kpi-label">ตอบแล้ว</div><div class="st-kpi-value">${gState.total||0}</div><div class="st-kpi-foot">ข้อ</div></div><div class="st-card st-kpi"><div class="st-kpi-label">ความแม่นยำ</div><div class="st-kpi-value">${acc}%</div><div class="st-kpi-foot">จากประวัติทั้งหมด</div></div><div class="st-card st-kpi"><div class="st-kpi-label">หัวข้อที่ฝึก</div><div class="st-kpi-value">${done}/8</div><div class="st-kpi-foot">มีผลการฝึกแล้ว</div></div></div>
- <div class="gm-subtabs" role="tablist" aria-label="หมวดย่อย Grammar Clinic">${tabs.map(([k,lbl])=>`<button type="button" role="tab" class="gm-subtab${gTab===k?' is-active':''}" aria-selected="${gTab===k?'true':'false'}" ${__act('STG_setTab',k)}>${esc(lbl)}</button>`).join('')}</div>
- ${bodyHtml}`;
+  if(gTab==='core'){
+    bodyHtml=`<div class="st-grid two u-mt-14">${grammar.map((x,i)=>`<article class="st-card gm-topic-card"><div class="st-eyebrow">TOPIC ${i+1} · ${x.qs.length} ข้อฝึก</div><h2 class="u-h-sm">${esc(x.t)}</h2><p class="st-subtitle">${esc(x.rule)}</p><div class="st-alert" style="margin:10px 0"><b>${esc(x.ex)}</b><br>${esc(x.th)}</div>${gm?gm.renderBridgeHtml(x.t,{collapsible:true}):''}<div class="st-inline u-mt-10"><button class="st-btn" ${__act('STG_start',i)}>ฝึกหัวข้อนี้ ${x.qs.length} ข้อ</button><button type="button" class="st-btn secondary small" ${__act('TGAT1_CORPUS_DRILL.startTopic',x.t,15)}>🔗 โจทย์คลังศัพท์ &amp; คำเชื่อมหัวข้อนี้</button><span class="st-tag">${gState.topics?.[i]?.total||0} ข้อ · ${gState.topics?.[i]?.total?Math.round(gState.topics[i].correct/gState.topics[i].total*100):0}%</span></div></article>`).join('')}</div>`;
+  }else if(gTab==='tc'){
+    bodyHtml=`<div class="u-mt-14">${gm?gm.renderTextCompletionListHtml():'<div class="st-card"><p class="st-subtitle">กำลังโหลดชุด Text Completion…</p></div>'}</div>`;
+  }else if(gTab==='extra'){
+    bodyHtml=`<div class="u-mt-14">${gm?gm.renderTargetedDrillsHtml():''}<div id="geMountSlot" class="u-mt-14"></div></div>`;
+  }else{
+    bodyHtml=`<div class="st-card u-mt-14"><div class="st-section-head"><div><h2>ข้อ Grammar ที่ต้องทบทวน</h2><p>แสดงข้อที่คำตอบล่าสุดยังผิด โดยรวมประวัติซ้ำของข้อเดียวกัน</p></div><span class="st-tag">${review.length} ข้อ</span></div>${review.map((h,i)=>`<div class="st-row" data-stg-wrong-extra="${i>=20?'1':'0'}" style="${i>=20?'display:none':''}"><div><b>${esc(grammar[h.topic]?.t||'Grammar')} · ข้อ ${h.question+1}</b><small>${esc(h.prompt)} · ตอบล่าสุดยังไม่ถูก</small></div><button class="st-btn secondary small" ${__act('STG_review',h.topic,h.question)}>ดูเฉลย</button></div>`).join('')||'<p class="st-subtitle">ยังไม่มีข้อที่ต้องทบทวน</p>'}${review.length>20?`<button class="st-btn secondary small" type="button" data-total="${review.length}" data-expanded="false" data-act="call" data-fn="STG_toggleWrongQueue" data-pass="el">ดูทั้งหมด ${review.length} ข้อ</button>`:''}</div>`;
+  }
+  app.innerHTML=`<div class="st-section-head"><div><div class="st-eyebrow">GRAMMAR CLINIC · บทเรียน 3 ขั้น + TEXT COMPLETION + คลังเสริม</div><h1 class="st-title">Grammar Clinic</h1><p class="st-subtitle">เชื่อมจากกฎง่าย → จุดหลอกข้อสอบจริง TGAT1 → สูตรตัดตัวเลือก 3 ขั้น พร้อมฝึกเติมคำในย่อหน้าจริง</p></div><div class="st-inline"><button type="button" class="st-btn secondary small" ${__act('TGAT1_CORPUS_DRILL.startTopic','Connectors & Sentence Structure',15)}>🔗 ฝึกโจทย์คำเชื่อม &amp; โครงสร้าง (15 ข้อ)</button><button type="button" class="st-btn secondary small" ${__act('TGAT1_CORPUS_DRILL.startTopic','Word Form & Modifiers',15)}>⚡ ฝึกโจทย์รูปคำ &amp; คู่สับสน (15 ข้อ)</button></div></div>
+  <div class="st-grid three"><div class="st-card st-kpi"><div class="st-kpi-label">ตอบแล้ว</div><div class="st-kpi-value">${gState.total||0}</div><div class="st-kpi-foot">ข้อ</div></div><div class="st-card st-kpi"><div class="st-kpi-label">ความแม่นยำ</div><div class="st-kpi-value">${acc}%</div><div class="st-kpi-foot">จากประวัติทั้งหมด</div></div><div class="st-card st-kpi"><div class="st-kpi-label">หัวข้อที่ฝึก</div><div class="st-kpi-value">${done}/8</div><div class="st-kpi-foot">มีผลการฝึกแล้ว</div></div></div>
+  <div class="gm-subtabs" role="tablist" aria-label="หมวดย่อย Grammar Clinic">${tabs.map(([k,lbl])=>`<button type="button" role="tab" class="gm-subtab${gTab===k?' is-active':''}" aria-selected="${gTab===k?'true':'false'}" ${__act('STG_setTab',k)}>${esc(lbl)}</button>`).join('')}</div>
+  ${bodyHtml}`;
   if(window.TGAT1DecorateSecondary)window.TGAT1DecorateSecondary('grammar',{
     title:'Grammar Clinic',desc:'เรียนกฎ 3 ขั้น เทียบง่ายกับข้อสอบจริง TGAT1 และฝึกเติมคำในย่อหน้า',
     eyebrow:'UNDERSTAND · BRIDGE · MASTER',icon:'Aa',
-    chips:()=>{const v=[...app.querySelectorAll(':scope > .st-grid .st-kpi-value')].map(x=>x.textContent.trim());return ['8 หัวข้อหลัก + 8 ย่อหน้า TC','คลังเสริม 520 ข้อ',`${v[0]||'0'} ANSWERED`]},
+    chips:()=>{const v=[...app.querySelectorAll(':scope > .st-grid .st-kpi-value')].map(x=>x.textContent.trim());return [`8 หัวข้อหลัก + ${tcCount} ย่อหน้า TC`,`คลังเสริม ${extraCount} ข้อ`,`${v[0]||'0'} ANSWERED`]},
     progress:()=>{const v=[...app.querySelectorAll(':scope > .st-grid .st-kpi-value')].map(x=>x.textContent.trim());const n=Number(v[2]?.split('/')[0]||0);return Math.max(0,Math.min(100,n/8*100))},
-    cta:{label:'กลับ Game Center →',run:()=>studioNav('game')}
+    cta:{label:'ฝึกคลังเสริม '+extraFams+' หัวข้อ →',run:()=>STG_setTab('extra')}
   });
 }
 window.STG_toggleWrongQueue=btn=>{const card=btn.closest('.st-card');if(!card)return;const expand=btn.dataset.expanded!=='true';card.querySelectorAll('[data-stg-wrong-extra="1"]').forEach(el=>{el.style.display=expand?'':'none'});btn.dataset.expanded=expand?'true':'false';btn.textContent=expand?'แสดงน้อยลง':`ดูทั้งหมด ${btn.dataset.total} ข้อ`};
@@ -170,6 +173,7 @@ window.STR_setTab=tab=>{rState._userPickedTab=true;rTab=tab||'extended';renderRe
 window.STR_toggleSent=idx=>{if(!rRun)return;rRun.hl=rRun.hl||{};const k=String(idx);if(rRun.hl[k])delete rRun.hl[k];else rRun.hl[k]=1;STR_renderQ(true)};
 window.STR_clearHl=()=>{if(!rRun)return;rRun.hl={};STR_renderQ(true)};
 window.STR_toggleMobilePane=()=>{if(!rRun)return;rRun.paneOpen=!rRun.paneOpen;STR_renderQ(true)};
+window.STR_toggleSepia=()=>{rState.sepia=!rState.sepia;save(RKEY,rState);if(rRun)STR_renderQ(true)};
 
 function renderReading(){
   stopReadingTimer();
@@ -204,12 +208,12 @@ function renderReading(){
   }else if(rTab==='passages'){
     tabBody=`<div class="st-grid two u-mt-14">${bankList.map(({p,i},ord)=>`<article class="st-card"><div class="st-eyebrow">PASSAGE ${ord+1} · ${p.qs.length} คำถาม</div><h3 class="u-h-xs">${esc(p.title)}</h3><p class="st-subtitle">${practiced[i]?'✓ เคยฝึกแล้ว':'ยังไม่เคยฝึก'} · โหมดแบ่ง 2 ฝั่ง + ไฮไลต์ประโยคหลักฐาน</p><button class="st-btn" ${__act('STR_start',i)}>เริ่มอ่านและทำโจทย์ →</button></article>`).join('')}</div>`;
   }else if(rTab==='strategies'){
-    tabBody=`<div class="st-grid two u-mt-14">${strategies.map(x=>`<article class="st-card"><b>${esc(x.term)}</b><p style="margin:7px 0 0;color:var(--st-muted);line-height:1.65">${esc(x.meaning)}</p><div class="st-alert u-mt-10">${esc(x.strategy)}</div></article>`).join('')}</div>`;
+    tabBody=`<div class="st-grid two u-mt-14">${strategies.map(x=>`<article class="st-card"><b>${esc(x.term)}</b><p style="margin:7px 0 0;color:var(--st-muted);line-height:1.65">${esc(x.meaning)}</p><div class="st-alert u-mt-10">${esc(x.strategy)}</div><div class="st-inline u-mt-10"><button type="button" class="st-btn secondary small" ${__act('TGAT1_CORPUS_DRILL.startTopic','Reading: '+x.term,12)}>🎯 ฝึกโจทย์คลังศัพท์/ตัวเชื่อมจากกลยุทธ์นี้</button></div></article>`).join('')}</div>`;
   }else{
     tabBody=`<div class="st-card u-mt-14"><b>ข้อที่เคยตอบผิด: ${wrongItems.length}</b><p class="st-subtitle">รวมข้อที่เคยผิดแม้ภายหลังจะตอบถูกแล้ว เพื่อให้ย้อนทบทวนประวัติและเฉลยได้</p>${wrongItems.map((x,i)=>`<div class="st-row" data-str-wrong-extra="${i>=20?'1':'0'}" style="${i>=20?'display:none':''}"><div><b>${esc(x.topic||x.id)}</b><small>${esc(x.prompt||'')} · ${x.lastResult==='correct'?'ล่าสุดตอบถูกแล้ว':'คำตอบล่าสุดยังผิด'} · ผิดสะสม ${x.wrongCount||0} ครั้ง</small></div><button class="st-btn secondary small" ${__act('STR_review',x.id)}>ดูเฉลย</button></div>`).join('')||'<p class="st-subtitle">ยังไม่มีข้อที่เคยตอบผิด</p>'}${wrongItems.length>20?`<button class="st-btn secondary small" type="button" data-total="${wrongItems.length}" data-expanded="false" data-act="call" data-fn="STR_toggleWrongQueue" data-pass="el">ดูทั้งหมด ${wrongItems.length} ข้อ</button>`:''}</div>`;
   }
-  app.innerHTML=`<div class="st-section-head"><div><div class="st-eyebrow">READING TRAINER · SPLIT-VIEW + EVIDENCE HIGHLIGHTER</div><h1 class="st-title">Reading Trainer</h1><p class="st-subtitle">อ่านบทความฝั่งซ้าย ตอบคำถามฝั่งขวา แตะไฮไลต์ประโยคหลักฐาน พร้อมจับจังหวะ 90 วิ/ข้อ</p></div></div>
-  <div class="st-grid three"><div class="st-card st-kpi"><div class="st-kpi-label">บทอ่านทั้งหมด</div><div class="st-kpi-value">${passages.length+labSets.length}</div><div class="st-kpi-foot">ข้อสอบจริง ${realList.length} · เชิงลึก ${extList.length} · คลัง ${bankList.length+labSets.length}</div></div><div class="st-card st-kpi"><div class="st-kpi-label">โจทย์อ่านทั้งหมด</div><div class="st-kpi-value">${totalQ}</div><div class="st-kpi-foot">ข้อ</div></div><div class="st-card st-kpi"><div class="st-kpi-label">กลยุทธ์อ่าน</div><div class="st-kpi-value">${strategies.length}</div><div class="st-kpi-foot">รายการ</div></div></div>
+  app.innerHTML=`<div class="st-section-head"><div><div class="st-eyebrow">READING TRAINER · SPLIT-VIEW + EVIDENCE HIGHLIGHTER</div><h1 class="st-title">Reading Trainer</h1><p class="st-subtitle">อ่านบทความฝั่งซ้าย ตอบคำถามฝั่งขวา แตะไฮไลต์ประโยคหลักฐาน พร้อมจับจังหวะ 90 วิ/ข้อ</p></div><div class="st-inline"><button type="button" class="st-btn secondary small" ${__act('TGAT1_CORPUS_DRILL.startTopic','Reading Polysemy in Context',15)}>💡 ฝึกโจทย์คำหลายความหมายในบริบทการอ่าน</button><button type="button" class="st-btn secondary small" ${__act('TGAT1_CORPUS_DRILL.startTopic','Reading Signals & Connectors',15)}>🧭 ฝึกโจทย์คำเชื่อม &amp; Reading Signals</button></div></div>
+  <div class="st-grid three"><div class="st-card st-kpi"><div class="st-kpi-label">บทอ่านทั้งหมด</div><div class="st-kpi-value">${passages.length+labSets.length}</div><div class="st-kpi-foot">ข้อสอบจริง ${realList.length} · เชิงลึก ${extList.length} · คลังอ่าน ${bankList.length} + Lab ${labSets.length}</div></div><div class="st-card st-kpi"><div class="st-kpi-label">โจทย์อ่านทั้งหมด</div><div class="st-kpi-value">${totalQ}</div><div class="st-kpi-foot">ข้อ</div></div><div class="st-card st-kpi"><div class="st-kpi-label">กลยุทธ์อ่าน</div><div class="st-kpi-value">${strategies.length}</div><div class="st-kpi-foot">รายการ</div></div></div>
   <div class="gm-subtabs" role="tablist" aria-label="หมวดย่อย Reading Trainer">${tabs.map(([k,lbl])=>`<button type="button" role="tab" class="gm-subtab${rTab===k?' is-active':''}" aria-selected="${rTab===k?'true':'false'}" ${__act('STR_setTab',k)}>${esc(lbl)}</button>`).join('')}</div>
   ${tabBody}`;
 }
@@ -234,10 +238,11 @@ function STR_renderQ(keepTimer){
     :'ไม่มีข้อความบทอ่านในข้อมูลข้อนี้';
   app.innerHTML=`<div class="st-section-head"><div><div class="st-eyebrow">${esc(rRun.genre||'READING PASSAGE')} · QUESTION ${rRun.index+1}/${rRun.qs.length}${q.qType?' · '+esc(String(q.qType).replace('rc.','')):''}</div><h1 class="st-title">${esc(q.topic||rRun.title||'Reading comprehension')}</h1></div><div class="rt-head-tools"><span class="rt-timer" id="strTimerVal" title="เป้าหมาย TGAT1: ไม่เกิน 1:30 ต่อข้อ">${mm}:${ss<10?'0':''}${ss}</span><button class="st-btn ghost small" data-act="call" data-fn="renderReadingBack">ออก</button></div></div>
   <div class="rt-split">
-    <section class="st-card rt-passage-pane${rRun.paneOpen?'':' is-collapsed'}">
+    <section class="st-card rt-passage-pane${rRun.paneOpen?'':' is-collapsed'}${rState.sepia?' is-sepia':''}">
       <div class="rt-pane-head">
         <div><div class="st-eyebrow">PASSAGE · แตะประโยคเพื่อไฮไลต์หลักฐาน</div></div>
         <div class="rt-pane-btns">
+          <button type="button" class="st-btn ghost small" data-act="call" data-fn="STR_toggleSepia">${rState.sepia?'กระดาษปกติ':'ถนอมสายตา'}</button>
           ${hlCount?`<button type="button" class="st-btn ghost small" data-act="call" data-fn="STR_clearHl">ล้างไฮไลต์ (${hlCount})</button>`:''}
           <button type="button" class="st-btn ghost small rt-mobile-toggle" data-act="call" data-fn="STR_toggleMobilePane">${rRun.paneOpen?'พับบทอ่าน':'เปิดบทอ่าน'}</button>
         </div>
@@ -579,9 +584,19 @@ window.TGAT1_addGameHook(function(){const head=[...document.querySelectorAll('.s
       chips=[`${total.toLocaleString()} PRACTICE QUESTIONS`,'20 FULL MOCK SETS','60 MIN · 60 QUESTIONS'];icon='◎';progress=done/20*100;
       if(!action){cta=document.createElement('button');cta.type='button';cta.className='st-btn';cta.textContent='เลือกชุดสอบ →';cta.onclick=()=>studioShowSets();action=cta;}
     }else{
-      const stats=root.querySelectorAll(':scope > .st-grid:first-of-type .st-kpi-value');
-      chips=[`${stats[0]?.textContent?.trim()||'—'} READING STRATEGIES`,`${stats[1]?.textContent?.trim()||'—'} PASSAGES`,`${stats[2]?.textContent?.trim()||'—'} QUESTIONS`];
-      let done=0;try{done=studioReadingDoneCount()}catch(e){(window.TGAT1_ERR||Object)(e,'app')}const total=Math.max(1,Number((stats[1]?.textContent||'0').replace(/[^0-9]/g,''))||1);icon='¶';progress=done/total*100;
+      const kpiGrid=root.querySelector(':scope > .st-grid');
+      const stats=kpiGrid?kpiGrid.querySelectorAll('.st-kpi-value'):[];
+      const pArr=Array.isArray(window.__readingPassages)?window.__readingPassages:[];
+      const extPass=(window.TGAT1_READING&&Array.isArray(window.TGAT1_READING.passages))?window.TGAT1_READING.passages:[];
+      const realPass=(window.TGAT1_EXAM_PACK_V56&&Array.isArray(window.TGAT1_EXAM_PACK_V56.realPassages))?window.TGAT1_EXAM_PACK_V56.realPassages:[];
+      const fallbackPassages=pArr.length||(extPass.length+realPass.length);
+      const fallbackQuestions=pArr.length?pArr.reduce((a,p)=>a+((p&&p.qs&&p.qs.length)||(p&&p.items&&p.items.length)||0),0):(extPass.concat(realPass).reduce((a,p)=>a+((p&&p.items&&p.items.length)||0),0));
+      const fallbackStrat=(window.STUDIO_DATA&&Array.isArray(window.STUDIO_DATA.reading))?window.STUDIO_DATA.reading.length:20;
+      const passageTxt=(stats[0]?.textContent?.trim()||String(fallbackPassages||0));
+      const qTxt=(stats[1]?.textContent?.trim()||String(fallbackQuestions||0));
+      const stratTxt=(stats[2]?.textContent?.trim()||String(fallbackStrat||20));
+      chips=[`${stratTxt} READING STRATEGIES`,`${passageTxt} PASSAGES`,`${qTxt} QUESTIONS`];
+      let done=0;try{done=studioReadingDoneCount()}catch(e){(window.TGAT1_ERR||Object)(e,'app')}const total=Math.max(1,Number(passageTxt.replace(/[^0-9]/g,''))||fallbackPassages||1);icon='¶';progress=done/total*100;
       if(!action){cta=document.createElement('button');cta.type='button';cta.className='st-btn';cta.textContent='เริ่มอ่านบทแรก →';cta.onclick=()=>{if(window.__readingPassages?.length)STR_start(0);};action=cta;}
     }
     const h=hero(type,title,desc,eyebrow,chips,icon,progress,action);
