@@ -1393,6 +1393,18 @@
     guides: function () { return Object.keys(GUIDES).map(function (k) { return GUIDES[k]; }); },
     drills: function () { return EXTRA_DRILLS.slice(); },
     passages: function () { return TEXT_COMPLETIONS.slice(); },
+    addPassages: function (list) {
+      if (!Array.isArray(list)) return TEXT_COMPLETIONS.length;
+      var seen = {};
+      TEXT_COMPLETIONS.forEach(function (p) { if (p && p.id) seen[p.id] = 1; });
+      list.forEach(function (p) {
+        if (p && p.id && !seen[p.id] && Array.isArray(p.blanks) && p.blanks.length) {
+          seen[p.id] = 1;
+          TEXT_COMPLETIONS.push(p);
+        }
+      });
+      return TEXT_COMPLETIONS.length;
+    },
     renderBridgeHtml: renderBridgeHtml,
     renderTextCompletionListHtml: renderTextCompletionListHtml,
     renderTargetedDrillsHtml: renderTargetedDrillsHtml,

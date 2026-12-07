@@ -98,5 +98,5 @@ function boot(){
   cards();
 }
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boot();
-W.TGAT1MoreGames=Object.freeze({daily:startDaily,dailyInfo:dailyInfo,dailySet:function(k){return dailySet(k||dayKey()).map(function(q){return q.id})},climb:startClimb,_climbAnswer:function(){return C&&!C.ans[C.i]?C.qs[C.i].answer:null}});
+W.TGAT1MoreGames=Object.freeze({daily:startDaily,openDaily:startDaily,dailyInfo:dailyInfo,dailySet:function(k){return dailySet(k||dayKey()).map(function(q){return q.id})},climb:startClimb,openClozeClimb:startClimb,_climbAnswer:function(){return C&&!C.ans[C.i]?C.qs[C.i].answer:null}});
 })();

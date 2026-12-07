@@ -1067,8 +1067,8 @@
     if (rx.mode === 'vocab_heavy' || (vCnt >= 2 && vCnt >= tCnt && vCnt >= rCnt) || topCause === 'vocab') {
       return {
         mode: 'vocab_heavy',
-        label: 'Morph: โฟกัสคลังศัพท์ 55%',
-        reason: 'Autopilot พบว่าสาเหตุพลาดหลักคือ “ขาดศัพท์/ความหมายรอง” → บทนี้ขยายสัดส่วนการ์ดศัพท์ Priming & Choice-Cluster อัตโนมัติ',
+        label: 'ปรับอัตโนมัติ: เน้นคลังศัพท์ 55%',
+        reason: 'ช่วงหลังพลาดที่ความหมายคำศัพท์บ่อย → บทนี้เพิ่มการ์ดทวนศัพท์และความหมายรองให้แน่นขึ้น',
         weights: { vocab: 55, cloze: 20, speaking: 15, reading: 10 },
         skipBasicCards: false
       };
@@ -1076,8 +1076,8 @@
     if (rx.mode === 'trap_surgery' || (tCnt >= 2 && tCnt > vCnt) || topCause === 'trap' || topCause === 'grammar') {
       return {
         mode: 'trap_surgery',
-        label: 'Morph: ผ่าช้อยส์หลอก & โครงสร้าง 60%',
-        reason: 'Autopilot พบว่าแม่นศัพท์พอสมควรแต่โดนตัวลวง/โครงสร้างหลอก → ย่อแฟลชการ์ดพื้นฐานแล้วเพิ่มด่าน 2-Choice Showdown & Reverse Engineering',
+        label: 'ปรับอัตโนมัติ: เน้นจับทางช้อยส์หลอก 60%',
+        reason: 'ศัพท์เริ่มแม่นแล้วแต่ยังโดนตัวลวงโครงสร้าง → ย่อการ์ดพื้นฐานแล้วเพิ่มด่านเทียบ 2 ช้อยส์ใกล้กันและจับจุดหลอก',
         weights: { vocab: 20, cloze: 45, speaking: 15, reading: 20 },
         skipBasicCards: true
       };
@@ -1085,16 +1085,16 @@
     if (rCnt >= 2 || topCause === 'rush') {
       return {
         mode: 'speed_reading',
-        label: 'Morph: คุมจังหวะ 1 นาที/ข้อ & อ่านหลักฐาน',
-        reason: 'Autopilot พบความเร่งรีบหรือหลุดเวลา → เน้นด่านสแกน 5 วินาทีและอ่านหลักฐานก่อนตัดสินใจ',
+        label: 'ปรับอัตโนมัติ: คุมจังหวะ 1 นาที/ข้อ',
+        reason: 'ช่วงหลังตอบเร็วเกินไปจนพลาดรายละเอียด → บทนี้เน้นฝึกสแกน 5 วินาทีและหาหลักฐานก่อนตอบ',
         weights: { vocab: 25, cloze: 25, speaking: 25, reading: 25 },
         skipBasicCards: false
       };
     }
     return {
       mode: 'balanced',
-      label: 'Morph: สมดุลตาม Blueprint TGAT1',
-      reason: 'จัดสัดส่วนตรงน้ำหนักข้อสอบจริง Speaking 50% + Reading/Cloze 50% พร้อมปรับตามสถิติรายข้ออัตโนมัติ',
+      label: 'ปรับอัตโนมัติ: สมดุลตามแนวข้อสอบ TGAT1',
+      reason: 'จัดสัดส่วนตรงน้ำหนักข้อสอบจริง Speaking 50% + Reading/Cloze 50% และปรับตามผลฝึกของคุณอัตโนมัติ',
       weights: { vocab: 30, cloze: 25, speaking: 25, reading: 20 },
       skipBasicCards: false
     };

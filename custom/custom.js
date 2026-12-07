@@ -103,9 +103,9 @@ function setGemModel(v){try{localStorage.setItem('tgat1_gemini_model_v1',String(
 
 function geminiSection(){
   var has=!!getGemKey(),m=getGemModel(),mods=gemModelList();
-  return '<div class="cz-sec cz-sec-wide" id="czGemSection"><b>ผู้ช่วย AI (Google AI Studio · ฟรี)</b>'+
-    '<p class="cz-note" style="margin:4px 0 10px">'+(has?'✓ บันทึกคีย์ไว้ในเครื่องนี้แล้ว · แชตมุมขวาล่าง (ถาม AI), ลากคลุมแปลคำ, ตรวจแต่งประโยค และ Learning Hub พร้อมใช้ทันทีโดยไม่ต้องเลือกโมเดลซ้ำ':'วางคีย์ Google AI Studio Free (AIza... หรือ AQ...) ครั้งเดียวที่นี่ แล้วกดปุ่ม “ถาม AI” มุมขวาล่างเพื่อแชตเทียบกับโจทย์ได้เลย (เก็บเฉพาะในเครื่องนี้)')+'</p>'+
-    '<label class="cz-field-lbl" for="czGemModelSel">โมเดลตอบไว (เลือกครั้งเดียว ใช้ทุกหน้า)</label>'+
+  return '<div class="cz-sec cz-sec-wide" id="czGemSection"><b>พี่ติวประจำแอป (เชื่อมต่อ Google AI Studio · ฟรี)</b>'+
+    '<p class="cz-note" style="margin:4px 0 10px">'+(has?'✓ บันทึกคีย์ไว้ในเครื่องนี้แล้ว · แชตมุมขวาล่าง (ถามพี่ติว), ลากคลุมแปลคำ, ตรวจแต่งประโยค และ Learning Hub พร้อมใช้ทันที':'วางคีย์ Google AI Studio Free (AIza... หรือ AQ...) ครั้งเดียวที่นี่ แล้วกดปุ่ม “ถามพี่ติว” มุมขวาล่างเพื่อถามข้อสงสัยเทียบกับโจทย์ได้เลย (เก็บเฉพาะในเครื่องนี้)')+'</p>'+
+    '<label class="cz-field-lbl" for="czGemModelSel">เลือกรูปแบบการตอบ (เลือกครั้งเดียว ใช้ทุกหน้า)</label>'+
     '<div class="cz-row" style="margin-bottom:10px"><select id="czGemModelSel" class="askai-sel" data-cz-gem-model="1" aria-label="เลือกโมเดล Gemini">'+mods.map(function(x){return '<option value="'+x.id+'"'+(m===x.id?' selected':'')+'>'+x.label+'</option>'}).join('')+'</select></div>'+
     '<label class="cz-field-lbl" for="czGemKeyIn">API Key จาก Google AI Studio</label>'+
     '<div class="cz-row" style="gap:6px"><input type="password" class="askai-in" id="czGemKeyIn" autocomplete="off" placeholder="'+(has?'วางคีย์ใหม่เพื่อเปลี่ยน (ของเดิมยังอยู่)':'วางคีย์ AIza... หรือ AQ... ที่นี่')+'" style="flex:1;min-width:160px">'+
@@ -120,11 +120,31 @@ function curLightTheme(){
   return 'daylight';
 }
 
+var QUICK_PRESETS=[
+  {id:'daylight',label:'Daylight',sub:'กระดาษขาวใส',mode:'light',light:'daylight',swatch:'cz-sw-day'},
+  {id:'cream',label:'Cream',sub:'ถนอมสายตา',mode:'light',light:'cream',swatch:'cz-sw-cream'},
+  {id:'matcha',label:'Matcha',sub:'เขียวสบายตา',mode:'light',light:'matcha',swatch:'cz-sw-matcha'},
+  {id:'slate',label:'Slate',sub:'มืดนุ่มอ่านดึก',mode:'slate',light:null,swatch:'cz-sw-slate'},
+  {id:'oled',label:'OLED',sub:'ดำสนิทประหยัดจอ',mode:'oled',light:null,swatch:'cz-sw-oled'}
+];
+function activePresetId(){
+  if(P.mode==='oled')return 'oled';
+  if(P.mode==='slate')return 'slate';
+  if(P.mode==='light'){var l=curLightTheme();if(l==='cream'||l==='matcha'||l==='daylight')return l}
+  return '';
+}
+function quickPresetsHtml(){
+  var curId=activePresetId();
+  return '<div class="cz-sec cz-sec-wide"><b>เลือกโทนการอ่านด่วน (แตะครั้งเดียว)</b><div class="cz-presets">'+QUICK_PRESETS.map(function(pr){
+    return '<button type="button" class="cz-preset" data-cz-preset="'+pr.id+'" aria-pressed="'+(curId===pr.id)+'"><i class="cz-dot '+pr.swatch+'" aria-hidden="true"></i><b>'+pr.label+'</b><small>'+pr.sub+'</small></button>';
+  }).join('')+'</div></div>';
+}
+
 function colourThemes(){var cur=curLightTheme();var darkNow=(P.mode==='dark'||P.mode==='slate'||P.mode==='dark-matcha'||P.mode==='oled');var T=[['daylight','Daylight Paper'],['cream','Apple Books Cream'],['sepia','Sepia Cream'],['lavender','Soft Lavender'],['noir','Noir Minimal'],['matcha','Matcha Focus']];
-  return '<div class="cz-sec"><b>โทนสีสว่าง &amp; สีเน้นปุ่ม (Accent)</b><div class="cz-row">'+T.map(function(t){return '<button type="button" class="cz-chip" data-cz-light="'+t[0]+'" aria-pressed="'+(!darkNow&&cur===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><b style="margin-top:12px">สีเน้นปุ่มและแถบหลัก</b><div class="cz-row">'+ACCENTS.map(function(a){return '<button type="button" class="cz-chip" data-cz="accent" data-v="'+a[0]+'" data-cz-acc="'+a[0]+'" aria-pressed="'+(P.accent===a[0])+'">'+a[1]+'</button>'}).join('')+'</div><p class="cz-note">ใหม่: Apple Books Cream (#FAF6EE) อ่านนานไม่แสบตา · Soft Slate Dark · สีเน้น Academic Teal</p></div>'}
+  return '<div class="cz-sec"><b>โทนสีสว่าง &amp; สีเน้นปุ่ม</b><div class="cz-row">'+T.map(function(t){return '<button type="button" class="cz-chip" data-cz-light="'+t[0]+'" aria-pressed="'+(!darkNow&&cur===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><b style="margin-top:12px">สีเน้นปุ่มและแถบหลัก</b><div class="cz-row">'+ACCENTS.map(function(a){return '<button type="button" class="cz-chip" data-cz="accent" data-v="'+a[0]+'" data-cz-acc="'+a[0]+'" aria-pressed="'+(P.accent===a[0])+'">'+a[1]+'</button>'}).join('')+'</div><p class="cz-note">แนะนำโทนกระดาษครีมอุ่นสำหรับอ่านบทความยาวๆ หรือเลือกสีเน้นที่สบายตาที่สุด</p></div>'}
 
 function segTabsHtml(){
-  var tabs=[['theme','หน้าตา & ธีม'],['read','การอ่าน & เสียง'],['ai','ผู้ช่วย AI'],['data','สำรองข้อมูล']];
+  var tabs=[['theme','หน้าตา & ธีม'],['read','การอ่าน & เสียง'],['ai','พี่ติว'],['data','สำรองข้อมูล']];
   return '<div class="ios-seg cz-seg" role="tablist" aria-label="หมวดตั้งค่า">'+tabs.map(function(t){
     var on=activeTab===t[0];
     return '<button type="button" role="tab" class="ios-seg-btn'+(on?' is-active':'')+'" aria-selected="'+on+'" data-cz-tab="'+t[0]+'">'+t[1]+'</button>';
@@ -138,20 +158,22 @@ function html(){
     '<div class="cz-head"><div><h2 id="czH" class="st-title" style="font-size:22px">ตั้งค่าและการปรับแต่ง</h2><p class="st-subtitle">ทุกค่าจำไว้ในเครื่องนี้ เปลี่ยนเมื่อไรก็ได้ ข้อมูลการเรียนไม่หาย</p></div></div>'+
     segTabsHtml()+
     '<div class="cz-pane" data-cz-pane="theme"'+(activeTab==='theme'?'':' hidden')+'>'+
-      skin+
       '<div class="cz-grid">'+
-        '<div class="cz-sec"><b>โหมดสี</b><div class="cz-row">'+chip('mode','light','สว่าง')+chip('mode','slate','มืดนุ่ม (Slate)')+chip('mode','dark','มืด (Midnight)')+chip('mode','dark-matcha','มืด Matcha')+chip('mode','oled','ดำ OLED')+chip('mode','system','ตามเครื่อง')+'</div><p class="cz-note">มืดนุ่ม (Soft Slate #141820) ลดแสงตัดจัดตอนอ่านดึก · ดำ OLED ใช้พื้นดำสนิท #000 · มืด Matcha โทนธรรมชาติ</p></div>'+
-        colourThemes()+
+        quickPresetsHtml()+
         '<div class="cz-sec"><b>ขนาดตัวอักษร: <span id="czFsV">'+P.fontPx+'</span> px</b><div class="cz-range"><span aria-hidden="true" style="font-size:13px">ก</span><input type="range" min="14" max="24" step="1" value="'+P.fontPx+'" data-cz-range="fontPx" aria-label="ขนาดตัวอักษร"><span aria-hidden="true" style="font-size:22px">ก</span></div><div class="cz-prev">ตัวอย่าง: The library lends small packets of seeds to its members. · ห้องสมุดให้ยืมเมล็ดพันธุ์</div></div>'+
         '<div class="cz-sec"><b>ความหนาแน่นของหน้าจอ</b><div class="cz-row">'+chip('density','compact','กระชับ (เลื่อนน้อย)')+chip('density','normal','ปกติ')+chip('density','comfy','โปร่ง')+'</div></div>'+
-        '<div class="cz-sec cz-sec-wide" id="czDockSection"><b>แถบแท็บล่าง (Liquid Glass · iOS 27)</b>'+
-          '<div class="cz-row" style="margin-bottom:10px">'+chip('dockStyle','liquid','ใสไร้ขอบ (iOS 27)')+chip('dockStyle','soft','กระจกฝ้ามีขอบ')+chip('dockStyle','solid','ทึบคมชัด')+'</div>'+
+      '</div>'+
+      '<details class="hc-tools" style="margin-top:12px"><summary>ปรับแต่งโหมดสี สีเน้น สกิน และแถบแท็บล่างเพิ่มเติม</summary><div class="cz-grid" style="margin-top:10px">'+
+        skin+
+        '<div class="cz-sec"><b>โหมดสีละเอียด</b><div class="cz-row">'+chip('mode','light','สว่าง')+chip('mode','slate','มืดนุ่ม (Slate)')+chip('mode','dark','มืด (Midnight)')+chip('mode','dark-matcha','มืด Matcha')+chip('mode','oled','ดำ OLED')+chip('mode','system','ตามเครื่อง')+'</div><p class="cz-note">มืดนุ่มลดแสงตัดจัดตอนอ่านดึก · ดำ OLED ใช้พื้นดำสนิท · มืด Matcha โทนธรรมชาติสบายตา</p></div>'+
+        colourThemes()+
+        '<div class="cz-sec cz-sec-wide" id="czDockSection"><b>แถบแท็บล่าง (Liquid Glass)</b>'+
+          '<div class="cz-row" style="margin-bottom:10px">'+chip('dockStyle','liquid','ใสไร้ขอบ')+chip('dockStyle','soft','กระจกฝ้ามีขอบ')+chip('dockStyle','solid','ทึบคมชัด')+'</div>'+
           '<label class="cz-field-lbl" for="czDkAlphaRange">ความเข้มกระจก: <span id="czDkAlphaV">'+P.dockAlpha+'</span>%</label>'+
           '<div class="cz-range" style="margin-bottom:6px"><span aria-hidden="true" style="font-size:12px;opacity:.75">ใสสุด</span><input id="czDkAlphaRange" type="range" min="8" max="75" step="1" value="'+P.dockAlpha+'" data-cz-range="dockAlpha" aria-label="ความเข้มกระจกแถบแท็บล่าง"><span aria-hidden="true" style="font-size:12px;opacity:.75">เข้ม</span></div>'+
           sw('dockFade','แผ่นเบลอขอบล่างจอ','เพิ่มแถบเบลอไล่ระดับใต้แท็บล่าง (ปิดไว้เพื่อให้เห็นเนื้อหากลืนเต็มตา)')+
-          '<p class="cz-note">ค่าเริ่มต้นเป็นแถบใสไร้ขอบแบบ iOS 27 ให้เนื้อหาด้านล่างกลืนต่อเนื่อง ปรับความใสหรือสลับเป็นกระจกฝ้ามีขอบได้ทันที</p>'+
         '</div>'+
-      '</div>'+
+      '</div></details>'+
       '<div class="cz-row" style="margin-top:12px"><button type="button" class="cz-chip" data-cz-reset="1">คืนค่าเริ่มต้นทั้งหมด</button></div>'+
     '</div>'+
     '<div class="cz-pane" data-cz-pane="read"'+(activeTab==='read'?'':' hidden')+'>'+
@@ -228,6 +250,10 @@ function syncUi(){
     var k=b.getAttribute('data-cz'),v=b.getAttribute('data-v');
     b.setAttribute('aria-pressed',String(String(P[k])===String(v)));
   });
+  var pid=activePresetId();
+  panel.querySelectorAll('[data-cz-preset]').forEach(function(b){
+    b.setAttribute('aria-pressed',String(b.getAttribute('data-cz-preset')===pid));
+  });
   panel.querySelectorAll('[data-cz-light]').forEach(function(b){
     var t=b.getAttribute('data-cz-light');
     b.setAttribute('aria-pressed',String(!darkMode&&light===t));
@@ -284,8 +310,25 @@ function hook(){
 D.addEventListener('click',function(e){
   var tb=e.target&&e.target.closest?e.target.closest('[data-cz-tab]'):null;
   if(tb){setTab(tb.getAttribute('data-cz-tab'));return}
-  var b=e.target&&e.target.closest?e.target.closest('[data-cz],[data-cz-light],[data-cz-motion],[data-cz-fxall],[data-cz-reset]'):null;
+  var b=e.target&&e.target.closest?e.target.closest('[data-cz],[data-cz-light],[data-cz-preset],[data-cz-motion],[data-cz-fxall],[data-cz-reset]'):null;
   if(!b)return;
+  if(b.hasAttribute('data-cz-preset')){
+    var pid=b.getAttribute('data-cz-preset');
+    var pr=QUICK_PRESETS.filter(function(x){return x.id===pid})[0];
+    if(pr){
+      if(pr.light){try{localStorage.setItem('tgat1_custom_light_theme',pr.light)}catch(_){}}
+      swapThemeFast(function(){
+        P.mode=pr.mode;save(P);syncing=true;
+        try{
+          apply(P);
+          if(pr.light&&W.TGAT1Prefs&&W.TGAT1Prefs.setTheme)W.TGAT1Prefs.setTheme(pr.light);
+          else if(!pr.light&&W.TGAT1Prefs&&W.TGAT1Prefs.setTheme)W.TGAT1Prefs.setTheme(pr.mode==='slate'?'slate':'midnight');
+        }catch(_){}finally{syncing=false}
+      });
+      syncUi();
+    }
+    return;
+  }
   if(b.hasAttribute('data-cz'))set(b.getAttribute('data-cz'),b.getAttribute('data-v'));
   else if(b.hasAttribute('data-cz-light')){
     var t=b.getAttribute('data-cz-light');

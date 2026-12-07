@@ -2243,7 +2243,7 @@ function idiomLibraryHtml(){
   return `<details class="st-card lh-card lh-plan"><summary><b>คลังสำนวน Speaking</b> <small>${D.entries.length} สำนวน · ${fns.length} ฟังก์ชัน · คำตอบมาตรฐานทุกสำนวน · ตรงข้อสอบ ${linked} ข้อ</small></summary>
    <p class="lh-mini">วิธีใช้: อ่าน “สถานการณ์” ทางซ้ายแล้วตอบด้วยประโยคมาตรฐานทางขวา — สำนวนคือคำตอบที่เจ้าของภาษาพูดจริง ไม่ใช่การแปลตรงตัว</p>
    ${fns.map(f=>`<details class="lh-plan"><summary><b>${esc(f.th)}</b> <small>${byFn[f.id].length} สำนวน · ${esc(f.en||'')}</small></summary>
-     <ul class="lh-list">${byFn[f.id].map(e=>`<li><span><b lang="en">${esc(e.idiom)}</b> — ${esc(e.th)}<br><small lang="en">Q: ${esc(e.ex.q)}</small></span><small lang="en">${esc(e.resp)}</small><small>${esc(e.respTh)}${e.item?' · ข้อสอบ '+esc(e.item):''}</small></li>`).join('')}</ul>
+     <ul class="lh-list">${byFn[f.id].map(e=>`<li><span><b lang="en">${esc(e.idiom)}</b> — ${esc(e.th)}<br><small lang="en">Q: ${esc(e.ex.q)}</small>${e.ex&&(e.ex.qTh||e.exTh)?`<br><small class="lh-mini">แปลคำถาม: ${esc(e.ex.qTh||e.exTh)}</small>`:''}</span><small lang="en">${esc(e.resp)}</small><small>${esc(e.respTh)}${e.item?' · ข้อสอบ '+esc(e.item):''}</small></li>`).join('')}</ul>
    </details>`).join('')}
    <p class="lh-mini">ตรวจความสอดคล้อง: <button type="button" class="lh-link" data-act="hub" data-fn="idiomBank">ดูรายงานคลังสำนวน</button></p><div class="lh-mini" id="lhIdiomReport" aria-live="polite"></div></details>`;
 }
@@ -2287,7 +2287,7 @@ function renderSight(){
    </section>
    <section class="st-card lh-card">
     <h2 class="lh-h">คำเป้าหมายในบทนี้ ${(p.words||[]).length} คำ</h2>
-    <ul class="lh-wlist">${words.map(x=>`<li><b lang="en">${esc(x.w)}</b> ${spkBtn(x.w)} <span>${esc(x.obj.th||'')}</span>${sightSentence(x.w)?`<small lang="en">${esc(sightSentence(x.w))}</small>`:''}</li>`).join('')}</ul>
+    <ul class="lh-wlist">${words.map(x=>{const sn=(x.obj&&Array.isArray(x.obj.senses)&&x.obj.senses[0])||(W.__TGAT1_SENSES&&(W.__TGAT1_SENSES[x.w]||W.__TGAT1_SENSES[String(x.w).toLowerCase()])||[])[0];const exEn=sn&&sn.example?sn.example:sightSentence(x.w);const exTh=sn&&sn.translation?sn.translation:'';return `<li><b lang="en">${esc(x.w)}</b> ${spkBtn(x.w)} <span>${esc(x.obj.th||'')}</span>${exEn?`<small lang="en">${esc(exEn)}</small>`:''}${exTh?`<small class="lh-mini">${esc(exTh)}</small>`:''}</li>`}).join('')}</ul>
    </section>`;
 }
 function readingById(id){const D=W.TGAT1_READING;if(!D||!Array.isArray(D.passages))return null;return D.passages.find(p=>p.id===id)||null}
@@ -2650,7 +2650,7 @@ function renderHub(){
         <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;bridge&quot;,15,&quot;mixed&quot;]">พื้นฐานปราบเซียน A1–B2</button>
         <button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;polysemy&quot;,15,&quot;mixed&quot;]">คำหลายความหมาย</button>
         <button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;phrasal&quot;,15,&quot;cloze&quot;]">กริยาวลีและคำเชื่อม</button>
-        ${W.TGAT1ClozeSprint?'<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1ClozeSprint.start" data-args="[60]">สปรินต์เติมคำ 60 วิ</button>':''}
+        ${W.TGAT1ClozeSprint?'<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1ClozeSprint.start" data-args="[12]">สปรินต์เติมคำ 60 วิ</button>':''}
       </div>
     </section>`:'';
 
