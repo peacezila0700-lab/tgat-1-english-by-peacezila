@@ -76,15 +76,15 @@ D.addEventListener('keydown',function(e){if(e.key==='Escape'){var m=D.getElement
 
 /* ---------- 3. press physics ---------- */
 var PRESS='#tgDock .tg-dk,'+
-  'html:not([data-skin]) #app :is(.st-btn,.lh-opt,.vault-option,.opt,button.st-card,.module-hero-action,.hm-cta,.hm-row,.hm-tile,.rr-opt,.ax-next,.st-word,.gt,.lh-btn),'+
-  'html[data-skin] #app :is(.hm-row,.hm-tile,.lh-opt,.rr-opt)';
+  'html:not([data-skin]) #app :is(.st-btn,.lh-opt,.vault-option,.opt,button.st-card,.module-hero-action,.hm-cta,.hm-row,.hm-tile,.rr-opt,.ax-next,.st-word,.gt,.lh-btn,.hc-opt,.cz-preset,.cz-bg-btn,.cz-chip,.ios-seg-btn,.st-tab),'+
+  'html[data-skin] #app :is(.hm-row,.hm-tile,.lh-opt,.rr-opt,.hc-opt)';
 var pressed=null;
 function down(el,e){
   if(!motionOK()||!el.animate)return;
   var dock=el.classList.contains('tg-dk');
   if(!dock&&H.getAttribute('data-cz-pagespring')==='off')return;
   var sc=dock?.82:(el.offsetWidth>260?.985:.96);
-  if(dock&&H.getAttribute('data-cz-bloom')!=='off'){var r=el.getBoundingClientRect();el.style.setProperty('--gx',(e.clientX-r.left)+'px');el.style.setProperty('--gy',(e.clientY-r.top)+'px');el.classList.remove('tg-glow');void el.offsetWidth;el.classList.add('tg-glow')}
+  if(dock&&H.getAttribute('data-cz-bloom')!=='off'){var r=el.getBoundingClientRect();el.style.setProperty('--gx',(e.clientX-r.left)+'px');el.style.setProperty('--gy',(e.clientY-r.top)+'px');el.classList.remove('tg-glow');(W.requestAnimationFrame||setTimeout)(function(){el.classList.add('tg-glow')})}
   var a=el.animate([{transform:'scale(1)'},{transform:'scale('+sc+')'}],{duration:dock?120:90,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
   pressed={el:el,a:a,x:e.clientX,y:e.clientY,sc:sc,dock:dock};
 }
@@ -119,10 +119,13 @@ function focusSync(){var bar=D.querySelector('.vlt-dock.is-on');
   if(on){w.style.pointerEvents='none';a.onfinish=function(){w.style.pointerEvents='';if(hidden)H.setAttribute('data-dock-hide','')}}}
 var fq=false;function focusLater(){if(fq)return;fq=true;(W.requestAnimationFrame||setTimeout)(function(){fq=false;focusSync()})}
 function tint(){var p=curPage()||'home';if(H.getAttribute('data-tg-page')!==p)H.setAttribute('data-tg-page',p)}
-function start(){build();tint();
-  if(W.MutationObserver)new MutationObserver(focusLater).observe(D.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});focusSync();
+function hookDockSync(){var ds=W.VLT_dockSync;if(typeof ds==='function'&&!ds.__tg){var w=function(){var r=ds.apply(this,arguments);focusLater();return r};w.__tg=1;W.VLT_dockSync=w}}
+function start(){build();tint();hookDockSync();
+  if(W.TGAT1RenderBus&&W.TGAT1RenderBus.on){W.TGAT1RenderBus.on(function(){hookDockSync();focusLater()});if(W.TGAT1RenderBus.onBody)W.TGAT1RenderBus.onBody(focusLater)}
+  else if(W.MutationObserver){new MutationObserver(focusLater).observe(D.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}
+  focusSync();
   // the 101/102 skins rebuild their own top bar/tab bar; the dock replaces them, so they stay hidden by CSS.
-  var uc=W.studioUpdateChrome;if(typeof uc==='function'&&!uc.__tg){var w=function(){var r=uc.apply(this,arguments);tint();return r};w.__tg=1;w.__sk=uc.__sk;W.studioUpdateChrome=w}
+  var uc=W.studioUpdateChrome;if(typeof uc==='function'&&!uc.__tg){var w=function(){var r=uc.apply(this,arguments);tint();hookDockSync();focusLater();return r};w.__tg=1;w.__sk=uc.__sk;W.studioUpdateChrome=w}
 }
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
 W.TGAT1Shell=Object.freeze({spring:springToLinear,springs:SPR,more:moreOpen,settle:settle});

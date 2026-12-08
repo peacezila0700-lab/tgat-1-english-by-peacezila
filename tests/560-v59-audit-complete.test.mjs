@@ -267,3 +267,31 @@ test('v59 wiring & copy hygiene guards', () => {
   assert.doesNotMatch(customSrc, /#FAF6EE|#141820|#000\b/, 'custom.js must not display raw hex codes in UI notes');
   assert.doesNotMatch(v57Src, /['"`]Morph:/, 'hub-curriculum-v57.js must not display internal Morph: labels');
 });
+
+test('v60 Background Color Studio, expanded 3D word pics, and tap/render optimizations', () => {
+  const customSrc = fs.readFileSync(path.join(ROOT, 'custom/custom.js'), 'utf8');
+  const picsSrc = fs.readFileSync(path.join(ROOT, 'learn/word-pics.js'), 'utf8');
+  const shellSrc = fs.readFileSync(path.join(ROOT, 'shell/shell.js'), 'utf8');
+  const motionSrc = fs.readFileSync(path.join(ROOT, 'shell/motion.js'), 'utf8');
+  const learnCss = fs.readFileSync(path.join(ROOT, 'learn/learn.css'), 'utf8');
+
+  // Background color studio controls & CSS tokens
+  assert.match(customSrc, /BG_TONES/, 'custom.js defines BG_TONES palette presets');
+  assert.match(customSrc, /data-cz-bgcolor/, 'custom.js exposes free color picker input');
+  assert.match(customSrc, /cardTint/, 'custom.js supports cardTint customization');
+  assert.match(customSrc, /auraStrength/, 'custom.js supports auraStrength customization');
+  assert.match(customSrc, /ansWatching/, 'custom.js lazily initializes answer observers');
+  assert.match(learnCss, /html\[data-cz-bg\]/, 'learn.css styles custom background color attribute');
+  assert.match(learnCss, /touch-action:manipulation/, 'learn.css eliminates mobile double-tap zoom delay');
+
+  // Expanded 3D illustrations to vocab grid & detail modal via shared RenderBus
+  assert.match(picsSrc, /\.st-word/, 'word-pics.js decorates vocabulary grid cards');
+  assert.match(picsSrc, /wp-mini/, 'word-pics.js renders mini 3D thumbnails on vocab cards');
+  assert.match(picsSrc, /TGAT1RenderBus\.onBody/, 'word-pics.js hooks RenderBus body events for modals');
+
+  // Tap & render optimizations without removing animations
+  assert.doesNotMatch(shellSrc, /void\s+el\.offsetWidth/, 'shell.js avoids forced layout reflow on dock tap');
+  assert.match(shellSrc, /TGAT1RenderBus\.on/, 'shell.js uses shared TGAT1RenderBus');
+  assert.match(motionSrc, /TGAT1RenderBus\.on/, 'motion.js uses shared TGAT1RenderBus');
+});
+

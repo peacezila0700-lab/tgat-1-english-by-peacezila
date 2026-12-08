@@ -60,7 +60,8 @@ function show(range,info,word){
     '<button type="button" class="wt-x" aria-label="ปิด">×</button></div>'+
     (x?'<p class="wt-th">'+esc(x.th)+'</p><p class="wt-meta">'+esc([x.pos,x.level?('ระดับ '+x.level):''].filter(Boolean).join(' · '))+(head.toLowerCase()!==word.toLowerCase()&&!info.phrase?' · รูปเดิมของ <i lang="en">'+esc(word)+'</i>':'')+'</p>'
       :'<p class="wt-th wt-none">ยังไม่มีคำนี้ในคลังคำศัพท์ของแอป</p>')+
-    '<button type="button" class="wt-say" data-tgat-audio-text="'+esc(head)+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>ฟังเสียง</button>';
+    '<div class="wt-acts"><button type="button" class="wt-say" data-tgat-audio-text="'+esc(head)+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>ฟังเสียง</button>'+
+    (x?'<button type="button" class="wt-queue" data-wt-queue="'+esc(head)+'">+ เก็บเข้าคิวทวนพรุ่งนี้</button>':'')+'</div>';
   D.body.appendChild(pop);
   var pw=pop.offsetWidth,ph=pop.offsetHeight,vw=W.innerWidth,vh=W.innerHeight;
   var left=Math.min(Math.max(12,r.left+r.width/2-pw/2),vw-pw-12),top=r.bottom+10;
@@ -69,7 +70,23 @@ function show(range,info,word){
   try{if(W.TGAT1Shell&&pop.animate&&!(W.matchMedia&&W.matchMedia('(prefers-reduced-motion: reduce)').matches)){var s=W.TGAT1Shell.springs.snappy;pop.animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],{duration:s.ms,easing:s.easing})}}catch(e){}
 }
 D.addEventListener('click',function(e){
-  if(pop&&pop.contains(e.target)){if(e.target.closest('.wt-x'))close();return}
+  if(pop&&pop.contains(e.target)){
+    if(e.target.closest('.wt-x')){close();return}
+    var qb=e.target.closest('[data-wt-queue]');
+    if(qb){
+      var wq=qb.getAttribute('data-wt-queue');
+      try{
+        if(W.TGAT1V59&&typeof W.TGAT1V59.syncHubMistakeToFlashcard==='function'){W.TGAT1V59.syncHubMistakeToFlashcard(wq,localStorage)}
+        else if(typeof STUDIO_VSTATE!=='undefined'&&STUDIO_VSTATE&&STUDIO_VSTATE.items){
+          STUDIO_VSTATE.items[wq]={status:'again',reps:1,interval:1,due:Date.now()+86400000,last:Date.now()};
+          if(typeof studioSaveVState==='function')studioSaveVState();
+        }
+      }catch(_){}
+      qb.textContent='✓ เก็บเข้าคิวทวนแล้ว';qb.disabled=true;
+      return;
+    }
+    return;
+  }
   var zone=e.target.closest&&e.target.closest(ZONES);
   if(!zone||e.target.closest('button,a,input,select,textarea,.vault-pill,[role=button]')||inMock()){if(pop)close();return}
   var sel=W.getSelection&&W.getSelection();if(sel&&!sel.isCollapsed&&String(sel).trim().length>1)return;

@@ -70,11 +70,36 @@
     if (t && title) t.textContent = title;
   }
 
-  function formatDialogue(ctx) {
+  var SHADOW_TIMER = null;
+  var SHADOW_ACTIVE = false;
+  var TTS_RATE = 1;
+
+  function stopShadowing() {
+    SHADOW_ACTIVE = false;
+    if (SHADOW_TIMER) { clearTimeout(SHADOW_TIMER); SHADOW_TIMER = null; }
+    try { if (W.speechSynthesis) W.speechSynthesis.cancel(); } catch (_) {}
+    D.querySelectorAll('.v60-sh-line.is-live').forEach(function (el) { el.classList.remove('is-live'); });
+    var btn = D.getElementById('spkShadowBtn');
+    if (btn) btn.textContent = '🗣️ ฝึกพูดตาม (Shadowing)';
+  }
+
+  function formatDialogue(ctx, prompt, cat) {
     if (!ctx) return '';
-    return esc(ctx)
-      .replace(/\((\d+)\)\s*_+/g, '<b class="vault-pill">($1) ____</b>')
-      .replace(/\n/g, '<br>');
+    var sliced = (cat === 'short' && W.TGAT1V60 && typeof W.TGAT1V60.sliceShortConv === 'function')
+      ? W.TGAT1V60.sliceShortConv(ctx, prompt)
+      : { focused: ctx, full: ctx, sliced: false };
+    var lines = String(sliced.focused || ctx).split(/\n+/).filter(Boolean);
+    var body = lines.map(function (ln, idx) {
+      return '<div class="v60-sh-line" data-sh-idx="' + idx + '">' +
+        esc(ln).replace(/\((\d+)\)\s*_+/g, '<b class="vault-pill">($1) ____</b>') +
+      '</div>';
+    }).join('');
+    if (sliced.sliced) {
+      body += '<details class="v60-full-ctx"><summary>ดูบทสนทนาเต็มทั้ง 3 ช่วง</summary><div class="v60-full-body">' +
+        esc(sliced.full).replace(/\((\d+)\)\s*_+/g, '<b class="vault-pill">($1) ____</b>').replace(/\n/g, '<br>') +
+      '</div></details>';
+    }
+    return body;
   }
 
   function groupDialogues(bank, cat) {
@@ -159,16 +184,20 @@
       var others = shuffle(valid.filter(function (o) { return o.id !== e.id && o.fn !== e.fn; }));
       if (others.length < 3) others = shuffle(valid.filter(function (o) { return o.id !== e.id; }));
       var dist = others.slice(0, 3).map(function (o) { return o.ex.a; });
+      var toneLabel = /(?:would you|could you|apolog|polite|excuse|formal|may i|appreciate|pleasure|mind if)/i.test((e.idiom || '') + ' ' + (e.ex.a || ''))
+        ? 'สุภาพ / ทางการ'
+        : 'กันเอง / ใช้คุยกับเพื่อน';
       return shuffleOpts({
         id: 'SPK-IDM-' + (idx + 1) + '-' + e.id,
         category: 'qr',
         topic: 'Speaking Idiom · ' + e.idiom,
+        register: toneLabel,
         context: 'A: “' + e.ex.q + '”\nB: ____',
         prompt: 'เลือกคำตอบที่มีสำนวนและน้ำเสียงเหมาะสมกับสถานการณ์นี้มากที่สุด',
         options: [e.ex.a].concat(dist),
         answer: 0,
         hint: 'ความหมายสำนวนเป้าหมาย: ' + e.th,
-        explanation: '“' + e.idiom + '” = ' + e.th + ' · ตัวอย่างเต็ม: ' + e.resp + ' (' + (e.respTh || '') + ')',
+        explanation: '“' + e.idiom + '” = ' + e.th + ' (' + toneLabel + ') · ตัวอย่างเต็ม: ' + e.resp + ' (' + (e.respTh || '') + ')',
         speakText: e.ex.q
       });
     });
@@ -313,17 +342,34 @@
                 '<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1SpeakingTrainer.revealDialogue">👁 เปิดดูบทสนทนา</button>' +
               '</div>' +
             '</div>'
-          : '<div class="vault-context" lang="en">' + formatDialogue(q.context) + '</div>')
+          : '<div class="vault-context" lang="en">' + formatDialogue(q.context, q.prompt, q.category) + '</div>')
       : '';
     var blindToggleBtn = (q.context && (RUN.mode === 'qr' || RUN.mode === 'short' || RUN.mode === 'long'))
       ? '<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1SpeakingTrainer.toggleAudioOnly">' + (RUN.audioOnly ? '👁 แสดงบทพูดปกติ' : '🎧 โหมดฟังอย่างเดียว') + '</button>'
       : '';
+    var shadowBtn = (q.context && (RUN.mode === 'short' || RUN.mode === 'long'))
+      ? '<button type="button" id="spkShadowBtn" class="st-btn ghost small" data-act="call" data-fn="TGAT1SpeakingTrainer.toggleShadowing">🗣️ ฝึกพูดตาม (Shadowing)</button>'
+      : '';
+    var speedBar = canSpeak
+      ? '<div class="v60-spd-bar" role="group" aria-label="ความเร็วเสียงอ่าน">' +
+          [0.8, 1, 1.15].map(function (sp) {
+            return '<button type="button" class="v60-spd-btn' + (TTS_RATE === sp ? ' is-active' : '') + '" data-act="call" data-fn="TGAT1SpeakingTrainer.setSpeed" data-args="[' + sp + ']">' + sp + '×</button>';
+          }).join('') +
+        '</div>'
+      : '';
+    var regBadge = q.register ? '<span class="st-tag">' + esc(q.register) + '</span>' : '';
+    var deepExplain = (RUN.locked && W.TGAT1V60 && typeof W.TGAT1V60.explainQuestion === 'function')
+      ? W.TGAT1V60.explainQuestion(q, userAns)
+      : '<div class="st-alert u-mt-14"><b>' + (userAns === q.answer ? '✓ ถูกต้อง' : '✕ ยังไม่ถูก') + '</b><br>' +
+          esc(q.explanation || q.hint || 'คำตอบที่ถูกคือข้อ ' + String.fromCharCode(65 + q.answer)) +
+        '</div>';
 
     app.innerHTML =
       '<div class="st-section-head u-mt-0">' +
         '<div><div class="st-eyebrow">' + esc(modeMeta.label) + ' · ข้อ ' + (RUN.index + 1) + '/' + RUN.qs.length + '</div>' +
         '<h1 class="st-title">' + esc(q.topic || modeMeta.label) + '</h1></div>' +
         '<div class="st-inline">' +
+          regBadge +
           '<span class="st-tag blue">ถูก ' + RUN.score + '/' + (RUN.index + (RUN.locked ? 1 : 0)) + '</span>' +
           (RUN.combo >= 2 ? '<span class="st-tag gold">🔥 คอมโบ ' + RUN.combo + '</span>' : '') +
           '<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1SpeakingTrainer.open">ออก</button>' +
@@ -333,7 +379,9 @@
       '<div class="st-card u-mt-14">' +
         contextBlock +
         '<div class="st-inline u-mt-10">' +
-          (canSpeak ? '<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1SpeakingTrainer.speakCurrent">🔊 ฟังเสียงบทสนทนา</button>' : '') +
+          (canSpeak ? '<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1SpeakingTrainer.speakCurrent">🔊 ฟังเสียง</button>' : '') +
+          speedBar +
+          shadowBtn +
           blindToggleBtn +
           (!RUN.locked && q.hint ? '<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1SpeakingTrainer.toggleHint">' + (RUN.showHint ? 'ซ่อนคำใบ้' : '💡 ดูคำใบ้') + '</button>' : '') +
         '</div>' +
@@ -352,9 +400,7 @@
           }).join('') +
         '</div>' +
         (RUN.locked
-          ? '<div class="st-alert u-mt-14"><b>' + (userAns === q.answer ? '✓ ถูกต้อง' : '✕ ยังไม่ถูก') + '</b><br>' +
-              esc(q.explanation || q.hint || 'คำตอบที่ถูกคือข้อ ' + String.fromCharCode(65 + q.answer)) +
-            '</div>' +
+          ? '<div class="u-mt-14">' + deepExplain + '</div>' +
             '<div class="st-inline u-mt-14">' +
               '<button type="button" class="st-btn" data-act="call" data-fn="TGAT1SpeakingTrainer.next">' +
                 (RUN.index === RUN.qs.length - 1 ? 'สรุปผล' : 'ข้อต่อไป') + ' →' +
@@ -445,6 +491,7 @@
 
   function next() {
     if (!RUN || !RUN.locked) return;
+    stopShadowing();
     if (RUN.index < RUN.qs.length - 1) {
       RUN.index++;
       RUN.locked = false;
@@ -456,12 +503,62 @@
     }
   }
 
+  function setSpeed(rate) {
+    TTS_RATE = Number(rate) || 1;
+    try {
+      if (W.TGAT1HumanCraft && typeof W.TGAT1HumanCraft.setTtsPref === 'function') {
+        W.TGAT1HumanCraft.setTtsPref('rate', TTS_RATE);
+      }
+    } catch (_) {}
+    renderRun();
+  }
+
+  function speakLineWithRate(text, onDone) {
+    try {
+      if (W.speechSynthesis && typeof W.SpeechSynthesisUtterance === 'function') {
+        W.speechSynthesis.cancel();
+        var u = new W.SpeechSynthesisUtterance(String(text || '').replace(/^[A-Za-z.\s]+:\s*/, '').replace(/\(\d+\)\s*_+/g, 'blank'));
+        u.lang = 'en-US';
+        u.rate = TTS_RATE;
+        u.onend = function () { if (onDone) onDone(); };
+        u.onerror = function () { if (onDone) onDone(); };
+        W.speechSynthesis.speak(u);
+        return;
+      }
+      if (typeof W.say === 'function') W.say(text);
+    } catch (_) {}
+    if (onDone) setTimeout(onDone, 1800);
+  }
+
+  function toggleShadowing() {
+    if (SHADOW_ACTIVE) { stopShadowing(); return; }
+    if (!RUN) return;
+    var lines = Array.from(D.querySelectorAll('#app .v60-sh-line'));
+    if (!lines.length) return;
+    SHADOW_ACTIVE = true;
+    var btn = D.getElementById('spkShadowBtn');
+    if (btn) btn.textContent = '⏹ หยุด Shadowing';
+    var step = function (idx) {
+      if (!SHADOW_ACTIVE || idx >= lines.length) { stopShadowing(); return; }
+      lines.forEach(function (el, i) { el.classList.toggle('is-live', i === idx); });
+      var txt = (lines[idx].textContent || '').trim();
+      speakLineWithRate(txt, function () {
+        if (!SHADOW_ACTIVE) return;
+        SHADOW_TIMER = setTimeout(function () { step(idx + 1); }, 2400);
+      });
+    };
+    step(0);
+  }
+
   function speakCurrent() {
     if (!RUN) return;
     var q = RUN.qs[RUN.index];
-    if (q && q.speakText && typeof W.say === 'function') {
-      try { W.say(q.speakText); } catch (_) {}
+    if (!q) return;
+    var txt = q.speakText;
+    if (q.category === 'short' && W.TGAT1V60 && typeof W.TGAT1V60.sliceShortConv === 'function') {
+      txt = W.TGAT1V60.sliceShortConv(q.context, q.prompt).focused.replace(/\(\d+\)\s*_+/g, 'blank');
     }
+    if (txt) speakLineWithRate(txt);
   }
 
   function toggleHint() {
@@ -570,12 +667,14 @@
   }
 
   W.TGAT1SpeakingTrainer = Object.freeze({
-    open: function (tab) { renderHub(tab); },
-    selectTab: function (tab) { renderHub(tab); },
+    open: function (tab) { stopShadowing(); renderHub(tab); },
+    selectTab: function (tab) { stopShadowing(); renderHub(tab); },
     start: start,
     answer: answer,
     next: next,
     speakCurrent: speakCurrent,
+    setSpeed: setSpeed,
+    toggleShadowing: toggleShadowing,
     toggleHint: toggleHint,
     toggleAudioOnly: toggleAudioOnly,
     revealDialogue: revealDialogue,

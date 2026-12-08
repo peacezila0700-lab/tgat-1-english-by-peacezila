@@ -76,7 +76,27 @@ export function minifyCss(css) {
       .replace(/\s*~\s*/g, '~')
       .replace(/:white([;}])/g, ':#fff$1')
       .replace(/:black([;}])/g, ':#000$1')
-      .replace(/:(\d)00ms([;}])/g, ':.$1s$2')
+      .replace(/([:, ])(\d)00ms\b/g, '$1.$2s')
+      .replace(/\brgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)/g, (_m, r, g, b) => {
+        const ri = +r, gi = +g, bi = +b;
+        if (ri > 255 || gi > 255 || bi > 255) return _m;
+        const hx = n => n.toString(16).padStart(2, '0');
+        const h = hx(ri) + hx(gi) + hx(bi);
+        return (h[0] === h[1] && h[2] === h[3] && h[4] === h[5]) ? ('#' + h[0] + h[2] + h[4]) : ('#' + h);
+      })
+      .replace(/\brgba\(\s*(\d+%?)\s*,\s*(\d+%?)\s*,\s*(\d+%?)\s*,\s*([^)]+)\)/g, 'rgb($1 $2 $3/$4)')
+      .replace(/\b(rgb|hsl|oklch|oklab|lab|lch)\(([^()]+?)\s*\/\s*([^()]+)\)/g, '$1($2/$3)')
+      .replace(/\brgb\((\d{1,3}) (\d{1,3}) (\d{1,3})\/(0|1|0?\.\d+)\)/g, (_m, r, g, b, a) => {
+        const ri = +r, gi = +g, bi = +b, af = parseFloat(a);
+        if (ri > 255 || gi > 255 || bi > 255 || isNaN(af) || af < 0 || af > 1) return _m;
+        const ai = Math.round(af * 255);
+        if (ai === 0 && ri === 0 && gi === 0 && bi === 0) return 'transparent';
+        const hx = n => n.toString(16).padStart(2, '0');
+        const h = hx(ri) + hx(gi) + hx(bi) + (ai === 255 ? '' : hx(ai));
+        if (h.length === 6 && h[0] === h[1] && h[2] === h[3] && h[4] === h[5]) return '#' + h[0] + h[2] + h[4];
+        if (h.length === 8 && h[0] === h[1] && h[2] === h[3] && h[4] === h[5] && h[6] === h[7]) return '#' + h[0] + h[2] + h[4] + h[6];
+        return '#' + h;
+      })
       .replace(/;}/g, '}');
   }).join('');
 
@@ -177,9 +197,93 @@ export function minifyCss(css) {
       }
       if (!kept.length) { outItems[k] = ''; continue; }
       kept.reverse();
-      outItems[k] = it.sel + '{' + kept.join(';') + '}';
+      outItems[k] = { flat: true, sel: it.sel, body: kept.join(';') };
     }
-    return outItems.join('');
+    // Cascade-safe merge of duplicate selectors when no intervening rule touches the same property family
+    const propFamily = (decl) => {
+      const ci = decl.indexOf(':');
+      const p = (ci > 0 ? decl.slice(0, ci) : decl).trim().toLowerCase();
+      if (p.startsWith('--')) return p;
+      if (p === 'top' || p === 'right' || p === 'bottom' || p === 'left' || p === 'inset') return 'inset';
+      if (p === 'all') return '*';
+      const dash = p.indexOf('-');
+      return dash > 0 ? p.slice(0, dash) : p;
+    };
+    const famsOf = (body) => {
+      const s = new Set();
+      for (const d of body.split(';')) if (d) s.add(propFamily(d));
+      return s;
+    };
+    const isNoCascadeAt = (s) => /^@(?:keyframes|-webkit-keyframes|font-face|property)\b/.test(s);
+    for (let k = 0; k < outItems.length; k++) {
+      const a = outItems[k];
+      if (!a || typeof a !== 'object') continue;
+      const aFams = famsOf(a.body);
+      let fwdBlocked = aFams.has('*');
+      let targetIdx = -1;
+      for (let m = k + 1; m < outItems.length; m++) {
+        const b = outItems[m];
+        if (!b) continue;
+        if (typeof b === 'string') {
+          if (isNoCascadeAt(b)) continue;
+          break;
+        }
+        if (b.sel === a.sel) {
+          if (!fwdBlocked) { targetIdx = m; break; }
+          // Check backward merge: can b move into a if none of b's families appear between k and m?
+          const bFams = famsOf(b.body);
+          let backOk = !bFams.has('*');
+          for (let x = k + 1; x < m && backOk; x++) {
+            const mid = outItems[x];
+            if (!mid || typeof mid === 'string') continue;
+            for (const f of famsOf(mid.body)) { if (f === '*' || bFams.has(f)) { backOk = false; break; } }
+          }
+          if (backOk) {
+            a.body = a.body + ';' + b.body;
+            outItems[m] = '';
+          }
+          break;
+        }
+        if (!fwdBlocked) {
+          for (const f of famsOf(b.body)) {
+            if (f === '*' || aFams.has(f)) { fwdBlocked = true; break; }
+          }
+        }
+      }
+      if (targetIdx > k) {
+        outItems[targetIdx].body = a.body + ';' + outItems[targetIdx].body;
+        outItems[k] = '';
+      }
+    }
+    // Consolidate repeated @media(prefers-reduced-motion:reduce) blocks within the same scope
+    const PRM = '@media(prefers-reduced-motion:reduce){';
+    const prmIndices = [];
+    for (let k = 0; k < outItems.length; k++) {
+      if (typeof outItems[k] === 'string' && outItems[k].startsWith(PRM) && outItems[k].endsWith('}')) {
+        prmIndices.push(k);
+      }
+    }
+    if (prmIndices.length > 1) {
+      const mergedInner = prmIndices.map(i => outItems[i].slice(PRM.length, -1)).join('');
+      const lastIdx = prmIndices[prmIndices.length - 1];
+      for (let p = 0; p < prmIndices.length - 1; p++) outItems[prmIndices[p]] = '';
+      outItems[lastIdx] = PRM + dedupeScope(mergedInner) + '}';
+    }
+    // Losslessly merge adjacent flat rules with identical declaration body (safe when neither uses vendor/pseudo-element fallbacks)
+    const VENDOR_PSEUDO = /::?-(?:webkit|moz|ms)-|::backdrop|::placeholder|::part\(/i;
+    const finalParts = [];
+    for (let k = 0; k < outItems.length; k++) {
+      const cur = outItems[k];
+      if (!cur) continue;
+      if (typeof cur === 'string') { finalParts.push(cur); continue; }
+      const prev = finalParts.length ? finalParts[finalParts.length - 1] : null;
+      if (prev && typeof prev === 'object' && prev.body === cur.body && !VENDOR_PSEUDO.test(prev.sel) && !VENDOR_PSEUDO.test(cur.sel)) {
+        prev.sel = prev.sel + ',' + cur.sel;
+      } else {
+        finalParts.push(cur);
+      }
+    }
+    return finalParts.map(x => typeof x === 'string' ? x : (x.sel + '{' + x.body + '}')).join('');
   }
 
   let finalCss = dedupeScope(dedupedBlocks);

@@ -87,8 +87,9 @@ function run(){if(pend)return;pend=true;W.requestAnimationFrame(function(){pend=
   if(ok()){try{numbers(app)}catch(e){}try{bars(app)}catch(e){}}
   try{titleWatch()}catch(e){}
 })}
-function start(){var app=D.getElementById('app');if(!app||!W.MutationObserver)return;
-  new MutationObserver(function(ms){var top=false;for(var i=0;i<ms.length;i++){if(ms[i].target===app&&ms[i].addedNodes.length){top=true;break}}if(top)zoomIn();run()}).observe(app,{childList:true,subtree:true});
+function start(){var app=D.getElementById('app');if(!app)return;
+  if(W.TGAT1RenderBus&&W.TGAT1RenderBus.on){W.TGAT1RenderBus.on(function(){if(from)zoomIn();run()})}
+  else if(W.MutationObserver){new MutationObserver(function(ms){var top=false;for(var i=0;i<ms.length;i++){if(ms[i].target===app&&ms[i].addedNodes.length){top=true;break}}if(top)zoomIn();run()}).observe(app,{childList:true,subtree:true})}
   run()}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
 })();

@@ -5,17 +5,41 @@
 (function(){
 'use strict';
 var D=document,W=window,H=D.documentElement,KEY='tgat1_custom_v1';
-var DEF={fontPx:17,density:'normal',mode:'light',accent:'theme',fx:'on',ambient:'on',cardStagger:'on',buttonShimmer:'on',dockBloom:'on',progressPulse:'on',pageSpring:'on',confetti:'on',sound:'off',haptics:'off',fsrs:'on',readable:false,contrast:false,solid:false,big:false,dockStyle:'liquid',dockAlpha:22,dockFade:false};
+var DEF={fontPx:17,density:'normal',mode:'light',accent:'theme',bgTone:'theme',bgCustom:'',cardTint:'default',auraStrength:'normal',fx:'on',ambient:'on',cardStagger:'on',buttonShimmer:'on',dockBloom:'on',progressPulse:'on',pageSpring:'on',confetti:'on',sound:'off',haptics:'off',fsrs:'on',readable:false,contrast:false,solid:false,big:false,dockStyle:'liquid',dockAlpha:22,dockFade:false};
 var FX_KEYS=['ambient','cardStagger','buttonShimmer','dockBloom','progressPulse','pageSpring','confetti'];
 var LIGHT_THEMES=['daylight','cream','sepia','lavender','noir','matcha'];
 var ACCENTS=[['theme','ตามธีม'],['blue','Blue'],['teal','Academic Teal'],['indigo','Indigo'],['sage','Sage'],['amber','Amber'],['coral','Coral']];
+var BG_TONES=[
+  {id:'theme',label:'ตามธีม',hex:'',dark:false},
+  {id:'ivory',label:'ครีมกระดาษ',hex:'#F7F3E8',dark:false},
+  {id:'sakura',label:'ชมพูซากุระ',hex:'#FBF0F4',dark:false},
+  {id:'sky',label:'ฟ้าหมอกเช้า',hex:'#EEF5FC',dark:false},
+  {id:'mint',label:'เขียวมัทฉะอ่อน',hex:'#EDF6F0',dark:false},
+  {id:'oat',label:'เบจโอ๊ตมีล',hex:'#F2ECE1',dark:false},
+  {id:'lilac',label:'ม่วงลาเวนเดอร์',hex:'#F3EFFB',dark:false},
+  {id:'peach',label:'พีชพาสเทล',hex:'#FDF2EC',dark:false},
+  {id:'nord',label:'กรมท่า Nord',hex:'#161D2A',dark:true},
+  {id:'forest',label:'เขียวมรกตมืด',hex:'#101C16',dark:true},
+  {id:'plum',label:'ม่วงรัตติกาล',hex:'#1B1626',dark:true},
+  {id:'espresso',label:'น้ำตาลเอสเพรสโซ',hex:'#1D1815',dark:true}
+];
 var activeTab='theme',swapSeq=0,syncing=false;
 
+function isDarkHex(hex){
+  var m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex||'').trim());
+  if(!m)return false;
+  var r=parseInt(m[1],16),g=parseInt(m[2],16),b=parseInt(m[3],16);
+  return (0.299*r+0.587*g+0.114*b)<118;
+}
 function load(){var o={};try{o=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}var p={};for(var k in DEF)p[k]=(o[k]===undefined?DEF[k]:o[k]);
   if(o.fontPx===undefined){try{var pr=W.TGAT1Prefs&&W.TGAT1Prefs.get();if(pr&&pr.fontSize)p.fontPx=+pr.fontSize}catch(e){}}
   if(o.mode===undefined){try{var pr2=W.TGAT1Prefs&&W.TGAT1Prefs.get();if(pr2&&pr2.theme==='midnight')p.mode='dark';else if(pr2&&pr2.theme==='slate')p.mode='slate';else if(pr2&&pr2.theme==='dark-matcha')p.mode='dark-matcha'}catch(e){}}
   p.fontPx=Math.max(14,Math.min(24,Math.round(+p.fontPx||17)));
   if(['theme','blue','teal','indigo','sage','amber','coral'].indexOf(p.accent)<0)p.accent='theme';
+  if(!BG_TONES.some(function(x){return x.id===p.bgTone})&&p.bgTone!=='custom')p.bgTone='theme';
+  p.bgCustom=/^#[0-9a-f]{6}$/i.test(String(p.bgCustom||''))?String(p.bgCustom).toLowerCase():'';
+  if(['default','pure','tinted','glass'].indexOf(p.cardTint)<0)p.cardTint='default';
+  if(['off','soft','normal','vivid'].indexOf(p.auraStrength)<0)p.auraStrength='normal';
   if(['liquid','soft','solid'].indexOf(p.dockStyle)<0)p.dockStyle='liquid';
   var da=Number(p.dockAlpha);p.dockAlpha=Math.max(8,Math.min(75,Math.round(isFinite(da)?da:22)));
   p.dockFade=!!p.dockFade;
@@ -33,19 +57,39 @@ function swapThemeFast(fn){
     else setTimeout(clear,16);
   }
 }
+function resolveBgHex(p){
+  if(p.bgTone==='custom'&&/^#[0-9a-f]{6}$/i.test(p.bgCustom))return p.bgCustom;
+  var found=BG_TONES.filter(function(x){return x.id===p.bgTone})[0];
+  return (found&&found.hex)||'';
+}
 function apply(p){
   H.style.setProperty('--p-font-size',p.fontPx+'px');H.style.setProperty('--cz-fs',p.fontPx+'px');attr('data-cz-fs',p.fontPx!==17,String(p.fontPx));
   attr('data-cz-density',p.density!=='normal',p.density);attr('data-cz-readable',!!p.readable);attr('data-cz-contrast',!!p.contrast);attr('data-cz-solid',!!p.solid);attr('data-cz-big',!!p.big);
   attr('data-cz-accent',p.accent&&p.accent!=='theme',p.accent);
-  var offAll=(p.fx==='off');
-  attr('data-cz-fx',offAll,'off');
+  var bgHex=resolveBgHex(p);
+  if(bgHex){
+    H.setAttribute('data-cz-bg',p.bgTone);
+    H.style.setProperty('--cz-bg-hex',bgHex);
+    H.style.setProperty('--tg-wall-base',bgHex);
+    H.style.setProperty('--ui-bg',bgHex);
+    H.style.setProperty('--c-bg',bgHex);
+    H.style.setProperty('--tp-paper',bgHex);
+  }else{
+    H.removeAttribute('data-cz-bg');
+    var rm=function(k){if(H.style&&H.style.removeProperty)H.style.removeProperty(k);else if(H.style&&H.style.setProperty)H.style.setProperty(k,'')};
+    rm('--cz-bg-hex');rm('--tg-wall-base');rm('--ui-bg');rm('--c-bg');rm('--tp-paper');
+  }
+  attr('data-cz-card',p.cardTint&&p.cardTint!=='default',p.cardTint);
+  attr('data-cz-aura',p.auraStrength&&p.auraStrength!=='normal',p.auraStrength);
+  var offAll=(p.fx==='off'||p.auraStrength==='off');
+  attr('data-cz-fx',p.fx==='off','off');
   attr('data-cz-ambient',true,(offAll||p.ambient==='off')?'off':'on');
-  attr('data-cz-stagger',true,(offAll||p.cardStagger==='off')?'off':'on');
-  attr('data-cz-shimmer',true,(offAll||p.buttonShimmer==='off')?'off':'on');
-  attr('data-cz-bloom',true,(offAll||p.dockBloom==='off')?'off':'on');
-  attr('data-cz-prog',true,(offAll||p.progressPulse==='off')?'off':'on');
-  attr('data-cz-pagespring',true,(offAll||p.pageSpring==='off')?'off':'on');
-  attr('data-cz-confetti',offAll||p.confetti==='off','off');
+  attr('data-cz-stagger',true,(p.fx==='off'||p.cardStagger==='off')?'off':'on');
+  attr('data-cz-shimmer',true,(p.fx==='off'||p.buttonShimmer==='off')?'off':'on');
+  attr('data-cz-bloom',true,(p.fx==='off'||p.dockBloom==='off')?'off':'on');
+  attr('data-cz-prog',true,(p.fx==='off'||p.progressPulse==='off')?'off':'on');
+  attr('data-cz-pagespring',true,(p.fx==='off'||p.pageSpring==='off')?'off':'on');
+  attr('data-cz-confetti',p.fx==='off'||p.confetti==='off','off');
   attr('data-oled',p.mode==='oled','1');
   attr('data-dock-style',true,p.dockStyle||'liquid');
   attr('data-dock-fade',!!p.dockFade);
@@ -59,11 +103,19 @@ var P=load();apply(P);
 if(MQ&&MQ.addEventListener)MQ.addEventListener('change',function(){if(P.mode==='system'){swapThemeFast(function(){apply(P)});syncUi()}});
 function set(k,v){
   P[k]=v;
+  if(k==='bgTone'){
+    var bt=BG_TONES.filter(function(x){return x.id===v})[0];
+    if(bt&&bt.hex){
+      if(bt.dark&&!wantDark(P))P.mode='slate';
+      else if(!bt.dark&&wantDark(P))P.mode='light';
+    }
+  }
   if(FX_KEYS.indexOf(k)>=0&&v==='on'&&P.fx==='off'){P.fx='on';v='on'}
   if(P.fx==='on'){try{if(W.TGAT1FX&&W.TGAT1FX.motion()==='off')W.TGAT1FX.setMotion('');if(W.TGAT1Prefs&&W.TGAT1Prefs.get().animSpeed==='0s')W.TGAT1Prefs.setAnimSpeed('0.25s')}catch(e){}}
   if(k==='fontPx'){try{if(W.TGAT1Prefs&&[15,17,19].indexOf(+v)>=0)W.TGAT1Prefs.setFontSize(+v)}catch(e){}}
+  if(k==='sound'||k==='haptics')watchAnswers();
   save(P);
-  if(k==='mode'||k==='accent'){swapThemeFast(function(){apply(P)})}else{apply(P)}
+  if(k==='mode'||k==='accent'||k==='bgTone'||k==='bgCustom'||k==='cardTint'){swapThemeFast(function(){apply(P)})}else{apply(P)}
   syncUi();
 }
 function setAllFx(on){
@@ -82,8 +134,8 @@ var AC=null;function tone(ok){if(P.sound!=='on')return;try{if(W.TGAT1Sound&&W.TG
   if(ok){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(880,t+.08)}else{o.frequency.setValueAtTime(240,t);o.frequency.setValueAtTime(200,t+.1)}
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.start(t);o.stop(t+.24)}catch(e){}}
 function buzz(ok){if(P.haptics!=='on'||!navigator.vibrate)return;try{navigator.vibrate(ok?12:[18,40,18])}catch(e){}}
-var OKC=/(^|\s)(ok|correct|is-correct|good)(\s|$)/,BADC=/(^|\s)(bad|wrong|is-wrong|no)(\s|$)/,last=0;
-function watchAnswers(){var app=D.getElementById('app');if(!app||!W.MutationObserver)return;new MutationObserver(function(ms){if(P.sound!=='on'&&P.haptics!=='on')return;var ok=null;
+var OKC=/(^|\s)(ok|correct|is-correct|good)(\s|$)/,BADC=/(^|\s)(bad|wrong|is-wrong|no)(\s|$)/,last=0,ansWatching=false;
+function watchAnswers(){if(ansWatching||(P.sound!=='on'&&P.haptics!=='on'))return;var app=D.getElementById('app');if(!app||!W.MutationObserver)return;ansWatching=true;new MutationObserver(function(ms){if(P.sound!=='on'&&P.haptics!=='on')return;var ok=null;
   for(var i=0;i<ms.length;i++){var m=ms[i],e=m.target;if(m.type!=='attributes'||!e.classList)continue;if(!e.matches('.lh-opt,.vault-option,.opt,.qopt,.lh-fb'))continue;var c=e.className,o=m.oldValue||'';
     if(OKC.test(c)&&!OKC.test(o))ok=ok===null?true:ok;else if(BADC.test(c)&&!BADC.test(o))ok=false}
   if(ok!==null&&Date.now()-last>250){last=Date.now();tone(ok);buzz(ok)}}).observe(app,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
@@ -128,6 +180,7 @@ var QUICK_PRESETS=[
   {id:'oled',label:'OLED',sub:'ดำสนิทประหยัดจอ',mode:'oled',light:null,swatch:'cz-sw-oled'}
 ];
 function activePresetId(){
+  if(P.bgTone&&P.bgTone!=='theme')return '';
   if(P.mode==='oled')return 'oled';
   if(P.mode==='slate')return 'slate';
   if(P.mode==='light'){var l=curLightTheme();if(l==='cream'||l==='matcha'||l==='daylight')return l}
@@ -140,11 +193,42 @@ function quickPresetsHtml(){
   }).join('')+'</div></div>';
 }
 
+function bgStudioHtml(){
+  var curHex=resolveBgHex(P)||(wantDark(P)?'#161b22':'#f5f6f8');
+  return '<div class="cz-sec cz-sec-wide" id="czBgStudio"><b>ปรับสีพื้นหลัง &amp; โทนการ์ดตามใจชอบ</b>'+
+    '<div class="cz-bg-swatches" role="group" aria-label="เลือกสีพื้นหลัง">'+
+      BG_TONES.map(function(b){
+        var on=(P.bgTone===b.id);
+        var swStyle=b.hex?' style="--sw:'+b.hex+'"':'';
+        return '<button type="button" class="cz-bg-btn" data-cz="bgTone" data-v="'+b.id+'" aria-pressed="'+on+'"><i class="cz-bg-dot'+(b.id==='theme'?' is-auto':'')+'"'+swStyle+' aria-hidden="true"></i><span>'+b.label+'</span></button>';
+      }).join('')+
+      '<label class="cz-bg-btn cz-bg-picker'+(P.bgTone==='custom'?' is-custom':'')+'" aria-label="เลือกสีพื้นหลังอิสระ"><input type="color" id="czBgColorIn" data-cz-bgcolor="1" value="'+curHex+'"><i class="cz-bg-dot is-rainbow" aria-hidden="true"></i><span>กำหนดสีเอง</span></label>'+
+    '</div>'+
+    '<div class="cz-subrow"><span class="cz-sublbl">พื้นผิวการ์ด:</span><div class="cz-row">'+
+      chip('cardTint','default','มาตรฐาน')+
+      chip('cardTint','pure','ขาว/ดำคมชัด')+
+      chip('cardTint','tinted','ย้อมสีตามพื้นหลัง')+
+      chip('cardTint','glass','โปร่งแสงละมุน')+
+    '</div></div>'+
+    '<div class="cz-subrow"><span class="cz-sublbl">แสงออร่าพื้นหลัง:</span><div class="cz-row">'+
+      chip('auraStrength','off','ปิดเรียบ')+
+      chip('auraStrength','soft','บางเบา')+
+      chip('auraStrength','normal','สมดุล')+
+      chip('auraStrength','vivid','สดใส')+
+    '</div></div>'+
+    '<div class="cz-subrow"><span class="cz-sublbl">สูตรธีมส่วนตัว:</span><div class="cz-row">'+
+      '<button type="button" class="cz-chip" data-cz-save-mytheme="1">★ บันทึกโทนของฉัน</button>'+
+      (hasSavedMyTheme()?'<button type="button" class="cz-chip" data-cz-load-mytheme="1">ใช้โทนที่บันทึกไว้</button>':'')+
+    '</div></div>'+
+  '</div>';
+}
+
+function hasSavedMyTheme(){try{return !!localStorage.getItem('tgat1_my_custom_theme_v1')}catch(e){return false}}
 function colourThemes(){var cur=curLightTheme();var darkNow=(P.mode==='dark'||P.mode==='slate'||P.mode==='dark-matcha'||P.mode==='oled');var T=[['daylight','Daylight Paper'],['cream','Apple Books Cream'],['sepia','Sepia Cream'],['lavender','Soft Lavender'],['noir','Noir Minimal'],['matcha','Matcha Focus']];
   return '<div class="cz-sec"><b>โทนสีสว่าง &amp; สีเน้นปุ่ม</b><div class="cz-row">'+T.map(function(t){return '<button type="button" class="cz-chip" data-cz-light="'+t[0]+'" aria-pressed="'+(!darkNow&&cur===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><b style="margin-top:12px">สีเน้นปุ่มและแถบหลัก</b><div class="cz-row">'+ACCENTS.map(function(a){return '<button type="button" class="cz-chip" data-cz="accent" data-v="'+a[0]+'" data-cz-acc="'+a[0]+'" aria-pressed="'+(P.accent===a[0])+'">'+a[1]+'</button>'}).join('')+'</div><p class="cz-note">แนะนำโทนกระดาษครีมอุ่นสำหรับอ่านบทความยาวๆ หรือเลือกสีเน้นที่สบายตาที่สุด</p></div>'}
 
 function segTabsHtml(){
-  var tabs=[['theme','หน้าตา & ธีม'],['read','การอ่าน & เสียง'],['ai','พี่ติว'],['data','สำรองข้อมูล']];
+  var tabs=[['theme','หน้าตา & ธีม'],['read','การอ่าน & เสียง'],['ai','พี่ติว'],['data','สำรอง']];
   return '<div class="ios-seg cz-seg" role="tablist" aria-label="หมวดตั้งค่า">'+tabs.map(function(t){
     var on=activeTab===t[0];
     return '<button type="button" role="tab" class="ios-seg-btn'+(on?' is-active':'')+'" aria-selected="'+on+'" data-cz-tab="'+t[0]+'">'+t[1]+'</button>';
@@ -160,6 +244,7 @@ function html(){
     '<div class="cz-pane" data-cz-pane="theme"'+(activeTab==='theme'?'':' hidden')+'>'+
       '<div class="cz-grid">'+
         quickPresetsHtml()+
+        bgStudioHtml()+
         '<div class="cz-sec"><b>ขนาดตัวอักษร: <span id="czFsV">'+P.fontPx+'</span> px</b><div class="cz-range"><span aria-hidden="true" style="font-size:13px">ก</span><input type="range" min="14" max="24" step="1" value="'+P.fontPx+'" data-cz-range="fontPx" aria-label="ขนาดตัวอักษร"><span aria-hidden="true" style="font-size:22px">ก</span></div><div class="cz-prev">ตัวอย่าง: The library lends small packets of seeds to its members. · ห้องสมุดให้ยืมเมล็ดพันธุ์</div></div>'+
         '<div class="cz-sec"><b>ความหนาแน่นของหน้าจอ</b><div class="cz-row">'+chip('density','compact','กระชับ (เลื่อนน้อย)')+chip('density','normal','ปกติ')+chip('density','comfy','โปร่ง')+'</div></div>'+
       '</div>'+
@@ -250,6 +335,10 @@ function syncUi(){
     var k=b.getAttribute('data-cz'),v=b.getAttribute('data-v');
     b.setAttribute('aria-pressed',String(String(P[k])===String(v)));
   });
+  var cpWrap=panel.querySelector('.cz-bg-picker');
+  if(cpWrap)cpWrap.classList.toggle('is-custom',P.bgTone==='custom');
+  var cpIn=D.getElementById('czBgColorIn');
+  if(cpIn&&P.bgCustom)cpIn.value=P.bgCustom;
   var pid=activePresetId();
   panel.querySelectorAll('[data-cz-preset]').forEach(function(b){
     b.setAttribute('aria-pressed',String(b.getAttribute('data-cz-preset')===pid));
@@ -318,7 +407,7 @@ D.addEventListener('click',function(e){
     if(pr){
       if(pr.light){try{localStorage.setItem('tgat1_custom_light_theme',pr.light)}catch(_){}}
       swapThemeFast(function(){
-        P.mode=pr.mode;save(P);syncing=true;
+        P.mode=pr.mode;P.bgTone='theme';save(P);syncing=true;
         try{
           apply(P);
           if(pr.light&&W.TGAT1Prefs&&W.TGAT1Prefs.setTheme)W.TGAT1Prefs.setTheme(pr.light);
@@ -334,7 +423,7 @@ D.addEventListener('click',function(e){
     var t=b.getAttribute('data-cz-light');
     try{localStorage.setItem('tgat1_custom_light_theme',t)}catch(_){}
     swapThemeFast(function(){
-      P.mode='light';save(P);
+      P.mode='light';P.bgTone='theme';save(P);
       syncing=true;
       try{
         apply(P);
@@ -364,6 +453,24 @@ D.addEventListener('click',function(e){
     });
     syncUi();
   }
+  else if(b.hasAttribute('data-cz-save-mytheme')){
+    try{localStorage.setItem('tgat1_my_custom_theme_v1',JSON.stringify({mode:P.mode,accent:P.accent,bgTone:P.bgTone,bgCustom:P.bgCustom,cardTint:P.cardTint,auraStrength:P.auraStrength,light:curLightTheme()}))}catch(_){}
+    refresh();
+  }
+  else if(b.hasAttribute('data-cz-load-mytheme')){
+    try{
+      var saved=JSON.parse(localStorage.getItem('tgat1_my_custom_theme_v1')||'null');
+      if(saved){
+        swapThemeFast(function(){
+          P.mode=saved.mode||'light';P.accent=saved.accent||'theme';P.bgTone=saved.bgTone||'theme';
+          P.bgCustom=saved.bgCustom||'';P.cardTint=saved.cardTint||'default';P.auraStrength=saved.auraStrength||'normal';
+          if(saved.light)try{localStorage.setItem('tgat1_custom_light_theme',saved.light)}catch(_){}
+          save(P);apply(P);
+        });
+        syncUi();
+      }
+    }catch(_){}
+  }
 });
 
 D.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target:null;if(!t)return;
@@ -377,7 +484,7 @@ D.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target
 });
 
 D.addEventListener('change',function(e){var t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-cz-gem-model')){setGemModel(t.value);return}if(t.hasAttribute&&t.hasAttribute('data-cz-sw')){var k=t.getAttribute('data-cz-sw');set(k,typeof DEF[k]==='boolean'?t.checked:(t.checked?'on':'off'))}});
-D.addEventListener('input',function(e){var t=e.target,r=t.getAttribute&&t.getAttribute('data-cz-range');if(r==='fontPx'){P.fontPx=+t.value;save(P);apply(P);var v=D.getElementById('czFsV');if(v)v.textContent=t.value}else if(r==='dockAlpha'){P.dockAlpha=Math.max(8,Math.min(75,Math.round(+t.value||22)));save(P);apply(P);var dv=D.getElementById('czDkAlphaV');if(dv)dv.textContent=String(P.dockAlpha)}});
+D.addEventListener('input',function(e){var t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-cz-bgcolor')){var hx=String(t.value||'').toLowerCase();if(/^#[0-9a-f]{6}$/i.test(hx)){P.bgCustom=hx;P.bgTone='custom';if(isDarkHex(hx)&&!wantDark(P))P.mode='slate';else if(!isDarkHex(hx)&&wantDark(P))P.mode='light';save(P);swapThemeFast(function(){apply(P)});syncUi()}return}var r=t.getAttribute&&t.getAttribute('data-cz-range');if(r==='fontPx'){P.fontPx=+t.value;save(P);apply(P);var v=D.getElementById('czFsV');if(v)v.textContent=t.value}else if(r==='dockAlpha'){P.dockAlpha=Math.max(8,Math.min(75,Math.round(+t.value||22)));save(P);apply(P);var dv=D.getElementById('czDkAlphaV');if(dv)dv.textContent=String(P.dockAlpha)}});
 
 var pend=false;function onMut(){if(pend)return;pend=true;(W.requestAnimationFrame||setTimeout)(function(){pend=false;hook()})}
 function syncMode(mode,lightTheme){
