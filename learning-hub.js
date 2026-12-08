@@ -1687,8 +1687,8 @@ function cardDone(){const s=st();s.plan.card=true;save();renderHub()}
 const AI_KEY='tgat1_ai_tutor_v1';
 const AI_PROVIDERS={
   /* P1-11: แต่ละเจ้ามี "โมเดลหลัก" + รายการสำรองที่ยัง active (อัปเดตปลายปี 2026) ถ้าโมเดลถูกยกเลิก API จะตอบ model_not_found แล้วระบบจะลองตัวถัดไปเอง */
-  gemini:{label:'Google Gemini (Free · AQ/AIza Key)',url:'https://generativelanguage.googleapis.com/v1beta/models/',model:'gemini-3.1-flash-lite',
-    models:['gemini-3.1-flash-lite','gemini-4-hydrogen']},
+  gemini:{label:'Google Gemini / Gemma 3 (Free · AQ/AIza Key)',url:'https://generativelanguage.googleapis.com/v1beta/models/',model:'gemini-3.1-flash-lite',
+    models:['gemini-3.1-flash-lite','gemma-3-4b-it','gemma-3-12b-it','gemma-3-27b-it','gemini-4-hydrogen']},
   anthropic:{label:'Anthropic (Claude)',url:'https://api.anthropic.com/v1/messages',model:'claude-haiku-5-5',
     models:['claude-haiku-5-5','claude-sonnet-5-5','claude-haiku-4-5']},
   openai:{label:'OpenAI',url:'https://api.openai.com/v1/chat/completions',model:'gpt-4.1-mini',
@@ -1749,22 +1749,51 @@ function aiIsModelError(status,data){
   if(/not_found_error|model_not_found|invalid_model/i.test(type))return true;
   return /model/i.test(msg)&&/(not\s*found|unknown|does not exist|invalid|no such)/i.test(msg);
 }
-async function aiCallOnce(p,c,model,prompt){
+async function aiCallOnce(p,c,model,prompt,onDelta){
   const ctl=typeof AbortController!=='undefined'?new AbortController():null;
-  const timer=setTimeout(()=>{try{ctl&&ctl.abort()}catch(_){(W.TGAT1_ERR||Object)(_,'learning-hub')}},30000);
+  const timer=setTimeout(()=>{try{ctl&&ctl.abort()}catch(_){(W.TGAT1_ERR||Object)(_,'learning-hub')}},22000);
   try{
     let res,data;
     if((c.provider||'anthropic')==='gemini'){
-      res=await fetch(p.url+encodeURIComponent(model)+':generateContent',{method:'POST',signal:ctl&&ctl.signal,headers:{'content-type':'application/json','x-goog-api-key':c.key},body:JSON.stringify({systemInstruction:{parts:[{text:AI_SYSTEM_PROMPT}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:1200}})});
-      data=await res.json().catch(()=>({}));
+      const isGemma=/^gemma-/i.test(model);
+      const gen={maxOutputTokens:520,temperature:0.25};
+      if(!isGemma)gen.thinkingConfig={thinkingLevel:/flash-lite/i.test(model)?'MINIMAL':'LOW'};
+      const body=isGemma
+        ?{contents:[{role:'user',parts:[{text:AI_SYSTEM_PROMPT+'\n\n'+prompt}]}],generationConfig:gen}
+        :{systemInstruction:{parts:[{text:AI_SYSTEM_PROMPT}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:gen};
+      const useStream=typeof onDelta==='function';
+      const ep=p.url+encodeURIComponent(model)+(useStream?':streamGenerateContent?alt=sse':':generateContent');
+      res=await fetch(ep,{method:'POST',signal:ctl&&ctl.signal,headers:{'content-type':'application/json','x-goog-api-key':c.key},body:JSON.stringify(body)});
       if(!res.ok){
+        data=await res.json().catch(()=>({}));
         const why=String((data&&data.error&&data.error.message)||('HTTP '+res.status));
         const e=new Error(why);e.status=res.status;e.data=data;throw e;
       }
-      return (((data.candidates||[])[0]||{}).content?.parts||[]).map(x=>x.text||'').join('').trim();
+      if(useStream&&res.body&&typeof res.body.getReader==='function'){
+        const rdr=res.body.getReader(),dec=typeof TextDecoder==='function'?new TextDecoder('utf-8'):null;
+        let buf='',full='';
+        while(true){
+          const ch=await rdr.read();if(ch.done)break;
+          buf+=dec?dec.decode(ch.value,{stream:true}):String(ch.value||'');
+          const lines=buf.split('\n');buf=lines.pop()||'';
+          for(let li=0;li<lines.length;li++){
+            const ln=lines[li].trim();if(ln.indexOf('data:')!==0)continue;
+            const raw=ln.slice(5).trim();if(!raw||raw==='[DONE]')continue;
+            try{
+              const ev=JSON.parse(raw);
+              const pts=(((ev.candidates||[])[0]||{}).content?.parts)||[];
+              const add=pts.filter(x=>x&&!x.thought).map(x=>x.text||'').join('');
+              if(add){full+=add;try{onDelta(full)}catch(_){}}
+            }catch(_){}
+          }
+        }
+        return full.trim();
+      }
+      data=await res.json().catch(()=>({}));
+      return (((data.candidates||[])[0]||{}).content?.parts||[]).filter(x=>x&&!x.thought).map(x=>x.text||'').join('').trim();
     }
     if((c.provider||'anthropic')==='anthropic'){
-      res=await fetch(p.url,{method:'POST',signal:ctl&&ctl.signal,headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:900,temperature:0.2,system:AI_SYSTEM_PROMPT,messages:[{role:'user',content:prompt}]})});
+      res=await fetch(p.url,{method:'POST',signal:ctl&&ctl.signal,headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:650,temperature:0.2,system:AI_SYSTEM_PROMPT,messages:[{role:'user',content:prompt}]})});
       data=await res.json().catch(()=>({}));
       if(!res.ok){
         const why=String((data&&data.error&&data.error.message)||('HTTP '+res.status));
@@ -1772,7 +1801,7 @@ async function aiCallOnce(p,c,model,prompt){
       }
       return (data.content||[]).map(x=>x.text||'').join('').trim();
     }
-    res=await fetch(p.url,{method:'POST',signal:ctl&&ctl.signal,headers:{'content-type':'application/json','authorization':'Bearer '+c.key},body:JSON.stringify({model,max_tokens:900,temperature:0.2,messages:[{role:'system',content:AI_SYSTEM_PROMPT},{role:'user',content:prompt}]})});
+    res=await fetch(p.url,{method:'POST',signal:ctl&&ctl.signal,headers:{'content-type':'application/json','authorization':'Bearer '+c.key},body:JSON.stringify({model,max_tokens:650,temperature:0.2,messages:[{role:'system',content:AI_SYSTEM_PROMPT},{role:'user',content:prompt}]})});
     data=await res.json().catch(()=>({}));
     if(!res.ok){
       const raw=(data&&data.error&&(data.error.message||data.error))||('HTTP '+res.status);
@@ -1782,7 +1811,7 @@ async function aiCallOnce(p,c,model,prompt){
   }finally{clearTimeout(timer)}
 }
 const aiIsTransient=s=>{const n=Number(s)||0;return n===0||n===408||n===429||n>=500};
-async function aiCall(prompt){
+async function aiCall(prompt,onDelta){
   const c=aiCfg(),p=AI_PROVIDERS[c.provider||'anthropic'];if(!p||!c.key)throw new Error('ยังไม่ได้ตั้งค่า API key');
   if(W.navigator&&W.navigator.onLine===false)throw new Error('ออฟไลน์อยู่ ฟีเจอร์ AI ต้องใช้อินเทอร์เน็ต');
   const models=aiModelList(c,p);
@@ -1791,12 +1820,12 @@ async function aiCall(prompt){
     tried.push(models[i]);
     for(let a=0;a<2;a++){
       try{
-        return await aiCallOnce(p,c,models[i],prompt);
+        return await aiCallOnce(p,c,models[i],prompt,onDelta);
       }catch(e){
         lastErr=e;
         if(aiIsModelError(e.status,e.data))break;                                   /* โมเดลนี้ใช้ไม่ได้ → ไปตัวถัดไป */
         if(!aiIsTransient(e.status))throw lastErr;                                  /* 400/401/403 ฯลฯ → ไม่ retry */
-        if(a===0&&e.name!=='AbortError'){await new Promise(r=>setTimeout(r,1000+Math.floor(Math.random()*400)));continue;}
+        if(a===0&&e.name!=='AbortError'){await new Promise(r=>setTimeout(r,800+Math.floor(Math.random()*300)));continue;}
         break;                                                                      /* ลองซ้ำแล้วยังไม่ได้ หรือหมดเวลา → ไปตัวถัดไป */
       }
     }
@@ -1805,8 +1834,9 @@ async function aiCall(prompt){
 }
 function aiExplain(where,ix){
   const out=D.getElementById(where==='result'?'lhAiOut'+ix:'lhAiOut');const q=aiContext(where,ix);if(!out||!q)return;
-  out.textContent='กำลังถาม AI…';
-  aiCall(aiPrompt(q)).then(t=>{out.innerHTML=`<p class="lh-mini">คำอธิบายจาก AI · AI อาจผิดได้ ให้ยึดเฉลยของแอปเป็นหลัก:</p><div class="lh-ai-text">${esc(t||'(ไม่มีคำตอบ)').replace(/\n/g,'<br>')}</div>`}).catch(e=>{out.textContent='เรียก AI ไม่สำเร็จ: '+(e&&e.name==='AbortError'?'หมดเวลา':(e&&e.message||e))});
+  out.innerHTML='<p class="lh-mini">กำลังดึงคำอธิบายแบบไว…</p><div class="lh-ai-text" data-lh-live="1"></div>';
+  const live=out.querySelector('[data-lh-live="1"]');
+  aiCall(aiPrompt(q),t=>{if(live)live.innerHTML=esc(t).replace(/\n/g,'<br>')}).then(t=>{out.innerHTML=`<p class="lh-mini">คำอธิบายจาก AI · AI อาจผิดได้ ให้ยึดเฉลยของแอปเป็นหลัก:</p><div class="lh-ai-text">${esc(t||'(ไม่มีคำตอบ)').replace(/\n/g,'<br>')}</div>`}).catch(e=>{out.textContent='เรียก AI ไม่สำเร็จ: '+(e&&e.name==='AbortError'?'หมดเวลา':(e&&e.message||e))});
 }
 function aiSettingsHtml(){
   const c=aiCfg(),pv=c.provider||'anthropic';

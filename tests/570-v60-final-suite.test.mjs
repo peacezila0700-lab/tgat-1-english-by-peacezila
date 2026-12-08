@@ -177,3 +177,76 @@ test('v60 files respect strict guardrails (0 MutationObservers, 0 inline handler
     assert.equal(/มีเวอร์ชันใหม่|อัปเดตตอนนี้|ไม่พบเสียงอังกฤษ|เตือนสำรองข้อมูล/.test(src), false, `${name} must not include excluded notifications`);
   }
 });
+
+test('Ask AI ultra-light Gemma 3 free models use noSystem protocol, slim prompts, and free web grounding', async () => {
+  const calls = [];
+  const store = new Map([['tgat1_gemini_key_v1', 'TEST_KEY'], ['tgat1_gemini_model_v1', 'gemma-3-4b-it']]);
+  const doc = {
+    readyState: 'complete',
+    body: { appendChild() {}, innerText: '' },
+    documentElement: {},
+    getElementById: () => null,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    addEventListener() {},
+    createElement: () => ({ id: '', className: '', innerHTML: '', hidden: true, setAttribute() {}, querySelector: () => null }),
+  };
+  const win = {
+    document: doc,
+    location: { protocol: 'https:', hash: '#vocab' },
+    navigator: { onLine: true },
+    localStorage: {
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: (k) => store.delete(k),
+    },
+    STUDIO_DATA: { words: [{ w: 'adapt', th: 'ปรับตัว', pos: 'v.', ex: 'Animals adapt to climate.' }], phrases: [] },
+    setTimeout, clearTimeout, Date,
+    fetch: async (url, init) => {
+      calls.push({ url: String(url), body: init && init.body ? JSON.parse(init.body) : null });
+      if (String(url).includes('dictionaryapi.dev')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ([{ word: 'resilient', meanings: [{ partOfSpeech: 'adjective', definitions: [{ definition: 'able to recover quickly from difficulties' }] }] }]),
+        };
+      }
+      if (String(url).includes('wikipedia.org')) {
+        return { ok: false, status: 404, json: async () => ({}) };
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ candidates: [{ content: { parts: [{ text: 'คำแปล: ปรับตัว' }] } }] }),
+      };
+    },
+  };
+  win.window = win;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'learn/ask-ai.js'), 'utf8'), win, { filename: 'learn/ask-ai.js' });
+  const ai = win.TGAT1AskAI;
+
+  // 1) Models list includes ultra-light free Gemma 3 models
+  const ids = ai.models.map((m) => m.id);
+  assert.ok(ids.includes('gemini-3.1-flash-lite') && ids.includes('gemma-3-4b-it') && ids.includes('gemma-3-12b-it'), `Missing free light models: ${ids.join(',')}`);
+
+  // 2) Gemma 3 omits systemInstruction & thinkingConfig, merges instructions into first user turn
+  const res = await ai.ask('adapt แปลว่าอะไร', null, null, true);
+  assert.equal(res.ok, true);
+  assert.equal(res.model, 'gemma-3-4b-it');
+  const gemCall = calls.find((c) => c.url.includes('gemma-3-4b-it'));
+  assert.ok(gemCall, 'Expected request to gemma-3-4b-it');
+  assert.equal(gemCall.body.systemInstruction, undefined, 'Gemma 3 must omit systemInstruction');
+  assert.equal(gemCall.body.generationConfig.thinkingConfig, undefined, 'Gemma 3 must omit thinkingConfig');
+  assert.ok(gemCall.body.contents[0].parts[0].text.includes('[คำสั่งผู้ช่วย]'), 'Gemma 3 must prepend system instruction');
+  assert.ok(gemCall.body.contents[0].parts[0].text.length < 1500, `Expected slim prompt (<1500 chars), got ${gemCall.body.contents[0].parts[0].text.length}`);
+
+  // 3) Local dictionary lookup returns instant app meaning (0ms)
+  const localHit = ai.lookupLocal('adapt แปลว่าอะไร');
+  assert.ok(localHit.includes('ปรับตัว'), `Expected local vocab hit, got: ${localHit}`);
+
+  // 4) Free live web grounding fetches dictionaryapi.dev cleanly
+  const webHit = await ai.lookupWeb('resilient แปลว่าอะไร');
+  assert.equal(webHit.source, 'web');
+  assert.ok(webHit.text.includes('recover quickly'), `Expected dictionaryapi.dev grounding, got: ${webHit.text}`);
+});
+

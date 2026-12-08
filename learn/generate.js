@@ -251,6 +251,9 @@
   /* ---- Layer 2 resilience (v55.4.1 hotfix): timeout · retry 429/408/5xx · สลับโมเดลเมื่อคิวเต็ม (503) ---- */
   var GEMINI_MODELS = [
     { id: 'gemini-3.1-flash-lite', thinking: 'MINIMAL' },
+    { id: 'gemma-3-4b-it', noSystem: true },
+    { id: 'gemma-3-12b-it', noSystem: true },
+    { id: 'gemma-3-27b-it', noSystem: true },
     { id: 'gemini-4-hydrogen', thinking: 'LOW' },
   ];
   var GEMINI_TIMEOUT_MS = 20000, GEMINI_BUDGET_MS = 60000, GEMINI_MAX_ATTEMPTS = 2;
@@ -259,6 +262,13 @@
   function geminiFindModel(id) {
     for (var i = 0; i < GEMINI_MODELS.length; i++) if (GEMINI_MODELS[i].id === id) return GEMINI_MODELS[i];
     return GEMINI_MODELS[0];
+  }
+  function geminiFallbackIds(pref) {
+    var chosen = pref && GEMINI_MODELS.some(function (m) { return m.id === pref; }) ? pref : GEMINI_MODELS[0].id;
+    if (chosen === 'gemini-3.1-flash-lite') return ['gemini-3.1-flash-lite', 'gemini-4-hydrogen'];
+    if (chosen === 'gemma-3-4b-it') return ['gemma-3-4b-it', 'gemma-3-12b-it', 'gemini-3.1-flash-lite'];
+    if (/^gemma-/i.test(chosen)) return [chosen, 'gemini-3.1-flash-lite'];
+    return [chosen, 'gemini-3.1-flash-lite'];
   }
   function geminiSleep(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
   function geminiBackoff(attempt) { return 1000 * Math.pow(2, attempt) + Math.floor(Math.random() * 400); }
@@ -276,8 +286,9 @@
 
   function callGeminiModel(model, apiKey, word, sentence, timeoutMs, withThinking, customPrompt) {
     var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model.id) + ':generateContent';
-    var gen = { maxOutputTokens: customPrompt ? 1100 : 600, responseMimeType: 'application/json' };
-    if (withThinking && model.thinking) gen.thinkingConfig = { thinkingLevel: model.thinking };
+    var gen = { maxOutputTokens: customPrompt ? 900 : 480 };
+    if (!model.noSystem) gen.responseMimeType = 'application/json';
+    if (withThinking && model.thinking && !model.noSystem) gen.thinkingConfig = { thinkingLevel: model.thinking };
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (_) {} }, timeoutMs) : 0;
     var prompt = customPrompt || (
@@ -319,7 +330,7 @@
     if (W.navigator && W.navigator.onLine === false) return Promise.resolve({ ok: false, error: 'ออฟไลน์อยู่' });
 
     var pref = (function () { try { return (localStorage.getItem('tgat1_gemini_model_v1') || '').trim(); } catch (_) { return ''; } })();
-    var ids = [pref].concat(GEMINI_MODELS.map(function (m) { return m.id; })).filter(function (id, i, a) { return id && a.indexOf(id) === i; });
+    var ids = geminiFallbackIds(pref);
     var models = ids.map(geminiFindModel);
     var t0 = Date.now(), last = null;
 

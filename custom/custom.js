@@ -149,15 +149,15 @@ function getGemKey(){try{return (localStorage.getItem('tgat1_gemini_key_v1')||''
 function setGemKey(v){try{var k=String(v||'').trim();if(k)localStorage.setItem('tgat1_gemini_key_v1',k);else localStorage.removeItem('tgat1_gemini_key_v1')}catch(e){}}
 var gemTestBusy=false;
 function gemModelList(){try{if(W.TGAT1AskAI&&W.TGAT1AskAI.models&&W.TGAT1AskAI.models.length)return W.TGAT1AskAI.models}catch(e){}
-  return [{id:'gemini-3.1-flash-lite',label:'Gemini 3.1 Flash-Lite (เร็วสุด · ฟรี)'},{id:'gemini-4-hydrogen',label:'Gemini 4 Hydrogen (ฉลาดขึ้น · ฟรี)'}]}
+  return [{id:'gemini-3.1-flash-lite',label:'Flash-Lite 3.1 (เร็วมาก · แนะนำ · ฟรี)'},{id:'gemma-3-4b-it',label:'Gemma 3 4B (เบาสุด · ฟรี 14,400 ครั้ง/วัน)'},{id:'gemma-3-12b-it',label:'Gemma 3 12B (ไว+ไทยดี · ฟรี 14,400/วัน)'},{id:'gemma-3-27b-it',label:'Gemma 3 27B (แม่นขึ้น · ฟรี 14,400/วัน)'},{id:'gemini-4-hydrogen',label:'Gemini 4 Hydrogen (คิดลึก · ฟรี)'}]}
 function getGemModel(){var list=gemModelList();try{var m=(localStorage.getItem('tgat1_gemini_model_v1')||'').trim();if(m&&list.some(function(x){return x.id===m}))return m}catch(e){}return list[0].id}
 function setGemModel(v){try{localStorage.setItem('tgat1_gemini_model_v1',String(v||gemModelList()[0].id))}catch(e){}}
 
 function geminiSection(){
   var has=!!getGemKey(),m=getGemModel(),mods=gemModelList();
   return '<div class="cz-sec cz-sec-wide" id="czGemSection"><b>พี่ติวประจำแอป (เชื่อมต่อ Google AI Studio · ฟรี)</b>'+
-    '<p class="cz-note" style="margin:4px 0 10px">'+(has?'✓ บันทึกคีย์ไว้ในเครื่องนี้แล้ว · แชตมุมขวาล่าง (ถามพี่ติว), ลากคลุมแปลคำ, ตรวจแต่งประโยค และ Learning Hub พร้อมใช้ทันที':'วางคีย์ Google AI Studio Free (AIza... หรือ AQ...) ครั้งเดียวที่นี่ แล้วกดปุ่ม “ถามพี่ติว” มุมขวาล่างเพื่อถามข้อสงสัยเทียบกับโจทย์ได้เลย (เก็บเฉพาะในเครื่องนี้)')+'</p>'+
-    '<label class="cz-field-lbl" for="czGemModelSel">เลือกรูปแบบการตอบ (เลือกครั้งเดียว ใช้ทุกหน้า)</label>'+
+    '<p class="cz-note" style="margin:4px 0 10px">'+(has?'✓ บันทึกคีย์ไว้ในเครื่องนี้แล้ว · เลือกโมเดลเบาพิเศษ (Gemma 3 4B/12B ฟรี 14,400 ครั้ง/วัน หรือ Flash-Lite ปิดโหมดคิดวน) เพื่อตอบไวที่สุด + ค้นดิก/เว็บฟรีเสริมให้แม่นยำ':'วางคีย์ Google AI Studio Free (AIza... หรือ AQ...) ครั้งเดียวที่นี่ รองรับโมเดลเบาสุดอย่าง Gemma 3 4B/12B (ฟรี 14,400 ครั้ง/วัน) และ Flash-Lite (เก็บเฉพาะในเครื่องนี้)')+'</p>'+
+    '<label class="cz-field-lbl" for="czGemModelSel">เลือกรูปแบบการตอบ (สลับได้ทันทีในหน้าต่างแชทด้วย)</label>'+
     '<div class="cz-row" style="margin-bottom:10px"><select id="czGemModelSel" class="askai-sel" data-cz-gem-model="1" aria-label="เลือกโมเดล Gemini">'+mods.map(function(x){return '<option value="'+x.id+'"'+(m===x.id?' selected':'')+'>'+x.label+'</option>'}).join('')+'</select></div>'+
     '<label class="cz-field-lbl" for="czGemKeyIn">API Key จาก Google AI Studio</label>'+
     '<div class="cz-row" style="gap:6px"><input type="password" class="askai-in" id="czGemKeyIn" autocomplete="off" placeholder="'+(has?'วางคีย์ใหม่เพื่อเปลี่ยน (ของเดิมยังอยู่)':'วางคีย์ AIza... หรือ AQ... ที่นี่')+'" style="flex:1;min-width:160px">'+
