@@ -65,11 +65,17 @@ export function minifyCss(css) {
       .replace(/\s+\)/g, ')')
       .replace(/#([0-9a-f])\1([0-9a-f])\2([0-9a-f])\3\b/gi, '#$1$2$3')
       .replace(/(^|[;{])(border|outline):none([;}])/g, '$1$2:0$3')
+      .replace(/(^|[;{])background:(?:transparent|none)([;}])/g, '$1background:0 0$2')
+      .replace(/(^|[;{])flex:0 0 auto([;}])/g, '$1flex:none$2')
+      .replace(/(^|[;{])flex:1 1 auto([;}])/g, '$1flex:auto$2')
+      .replace(/([{,])from\{/g, '$10%{')
+      .replace(/([},])100%\{/g, '$1to{')
       .replace(/\bfont-weight:bold([;}])/g, 'font-weight:700$1')
       .replace(/\bfont-weight:normal([;}])/g, 'font-weight:400$1')
       .replace(/rgba\(0,0,0,0\)/g, 'transparent')
       .replace(/\b(margin|padding|border-radius):([0-9a-z.%-]+) \2 \2 \2([;}])/gi, '$1:$2$3')
       .replace(/\b(margin|padding|border-radius):([0-9a-z.%-]+) ([0-9a-z.%-]+) \2 \3([;}])/gi, '$1:$2 $3$4')
+      .replace(/\b(margin|padding):([0-9a-z.%-]+) ([0-9a-z.%-]+) ([0-9a-z.%-]+) \3([;}])/gi, '$1:$2 $3 $4$5')
       .replace(/\b(margin|padding):([0-9a-z.%-]+) \2([;}])/gi, '$1:$2$3')
       .replace(/@media\s+\(/g, '@media(')
       .replace(/@supports\s+\(/g, '@supports(')
@@ -77,6 +83,9 @@ export function minifyCss(css) {
       .replace(/:white([;}])/g, ':#fff$1')
       .replace(/:black([;}])/g, ':#000$1')
       .replace(/([:, ])(\d)00ms\b/g, '$1.$2s')
+      .replace(/([:, ])([1-9])([1-9])0ms\b/g, '$1.$2$3s')
+      .replace(/([:, ])([1-9])000ms\b/g, '$1$2s')
+      .replace(/([:, ])(\d+)\.0+(px|rem|em|%|s|deg)\b/g, '$1$2$3')
       .replace(/\brgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)/g, (_m, r, g, b) => {
         const ri = +r, gi = +g, bi = +b;
         if (ri > 255 || gi > 255 || bi > 255) return _m;
@@ -163,7 +172,20 @@ export function minifyCss(css) {
         items.push({ raw: head + dedupeScope(inner) + '}', flat: false });
       } else if (!chunk.startsWith('@') && chunk.includes('{') && chunk.endsWith('}') && chunk.indexOf('{') === chunk.lastIndexOf('{')) {
         const b = chunk.indexOf('{');
-        const sel = chunk.slice(0, b).trim();
+        let sel = chunk.slice(0, b).trim()
+          .replace(/\s*\+\s*/g, '+')
+          .replace(/\[((?!data-ui-theme\b)[a-zA-Z0-9_-]+)="([a-zA-Z_][a-zA-Z0-9_-]*)"\]/g, '[$1=$2]');
+        if (sel.includes(',') && !sel.includes('::') && !sel.includes('#') && !sel.includes('data-ui-theme')) {
+          const parts = sel.split(',');
+          const pm = parts[0].match(/^(:root\[data-theme=dark\] |html\[data-theme=dark\] |html\[data-theme=dark\]\[data-oled="1"\] |html\[data-skin="101"\] |html\[data-skin="101"\]\[data-theme=dark\] |html\[data-dock\] |html\[data-dock-hide\] |html\[data-cz-fx=off\] )/);
+          if (pm && parts.length >= 2 && parts.every(p => p.startsWith(pm[1]))) {
+            const inner = parts.map(p => p.slice(pm[1].length));
+            if (inner.every(x => !x.includes('(') && !x.includes(')'))) {
+              const cand = pm[1] + ':is(' + inner.join(',') + ')';
+              if (cand.length < sel.length) sel = cand;
+            }
+          }
+        }
         const body = chunk.slice(b + 1, -1);
         items.push({ flat: true, sel, body, raw: chunk });
       } else {
@@ -215,6 +237,29 @@ export function minifyCss(css) {
       return s;
     };
     const isNoCascadeAt = (s) => /^@(?:keyframes|-webkit-keyframes|font-face|property)\b/.test(s);
+    const atFamsCache = new Map();
+    const atFams = (s) => {
+      if (isNoCascadeAt(s)) return new Set();
+      let c = atFamsCache.get(s);
+      if (c) return c;
+      c = new Set();
+      if (/^@(?:media|supports)\b/.test(s)) {
+        const re = /\{([^{}]+)\}/g;
+        let m;
+        while ((m = re.exec(s))) {
+          for (const d of m[1].split(';')) if (d) c.add(propFamily(d));
+        }
+      } else {
+        c.add('*');
+      }
+      atFamsCache.set(s, c);
+      return c;
+    };
+    const intersects = (aSet, bSet) => {
+      if (aSet.has('*') || bSet.has('*')) return true;
+      for (const f of bSet) if (aSet.has(f)) return true;
+      return false;
+    };
     for (let k = 0; k < outItems.length; k++) {
       const a = outItems[k];
       if (!a || typeof a !== 'object') continue;
@@ -225,8 +270,8 @@ export function minifyCss(css) {
         const b = outItems[m];
         if (!b) continue;
         if (typeof b === 'string') {
-          if (isNoCascadeAt(b)) continue;
-          break;
+          if (!fwdBlocked && intersects(aFams, atFams(b))) fwdBlocked = true;
+          continue;
         }
         if (b.sel === a.sel) {
           if (!fwdBlocked) { targetIdx = m; break; }
@@ -235,8 +280,9 @@ export function minifyCss(css) {
           let backOk = !bFams.has('*');
           for (let x = k + 1; x < m && backOk; x++) {
             const mid = outItems[x];
-            if (!mid || typeof mid === 'string') continue;
-            for (const f of famsOf(mid.body)) { if (f === '*' || bFams.has(f)) { backOk = false; break; } }
+            if (!mid) continue;
+            const midFams = typeof mid === 'string' ? atFams(mid) : famsOf(mid.body);
+            if (intersects(bFams, midFams)) { backOk = false; break; }
           }
           if (backOk) {
             a.body = a.body + ';' + b.body;
@@ -244,41 +290,81 @@ export function minifyCss(css) {
           }
           break;
         }
-        if (!fwdBlocked) {
-          for (const f of famsOf(b.body)) {
-            if (f === '*' || aFams.has(f)) { fwdBlocked = true; break; }
-          }
-        }
+        if (!fwdBlocked && intersects(aFams, famsOf(b.body))) fwdBlocked = true;
       }
       if (targetIdx > k) {
         outItems[targetIdx].body = a.body + ';' + outItems[targetIdx].body;
         outItems[k] = '';
       }
     }
-    // Consolidate repeated @media(prefers-reduced-motion:reduce) blocks within the same scope
-    const PRM = '@media(prefers-reduced-motion:reduce){';
-    const prmIndices = [];
-    for (let k = 0; k < outItems.length; k++) {
-      if (typeof outItems[k] === 'string' && outItems[k].startsWith(PRM) && outItems[k].endsWith('}')) {
-        prmIndices.push(k);
+    // Consolidate repeated @media(prefers-reduced-motion:reduce) and @media print blocks within the same scope
+    for (const PREF of ['@media(prefers-reduced-motion:reduce){', '@media print{']) {
+      const idxs = [];
+      for (let k = 0; k < outItems.length; k++) {
+        if (typeof outItems[k] === 'string' && outItems[k].startsWith(PREF) && outItems[k].endsWith('}')) {
+          idxs.push(k);
+        }
+      }
+      if (idxs.length > 1) {
+        const mergedInner = idxs.map(i => outItems[i].slice(PREF.length, -1)).join('');
+        const lastIdx = idxs[idxs.length - 1];
+        for (let p = 0; p < idxs.length - 1; p++) outItems[idxs[p]] = '';
+        outItems[lastIdx] = PREF + dedupeScope(mergedInner) + '}';
       }
     }
-    if (prmIndices.length > 1) {
-      const mergedInner = prmIndices.map(i => outItems[i].slice(PRM.length, -1)).join('');
-      const lastIdx = prmIndices[prmIndices.length - 1];
-      for (let p = 0; p < prmIndices.length - 1; p++) outItems[prmIndices[p]] = '';
-      outItems[lastIdx] = PRM + dedupeScope(mergedInner) + '}';
+    // Cascade-safe merge of identical @media(...) blocks when no intervening rule touches the earlier block's property families
+    for (let k = 0; k < outItems.length; k++) {
+      const a = outItems[k];
+      if (typeof a !== 'string' || !a.startsWith('@media') || !a.endsWith('}')) continue;
+      const ab = a.indexOf('{');
+      if (ab < 0) continue;
+      const head = a.slice(0, ab + 1);
+      const aFams = atFams(a);
+      if (aFams.has('*')) continue;
+      let targetIdx = -1;
+      for (let m = k + 1; m < outItems.length; m++) {
+        const b = outItems[m];
+        if (!b) continue;
+        if (typeof b === 'string' && b.startsWith(head) && b.endsWith('}')) {
+          targetIdx = m;
+          break;
+        }
+        const mFams = typeof b === 'string' ? atFams(b) : famsOf(b.body);
+        if (intersects(aFams, mFams)) break;
+      }
+      if (targetIdx > k) {
+        const b = outItems[targetIdx];
+        const mergedInner = a.slice(ab + 1, -1) + b.slice(head.length, -1);
+        outItems[targetIdx] = head + dedupeScope(mergedInner) + '}';
+        outItems[k] = '';
+      }
     }
-    // Losslessly merge adjacent flat rules with identical declaration body (safe when neither uses vendor/pseudo-element fallbacks)
+    // Losslessly merge flat rules with identical declaration body when cascade-safe (no intervening rule touches the same property family)
     const VENDOR_PSEUDO = /::?-(?:webkit|moz|ms)-|::backdrop|::placeholder|::part\(/i;
     const finalParts = [];
     for (let k = 0; k < outItems.length; k++) {
       const cur = outItems[k];
       if (!cur) continue;
       if (typeof cur === 'string') { finalParts.push(cur); continue; }
-      const prev = finalParts.length ? finalParts[finalParts.length - 1] : null;
-      if (prev && typeof prev === 'object' && prev.body === cur.body && !VENDOR_PSEUDO.test(prev.sel) && !VENDOR_PSEUDO.test(cur.sel)) {
-        prev.sel = prev.sel + ',' + cur.sel;
+      const curSafe = !VENDOR_PSEUDO.test(cur.sel);
+      const curFams = curSafe ? famsOf(cur.body) : null;
+      let mergedInto = null;
+      if (curSafe && !curFams.has('*')) {
+        for (let p = finalParts.length - 1; p >= 0; p--) {
+          const prev = finalParts[p];
+          if (typeof prev === 'string') {
+            if (intersects(curFams, atFams(prev))) break;
+            continue;
+          }
+          if (prev.body === cur.body && !VENDOR_PSEUDO.test(prev.sel)) {
+            mergedInto = prev;
+            break;
+          }
+          if (intersects(curFams, famsOf(prev.body))) break;
+        }
+      }
+      if (mergedInto) {
+        mergedInto.sel = mergedInto.sel + ',' + cur.sel;
       } else {
         finalParts.push(cur);
       }

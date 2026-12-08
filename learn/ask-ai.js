@@ -315,8 +315,19 @@
           }
         }
       }
+      /* ค้นสำนวน TGAT1 Speaking 80 สำนวน (0ms) ช่วยโมเดลเล็กไม่แปลสำนวนตรงตัว */
+      var qLow = String(q || '').toLowerCase();
+      if (W.TGAT1_IDIOMS && Array.isArray(W.TGAT1_IDIOMS.entries)) {
+        for (var idm = 0; idm < W.TGAT1_IDIOMS.entries.length && notes.length < 4; idm++) {
+          var ent = W.TGAT1_IDIOMS.entries[idm];
+          var ph = String(ent.idiom || '').toLowerCase().replace(/[’']/g, "'").replace(/…/g, '').trim();
+          if (ph.length >= 4 && qLow.replace(/[’']/g, "'").indexOf(ph) >= 0) {
+            notes.push('สำนวน TGAT1 "' + ent.idiom + '": ' + ent.th + (ent.resp ? ' | Ex: ' + ent.resp : ''));
+          }
+        }
+      }
     } catch (_) {}
-    return notes.slice(0, 3).join('\n');
+    return notes.slice(0, 4).join('\n');
   }
 
   function fetchJsonTimed(url, ms) {
@@ -446,7 +457,13 @@
     return /วิเคราะห์จุดอ่อน|จัดตาราง|วางแผน|ปรับแผน|จัดฝึกวันนี้|ปรับเป้า|สถิติ|คะแนนรวม|คำคุ้นแต่ไม่ชัวร์/.test(s);
   }
 
-  function fallbackIdsFor(chosen) {
+  function fallbackIdsFor(chosen, hasImage) {
+    if (hasImage) {
+      /* ภาพโจทย์/ชีทเรียน → ส่งให้โมเดลที่รองรับภาพแม่นและเร็ว (หลีกเลี่ยง gemma-3-4b) */
+      if (chosen === 'gemini-4-hydrogen') return ['gemini-4-hydrogen', 'gemini-3.1-flash-lite'];
+      if (chosen === 'gemma-3-27b-it') return ['gemma-3-27b-it', 'gemini-3.1-flash-lite'];
+      return ['gemini-3.1-flash-lite', 'gemini-4-hydrogen'];
+    }
     if (chosen === 'gemini-3.1-flash-lite') return ['gemini-3.1-flash-lite', 'gemini-4-hydrogen'];
     if (chosen === 'gemma-3-4b-it') return ['gemma-3-4b-it', 'gemma-3-12b-it'];
     return [chosen, 'gemini-3.1-flash-lite'];
@@ -469,6 +486,17 @@
       sysText += '\n\n[ข้อมูลอ้างอิงที่ค้นมาให้แล้ว (ใช้อ้างอิงตอบได้เลย ห้ามแต่งเอง)]\n' + String(extra.groundText).slice(0, 560);
     }
     var contents = buildContents(prompt, extra && extra.history);
+    if (extra && extra.image && extra.image.data) {
+      var lastTurn = contents[contents.length - 1];
+      if (lastTurn && Array.isArray(lastTurn.parts)) {
+        lastTurn.parts.push({
+          inlineData: {
+            mimeType: extra.image.mimeType || 'image/jpeg',
+            data: extra.image.data
+          }
+        });
+      }
+    }
     var bodyObj = { contents: contents, generationConfig: gen };
     if (model.noSystem) {
       /* Gemma 3 บน Google AI API ไม่รับ systemInstruction แยก → ผสานลงข้อความแรกของผู้ใช้แทน */
@@ -653,16 +681,17 @@
     var hasHist = Array.isArray(extra.history) && extra.history.length > 0;
     var ctxSig = liveCtx ? shortHash(liveCtx) : '';
     var chosen = getModel();
-    /* ถ้ามีประวัติคุยต่อเนื่อง ให้ข้ามแคชเพื่อให้ตอบต่อเนื่องตามบทสนทนา */
-    var hit = (noCache || hasHist) ? null : cacheGet(chosen, q, ctxSig);
+    var hasImg = Boolean(extra && extra.image && extra.image.data);
+    /* ถ้ามีประวัติคุยต่อเนื่องหรือมีรูปแนบ ให้ข้ามแคช */
+    var hit = (noCache || hasHist || hasImg) ? null : cacheGet(chosen, q, ctxSig);
     if (hit) {
       if (typeof onDelta === 'function') { try { onDelta(hit.text); } catch (_) {} }
       return Promise.resolve({ ok: true, text: hit.text, model: hit.model || chosen, cached: true });
     }
-    var ids = fallbackIdsFor(chosen);
+    var ids = fallbackIdsFor(chosen, hasImg);
     var models = ids.map(findModel);
     var t0 = Date.now(), tried = [], last = null;
-    function say(kind) { if (typeof onStatus === 'function') { try { onStatus(kind); } catch (_) {} } }
+    function say(kind, info) { if (typeof onStatus === 'function') { try { onStatus(kind, info); } catch (_) {} } }
 
     function step(mi, ai) {
       if (mi >= models.length || Date.now() - t0 >= TOTAL_BUDGET_MS) return Promise.resolve(failure(last, tried, Date.now() - t0 >= TOTAL_BUDGET_MS));
@@ -670,7 +699,7 @@
       if (tried.indexOf(model.id) < 0) tried.push(model.id);
       return attempt(model, apiKey, q, t0, onDelta, extra).then(function (res) {
         if (res.ok) {
-          if (!res.truncated && !noCache && !hasHist) cachePut(chosen, q, res.text, res.model, ctxSig);
+          if (!res.truncated && !noCache && !hasHist && !hasImg) cachePut(chosen, q, res.text, res.model, ctxSig);
           return res;
         }
         last = res;
@@ -678,8 +707,9 @@
         /* 400 ทั้งที่เพิ่งส่ง thinkingConfig ไป = API ไม่รับพารามิเตอร์นี้ → ปิดแล้วลองใหม่กับโมเดลเดิม */
         if (res.status === 400 && res.sentThinking && !noThinking) { noThinking = true; return step(mi, ai); }
         if (res.kind === 'transient' && !res.timedOut && ai + 1 < MAX_ATTEMPTS) {
-          say('retry');
-          return sleep(backoffMs(ai)).then(function () { return step(mi, ai + 1); });
+          var waitMs = res.status === 429 ? Math.max(2500, backoffMs(ai + 1)) : backoffMs(ai);
+          say(res.status === 429 ? 'rate' : 'retry', { waitSec: Math.ceil(waitMs / 1000) });
+          return sleep(waitMs).then(function () { return step(mi, ai + 1); });
         }
         say('fallback');
         return step(mi + 1, 0);
@@ -693,6 +723,116 @@
   var askSeq = 0; /* กันผลลัพธ์ของคำถามเก่ามาทับของใหม่ */
   var chatLog = []; /* เก็บประวัติแชทในเซสชันปัจจุบันไว้เทียบโจทย์ได้ต่อเนื่อง */
   var showPromptPanel = false;
+  var pendingImg = null; /* รูปชีท/โจทย์ที่รอส่งแนบ ({ mimeType, data, dataUrl }) */
+  var voiceRec = null, isListening = false;
+
+  function renderImgPreview() {
+    var box = D.getElementById('askAiImgPreview');
+    if (!box) return;
+    if (!pendingImg) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = '<img src="' + pendingImg.dataUrl + '" alt="ภาพโจทย์ที่แนบ" class="askai-thumb"/>' +
+      '<span>แนบรูปโจทย์พร้อมส่ง</span>' +
+      '<button type="button" class="askai-iconbtn" data-askai-img-clear="1" aria-label="ลบรูปที่แนบ">✕</button>';
+  }
+
+  function compressImageFile(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || typeof FileReader !== 'function') return reject(new Error('no file'));
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error('read failed')); };
+      reader.onload = function () {
+        var rawUrl = String(reader.result || '');
+        var img = new Image();
+        img.onerror = function () {
+          var m = rawUrl.match(/^data:([^;]+);base64,(.+)$/);
+          if (m) resolve({ mimeType: m[1], data: m[2], dataUrl: rawUrl });
+          else reject(new Error('invalid image'));
+        };
+        img.onload = function () {
+          try {
+            var maxSide = 1024;
+            var w = img.naturalWidth || img.width || 800;
+            var h = img.naturalHeight || img.height || 800;
+            var sc = Math.min(1, maxSide / Math.max(w, h));
+            var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+            var cv = D.createElement('canvas');
+            cv.width = cw; cv.height = ch;
+            var cx = cv.getContext('2d');
+            if (cx) {
+              cx.drawImage(img, 0, 0, cw, ch);
+              var dataUrl = cv.toDataURL('image/jpeg', 0.78);
+              var b64 = dataUrl.split(',')[1] || '';
+              if (b64) return resolve({ mimeType: 'image/jpeg', data: b64, dataUrl: dataUrl });
+            }
+          } catch (_) {}
+          var m2 = rawUrl.match(/^data:([^;]+);base64,(.+)$/);
+          if (m2) resolve({ mimeType: m2[1], data: m2[2], dataUrl: rawUrl });
+          else reject(new Error('encode failed'));
+        };
+        img.src = rawUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function toggleVoiceInput() {
+    var SR = W.SpeechRecognition || W.webkitSpeechRecognition;
+    if (!SR) {
+      if (typeof W.studioToast === 'function') W.studioToast('เบราว์เซอร์นี้ยังไม่รองรับสั่งงานด้วยเสียง (แนะนำ Chrome บน Android)');
+      return;
+    }
+    var btn = D.getElementById('askAiMicBtn');
+    if (isListening && voiceRec) {
+      try { voiceRec.stop(); } catch (_) {}
+      isListening = false;
+      if (btn) btn.classList.remove('is-rec');
+      return;
+    }
+    try {
+      voiceRec = new SR();
+      voiceRec.lang = 'th-TH';
+      voiceRec.interimResults = false;
+      voiceRec.maxAlternatives = 1;
+      isListening = true;
+      if (btn) btn.classList.add('is-rec');
+      voiceRec.onresult = function (ev) {
+        var tr = ev && ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
+        var ta = D.getElementById('askAiInput');
+        if (ta && tr) {
+          ta.value = (ta.value ? ta.value.trim() + ' ' : '') + tr.trim();
+          ta.focus();
+        }
+      };
+      voiceRec.onend = function () {
+        isListening = false;
+        var b = D.getElementById('askAiMicBtn');
+        if (b) b.classList.remove('is-rec');
+      };
+      voiceRec.onerror = function () {
+        isListening = false;
+        var b = D.getElementById('askAiMicBtn');
+        if (b) b.classList.remove('is-rec');
+      };
+      voiceRec.start();
+    } catch (_) {
+      isListening = false;
+      if (btn) btn.classList.remove('is-rec');
+    }
+  }
+
+  function speakAiReply(text) {
+    try {
+      if (!W.speechSynthesis) return;
+      W.speechSynthesis.cancel();
+      var clean = String(text || '').replace(/https?:\/\/\S+/g, '').trim().slice(0, 600);
+      if (!clean) return;
+      var u = new SpeechSynthesisUtterance(clean);
+      u.lang = /[ก-๛]/.test(clean) ? 'th-TH' : 'en-US';
+      u.rate = 1.02;
+      W.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
 
   function ensureUI() {
     if (!D.body) return;
@@ -809,7 +949,8 @@
     }
     box.innerHTML = chatLog.map(function (m, mIdx) {
       if (m.role === 'user') {
-        return '<div class="askai-msg is-user"><div class="askai-btext">' + esc(m.text).replace(/\n/g, '<br>') + '</div></div>';
+        var imgTag = m.imgUrl ? '<img src="' + m.imgUrl + '" alt="ภาพโจทย์" class="askai-msg-img"/>' : '';
+        return '<div class="askai-msg is-user">' + imgTag + '<div class="askai-btext">' + esc(m.text).replace(/\n/g, '<br>') + '</div></div>';
       }
       var visible = m.loading ? '' : stripDisplayText(m.text, Boolean(m.streaming));
       var actionsHtml = '';
@@ -826,11 +967,20 @@
           '</div>' +
         '</div>';
       }
+      var footHtml = '';
+      if (!m.loading && !m.streaming && !m.isErr && visible) {
+        footHtml = '<div class="askai-foot-row">' +
+          (m.meta ? '<span class="askai-meta">' + esc(m.meta) + '</span>' : '<span></span>') +
+          '<button type="button" class="askai-saybtn" data-askai-say="' + mIdx + '" title="ฟังพี่ติวอ่านออกเสียง" aria-label="อ่านคำตอบออกเสียง">🔊 อ่าน</button>' +
+        '</div>';
+      } else if (m.meta) {
+        footHtml = '<p class="askai-meta">' + esc(m.meta) + '</p>';
+      }
       return '<div class="askai-msg is-ai' + (m.isErr ? ' is-err' : '') + '">' +
-        '<div class="askai-btext"' + (m.streaming ? ' data-askai-live="1"' : '') + '>' + (m.loading ? '<span class="askai-loading">' + esc(m.loading) + '</span>' : esc(visible).replace(/\n/g, '<br>')) + '</div>' +
+        '<div class="askai-btext"' + (m.streaming ? ' data-askai-live="1"' : '') + '>' + (m.loading ? '<span class="askai-loading"><span class="askai-dots" aria-hidden="true"><i></i><i></i><i></i></span>' + esc(m.loading) + '</span>' : esc(visible).replace(/\n/g, '<br>')) + '</div>' +
         actionsHtml +
         (m.needKey ? '<button type="button" class="st-btn small askai-go-set" data-askai-settings="1">ไปหน้าตั้งค่าใส่คีย์ฟรี →</button>' : '') +
-        (m.meta ? '<p class="askai-meta">' + esc(m.meta) + '</p>' : '') +
+        footHtml +
       '</div>';
     }).join('');
     box.scrollTop = box.scrollHeight;
@@ -892,11 +1042,38 @@
           '<pre id="askAiPromptPre" class="askai-prompt-pre"></pre>' +
         '</div>' +
         '<div id="askAiFeed" class="askai-feed" aria-live="polite"></div>' +
+        '<div id="askAiImgPreview" class="askai-img-preview" hidden></div>' +
         '<div class="askai-composer">' +
-          '<textarea id="askAiInput" class="askai-ta" rows="1" placeholder="พิมพ์คำศัพท์ ประโยค หรือข้อที่สงสัย…"></textarea>' +
+          '<input type="file" id="askAiImgFile" accept="image/*" hidden/>' +
+          '<button type="button" class="askai-toolbtn" data-askai-img="1" title="ถ่ายรูปหรือแนบรูปโจทย์จากชีท" aria-label="แนบรูปโจทย์">📷</button>' +
+          '<button type="button" id="askAiMicBtn" class="askai-toolbtn" data-askai-mic="1" title="พูดถามพี่ติวด้วยเสียง" aria-label="พูดถามด้วยเสียง">🎙️</button>' +
+          '<textarea id="askAiInput" class="askai-ta" rows="1" placeholder="พิมพ์ พูด หรือแนบรูปโจทย์ที่สงสัย…"></textarea>' +
           '<button type="button" class="askai-sendbtn" data-askai-send="1" aria-label="ส่งคำถาม">ส่ง</button>' +
         '</div>';
       D.body.appendChild(drawer);
+      /* Swipe-down on header to dismiss drawer cleanly on Android Tablet */
+      var dragY0 = null;
+      var headEl = drawer.querySelector('.askai-mhead');
+      if (headEl) {
+        headEl.addEventListener('pointerdown', function (ev) {
+          if (ev.target && ev.target.closest && ev.target.closest('button')) return;
+          dragY0 = ev.clientY;
+        }, { passive: true });
+        headEl.addEventListener('pointermove', function (ev) {
+          if (dragY0 == null) return;
+          var dy = ev.clientY - dragY0;
+          if (dy > 8) drawer.style.transform = 'translateY(' + Math.min(180, dy) + 'px)';
+        }, { passive: true });
+        var endDrag = function (ev) {
+          if (dragY0 == null) return;
+          var dy = (ev && typeof ev.clientY === 'number') ? (ev.clientY - dragY0) : 0;
+          dragY0 = null;
+          drawer.style.transform = '';
+          if (dy > 76) closeDrawer();
+        };
+        headEl.addEventListener('pointerup', endDrag, { passive: true });
+        headEl.addEventListener('pointercancel', endDrag, { passive: true });
+      }
     }
     drawer.hidden = false;
     if (fab) fab.setAttribute('aria-expanded', 'true');
@@ -954,14 +1131,19 @@
   }
 
   function runAsk(text) {
+    var img = pendingImg;
     var q = String(text || '').trim();
+    if (!q && img) q = 'ช่วยอ่านโจทย์ในรูปนี้แล้วเฉลยพร้อมอธิบายเหตุผลข้อถูกและข้อผิดแบบกระชับที';
     if (!q) return;
     if (!drawer || drawer.hidden) openDrawer('', false);
+
+    pendingImg = null;
+    renderImgPreview();
 
     var priorTurns = buildHistoryTurns(chatLog).slice(-2);
     var liveState = collectLiveState();
 
-    chatLog.push({ role: 'user', text: q });
+    chatLog.push({ role: 'user', text: q, imgUrl: img ? img.dataUrl : '' });
     if (chatLog.length > 24) chatLog = chatLog.slice(-24);
 
     if (!getKey() && !quickReply(q)) {
@@ -976,13 +1158,15 @@
 
     var my = ++askSeq;
     var t0 = Date.now();
-    var acc = '', got = false;
-    var aiMsg = { role: 'ai', text: '', loading: 'กำลังพิมพ์คำตอบ…', streaming: true, actions: [], doneActions: {}, meta: '' };
+    var acc = '', got = false, cdTimer = 0;
+    function stopCd() { if (cdTimer) { clearInterval(cdTimer); cdTimer = 0; } }
+    var aiMsg = { role: 'ai', text: '', loading: img ? 'กำลังอ่านรูปโจทย์…' : 'กำลังพิมพ์คำตอบ…', streaming: true, actions: [], doneActions: {}, meta: '' };
     chatLog.push(aiMsg);
     renderMessages();
 
     function onDelta(chunk) {
       if (my !== askSeq) return;
+      stopCd();
       got = true;
       acc += chunk;
       aiMsg.loading = '';
@@ -997,24 +1181,39 @@
         renderMessages();
       }
     }
-    function onStatus(kind) {
+    function onStatus(kind, info) {
       if (my !== askSeq || got) return;
+      stopCd();
+      if (kind === 'rate') {
+        var rem = (info && info.waitSec) || 4;
+        aiMsg.loading = 'โควตาฟรีเต็มชั่วคราว · ลองใหม่อัตโนมัติใน ' + rem + ' วิ…';
+        renderMessages();
+        cdTimer = setInterval(function () {
+          if (my !== askSeq || got) { stopCd(); return; }
+          rem = Math.max(1, rem - 1);
+          aiMsg.loading = 'โควตาฟรีเต็มชั่วคราว · ลองใหม่อัตโนมัติใน ' + rem + ' วิ…';
+          renderMessages();
+        }, 1000);
+        return;
+      }
       aiMsg.loading = kind === 'retry' ? 'กำลังลองใหม่…' : 'กำลังสลับโมเดลสำรอง…';
       renderMessages();
     }
 
     /* ค้นข้อมูลจริงจากคลังในแอป (0ms) + ค้นเว็บฟรี (เฉพาะบนเบราว์เซอร์จริงเมื่อเปิด 🌐 ค้นเว็บ) เพื่อช่วยให้โมเดลเล็กตอบแม่นและไว */
     var isRealBrowser = Boolean(W.location && /^https?:$/.test(String(W.location.protocol || '')));
-    var localFact = lookupLocalKnowledge(q);
-    var needWeb = Boolean(isRealBrowser && isWebGroundOn() && !quickReply(q) && !needsAgentPlan(q));
+    var localFact = img ? '' : lookupLocalKnowledge(q);
+    var needWeb = Boolean(!img && isRealBrowser && isWebGroundOn() && !quickReply(q) && !needsAgentPlan(q));
     function startAsk(groundText, groundSource) {
       if (my !== askSeq) return;
       askGemini(q, onDelta, onStatus, false, {
         liveCtx: liveState.text,
         telemetry: liveState.telemetry,
         history: priorTurns,
-        groundText: groundText || ''
+        groundText: groundText || '',
+        image: img || null
       }).then(function (res) {
+        stopCd();
         if (my !== askSeq) return;
         aiMsg.loading = '';
         aiMsg.streaming = false;
@@ -1035,7 +1234,7 @@
           aiMsg.text = finalRaw;
         }
         var secs = ((Date.now() - t0) / 1000).toFixed(1);
-        var srcTag = groundSource === 'web' ? ' · 🌐 ค้นเว็บ' : (groundSource === 'local' ? ' · 📖 คลังคำ' : '');
+        var srcTag = img ? ' · 📷 วิเคราะห์รูป' : (groundSource === 'web' ? ' · 🌐 ค้นเว็บ' : (groundSource === 'local' ? ' · 📖 คลังคำ' : ''));
         aiMsg.meta = (res.instant ? 'ตอบทันที' : res.cached ? 'จากแคช' : res.model) + ' · ' + secs + ' วิ' + srcTag + (res.truncated ? ' · ตัดสั้น' : '');
         renderMessages();
       });
@@ -1173,6 +1372,30 @@
       syncSpeedControls();
       return;
     }
+    if (t.closest('[data-askai-img]')) {
+      e.preventDefault();
+      var fi = D.getElementById('askAiImgFile');
+      if (fi) fi.click();
+      return;
+    }
+    if (t.closest('[data-askai-img-clear]')) {
+      e.preventDefault();
+      pendingImg = null;
+      renderImgPreview();
+      return;
+    }
+    if (t.closest('[data-askai-mic]')) {
+      e.preventDefault();
+      toggleVoiceInput();
+      return;
+    }
+    var sayBtn = t.closest('[data-askai-say]');
+    if (sayBtn) {
+      e.preventDefault();
+      var sm = chatLog[Number(sayBtn.getAttribute('data-askai-say'))];
+      if (sm && sm.text) speakAiReply(stripDisplayText(sm.text, false));
+      return;
+    }
     if (t.closest('[data-askai-send]')) {
       e.preventDefault();
       var ta = D.getElementById('askAiInput');
@@ -1184,6 +1407,16 @@
 
   D.addEventListener('change', function (e) {
     var t = e.target;
+    if (t && t.id === 'askAiImgFile' && t.files && t.files[0]) {
+      compressImageFile(t.files[0]).then(function (imgObj) {
+        pendingImg = imgObj;
+        renderImgPreview();
+      }).catch(function () {
+        if (typeof W.studioToast === 'function') W.studioToast('อ่านไฟล์รูปไม่สำเร็จ ลองเลือกรูปใหม่อีกครั้ง');
+      });
+      t.value = '';
+      return;
+    }
     if (t && t.hasAttribute && t.hasAttribute('data-askai-model-sel')) {
       setModel(t.value);
       var setSel = D.getElementById('czGemModelSel');

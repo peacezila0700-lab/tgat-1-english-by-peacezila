@@ -250,3 +250,269 @@ test('Ask AI ultra-light Gemma 3 free models use noSystem protocol, slim prompts
   assert.ok(webHit.text.includes('recover quickly'), `Expected dictionaryapi.dev grounding, got: ${webHit.text}`);
 });
 
+test('v61 Shell builds symmetrical centered dock, standalone #tgQuickSearch beside Ask AI, and Focus Mode toggle', () => {
+  const attrs = new Map();
+  const appended = [];
+  const docListeners = {};
+  const byId = new Map();
+  function makeEl(tag) {
+    const el = {
+      tagName: tag.toUpperCase(),
+      id: '',
+      className: '',
+      innerHTML: '',
+      hidden: false,
+      style: { setProperty() {}, removeProperty() {} },
+      attrs: new Map(),
+      classList: {
+        _s: new Set(),
+        add(c) { this._s.add(c); },
+        remove(c) { this._s.delete(c); },
+        contains(c) { return this._s.has(c); },
+        toggle(c, f) { if (f === undefined) { this._s.has(c) ? this._s.delete(c) : this._s.add(c); } else if (f) this._s.add(c); else this._s.delete(c); }
+      },
+      setAttribute(k, v) { this.attrs.set(k, String(v)); if (k === 'id') this.id = String(v); },
+      getAttribute(k) { return this.attrs.has(k) ? this.attrs.get(k) : null; },
+      removeAttribute(k) { this.attrs.delete(k); },
+      hasAttribute(k) { return this.attrs.has(k); },
+      appendChild(c) { if (c && c.id) byId.set(c.id, c); appended.push(c); return c; },
+      closest(sel) {
+        if (sel.includes('#tgQuickSearch') && this.id === 'tgQuickSearch') return this;
+        return null;
+      },
+      querySelector() { return null; }
+    };
+    return el;
+  }
+  const docEl = {
+    style: { setProperty() {}, removeProperty() {} },
+    setAttribute(k, v) { attrs.set(k, String(v)); },
+    getAttribute(k) { return attrs.has(k) ? attrs.get(k) : null; },
+    removeAttribute(k) { attrs.delete(k); },
+    hasAttribute(k) { return attrs.has(k); }
+  };
+  let searchOpened = 0;
+  const doc = {
+    readyState: 'complete',
+    documentElement: docEl,
+    body: {
+      appendChild(el) { if (el && el.id) byId.set(el.id, el); appended.push(el); return el; }
+    },
+    createElement: makeEl,
+    getElementById: (id) => byId.get(id) || null,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    addEventListener(ev, fn) { (docListeners[ev] = docListeners[ev] || []).push(fn); }
+  };
+  const win = {
+    document: doc,
+    CSS: { supports: () => true },
+    matchMedia: () => ({ matches: false }),
+    scrollTo() {},
+    addEventListener() {},
+    setTimeout: (fn) => { fn(); return 0; },
+    requestAnimationFrame: (fn) => { fn(); return 0; },
+    studioSearchOpen() { searchOpened++; },
+    studioNav() {},
+    TGIC: (n) => `<svg data-ic="${n}"></svg>`
+  };
+  win.window = win;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'shell/shell.js'), 'utf8'), win, { filename: 'shell/shell.js' });
+
+  const dock = byId.get('tgDock');
+  const qs = byId.get('tgQuickSearch');
+  assert.ok(dock, 'Expected #tgDock to be mounted');
+  assert.ok(qs, 'Expected standalone #tgQuickSearch to be mounted');
+  assert.equal(dock.innerHTML.includes('tg-dock-search'), false, '#tgDock must not include asymmetrical .tg-dock-search');
+  assert.equal(qs.getAttribute('data-dk'), 'search', '#tgQuickSearch must carry data-dk="search"');
+
+  // Clicking #tgQuickSearch triggers studioSearchOpen()
+  for (const fn of (docListeners.click || [])) fn({ target: qs, detail: 1 });
+  assert.equal(searchOpened, 1, 'Clicking #tgQuickSearch must open global search');
+
+  // Focus Mode hides/restores #tgDock via data-dock-hide
+  assert.equal(win.TGAT1Shell.isFocus(), false);
+  win.TGAT1Shell.setFocus(true);
+  assert.equal(win.TGAT1Shell.isFocus(), true);
+  assert.equal(docEl.hasAttribute('data-dock-hide'), true, 'Focus Mode must set data-dock-hide');
+  win.TGAT1Shell.toggleFocus();
+  assert.equal(win.TGAT1Shell.isFocus(), false);
+  assert.equal(docEl.hasAttribute('data-dock-hide'), false, 'Exiting Focus Mode must clear data-dock-hide');
+});
+
+test('v61 Motion Suite & v62 Android Tablet CSS classes & bundle size contract hold', () => {
+  const bundle = fs.readFileSync(path.join(ROOT, 'bundle.css'), 'utf8');
+  const motionSrc = fs.readFileSync(path.join(ROOT, 'shell/motion.js'), 'utf8');
+  const shellSrc = fs.readFileSync(path.join(ROOT, 'shell/shell.js'), 'utf8');
+  const soundSrc = fs.readFileSync(path.join(ROOT, 'shell/sounds.js'), 'utf8');
+  assert.ok(Buffer.byteLength(bundle, 'utf8') <= 530_000, 'bundle.css must remain <= 530,000 bytes');
+  for (const cls of ['.tg-qsearch', '.tg-qfocus', '.mo-mark', '.mo-path', '.mo-float', '.mo-combo', '.mo-seg-glider', '.mo-wave', '.mo-timer-urgent', '.mo-sheen', '.mo-flame', '.mo-skel', '.askai-dots', '.v60-sw-stamp', '.askai-toolbtn', '.askai-img-preview', '.v60-spell-row', '.v60-guide-bar']) {
+    assert.ok(bundle.includes(cls), `bundle.css missing ${cls}`);
+  }
+  for (const [name, src] of [['shell/motion.js', motionSrc], ['shell/shell.js', shellSrc], ['shell/sounds.js', soundSrc]]) {
+    assert.equal(/\son(?:click|change|input|keydown|submit)\s*=/i.test(src), false, `${name} must not use inline handlers`);
+    assert.equal(/\b(?:window\.)?alert\s*\(/.test(src), false, `${name} must not call alert`);
+  }
+});
+
+test('v62 Shell mounts 1-tap #tgFocusBtn and toggles Focus Mode + aria-pressed', () => {
+  const attrs = new Map();
+  const docListeners = {};
+  const byId = new Map();
+  function makeEl(tag) {
+    return {
+      tagName: tag.toUpperCase(),
+      id: '',
+      className: '',
+      innerHTML: '',
+      hidden: false,
+      style: { setProperty() {}, removeProperty() {} },
+      attrs: new Map(),
+      classList: {
+        _s: new Set(),
+        add(c) { this._s.add(c); },
+        remove(c) { this._s.delete(c); },
+        contains(c) { return this._s.has(c); },
+        toggle(c, f) { if (f === undefined) { this._s.has(c) ? this._s.delete(c) : this._s.add(c); } else if (f) this._s.add(c); else this._s.delete(c); }
+      },
+      setAttribute(k, v) { this.attrs.set(k, String(v)); if (k === 'id') this.id = String(v); },
+      getAttribute(k) { return this.attrs.has(k) ? this.attrs.get(k) : null; },
+      removeAttribute(k) { this.attrs.delete(k); },
+      hasAttribute(k) { return this.attrs.has(k); },
+      appendChild(c) { if (c && c.id) byId.set(c.id, c); return c; },
+      closest(sel) {
+        if (sel.includes('#tgFocusBtn') && this.id === 'tgFocusBtn') return this;
+        if (sel.includes('[data-dk]') && this.attrs.has('data-dk')) return this;
+        return null;
+      },
+      querySelector() { return null; }
+    };
+  }
+  const docEl = {
+    style: { setProperty() {}, removeProperty() {} },
+    setAttribute(k, v) { attrs.set(k, String(v)); },
+    getAttribute(k) { return attrs.has(k) ? attrs.get(k) : null; },
+    removeAttribute(k) { attrs.delete(k); },
+    hasAttribute(k) { return attrs.has(k); }
+  };
+  const doc = {
+    readyState: 'complete',
+    documentElement: docEl,
+    body: { appendChild(el) { if (el && el.id) byId.set(el.id, el); return el; } },
+    createElement: makeEl,
+    getElementById: (id) => byId.get(id) || null,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    addEventListener(ev, fn) { (docListeners[ev] = docListeners[ev] || []).push(fn); }
+  };
+  const win = {
+    document: doc,
+    CSS: { supports: () => true },
+    matchMedia: () => ({ matches: false }),
+    scrollTo() {},
+    addEventListener() {},
+    setTimeout: (fn) => { fn(); return 0; },
+    requestAnimationFrame: (fn) => { fn(); return 0; },
+    TGIC: (n) => `<svg data-ic="${n}"></svg>`
+  };
+  win.window = win;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'shell/shell.js'), 'utf8'), win, { filename: 'shell/shell.js' });
+
+  const qf = byId.get('tgFocusBtn');
+  assert.ok(qf, 'Expected standalone #tgFocusBtn to be mounted');
+  assert.equal(qf.getAttribute('data-dk'), 'focus');
+  for (const fn of (docListeners.click || [])) fn({ target: qf, detail: 1 });
+  assert.equal(win.TGAT1Shell.isFocus(), true, 'Clicking #tgFocusBtn must enable Focus Mode');
+  assert.equal(qf.getAttribute('aria-pressed'), 'true');
+  assert.equal(qf.classList.contains('is-active'), true);
+  assert.equal(typeof win.TGAT1Shell.closeOverlays, 'function');
+});
+
+test('v62 Ask AI routes photo attachments to vision models with inlineData and grounds TGAT1 idioms locally at 0ms', async () => {
+  const calls = [];
+  const store = new Map([['tgat1_gemini_key_v1', 'TEST_KEY'], ['tgat1_gemini_model_v1', 'gemma-3-4b-it']]);
+  const doc = {
+    readyState: 'complete',
+    body: { appendChild() {}, innerText: '' },
+    documentElement: {},
+    getElementById: () => null,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    addEventListener() {},
+    createElement: () => ({ id: '', className: '', innerHTML: '', hidden: true, setAttribute() {}, querySelector: () => null }),
+  };
+  const win = {
+    document: doc,
+    location: { protocol: 'https:', hash: '#exam' },
+    navigator: { onLine: true },
+    localStorage: {
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: (k) => store.delete(k),
+    },
+    TGAT1_IDIOMS: { entries: [{ idiom: 'take a rain check', th: 'ขอเลื่อนนัดไปคราวหน้า', ex: 'Can I take a rain check on dinner?' }] },
+    setTimeout, clearTimeout, Date,
+    fetch: async (url, init) => {
+      calls.push({ url: String(url), body: init && init.body ? JSON.parse(init.body) : null });
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ candidates: [{ content: { parts: [{ text: 'ข้อนี้ตอบ B เพราะ…' }] } }] }),
+      };
+    },
+  };
+  win.window = win;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'learn/ask-ai.js'), 'utf8'), win, { filename: 'learn/ask-ai.js' });
+  const ai = win.TGAT1AskAI;
+
+  // 1) Local 0ms idiom lookup
+  const idmHit = ai.lookupLocal('take a rain check แปลว่าอะไร');
+  assert.ok(idmHit.includes('ขอเลื่อนนัด'), `Expected local idiom match, got: ${idmHit}`);
+
+  // 2) Photo attachment bypasses text-only gemma-3-4b-it and includes inlineData
+  const res = await ai.ask('ช่วยเฉลยข้อนี้ในรูป', null, null, true, {
+    image: { mimeType: 'image/jpeg', data: 'AAAA', dataUrl: 'data:image/jpeg;base64,AAAA' }
+  });
+  assert.equal(res.ok, true);
+  assert.notEqual(res.model, 'gemma-3-4b-it', 'Vision requests must route away from text-only gemma-3-4b-it');
+  const reqCall = calls[0];
+  assert.ok(reqCall && reqCall.body.contents[0].parts.some((p) => p.inlineData && p.inlineData.data === 'AAAA'), 'Request must include inlineData payload');
+});
+
+test('v62 Fuzzy Spelling editDist, TCAS Score Predictor, storageStats, and Android haptic SFX work cleanly', () => {
+  const { win } = loadV60Env();
+  const Labs = win.TGAT1V60Labs;
+
+  // Fuzzy Levenshtein edit distance
+  assert.equal(Labs.editDist('adapt', 'ADAPT'), 0);
+  assert.equal(Labs.editDist('develop', 'devlop'), 1);
+  assert.equal(Labs.editDist('receive', 'recieve'), 2);
+
+  // TCAS Score Predictor
+  const pred = Labs.computeTcasPrediction();
+  assert.ok(pred.score >= 20 && pred.score <= 98);
+  assert.ok(pred.lo <= pred.score && pred.hi >= pred.score);
+  assert.ok(typeof pred.weakest === 'string' && pred.weakest.length > 0);
+
+  // Storage stats
+  const mem = Labs.storageStats();
+  assert.ok(typeof mem.kb === 'number' && typeof mem.pct === 'number');
+
+  // Android haptics + sound engine
+  const vibs = [];
+  const sWin = {
+    document: { readyState: 'complete', addEventListener() {}, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], documentElement: { getAttribute: () => null } },
+    navigator: { vibrate: (p) => { vibs.push(p); return true; } },
+    localStorage: { getItem: () => null },
+    addEventListener() {},
+  };
+  sWin.window = sWin;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'shell/sounds.js'), 'utf8'), sWin, { filename: 'shell/sounds.js' });
+  assert.ok(sWin.TGAT1Sound && typeof sWin.TGAT1Sound.play === 'function');
+  sWin.TGAT1Sound.play('ok');
+  sWin.TGAT1Sound.play('bad');
+  assert.equal(vibs.length, 2, 'Expected Android haptic vibrate calls for ok and bad feedback');
+});
+
+
+

@@ -158,6 +158,8 @@
 }
 .lh-return {position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:9000;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:8px 8px 8px 14px;border-radius:99px;background:#1f2a44;color:#fff;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.22)
 }
+html[data-dock]:not([data-dock-hide]) .lh-return {bottom:calc(92px + env(safe-area-inset-bottom,0px))
+}
 .lh-return[hidden] {display:none
 }
 .lh-return button {min-height:40px;padding:6px 14px;border-radius:99px;border:0;background:#fff;color:#1f2a44;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap

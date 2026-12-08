@@ -23,7 +23,7 @@ const nameSel = await p.evaluate(() => { const i = [...document.querySelectorAll
 if (nameSel) { await p.fill(nameSel, 'Mint'); await p.evaluate(() => { const b = [...document.querySelectorAll('#app button')].find(b => /บันทึกโปรไฟล์/.test(b.textContent)); if (b) b.click(); }); await p.waitForTimeout(400); }
 check('profile: name saves', await p.evaluate(() => (typeof STUDIO_PROFILE !== 'undefined' && STUDIO_PROFILE.name === 'Mint') || /Mint/.test(localStorage.getItem('tgat1_english_studio_v1') || '')), nameSel || 'no name field');
 // search
-await click('#tgDock [data-dk="search"]');
+await click('#tgQuickSearch');
 const sInput = await p.$('#studioSearchInput');
 if (sInput) { await sInput.fill('bicycle'); await p.waitForTimeout(600); }
 check('search: typing a word lists results', await p.evaluate(() => /bicycle/i.test((document.getElementById('studioSearchResults') || {}).innerText || '')), sInput ? '' : 'no search input');
