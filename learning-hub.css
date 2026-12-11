@@ -14,7 +14,7 @@
 }.lh-next b {font-size:16px;color:var(--ink)
 }.lh-cta {min-height:52px;flex-direction:column;align-items:flex-start;gap:0
 }.lh-cta small {font-size:11px;font-weight:600;opacity:1
-}.lh-mini {font-size:13px;color:var(--mute);margin:8px 0;line-height:1.6
+}.lh-mini {font-size:13.5px;color:var(--mute);margin:8px 0;line-height:1.68;letter-spacing:0
 }.lh-link {background:none;border:0;padding:0;color:var(--acc,#4b63e8);text-decoration:underline;cursor:pointer;font:inherit;min-height:24px
 }.lh-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:16px
 }.lh-grid .lh-card {margin:0
@@ -66,11 +66,11 @@
 }
 .lh-count {font-size:14px;color:var(--mute);font-weight:700
 }
-.lh-obj,.lh-reason,.lh-rules,.lh-traps {line-height:1.75;color:var(--ink);padding-left:22px
+.lh-obj,.lh-reason,.lh-rules,.lh-traps {line-height:1.82;letter-spacing:0;color:var(--ink);padding-left:22px
 }
 .lh-traps li::marker {content:'⚠ '
 }
-.lh-p {line-height:1.75;color:var(--ink)
+.lh-p {line-height:1.82;letter-spacing:0;color:var(--ink)
 }
 .lh-example {border:1px solid var(--line,#d5deee);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--bg,#f4f7ff)
 }
@@ -521,7 +521,13 @@ span.lh-vocab-word {cursor:default
 :root[data-theme="dark"] .lh-v57-val {color:#93c5fd}
 :root[data-theme="dark"] .lh-v57-wrong-spot {color:#fca5a5}
 :root[data-theme="dark"] .lh-v57-ff {background:rgba(22,163,74,.2);border-color:#4ade80;color:#dcfce7}
-:root[data-theme="dark"] .lh-v57-verify {background:rgba(217,119,6,.18);border-color:#fbbf24;color:#fef3c7}
+:root[data-theme="dark"] .lh-verify,:root[data-theme="dark"] .lh-v57-verify {background:rgba(217,119,6,.18);border-color:#fbbf24;color:#fef3c7}
+.lh-ctx.lh-ctx-rich {white-space:normal;max-width:66ch;margin-inline:auto;padding:18px 20px;line-height:1.84;letter-spacing:0}
+.lh-ctx.lh-ctx-rich .v60-para {margin:0 0 15px}
+.lh-ctx.lh-ctx-rich .v60-para:last-child {margin-bottom:0}
+.lh-flow-focus {border-left:4px solid var(--acc,#4b63e8);background:var(--card,#fff)}
+.lh-rest-card {max-width:640px;margin:16px auto;padding:24px 26px;border-left:4px solid var(--ok,#1a8f63)}
+:root[data-theme="dark"] .lh-flow-focus,:root[data-theme="dark"] .lh-rest-card {background:#17243a}
 }@layer priority {.lh-cta {padding:10px 22px;display:inline-flex;font-size:17px
 }.lh-cta small {color:inherit
 }.lh-sr {position:absolute

@@ -149,8 +149,8 @@ function getGemKey(){try{return (localStorage.getItem('tgat1_gemini_key_v1')||''
 function setGemKey(v){try{var k=String(v||'').trim();if(k)localStorage.setItem('tgat1_gemini_key_v1',k);else localStorage.removeItem('tgat1_gemini_key_v1')}catch(e){}}
 var gemTestBusy=false;
 function gemModelList(){try{if(W.TGAT1AskAI&&W.TGAT1AskAI.models&&W.TGAT1AskAI.models.length)return W.TGAT1AskAI.models}catch(e){}
-  return [{id:'gemini-3.1-flash-lite',label:'Flash-Lite 3.1 (เร็วมาก · แนะนำ · ฟรี)'},{id:'gemma-3-4b-it',label:'Gemma 3 4B (เบาสุด · ฟรี 14,400 ครั้ง/วัน)'},{id:'gemma-3-12b-it',label:'Gemma 3 12B (ไว+ไทยดี · ฟรี 14,400/วัน)'},{id:'gemma-3-27b-it',label:'Gemma 3 27B (แม่นขึ้น · ฟรี 14,400/วัน)'},{id:'gemini-4-hydrogen',label:'Gemini 4 Hydrogen (คิดลึก · ฟรี)'}]}
-function getGemModel(){var list=gemModelList();try{var m=(localStorage.getItem('tgat1_gemini_model_v1')||'').trim();if(m&&list.some(function(x){return x.id===m}))return m}catch(e){}return list[0].id}
+  return [{id:'gemini-3.1-flash-lite',label:'Gemini 3.1 Flash-Lite (เร็วมาก · ฟรี 500/วัน)'},{id:'gemini-3.5-flash-lite',label:'Gemini 3.5 Flash-Lite (เร็วมาก · ฟรี 500/วัน)'},{id:'gemma-3-12b-it',label:'Gemma 3 12B (แนะนำ · ไทยลื่น · ฟรี 14,400/วัน)'},{id:'gemma-3-27b-it',label:'Gemma 3 27B (ละเอียด+อ่านภาพ · ฟรี 14,400/วัน)'},{id:'gemma-3-4b-it',label:'Gemma 3 4B (เบาสุด · ฟรี 14,400 ครั้ง/วัน)'},{id:'gemini-3.8-flash',label:'Gemini 3.8 Flash (คิดลึก · ฟรี 20/วัน)'},{id:'gemini-4-hydrogen',label:'Gemini 4 Hydrogen (คิดลึก · ฟรี 20/วัน)'}]}
+function getGemModel(){var list=gemModelList();try{if(W.TGAT1AskAI&&typeof W.TGAT1AskAI.getModel==='function')return W.TGAT1AskAI.getModel();var m=(localStorage.getItem('tgat1_gemini_model_v1')||'').trim();if(m&&list.some(function(x){return x.id===m}))return m}catch(e){}return list[0].id}
 function setGemModel(v){try{localStorage.setItem('tgat1_gemini_model_v1',String(v||gemModelList()[0].id))}catch(e){}}
 
 function geminiSection(){

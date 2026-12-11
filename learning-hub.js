@@ -1688,7 +1688,7 @@ const AI_KEY='tgat1_ai_tutor_v1';
 const AI_PROVIDERS={
   /* P1-11: แต่ละเจ้ามี "โมเดลหลัก" + รายการสำรองที่ยัง active (อัปเดตปลายปี 2026) ถ้าโมเดลถูกยกเลิก API จะตอบ model_not_found แล้วระบบจะลองตัวถัดไปเอง */
   gemini:{label:'Google Gemini / Gemma 3 (Free · AQ/AIza Key)',url:'https://generativelanguage.googleapis.com/v1beta/models/',model:'gemini-3.1-flash-lite',
-    models:['gemini-3.1-flash-lite','gemma-3-4b-it','gemma-3-12b-it','gemma-3-27b-it','gemini-4-hydrogen']},
+    models:['gemini-3.1-flash-lite','gemini-3.5-flash-lite','gemma-3-12b-it','gemma-3-27b-it','gemma-3-4b-it','gemini-3.8-flash','gemini-4-hydrogen']},
   anthropic:{label:'Anthropic (Claude)',url:'https://api.anthropic.com/v1/messages',model:'claude-haiku-5-5',
     models:['claude-haiku-5-5','claude-sonnet-5-5','claude-haiku-4-5']},
   openai:{label:'OpenAI',url:'https://api.openai.com/v1/chat/completions',model:'gpt-4.1-mini',
@@ -1977,9 +1977,27 @@ function chapterCheatSheetHtml(ch,n,opts){
   </details>`;
 }
 function splitCtxSents(txt){
-  const raw=String(txt||'').trim();if(!raw)return '';
+  const raw=String(txt||'').replace(/\r\n?/g,'\n').trim();if(!raw)return '';
+  const inlinePre=raw
+    .replace(/((?:Situation|Context|Setting)\s*:[^\n]*?[.?!])\s+([A-Za-z][A-Za-z0-9 .'\-]{0,16}:)/g,'$1\n$2')
+    .replace(/([.?!'"])\s+((?!Note\s*:|Tip\s*:|Example\s*:|Warning\s*:)(?:[A-Z][a-z]{1,14}(?:\s+[A-Z][a-z]{1,10})?|Speaker\s*\d+|Person\s*[A-Z0-9]|[A-Z])\s*:)/g,'$1\n$2');
+  const ls=inlinePre.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+  const spkCount=ls.filter(l=>!/^(?:situation|context|setting|note|tip|example)\s*:/i.test(l)&&/^[A-Za-z][A-Za-z0-9 .'\-]{0,20}:\s/.test(l)).length;
+  if(spkCount>=2&&W.TGAT1V60&&typeof W.TGAT1V60.formatDialogue==='function'){
+    return W.TGAT1V60.formatDialogue(raw,null);
+  }
   const parts=raw.match(/[^.!?\n]+[.!?]+(?:\s+|$)|[^.!?\n]+(?:\n+|$)/g)||[raw];
-  return parts.map(s=>`<span class="lh-csent" role="button" tabindex="0">${esc(s.trim())}</span> `).join('');
+  if(parts.length<=2||(parts.length<=3&&raw.length<230)){
+    return `<p class="v60-para">${parts.map(s=>`<span class="lh-csent" role="button" tabindex="0">${esc(s.trim())}</span>`).join(' ')}</p>`;
+  }
+  const paras=[];let cur=[];
+  for(let i=0;i<parts.length;i++){
+    const s=parts[i].trim();if(!s)continue;
+    const isShift=i>=2&&cur.length>=2&&/^(?:However|Meanwhile|In addition|Furthermore|Moreover|On the other hand|Instead|Although|For example|Finally|As a result|Therefore|Today|Now|Some|Many|Experts)\b/i.test(s);
+    if(cur.length>=3||(parts.length===4&&cur.length>=2)||isShift){paras.push(cur);cur=[s];}else{cur.push(s);}
+  }
+  if(cur.length)paras.push(cur);
+  return paras.map(gr=>`<p class="v60-para">${gr.map(s=>`<span class="lh-csent" role="button" tabindex="0">${esc(s)}</span>`).join(' ')}</p>`).join('');
 }
 function learnHtml(c,ch,n){
   const u=libUnit(c.u)||{},L=u.learn||{};const roleTh={g:'ส่วนที่ 1 · ภาษาและไวยากรณ์',s:'ส่วนที่ 3 · บทสนทนา',r:'ส่วนที่ 4 · การอ่าน'}[c.role]||'';
@@ -2012,7 +2030,7 @@ function renderFlow(focusFb){
   if(c.t==='open'){const pi=planInfo();
     const _v50m=(W.TGAT1HubV57&&W.TGAT1HubV57.getChapterByCoreUnit)?W.TGAT1HubV57.getChapterByCoreUnit(n,W):null;
     const _dispN=_v50m?_v50m.n:n;
-    body=`<div class="st-eyebrow">บทที่ ${_dispN} จาก ${W.TGAT1HubV57?50:UNITS}${_v50m?' · '+esc(_v50m.worldShort):''} · เป้าวันละ ${pi.minutes} นาที</div><h1 class="st-title">${esc(ch.title||'')}</h1>${ch.en?`<p class="st-subtitle">${esc(ch.en)}</p>`:''}
+    body=`<div class="st-eyebrow">บทที่ ${_dispN} จาก ${W.TGAT1HubV57?28:UNITS}${_v50m?' · '+esc(_v50m.worldShort):''} · เป้าวันละ ${pi.minutes} นาที</div><h1 class="st-title">${esc(ch.title||'')}</h1>${ch.en?`<p class="st-subtitle">${esc(ch.en)}</p>`:''}
       <h2 class="lh-h">แผนครบเครื่องในวันนี้ (เรียนครั้งเดียวเข้าใจลึก)</h2><ol class="lh-reason"><li><b>ภาษาและไวยากรณ์ (3 ขั้น):</b> ${esc(ch.parts.g)} — เทียบง่าย vs จุดหลอก TGAT1 + สูตรตัดตัวเลือก + เช็กด่วน</li><li><b>คำศัพท์เชิงลึก:</b> ศัพท์ใหม่ ${f.compress?15:(ch.srs||SRS_DEFAULT)} คำ + คำผ่านตา ${Math.max(0,ch.words.length-(f.compress?15:(ch.srs||SRS_DEFAULT)))} คำ + วลี ${ch.phrases.length} วลี (พร้อมคำสับสนและตระกูลคำ)</li><li><b>บทสนทนา (Speaking):</b> ${esc(ch.parts.s)} + สำนวนออกสอบจริง</li><li><b>การอ่าน (Reading):</b> ${esc(ch.parts.r)} (แตะไฮไลต์ประโยคหลักฐานได้)</li><li><b>สรุปแผ่นเดียว + แบบทดสอบท้ายบท</b> ~20 ข้อ + ชุดฝึก Text Completion เชื่อมบท</li></ol>
       <p class="lh-mini">กด “พักไว้ก่อน” ได้ทุกเมื่อ ระบบจำการ์ดที่ค้างไว้ · มีพักสั้น 2 ช่วงในบท${pi.split?' · วันนี้ตั้งเวลาไว้ '+pi.minutes+' นาที ทำครึ่งบทแล้วพรุ่งนี้ทำต่อได้':''}${f.compress?' · <b>โหมดเร่ง:</b> ช้ากว่าแผนหลายวัน ระบบตัดกิจกรรมรอง (ศัพท์ใหม่ 15 คำ ไม่มีเกมพิมพ์/แต่งประโยค) แต่แบบทดสอบท้ายบทครบเหมือนเดิม':''}</p>
       ${!f.remed&&!f.again&&!ch.dyn&&unitState(n).st!=='done'&&n===st().unit?`<p class="lh-mini">รู้เรื่องในบทนี้ดีอยู่แล้ว? <button type="button" class="lh-link" ${hubAct('testOut',n)}>ทดสอบข้ามบท</button> (ได้ 85% ขึ้นไปนับว่าจบบท ไม่ผ่านก็ไม่เสียอะไร)</p>`:''}
@@ -2037,7 +2055,7 @@ function renderFlow(focusFb){
     const ctxTxt=isCl&&c.cluster?('ชุดคำคู่ปรับในช้อยส์: '+c.cluster.words.map(x=>x.w+' ('+x.th+')').join(' · ')):(c.ctx||'');
     const calloutHtml=isSd?`<div class="lh-v57-callout"><b>2-Choice Showdown · ดวล 2 ช้อยส์สุดท้าย:</b> ตัด 2 ช้อยส์ที่ผิดชัดออกให้แล้ว (${esc((c.eliminated||[]).join(' / '))}) — เลือกข้อที่ถูกที่สุดจาก 2 ข้อนี้</div>`:(!isCl?`<div class="lh-v57-callout"><div><b>เฉลยที่ถูกคือ:</b> <span lang="en">${esc(c.correctChoice||'')}</span></div><div class="u-mt-4"><b>ช้อยส์หลอกที่ต้องจับผิด:</b> <span class="lh-v57-wrong-spot" lang="en">${esc(c.wrongChoice||'')}</span></div><div class="lh-mini u-mt-4"><b>ทำไมช้อยส์หลอกข้อนี้ถึงผิด?</b> เลือกเหตุผลด้านล่าง</div></div>`:'');
     body=`<div class="lh-v57-meta-line"><span>บทที่ ${n}</span><span aria-hidden="true">·</span><span>${isSd?'2-Choice Showdown':(isCl?'Exam Choice-Cluster · '+esc(c.cluster.title):'Wrong-Choice Reverse Engineering')}</span></div>
-      ${ctxTxt?`<div class="lh-ctx" lang="en">${esc(ctxTxt)}</div>`:''}
+      ${ctxTxt?`<div class="lh-ctx lh-ctx-rich" lang="en">${splitCtxSents(ctxTxt)}</div>`:''}
       <h2 class="lh-stem" ${/[฀-๿]/.test(stem)?'':'lang="en"'}>${esc(stem)}</h2>
       ${calloutHtml}
       <div class="lh-opts">${(c.opts||[]).map((o,k)=>{let cls='';if(a.done){if(k===c.ans)cls='ok';else if(k===a.sel)cls='bad'}return `<button type="button" class="lh-opt ${cls}" ${a.done?'disabled':''} ${hubAct('flowPick',k)}><span class="lh-L">${String.fromCharCode(65+k)}</span><span class="lh-o" ${/[฀-๿]/.test(o)?'':'lang="en"'}>${esc(o)}</span>${a.done&&k===c.ans?'<span class="lh-mark">ถูก</span>':''}</button>`}).join('')}</div>
@@ -2126,7 +2144,7 @@ function renderFlow(focusFb){
     const def=conceptDef(c.c||it.c),ans=it.ans,ph=a.ph||'q';
     const sc=W.TGAT1HubScience;
     const isLongCtx=!!(it.ctx&&String(it.ctx).length>=220);
-    const ctxBox=it.ctx?`<div class="lh-ctx" lang="en" tabindex="0" aria-label="บทอ่าน"><p class="lh-mini" lang="th">แตะประโยคเพื่อไฮไลต์หลักฐาน</p>${splitCtxSents(it.ctx)}</div>`:'';
+    const ctxBox=it.ctx?`<div class="lh-ctx lh-ctx-rich" lang="en" tabindex="0" aria-label="บทอ่าน"><p class="lh-mini" lang="th">แตะประโยคเพื่อไฮไลต์หลักฐาน</p>${splitCtxSents(it.ctx)}</div>`:'';
     if(c.pred&&a.pd==null&&ph==='q'){const same0=f.cards[f.i-1]&&f.cards[f.i-1].t==='q'&&getItem(f.cards[f.i-1])&&getItem(f.cards[f.i-1]).ctx===it.ctx&&it.ctx;
       const predMain=`<h2 class="lh-stem" lang="en">${esc(it.stem)}</h2>
         <p class="lh-p">อ่านคำก่อนและหลังช่อง แล้วเลือกว่าช่องนี้ต้องการอะไร (ตัวเลือกจะเปิดหลังจากนี้)</p>
@@ -2181,9 +2199,13 @@ function renderFlow(focusFb){
     if(!f.day&&!f.remed)body+='<p class="lh-mini">พัก 3–5 นาทีก่อนทำแบบทดสอบท้ายบท หรือฝึกย่อหน้า Text Completion จากสรุปด้านบนก่อนสอบได้ทันที</p>';
   }
   const parts=f.day?[]:[...new Set(f.cards.map(z=>z.part).filter(p=>p&&p!=='open'&&p!=='recap'))];
-  el.innerHTML=`<div class="lh-top"><button type="button" class="st-btn ghost small" data-act="hub" data-fn="pause">พักไว้ก่อน (บันทึกแล้ว)</button><div class="st-inline">${f.micro?'<span class="st-tag blue">⚡ รอบไว 10 นาที</span>':''}<span class="lh-count">${f.i+1} / ${f.n0||f.cards.length}${f.n0&&f.cards.length>f.n0?` <small>+${f.cards.length-f.n0} ข้อทบทวน</small>`:''}</span></div></div>
+  const totalCards=Math.max(1,f.cards.length);
+  const seg3=Math.min(3,Math.floor((f.i/totalCards)*3)+1);
+  const isHalfway=!f.micro&&totalCards>=12&&f.i===Math.floor(totalCards/2);
+  const restBanner=isHalfway?`<div class="v60-mid-rest" role="status"><span>☕ <b>พักครึ่งบทแล้ว (ช่วง ${seg3}/3)</b> · ระบบบันทึกความคืบหน้าอัตโนมัติ กด “พักไว้ก่อน” แล้วกลับมาต่อทีหลังได้ทุกเมื่อ</span></div>`:'';
+  el.innerHTML=`<div class="lh-top"><button type="button" class="st-btn ghost small" data-act="hub" data-fn="pause">พักไว้ก่อน (บันทึกแล้ว)</button><div class="st-inline">${f.micro?'<span class="st-tag blue">⚡ รอบไว 10 นาที</span>':`<span class="st-tag blue">ช่วง ${seg3}/3</span>`}<span class="lh-count">${f.i+1} / ${f.n0||f.cards.length}${f.n0&&f.cards.length>f.n0?` <small>+${f.cards.length-f.n0} ข้อทบทวน</small>`:''}</span></div></div>
    ${parts.length>1?`<ol class="lh-parts" aria-label="ส่วนของบท">${parts.map(p=>`<li class="${p===c.part?'now':''}">${esc(PART_TH[p]||p)}</li>`).join('')}</ol>`:''}
-   <section class="st-card lh-q lh-flow" aria-live="polite">${bar(f.i/f.cards.length*100,'ความคืบหน้าบทเรียน')}${body}
+   <section class="st-card lh-q lh-flow" aria-live="polite">${bar(f.i/f.cards.length*100,'ความคืบหน้าบทเรียน')}${restBanner}${body}
    <div class="lh-actions">${f.i>0&&!flowGradable(c)?`<button type="button" class="st-btn ghost small" data-act="hub" data-fn="flowBack">← ย้อนกลับ</button>`:''}${next?`<button type="button" class="st-btn" id="lhNext" data-act="hub" data-fn="flowNext">${nextLabel}</button>`:''}</div></section>`;
   if(focusFb){const fbEl=D.getElementById('lhFb')||D.getElementById('lhNext');
     if(fbEl)try{fbEl.scrollIntoView({block:'nearest'});
@@ -2215,7 +2237,7 @@ function renderRun(){
   <section class="st-card lh-q" aria-labelledby="lhQ">
     <div class="st-eyebrow">${esc(runTitle(r))} · ${esc(def.t||'')}</div>${bar((r.i)/r.items.length*100)}
     ${r.mode==='assess'?'<p class="lh-mini">แบบทดสอบ: ไม่มีคำใบ้ เฉลยพร้อมวิเคราะห์เมื่อทำครบทุกข้อ</p>':''}
-    ${item.ctx?`<div class="lh-ctx" lang="en" tabindex="0" aria-label="บทอ่าน">${same?'<p class="lh-mini">บทเดิมจากข้อก่อนหน้า</p>':''}${esc(item.ctx)}</div>`:''}
+    ${item.ctx?`<div class="lh-ctx lh-ctx-rich" lang="en" tabindex="0" aria-label="บทอ่าน">${same?'<p class="lh-mini">บทเดิมจากข้อก่อนหน้า</p>':''}${splitCtxSents(item.ctx)}</div>`:''}
     <h2 id="lhQ" class="lh-stem" ${/[฀-๿]/.test(item.stem)?'':'lang="en"'} tabindex="-1">${esc(item.stem)}</h2>
     <div class="lh-opts">${optsHtml}</div><button type="button" class="lh-dk ${a.dk?'on':''}" aria-pressed="${a.dk?'true':'false'}" data-act="hub" data-fn="dk">ไม่รู้ข้อนี้ (ดีกว่าเดา)</button>${confHtml}
     <div class="lh-actions">${canNext?`<button type="button" class="st-btn" id="lhNext" data-act="hub" data-fn="next">${r.i<r.items.length-1?'ข้อถัดไป →':'ส่งคำตอบและดูผล'}</button>`:''}</div>
@@ -2236,7 +2258,7 @@ function renderAssessResult(rec,readonly){
    <h2 class="lh-h">ผลรายทักษะ</h2><ul class="lh-list">${Object.entries(bySk).map(([k,v])=>`<li><span>${esc(SKILL_TH[k]||k)}</span><small>${v.k}/${v.t}</small></li>`).join('')}</ul>
    ${wrongRows.length?`<h2 class="lh-h">วิเคราะห์ข้อผิด</h2>${rec.mis?`<p class="lh-mini">มี ${rec.mis} ข้อที่ตอบผิดทั้งที่มั่นใจ = อาจเข้าใจหลักคลาดเคลื่อน ให้อ่านเหตุผลของข้อนั้นช้า ๆ</p>`:''}
      ${Object.entries(groups).map(([sk,rows])=>`<div class="lh-errgroup"><h3 class="lh-h3">${esc(SKILL_TH[sk]||sk)} · พลาด ${rows.length} ข้อ</h3><p class="lh-mini"><b>วิธีแก้:</b> ${esc(ADVICE[sk]||ADVICE.mixed)}</p>
-       ${rows.map(x=>`<div class="lh-example">${(()=>{const cx=x.ctx||((getItem({id:x.id,src:x.src})||{}).ctx)||'';return cx?`<details class="lh-ctxd"><summary>ดูบทสนทนา/บทอ่านของข้อนี้</summary><div class="lh-ctx" lang="en">${esc(cx)}</div></details>`:''})()}<p ${/[฀-๿]/.test(x.stem)?'':'lang="en"'}>${esc(x.stem)}</p><p><b>คุณตอบ:</b> <span lang="en">${esc(x.sel||'-')}</span> · <b>ที่ถูก:</b> <span lang="en">${esc(x.ans)}</span></p><p>${esc(x.why)}</p>${aiOn()&&!readonly?`<div class="lh-ai"><button type="button" class="st-btn ghost small" ${hubAct('ai','result',x.i)}>🤖 ให้ AI อธิบายเพิ่ม</button><div class="lh-ai-out" id="lhAiOut${x.i}" aria-live="polite"></div></div>`:''}</div>`).join('')}</div>`).join('')}`:'<p class="lh-p">ไม่มีข้อผิดเลย</p>'}
+       ${rows.map(x=>`<div class="lh-example">${(()=>{const cx=x.ctx||((getItem({id:x.id,src:x.src})||{}).ctx)||'';return cx?`<details class="lh-ctxd"><summary>ดูบทสนทนา/บทอ่านของข้อนี้</summary><div class="lh-ctx lh-ctx-rich" lang="en">${splitCtxSents(cx)}</div></details>`:''})()}<p ${/[฀-๿]/.test(x.stem)?'':'lang="en"'}>${esc(x.stem)}</p><p><b>คุณตอบ:</b> <span lang="en">${esc(x.sel||'-')}</span> · <b>ที่ถูก:</b> <span lang="en">${esc(x.ans)}</span></p><p>${esc(x.why)}</p>${aiOn()&&!readonly?`<div class="lh-ai"><button type="button" class="st-btn ghost small" ${hubAct('ai','result',x.i)}>🤖 ให้ AI อธิบายเพิ่ม</button><div class="lh-ai-out" id="lhAiOut${x.i}" aria-live="polite"></div></div>`:''}</div>`).join('')}</div>`).join('')}`:'<p class="lh-p">ไม่มีข้อผิดเลย</p>'}
    <div class="lh-actions">${readonly?'':`<button type="button" class="st-btn" data-act="hub" data-fn="continue">${rec.pass?'ไปต่อ':rec.skip?'เรียนบทนี้':'เริ่มทบทวนจุดที่พลาด'}</button>`}${!readonly&&!rec.pass&&!rec.skip&&(unitState(n).att||[]).filter(x=>!x.pass&&!x.skip).length>=2&&unitState(n).st!=='done'?`<button type="button" class="st-btn ghost" ${hubAct('carry',n)}>ไปบทถัดไปก่อน (เก็บเรื่องนี้ไว้ทบทวนช่วงท้าย)</button>`:''}<button type="button" class="st-btn ghost" data-act="hub" data-fn="open">กลับหน้า Learning Hub</button></div></section>${chapterCheatSheetHtml(unitDef(n),n,{open:false})}`;scrollTop();
 }
 function entryTitle(e){if(!e)return '';return e.k==='chapter'?'บทที่ '+e.n+' · '+((unitDef(e.n)||{}).title||''):e.label}
@@ -2332,7 +2354,7 @@ function renderReading(){
    <section class="st-card lh-card rt-passage-pane">
     <div class="st-eyebrow">${esc(p.genre)} · ${String(p.text).split(/\s+/).length} คำ · แตะประโยคเพื่อไฮไลต์หลักฐาน</div>
     <h1 class="st-title" lang="en">${esc(p.title)}</h1>
-    <p class="lh-p lh-p-read" lang="en">${splitCtxSents(p.text)}</p>
+    <div class="lh-p lh-p-read v60-read-body" lang="en">${splitCtxSents(p.text)}</div>
    </section>
    <section class="st-card lh-card rt-q-pane">
     <h2 class="lh-h">คำถาม 5 ข้อ <small>ตอบแล้ว ${answered}/${p.items.length}${answered?' · ถูก '+right:''}</small></h2>
@@ -2370,14 +2392,20 @@ function renderHub(){
   const actBtn=a.k==='finished'?`<button type="button" class="st-btn lh-cta" data-act="hub" data-fn="open" disabled><span>เรียนครบแล้ว</span></button>`:wait?`<button type="button" class="st-btn lh-cta" data-act="hub" data-fn="open" disabled><span>วันนี้ครบแล้ว</span><small>พักผ่อนได้เลย</small></button>`:`<button type="button" class="st-btn lh-cta" data-act="hub" data-fn="continue" ${READONLY?'disabled':''}><span>เรียนต่อ</span><small>${esc(describe(a))}</small></button>`;
 
   const V=W.TGAT1HubV57||null;
-  const v57St=V?V.getState():{track:'full50',worldFilter:'all',archetypeFilter:'all',labDone:{},boosterDone:{},nodeDone:{}};
+  const v57St=V?V.getState():{track:'full28',worldFilter:'all',archetypeFilter:'all',chapterDone:{},labDone:{},boosterDone:{},nodeDone:{}};
   const inv=V?V.computeResourceInventory(W):null;
   const dueVer=V?V.getDueVerifications(now(),s.units):[];
-  const doneLabs=Object.values(v57St.labDone||v57St.boosterDone||{}).filter(x=>x&&x.done).length;
+  const allSpiralCh=V?V.getAllChapters(W):[];
+  const isSpiralDone=(ch0)=>Boolean(
+    (v57St.chapterDone&&v57St.chapterDone[String(ch0.n)]&&v57St.chapterDone[String(ch0.n)].done)
+    ||(v57St.labDone&&v57St.labDone[String(ch0.n)]&&v57St.labDone[String(ch0.n)].done)
+    ||(ch0.coreUnit&&unitState(ch0.coreUnit).st==='done')
+  );
+  const done28=V?allSpiralCh.filter(isSpiralDone).length:doneCh;
 
   const tabBarHtml=`<nav class="st-card lh-card lh-subtabs" role="tablist" aria-label="หมวดหลักใน Learning Hub">
     ${[
-      ['today','วันนี้ & 50 บท'],
+      ['today','วันนี้ & 28 บท'],
       ['corpus','โจทย์ & เช็กพอยต์'+(fuzzyList.length?' ('+fuzzyList.length+')':'')],
       ['library','คลังอ่าน & สำนวน'],
       ['stats','สถิติ & แผนสอบ']
@@ -2416,6 +2444,19 @@ function renderHub(){
   let tabBody='';
   if(HUB_TAB==='today'){
     const phases=opt?opt.getAllPhases():[];
+    const curSpiralMeta0=V&&V.getChapterByCoreUnit?V.getChapterByCoreUnit(s.unit,W):null;
+    const curSpiralNo0=curSpiralMeta0?curSpiralMeta0.n:Math.min(28,s.unit||1);
+    const curBankSt=V&&typeof V.getChapterBankStats==='function'?V.getChapterBankStats(curSpiralNo0,W):null;
+    const continuousFlowBanner=`<section class="st-card lh-card lh-flow-focus">
+      <div class="hc-kicker">โฟกัสเดียวตอนนี้ · ทำต่อจากจุดเดิม</div>
+      <h2 class="u-mt-4">ลุยบทที่ ${curSpiralNo0} ชุดละ 15 ข้อ (อ่านง่าย · มีพักสายตาหลัง 10 ข้อ)</h2>
+      <p class="lh-mini">${curBankSt?`ทำแล้ว ${curBankSt.writtenDone}/${curBankSt.writtenTotal} ข้อ · เหลืออีก ${curBankSt.writtenLeft} ข้อใหม่ไม่ซ้ำ`:'กดปุ่มเดียวเพื่อทำโจทย์ต่อเนื่องจากเดิม 15 ข้อ หรือเปิดหน้าบทเพื่อเลือกโหมด'}</p>
+      <div class="lh-actions u-mt-10">
+        <button type="button" class="st-btn small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${curSpiralNo0},&quot;next&quot;,15]">ลุย 15 ข้อใหม่บทที่ ${curSpiralNo0} →</button>
+        <button type="button" class="st-btn secondary small" data-act="hub" data-fn="openSpiral" data-args="[${curSpiralNo0}]">เปิดหน้าบทที่ ${curSpiralNo0}</button>
+        ${curSpiralNo0<28?`<button type="button" class="st-btn ghost small" data-act="hub" data-fn="openSpiral" data-args="[${curSpiralNo0+1}]">ข้ามไปบทที่ ${curSpiralNo0+1} →</button>`:''}
+      </div>
+    </section>`;
     const smartStripHtml=(sc&&W.TGAT1HubLabs)?`<section class="st-card lh-card" aria-label="เครื่องมือช่วยวางแผนเรียน">
       <div class="st-grid two">
         <div class="st-clarity-box">
@@ -2453,19 +2494,19 @@ function renderHub(){
       </div>
     </section>`:'';
     const invStripHtml=inv?`<section class="st-card lh-card" aria-label="ทรัพยากรข้อสอบและคำศัพท์ทั้งหมดใน Learning Hub">
-      <div class="lh-v57-meta-line"><span>เส้นทางเรียน 50 บท (5 Worlds)</span><span aria-hidden="true">·</span><span>ครบทุกทักษะสอบ TGAT1</span></div>
+      <div class="lh-v57-meta-line"><span>เส้นทางเรียน 28 บท (4 เฟส · 4 สัปดาห์)</span><span aria-hidden="true">·</span><span>กระจายโจทย์ครบ 100% ทุกบท (ไม่มีข้อทิ้ง)</span></div>
       <div class="lh-v57-inv-strip u-mt-8">
-        <div><b>${inv.chaptersTotal} บท</b><small>${inv.worldsTotal||5} Worlds · บทละ 1 ทักษะชัด</small></div>
-        <div><b>${inv.wordsTotal.toLocaleString()} คำ</b><small>ครบทุกระดับ + ${inv.phrasesTotal} วลี</small></div>
-        <div><b>${(inv.totalAllQuestions||inv.totalQuestions).toLocaleString()}+ ข้อ</b><small>${inv.totalQuestions.toLocaleString()} ข้อสอบฝึก + ${(inv.corpusDrillQuestions||9500).toLocaleString()} โจทย์ศัพท์</small></div>
+        <div><b>${inv.chaptersTotal} บท</b><small>${inv.worldsTotal||4} เฟส · บทละครบ 4 ทักษะ</small></div>
+        <div><b>${inv.wordsTotal.toLocaleString()} คำ</b><small>ไล่ A1→B2+ · ${inv.phrasesTotal} วลี</small></div>
+        <div><b>${(inv.totalAllQuestions||inv.totalQuestions).toLocaleString()}+ ข้อ</b><small>ข้อสอบจริง ${inv.totalQuestions.toLocaleString()} + โจทย์ศัพท์ ${(inv.corpusDrillQuestions||9600).toLocaleString()}</small></div>
         <div><b>${inv.passagesTotal} บทความ</b><small>6 แนวอ่าน + ${inv.idiomsTotal} สำนวนพูด</small></div>
       </div>
     </section>`:'';
 
     const corpusDrillCardHtml=W.TGAT1_CORPUS_DRILL?`<section class="st-card lh-card" aria-labelledby="lhCorpus9kT">
-      <div class="lh-v57-meta-line"><span>คลังโจทย์คำศัพท์และวลี ${(inv&&inv.corpusDrillQuestions?inv.corpusDrillQuestions:9500).toLocaleString()}+ ข้อ</span></div>
+      <div class="lh-v57-meta-line"><span>คลังโจทย์คำศัพท์และวลี ${(inv&&inv.corpusDrillQuestions?inv.corpusDrillQuestions:9836).toLocaleString()}+ ข้อ</span></div>
       <h2 id="lhCorpus9kT" class="u-mt-4">ฝึกโจทย์ศัพท์ วลี และคำเชื่อมแบบเลือกโหมดเอง</h2>
-      <p class="lh-mini">ดึงจากคลัง ${inv?inv.wordsTotal.toLocaleString():'4,217'} คำ และ ${inv?inv.phrasesTotal:654} วลี มาฝึกทั้งแปลบริบทและเติมช่องว่าง</p>
+      <p class="lh-mini">ดึงจากคลัง ${inv?inv.wordsTotal.toLocaleString():'4,217'} คำ และ ${inv?inv.phrasesTotal:701} วลี มาฝึกทั้งแปลบริบทและเติมช่องว่าง</p>
       <div class="lh-actions u-mt-10">
         <button type="button" class="st-btn small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startChapter" data-args="[${curUnitNo},&quot;all&quot;,15]">โจทย์ศัพท์ตรงบทปัจจุบัน (15 ข้อ)</button>
         <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;all&quot;,25,&quot;mixed&quot;]">สุ่มคลังรวม 25 ข้อ</button>
@@ -2476,43 +2517,42 @@ function renderHub(){
       </div>
     </section>`:'';
 
-    const curTrack=v57St.track||'full50';
+    const curTrack=v57St.track||'full28';
     const curFilter=v57St.worldFilter||v57St.archetypeFilter||'all';
     const orderedChapters=V?V.getOrderedChapters(curTrack,curFilter,W):[];
+    const curSpiralMeta=V&&V.getChapterByCoreUnit?V.getChapterByCoreUnit(s.unit,W):null;
+    const curSpiralN=curSpiralMeta?curSpiralMeta.n:1;
     const renderChapterCard=(ch0)=>{
-      const isLab=Boolean(ch0.isLab);
-      const us0=!isLab&&ch0.coreUnit?unitState(ch0.coreUnit):null;
-      const labRec=isLab?((v57St.labDone&&v57St.labDone[String(ch0.n)])||null):null;
-      const isDone=isLab?Boolean(labRec&&labRec.done):Boolean(us0&&us0.st==='done');
-      const isCur=!isLab&&ch0.coreUnit===s.unit;
-      const nDone=!isLab&&ch0.coreUnit?(v57St.nodeDone[String(ch0.coreUnit)]||{}):{};
+      const isDone=isSpiralDone(ch0);
+      const isCur=ch0.n===curSpiralN;
+      const nDone=ch0.coreUnit?(v57St.nodeDone[String(ch0.coreUnit)]||{}):{};
       const nCnt=['A','B','C'].filter(k=>nDone[k]&&nDone[k].ok).length;
-      const actionAttr=isLab
-        ? `data-act="call" data-fn="TGAT1HubV57UI.openLab" data-args="[${ch0.n}]"`
-        : hubAct('openUnit',ch0.coreUnit,true);
-      const statusTxt=isLab
-        ? (labRec?`ผ่านแล้ว ${labRec.bestPct}%`:'เข้าฝึกได้ทันที')
-        : (isDone?'ผ่านแล้ว':(isCur?'บทปัจจุบัน':'พร้อมเรียน'));
-      return `<button type="button" class="lh-v57-ch ${isDone?'is-done':(isCur?'is-now':'')} ${isLab?'is-booster':''}" data-world="${esc(ch0.worldId||'')}" ${actionAttr} aria-label="บทที่ ${ch0.n}: ${esc(ch0.title)}">
+      const actionAttr=hubAct('openSpiral',ch0.n);
+      const statusTxt=isDone?'ผ่านแล้ว':(isCur?'บทปัจจุบัน':'พร้อมเรียน');
+      const bpRec=v57St.bankProgress&&v57St.bankProgress[String(ch0.n)];
+      const bpDone=bpRec&&bpRec.written?Object.keys(bpRec.written).length:0;
+      return `<button type="button" class="lh-v57-ch ${isDone?'is-done':(isCur?'is-now':'')} ${ch0.isBoss?'is-booster':''}" data-world="${esc(ch0.worldId||'')}" ${actionAttr} aria-label="บทที่ ${ch0.n}: ${esc(ch0.title)}">
         <div class="lh-v57-meta-line">
           <span>บทที่ ${ch0.n}</span><span aria-hidden="true">·</span>
-          <span>${esc(ch0.archetypeMeta?ch0.archetypeMeta.short:'TGAT1')}</span><span aria-hidden="true">·</span>
-          <span class="lh-v57-val">${esc(ch0.scoreValue?ch0.scoreValue.label:'')}</span>
+          <span>CEFR ${esc(ch0.cefr||'B1')}</span><span aria-hidden="true">·</span>
+          <span class="lh-v57-val">${esc(ch0.isBoss?'🏆 บอสเฟส':(ch0.scoreValue?ch0.scoreValue.label:''))}</span>
         </div>
         <div class="lh-v57-ch-t">${esc(ch0.title)}</div>
         <div class="lh-v57-meta-line">
           <span>${esc(statusTxt)}</span>
-          ${!isLab&&nCnt?`<span aria-hidden="true">·</span><span>เรียนย่อย ${nCnt}/3</span>`:''}
-          ${ch0.fastTrack?`<span aria-hidden="true">·</span><span>คัด 20 บทหลัก</span>`:''}
+          ${bpDone?`<span aria-hidden="true">·</span><span>ฝึกแล้ว ${bpDone} ข้อ</span>`:''}
+          ${nCnt?`<span aria-hidden="true">·</span><span>เรียนย่อย ${nCnt}/3</span>`:''}
+          ${ch0.fastTrack?`<span aria-hidden="true">·</span><span>คัด 14 บทหลัก</span>`:''}
           ${ch0.discourseSpine?`<span aria-hidden="true">·</span><span>แกนคำเชื่อม</span>`:''}
         </div>
       </button>`;
     };
-    const groupedWorldsHtml=(V&&curTrack==='full50'&&curFilter==='all'&&Array.isArray(V.WORLDS))
+    const activeWorldId=(curSpiralMeta&&curSpiralMeta.worldId)||('w'+(curPhase.phase||1));
+    const groupedWorldsHtml=(V&&curTrack==='full28'&&curFilter==='all'&&Array.isArray(V.WORLDS))
       ? V.WORLDS.map(wd=>{
           const wChs=orderedChapters.filter(c=>c.worldId===wd.id);
-          const wDone=wChs.filter(c=>c.isLab?Boolean(v57St.labDone&&v57St.labDone[String(c.n)]&&v57St.labDone[String(c.n)].done):Boolean(c.coreUnit&&unitState(c.coreUnit).st==='done')).length;
-          return `<details class="lh-plan u-mt-10" data-world="${esc(wd.id)}" open>
+          const wDone=wChs.filter(isSpiralDone).length;
+          return `<details class="lh-plan u-mt-10" data-world="${esc(wd.id)}" ${wd.id===activeWorldId?'open':''}>
             <summary><b>${esc(wd.title)}</b> <small>CEFR ${esc(wd.cefr)} · ผ่านแล้ว ${wDone}/${wChs.length} บท</small></summary>
             <p class="lh-mini u-mt-4">${esc(wd.outcome)}</p>
             <div class="lh-v57-grid u-mt-8">${wChs.map(renderChapterCard).join('')}</div>
@@ -2520,15 +2560,15 @@ function renderHub(){
         }).join('')
       : `<div class="lh-v57-grid">${orderedChapters.map(renderChapterCard).join('')}</div>`;
     const roadmapHtml=V?`<section class="st-card lh-card" aria-labelledby="lhLadderT">
-      <div class="hc-kicker">เส้นทางเรียน 50 บท · 5 หมวดทักษะ</div>
-      <h2 id="lhLadderT">เลือกเข้าฝึกได้ทุกบททันที</h2>
-      <p class="lh-mini">เรียงจากโครงสร้างประโยค ไวยากรณ์ออกบ่อย ศัพท์และคำเชื่อม บทสนทนาและการอ่าน ไปจนถึงแล็บตัดช้อยส์ก่อนสอบ</p>
+      <div class="hc-kicker">เส้นทางเรียน 28 บท · 4 เฟสไล่ระดับ ง่าย → ยาก</div>
+      <h2 id="lhLadderT">เลือกเข้าฝึกได้ทุกบททันที (เปิดเฉพาะเฟสปัจจุบันเพื่อไม่ให้ตาลาย)</h2>
+      <p class="lh-mini">ไล่ระดับ A1–A2 (พื้นฐาน) → A2+–B1 (ไวยากรณ์ &amp; Speaking) → B1+–B2 (คำเชื่อม &amp; Reading) → B2+ (สนามจริง)</p>
       <div class="lh-v57-toolbar">
         <div class="lh-v57-seg" role="group" aria-label="เลือกโหมดเส้นทางเรียน">
-          ${[['full50','ครบ 50 บท (5 Worlds)'],['pareto','เรียงตามคุ้มคะแนนก่อน'],['fast20','เร่งรัด 20 บทหลัก']].map(([k,lbl])=>`<button type="button" class="${curTrack===k?'is-on':''}" aria-pressed="${curTrack===k?'true':'false'}" ${hubAct('setTrack',k)}>${esc(lbl)}</button>`).join('')}
+          ${[['full28','ครบ 28 บท (4 เฟส)'],['pareto','เรียงตามคุ้มคะแนนก่อน'],['fast14','เร่งรัด 14 บทหลัก']].map(([k,lbl])=>`<button type="button" class="${curTrack===k?'is-on':''}" aria-pressed="${curTrack===k?'true':'false'}" ${hubAct('setTrack',k)}>${esc(lbl)}</button>`).join('')}
         </div>
-        <div class="lh-v57-seg" role="group" aria-label="กรองตาม World ทักษะ">
-          ${[['all','ทุก World (50)'],['w1','W1 โครงสร้าง'],['w2','W2 ไวยากรณ์'],['w3','W3 ศัพท์ & เชื่อม'],['w4','W4 พูด & อ่าน'],['w5','W5 ก่อนสอบ']].map(([k,lbl])=>`<button type="button" class="${curFilter===k?'is-on':''}" aria-pressed="${curFilter===k?'true':'false'}" ${hubAct('setArch',k)}>${esc(lbl)}</button>`).join('')}
+        <div class="lh-v57-seg" role="group" aria-label="กรองตามเฟสความยาก">
+          ${[['all','ทุกเฟส (28)'],['w1','เฟส 1 ปูฐาน'],['w2','เฟส 2 กลาง'],['w3','เฟส 3 ยาก'],['w4','เฟส 4 สนามจริง']].map(([k,lbl])=>`<button type="button" class="${curFilter===k?'is-on':''}" aria-pressed="${curFilter===k?'true':'false'}" ${hubAct('setArch',k)}>${esc(lbl)}</button>`).join('')}
         </div>
       </div>
       ${groupedWorldsHtml}
@@ -2547,7 +2587,9 @@ function renderHub(){
         return `<details class="lh-plan u-mt-10" ${ph.phase===curPhase.phase?'open':''}><summary><b>${esc(ph.title)}</b> <small>CEFR ${esc(ph.cefr)} · ${esc(ph.focus)}</small></summary><div class="lh-units u-mt-8">${chs.join('')}</div></details>`;
       }).join('')}
     </section>`:'');
-    tabBody=`${verifyBannerHtml}${checklistHtml()}${aiAgentCardHtml}${invStripHtml}${corpusDrillCardHtml}${roadmapHtml}${smartStripHtml}${ch?chapterCheatSheetHtml(ch,ch.n,{open:false}):''}`;
+    const todayToolsDrawer=`<details class="st-card lh-card lh-plan"><summary><b>คลังโจทย์รวม ${inv?(inv.totalAllQuestions||inv.totalQuestions).toLocaleString():'12,140'} ข้อ · ฝึกศัพท์/วลี &amp; วัดระดับ</b> <small>เปิดเมื่อต้องการเลือกฝึกแยกหมวด</small></summary><div class="u-mt-10">${invStripHtml}${corpusDrillCardHtml}${smartStripHtml}</div></details>`;
+    const todayDailyDrawer=`<details class="st-card lh-card lh-plan"><summary><b>เช็กลิสต์วันนี้ · พี่ติว &amp; สรุปไวยากรณ์ประจำบท</b> <small>แตะเพื่อดูรายละเอียดเพิ่มเติม</small></summary><div class="u-mt-10">${checklistHtml()}${aiAgentCardHtml}${ch?chapterCheatSheetHtml(ch,ch.n,{open:false}):''}</div></details>`;
+    tabBody=`${verifyBannerHtml}${continuousFlowBanner}${roadmapHtml}${todayToolsDrawer}${todayDailyDrawer}`;
   }else if(HUB_TAB==='corpus'){
     const masteryHtml=`<section class="st-card lh-card" aria-labelledby="lhMasteryT">
       <div class="hc-kicker">ความแม่นยำคำศัพท์ 4 ระดับ</div>
@@ -2626,7 +2668,7 @@ function renderHub(){
       <div class="st-grid two u-mt-10">
         ${miniCheckpoints.map(cp=>`<div class="st-card">
           <div class="lh-v57-meta-line">
-            <span>Checkpoint ${cp.cp}/12</span><span aria-hidden="true">·</span>
+            <span>Checkpoint ${cp.cp}/${miniCheckpoints.length}</span><span aria-hidden="true">·</span>
             <span>บทที่ ${cp.from}–${cp.to}</span><span aria-hidden="true">·</span>
             <span class="lh-v57-val">${cp.attempts?'สูงสุด '+cp.bestScore+'/'+cp.totalQuestions+' ('+cp.projectedScore+'/100)':'15 ข้อ · 15:00 นาที'}</span>
           </div>
@@ -2671,9 +2713,9 @@ function renderHub(){
     </section>`:'';
 
     const corpusDrillTopHtml=W.TGAT1_CORPUS_DRILL?`<section class="st-card lh-card" aria-labelledby="lhCorpusTabT">
-      <div class="lh-v57-meta-line"><span>คลังโจทย์คำศัพท์และวลี ${(inv&&inv.corpusDrillQuestions?inv.corpusDrillQuestions:9500).toLocaleString()}+ ข้อ</span></div>
+      <div class="lh-v57-meta-line"><span>คลังโจทย์คำศัพท์และวลี ${(inv&&inv.corpusDrillQuestions?inv.corpusDrillQuestions:9836).toLocaleString()}+ ข้อ</span></div>
       <h2 id="lhCorpusTabT" class="u-mt-4">ฝึกโจทย์ศัพท์ วลี และคำเชื่อม</h2>
-      <p class="lh-mini">สุ่มโจทย์จากคำศัพท์ทั้งหมด ${inv?inv.wordsTotal.toLocaleString():'4,217'} คำ + วลี ${inv?inv.phrasesTotal:654} วลี หรือเจาะตรงบทที่กำลังเรียน</p>
+      <p class="lh-mini">สุ่มโจทย์จากคำศัพท์ทั้งหมด ${inv?inv.wordsTotal.toLocaleString():'4,217'} คำ + วลี ${inv?inv.phrasesTotal:701} วลี หรือเจาะตรงบทที่กำลังเรียน</p>
       <div class="lh-actions u-mt-10">
         <button type="button" class="st-btn small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;all&quot;,25,&quot;mixed&quot;]">สุ่มคลังรวม 25 ข้อ</button>
         <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startChapter" data-args="[${curUnitNo},&quot;all&quot;,15]">โจทย์ศัพท์บทที่ ${curUnitNo}</button>
@@ -2757,7 +2799,7 @@ function renderHub(){
       <label class="lh-field">เวลาเรียนต่อวัน <select id="lhMin">${[60,90,120,150,180].map(m=>`<option value="${m}" ${m===pi.minutes?'selected':''}>${m} นาที</option>`).join('')}</select></label>
       <div class="lh-actions"><button type="button" class="st-btn small" data-act="hub" data-fn="savePlan">บันทึกแผน</button></div>
       ${W.TGAT1FX?`<p class="lh-mini">แอนิเมชัน (ตามระบบ = ตามการตั้งค่าลดการเคลื่อนไหวของเครื่อง)</p>${W.TGAT1FX.controlHtml()}`:''}
-      <p class="lh-mini">โครงสร้าง: 50 บทเรียน (5 Worlds × 10 บท) + สอบจำลองเต็มชุด 2 ครั้ง + 12 Mini-TGAT1 Checkpoints + วันเผื่อ 3 วัน · ช่วงท้ายจัดอัตโนมัติจากวันสอบ</p>
+      <p class="lh-mini">โครงสร้าง: 28 บทเรียน (4 เฟส × 7 บท) + สอบจำลองเต็มชุด 2 ครั้ง + 7 Mini-TGAT1 Checkpoints + วันเผื่อ 3 วัน · ช่วงท้ายจัดอัตโนมัติจากวันสอบ</p>
       <h3 class="lh-h3">ตารางจากวันนี้</h3><div class="lh-actions"><button type="button" class="st-btn ghost small" data-act="hub" data-fn="ics">เพิ่มตารางลงปฏิทินมือถือ (.ics มีแจ้งเตือน)</button></div>${calendarHtml()}</details>
     ${aiSettingsHtml()}`;
   }
@@ -2775,7 +2817,7 @@ function renderHub(){
     <h1 class="st-title" id="lhHeroTitle">${wait?'วันนี้ทำครบแล้ว':e?esc(entryTitle(e)):'เรียนครบทั้งเส้นทางแล้ว'}</h1>
     <p class="st-subtitle">${ch?`Speaking: ${esc(ch.parts.s)} · Reading: ${esc(ch.parts.r)} · แบ่งเรียนได้ · รอบละ 10–15 นาที`:wait?'พรุ่งนี้: '+esc(e.label):''}</p>
     <div class="lh-countdown"><b>อีก ${pi.daysLeft} วัน</b> ถึงวันสอบ (${esc(thDate(pi.exam))} · ${esc(pi.examTime)} น.) <button type="button" class="lh-link" data-act="hub" data-fn="editPlan">เปลี่ยนวันสอบ</button> · <span class="lh-mini">${esc(pi.status)}</span></div>
-    <div class="lh-progress-row"><span>ผ่านแล้ว <b>${doneCh+doneLabs}</b> / ${V?50:UNITS} บท · เรียนมาแล้ว ${pi.studied} วัน · ศัพท์ชัวร์แล้ว ${wordsLearned} คำ</span>${bar((doneCh+doneLabs)/(V?50:UNITS)*100,'ความคืบหน้าบทเรียน 50 บท')}</div>
+    <div class="lh-progress-row"><span>ผ่านแล้ว <b>${done28}</b> / ${V?28:UNITS} บท · เรียนมาแล้ว ${pi.studied} วัน · ศัพท์ชัวร์แล้ว ${wordsLearned} คำ</span>${bar(done28/(V?28:UNITS)*100,'ความคืบหน้าบทเรียน 28 บท')}</div>
     <div class="lh-hero-foot">
       <div class="lh-next st-inline">${actBtn}${microBtn}${hcBtns}</div>
       ${wait?`<p class="lh-mini">อยากทำต่อเลยก็ได้: <button type="button" class="lh-link" data-act="hub" data-fn="ahead">ทำของพรุ่งนี้ล่วงหน้า</button></p>`:(nx&&a.k!=='finished'?`<p class="lh-mini">ถัดไป: ${esc(entryTitle(nx))}</p>`:'')}
@@ -2789,10 +2831,20 @@ function renderHub(){
 }
 function openDay(i){const d=DAYS[i];const s=st();if(!d)return;if(i>s.pos){toast('ยังไม่ถึงวันนี้ · ทำตามลำดับเพื่อให้ทบทวนได้ถูกจังหวะ');return}
   if(d.k==='chapter')return openUnit(d.n);if(d.k==='mock')return showMockDay(d);if(i===s.pos)return cont();toast('ทำวันนี้ไปแล้ว')}
-function openUnit(n,allowFreeJump){
+function openSpiral(spiralNo){
+  const V=W.TGAT1HubV57||null;
+  const sn=Math.max(1,Math.min(28,Number(spiralNo)||1));
+  const meta=V&&V.getChapterMeta?V.getChapterMeta(sn,W):null;
+  const coreNo=(meta&&meta.coreUnit)?meta.coreUnit:Math.min(UNITS,sn);
+  return openUnit(coreNo,true,sn);
+}
+function openUnit(n,allowFreeJump,spiralOverride){
   if(!allowFreeJump&&locked(n)){toast('บทที่ '+n+' ยังไม่ถึง · ต้องจบบทที่ '+st().unit+' ก่อน');return}
   ensureCorpusReady(n);
-  const el=app(),ch=unitDef(n),us=unitState(n);if(!el||!ch)return;chrome('บทที่ '+n);
+  const el=app(),ch=unitDef(n),us=unitState(n);if(!el||!ch)return;
+  const _vInit=W.TGAT1HubV57||null;
+  const _uDisp=spiralOverride?Math.max(1,Math.min(28,Number(spiralOverride)||1)):(_vInit&&_vInit.getChapterByCoreUnit?(_vInit.getChapterByCoreUnit(n,W)||{}).n||n:n);
+  chrome('บทที่ '+_uDisp+'/28');
   const ws=(ch.words||[]).map(wordObj).filter(Boolean);
   const opt=W.TGAT1HubOpt;
   const ph=opt?opt.getChapterPhase(n):{phase:1,cefr:'A1–A2+',badge:'เฟส 1 · A1–A2+',focus:''};
@@ -2855,18 +2907,18 @@ function openUnit(n,allowFreeJump){
   </section>`:'';
 
   const V=W.TGAT1HubV57||null;
-  const _v50Ch=(V&&V.getChapterByCoreUnit)?V.getChapterByCoreUnit(n,W):null;
-  const _u50=_v50Ch?_v50Ch.n:n;
-  const vMeta=V?V.getChapterMeta(_u50,W):null;
+  const _u28=_uDisp;
+  const vMeta=V?V.getChapterMeta(_u28,W):null;
   const nodeDone=V?V.getNodeDone(n):{};
   const morph=V?V.computeAdaptiveMorph(st()):null;
-  const primedWords=V?V.extractPrimedVocabForChapter(_u50,W):[];
-  const allocWords=V?V.getChapterAllocatedWords(_u50,W):[];
+  const primedWords=V?V.extractPrimedVocabForChapter(_u28,W):[];
+  const allocWords=V?V.getChapterAllocatedWords(_u28,W):[];
+  const mappedPassages=V?V.getPassagesForChapter(_u28,W):[];
   const formula=vMeta&&vMeta.clozeFormula?vMeta.clozeFormula:(V?V.getClozeFormulaForConcepts(ch.concepts):null);
-  const hookText=(W.TGAT1HumanCraft&&W.TGAT1HumanCraft.getChapterHook)?W.TGAT1HumanCraft.getChapterHook(_u50):'';
+  const hookText=(W.TGAT1HumanCraft&&W.TGAT1HumanCraft.getChapterHook)?W.TGAT1HumanCraft.getChapterHook(_u28):'';
   const hookHtml=hookText?`<div class="hc-hook"><span class="hc-hook-lbl">ทริคจำพี่ติว</span><p>${esc(hookText)}</p></div>`:'';
 
-  const microNodesHtml=(vMeta&&Array.isArray(vMeta.microNodes))?`<h2 class="lh-h">แบ่งเรียนเป็น 3 ช่วงสั้นๆ (ช่วงละ ~10 นาที · เรียนแยกหรือรวดเดียวก็ได้)</h2>
+  const microNodesHtml=(vMeta&&Array.isArray(vMeta.microNodes))?`<h2 class="lh-h">แบ่งเรียนเป็น 3 ช่วง (เรียนแยกหรือรวดเดียว ~1.5–2 ชม. ก็ได้)</h2>
    <div class="lh-v57-nodes">${vMeta.microNodes.map(nd=>{
      const doneRec=nodeDone[nd.id]||null;
      return `<div class="lh-v57-node ${doneRec&&doneRec.ok?'is-done':''}">
@@ -2889,34 +2941,97 @@ function openUnit(n,allowFreeJump){
   const primedHtml=primedWords.length?`<h2 class="lh-h">ดูคำยากก่อนอ่านบทสนทนาและบทความของบทนี้</h2>
    <div class="lh-vocab-words">${primedWords.slice(0,10).map(x=>`<button type="button" class="lh-vocab-word" data-act="vocab-open-term" data-arg="${esc(x.w)}"><b lang="en">${esc(x.w)}</b><small>${esc(x.th||x.pos||'')}</small></button>`).join('')}</div>`:'';
 
-  const allocHtml=allocWords.length?`<details class="lh-plan u-mt-10"><summary><b>คลังศัพท์ขยายประจำบทจากคลังใหญ่ 4,017+ คำ</b> <small>(${allocWords.length} คำที่จัดสรรให้บทที่ ${_u50})</small></summary>
-   <div class="lh-vocab-words u-mt-8">${allocWords.slice(0,42).map(x=>`<button type="button" class="lh-vocab-word" data-act="vocab-open-term" data-arg="${esc(x.w)}"><b lang="en">${esc(x.w)}</b><small>${esc(x.th||'')}</small></button>`).join('')}</div></details>`:'';
+  const _totalVocabCount=(window.STUDIO_DATA&&Array.isArray(window.STUDIO_DATA.words)&&window.STUDIO_DATA.words.length)||4217;
+  const allocHtml=allocWords.length?`<details class="lh-plan u-mt-10"><summary><b>คลังศัพท์ประจำบท (คัดระดับ CEFR จากคลัง ${_totalVocabCount.toLocaleString('th-TH')} คำ)</b> <small>(${allocWords.length} คำสำหรับบทที่ ${_u28})</small></summary>
+   <div class="lh-vocab-words u-mt-8">${allocWords.slice(0,48).map(x=>`<button type="button" class="lh-vocab-word" data-act="vocab-open-term" data-arg="${esc(x.w)}"><b lang="en">${esc(x.w)}</b><small>${esc(x.th||'')}</small></button>`).join('')}</div></details>`:'';
+
+  const passagesBoxHtml=mappedPassages.length?`<h2 class="lh-h">บทความอ่านจริงประจำบทนี้ (${mappedPassages.length} เรื่อง)</h2>
+   <ul class="lh-list">${mappedPassages.map(p=>`<li><span><b lang="en">${esc(p.title)}</b> <small>· ${esc(p.genre||p.format||'TGAT1 Reading')} (${(p.items&&p.items.length)||0} ข้อ)</small></span>${p.source==='reading-extended'?`<button type="button" class="st-btn ghost small" ${hubAct('reading',p.id)}>เปิดอ่าน + ทำโจทย์ →</button>`:''}</li>`).join('')}</ul>`:'';
+
+  const hasDrillPack=Boolean(vMeta&&((vMeta.labIds&&vMeta.labIds.length)||vMeta.isBoss)&&W.TGAT1HubV57UI);
+  const displayTitle=(vMeta&&vMeta.title)||ch.title;
+  const displayEn=(vMeta&&vMeta.en)||ch.en||'';
+  const displayObj=(vMeta&&Array.isArray(vMeta.obj)&&vMeta.obj.length)?vMeta.obj:(ch.obj||[]);
+  const displayCefr=(vMeta&&vMeta.cefr)||ph.cefr;
+
+  const bankStats=(V&&typeof V.getChapterBankStats==='function')?V.getChapterBankStats(_u28,W):null;
+  if(!bankReady()){
+    ensureBank().then(()=>{try{if(page()==='hub'&&D.querySelector('[data-ch-bank-u="'+_u28+'"]'))openUnit(n,true,_u28)}catch(_){}}).catch(()=>{});
+  }
+  const chapterBankHtml=(bankStats&&W.TGAT1HubV57UI&&typeof W.TGAT1HubV57UI.startChapterBank==='function')?`<h2 class="lh-h" data-ch-bank-u="${_u28}">คลังโจทย์เต็มประจำบทที่ ${_u28} (รวม ${bankStats.grandTotal.toLocaleString()} ข้อ · ใช้ครบ 100% ไล่ง่าย→ยาก)</h2>
+   <div class="lh-v57-nodes">
+     <div class="lh-v57-node ${bankStats.writtenLeft===0&&bankStats.writtenTotal>0?'is-done':''}">
+       <div>
+         <div class="lh-v57-meta-line"><span>คลังโจทย์ข้อสอบ & แกรมมาร์จริง</span><span aria-hidden="true">·</span><span>ทำแล้ว ${bankStats.writtenDone}/${bankStats.writtenTotal} ข้อ</span>${bankStats.writtenDone?`<span aria-hidden="true">·</span><span class="lh-v57-val">แม่น ${bankStats.writtenAcc}%</span>`:''}</div>
+         <div class="lh-v57-ch-t u-mt-4">Speaking + Text Completion + Reading + Grammar (เหลืออีก ${bankStats.writtenLeft} ข้อใหม่ไม่ซ้ำ)</div>
+         <p class="lh-mini u-mt-4">จัดลำดับง่าย→ยากประจำบทที่ ${_u28} ทำทีละ 15 หรือ 30 ข้อจนกวาดครบทุกข้อในคลัง — กดรอบใหม่ไม่เจอข้อซ้ำเดิม</p>
+       </div>
+       <div class="lh-actions">
+         <button type="button" class="st-btn small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${_u28},&quot;next&quot;,15]">ลุย 15 ข้อใหม่ →</button>
+         <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${_u28},&quot;heavy&quot;,30]">ลุยหนัก 30 ข้อ</button>
+         ${bankStats.writtenWrong>0?`<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${_u28},&quot;wrong&quot;,15]">ซ่อมข้อที่ผิด (${bankStats.writtenWrong})</button>`:''}
+       </div>
+     </div>
+     <div class="lh-v57-node ${bankStats.vocabLeft===0&&bankStats.vocabTotal>0?'is-done':''}">
+       <div>
+         <div class="lh-v57-meta-line"><span>คลังโจทย์ศัพท์ & วลี CEFR ประจำบท</span><span aria-hidden="true">·</span><span>ทำแล้ว ${bankStats.vocabDone}/${bankStats.vocabTotal} ข้อ</span></div>
+         <div class="lh-v57-ch-t u-mt-4">ฝึกจากศัพท์ ${bankStats.wordsCount} คำ + วลี ${bankStats.phrasesCount} วลี (ระดับ CEFR ${esc(displayCefr)})</div>
+         <p class="lh-mini u-mt-4">สลับทั้งแปลความหมายและเติมคำในบริบท ไม่ซ้ำข้อจนครบคลังศัพท์ของบทนี้</p>
+       </div>
+       <div class="lh-actions">
+         <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${_u28},&quot;vocab&quot;,15]">ตะลุยศัพท์บทนี้ 15 ข้อ →</button>
+       </div>
+     </div>
+   </div>`:'';
+
+  const chapterSecondaryDrawer=`
+    <details class="lh-plan u-mt-12"><summary><b>เนื้อหา 4 ทักษะ · สูตร 5 วินาที &amp; บทความอ่านจริง (${mappedPassages.length} เรื่อง)</b> <small>แตะเพื่อดูโครงสร้างบทเรียน</small></summary>
+      <div class="u-mt-10">
+        ${formulaHtml}
+        <h2 class="lh-h">ในบทนี้ครบ 4 ทักษะ</h2><ol class="lh-reason"><li>แกนหลัก &amp; ไวยากรณ์: ${esc(ch.parts.g)}</li><li>คลังศัพท์ประจำบท ${allocWords.length} คำ (คัดตามระดับ ${esc(displayCefr)}) + วลี ${ch.phrases.length}</li><li>Speaking: ${esc(ch.parts.s)}</li><li>Reading: ${esc(ch.parts.r)} (${mappedPassages.length} บทความจริง)</li></ol>
+        <h2 class="lh-h">เป้าหมาย</h2><ul class="lh-obj">${displayObj.filter(Boolean).map(o=>`<li>${esc(o)}</li>`).join('')}</ul>
+        ${passagesBoxHtml}
+      </div>
+    </details>
+    <details class="lh-plan u-mt-10"><summary><b>คำศัพท์สำคัญ (${ws.length} คำ) · คำก่อนอ่าน &amp; คลังศัพท์ CEFR</b> <small>แตะคำเพื่อดูความหมายหรือเช็กคำรู้แล้ว</small></summary>
+      <div class="u-mt-10">
+        ${primedHtml}
+        <h2 class="lh-h">ศัพท์หลักประจำบท (${ws.length} คำ)</h2>
+        <div class="lh-vocab-words">${ws.map(x=>{const m=opt?opt.getWordMasteryStage(x.w,st().words):null;const mk=m&&m.fuzzy?' · ไม่ชัวร์':(m&&m.stage>=3?' ✓':'');return `<button type="button" class="lh-vocab-word" data-act="vocab-open-term" data-arg="${esc(x.w)}"><b lang="en">${esc(x.w)}${mk}</b><small>${esc(x.th)}</small></button>`}).join('')}</div>
+        ${allocHtml}
+      </div>
+    </details>
+    <details class="lh-plan u-mt-10"><summary><b>บทเรียนเต็มรูปแบบ · แบบทดสอบท้ายบท &amp; โหมดฝึกเสริม</b> <small>เรียนรอบไว · แล็บเจาะลึก · โจทย์สำรอง</small></summary>
+      <div class="u-mt-10">
+        <ol class="lh-steplist">${[['lesson','บทเรียนเต็มรูปแบบ (สรุปหลัก สูตรมอง 5 วิ ศัพท์ บทสนทนา และการอ่าน)'],['assess','แบบทดสอบท้ายบท ~20 ข้อ']].map(([k,t])=>{const r=us.res[k];const can=us.st==='done'||k==='lesson'||us.done.lesson;
+          return `<li class="${us.done[k]?'done':''}"><div><b>${t}</b>${r?`<small>ผล: ${r.score}/${r.total} (${r.pct}%)</small>`:''}</div>${can?`<button type="button" class="st-btn small ${us.done[k]?'ghost':''}" ${hubAct('step',n,String(k))}>${us.done[k]?(k==='assess'?'ดูผล':'เรียนอีกครั้ง'):'เริ่ม'}</button>`:'<small>เรียนบทเรียนก่อน</small>'}</li>`}).join('')}</ol>
+        <div class="lh-actions u-mt-8">
+          ${hasDrillPack?`<button type="button" class="st-btn small" data-act="call" data-fn="TGAT1HubV57UI.startLab" data-args="[${_u28}]">${vMeta.isBoss?'🏆 ลงสนามบอสเฟส (บทที่ '+_u28+') →':'🎯 ชุดฝึกเจาะลึกประจำบทที่ '+_u28+' →'}</button>`:''}
+          ${W.TGAT1V65?`<button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1V65.startAltQuiz" data-args="[${_u28}]">🔄 โจทย์สำรองบทที่ ${_u28} (ไม่ซ้ำเดิม)</button>`:''}
+          <button type="button" class="st-btn ghost small" ${hubAct('startMicro',n)}>เรียนรอบไว 10 นาที</button>
+          ${us.st==='done'?`<button type="button" class="st-btn ghost small" ${hubAct('extra',n)}>ฝึกเพิ่ม 8 ข้อ</button>`:''}
+          ${_u28===28?`<button type="button" class="st-btn small" data-act="nav" data-arg="exam">⏱️ สอบจำลอง TGAT1 เต็มชุด 60 นาที →</button>`:''}
+        </div>
+        ${us.att&&us.att.length?`<h2 class="lh-h">ประวัติแบบทดสอบ</h2><ul class="lh-list">${us.att.slice(-5).reverse().map(x=>`<li><span>${fmtDate(x.t)}</span><small>${x.k}/${x.n} · ${x.pct}% · ${x.pass?'ผ่าน':'ยังไม่ผ่าน'}</small></li>`).join('')}</ul>`:''}
+      </div>
+    </details>`;
 
   el.innerHTML=`<div class="lh-top"><button type="button" class="st-btn ghost small" data-act="hub" data-fn="open">← กลับหน้าเรียน</button></div>
-  <section class="st-card lh-card" data-world="${esc(_v50Ch?_v50Ch.worldId:'')}">
+  <section class="st-card lh-card" data-world="${esc(vMeta?vMeta.worldId:'')}">
    <div class="lh-v57-meta-line">
-     <span>บทที่ ${_u50}/50</span><span aria-hidden="true">·</span>
-     <span>${esc(_v50Ch?_v50Ch.worldShort:(vMeta&&vMeta.archetypeMeta?vMeta.archetypeMeta.label:ph.badge))}</span><span aria-hidden="true">·</span>
-     <span>CEFR ${esc(ph.cefr)}</span>
-     ${vMeta&&vMeta.scoreValue?`<span aria-hidden="true">·</span><span class="lh-v57-val">${esc(vMeta.scoreValue.label)}</span>`:''}
+     <span>บทที่ ${_u28}/28</span><span aria-hidden="true">·</span>
+     <span>${esc(vMeta?vMeta.worldShort:ph.badge)}</span><span aria-hidden="true">·</span>
+     <span>CEFR ${esc(displayCefr)}</span>
+     ${vMeta&&vMeta.isBoss?`<span aria-hidden="true">·</span><span class="lh-v57-val">🏆 บอสประจำเฟส</span>`:(vMeta&&vMeta.scoreValue?`<span aria-hidden="true">·</span><span class="lh-v57-val">${esc(vMeta.scoreValue.label)}</span>`:'')}
    </div>
-   <h1 class="st-title u-mt-6">${esc(ch.title)}</h1><p class="st-subtitle">${esc(ch.en||'')}</p>
+   <h1 class="st-title u-mt-6">${esc(displayTitle)}</h1><p class="st-subtitle">${esc(displayEn)}</p>
    ${hookHtml}
    ${morph?`<div class="lh-v57-callout"><b>${esc(morph.label)}</b> — ${esc(morph.reason)}</div>`:''}
    ${chMastery?`<p class="lh-mini">ความแม่นยำศัพท์บทนี้: ชัวร์ระดับสอบแล้ว <b>${chMastery.mastered}/${chMastery.total} คำ</b> (${chMastery.masteredPct}%)${chMastery.fuzzy?' · คุ้นแต่ไม่ชัวร์ '+chMastery.fuzzy+' คำ':''}</p>`:''}
+   ${chapterBankHtml}
    ${microNodesHtml}
-   ${formulaHtml}
-   <h2 class="lh-h">ในบทนี้</h2><ol class="lh-reason"><li>ไวยากรณ์: ${esc(ch.parts.g)}</li><li>ศัพท์ใหม่ ${ch.srs||SRS_DEFAULT} คำ + คำผ่านตา ${Math.max(0,ws.length-(ch.srs||SRS_DEFAULT))} คำ + วลี ${ch.phrases.length} + คลังศัพท์ขยาย ${allocWords.length} คำ</li><li>Speaking: ${esc(ch.parts.s)}</li><li>Reading: ${esc(ch.parts.r)}</li></ol>
-   <h2 class="lh-h">เป้าหมาย</h2><ul class="lh-obj">${(ch.obj||[]).filter(Boolean).map(o=>`<li>${esc(o)}</li>`).join('')}</ul>
-   ${primedHtml}
-   <h2 class="lh-h">ศัพท์หลักประจำบท (${ws.length} คำ)</h2>
-   <div class="lh-vocab-words">${ws.map(x=>{const m=opt?opt.getWordMasteryStage(x.w,st().words):null;const mk=m&&m.fuzzy?' · ไม่ชัวร์':(m&&m.stage>=3?' ✓':'');return `<button type="button" class="lh-vocab-word" data-act="vocab-open-term" data-arg="${esc(x.w)}"><b lang="en">${esc(x.w)}${mk}</b><small>${esc(x.th)}</small></button>`}).join('')}</div>
-   ${allocHtml}
-   <h2 class="lh-h">ขั้นตอนเต็มบท</h2><ol class="lh-steplist">${[['lesson','บทเรียนเต็มรูปแบบ (สรุปหลัก สูตรมอง 5 วิ ศัพท์ บทสนทนา และการอ่าน)'],['assess','แบบทดสอบท้ายบท ~20 ข้อ']].map(([k,t])=>{const r=us.res[k];const can=us.st==='done'||k==='lesson'||us.done.lesson;
-     return `<li class="${us.done[k]?'done':''}"><div><b>${t}</b>${r?`<small>ผล: ${r.score}/${r.total} (${r.pct}%)</small>`:''}</div>${can?`<button type="button" class="st-btn small ${us.done[k]?'ghost':''}" ${hubAct('step',n,String(k))}>${us.done[k]?(k==='assess'?'ดูผล':'เรียนอีกครั้ง'):'เริ่ม'}</button>`:'<small>เรียนบทเรียนก่อน</small>'}</li>`}).join('')}</ol>
-   <div class="lh-actions u-mt-8"><button type="button" class="st-btn secondary small" ${hubAct('startMicro',n)}>เรียนรอบไว 10 นาที (บทที่ ${n})</button>${us.st==='done'?`<button type="button" class="st-btn ghost small" ${hubAct('extra',n)}>ฝึกเพิ่ม 8 ข้อ</button>`:''}</div>
-   ${us.att&&us.att.length?`<h2 class="lh-h">ประวัติแบบทดสอบ</h2><ul class="lh-list">${us.att.slice(-5).reverse().map(x=>`<li><span>${fmtDate(x.t)}</span><small>${x.k}/${x.n} · ${x.pct}% · ${x.pass?'ผ่าน':'ยังไม่ผ่าน'}</small></li>`).join('')}</ul>`:''}
-  </section>${l1ShieldHtml}${preCheckHtml}${bossBanner}${W.TGAT1_CORPUS_DRILL&&W.TGAT1_CORPUS_DRILL.renderChapterHubBox?W.TGAT1_CORPUS_DRILL.renderChapterHubBox(n):''}${chapterCheatSheetHtml(ch,n,{open:true})}`;scrollTop();
+   ${chapterSecondaryDrawer}
+  </section>${bossBanner}<details class="st-card lh-card lh-plan"><summary><b>กับดักแปลตรงตัวแบบไทย · คัดกรองคำก่อนเรียน &amp; สรุปไวยากรณ์</b> <small>แตะเพื่อเปิดอ่านเพิ่ม</small></summary><div class="u-mt-10">${l1ShieldHtml}${preCheckHtml}${W.TGAT1_CORPUS_DRILL&&W.TGAT1_CORPUS_DRILL.renderChapterHubBox?W.TGAT1_CORPUS_DRILL.renderChapterHubBox(n):''}${chapterCheatSheetHtml(ch,n,{open:false})}</div></details>`;scrollTop();
 }
 function stepEntry(n,key){const us=unitState(n);
   if(us.done[key]&&key==='assess'){const last=(us.att||[]).filter(x=>x.pass).slice(-1)[0];if(last)return renderAssessResult(last,true)}
@@ -2948,8 +3063,12 @@ function updateBanner(){
 // Home: the Learning Hub card is the first thing on the page — the one button.
 function homeCard(){
   const el=app();if(!el||page()!=='home'||!cur()||!PD()||el.querySelector('#lhHomeCard'))return;
-  const s=st(),e=curDay(),a=nextAction(),pi=planInfo(),done=Object.values(s.units).filter(x=>x.st==='done').length;const wait=a.k==='wait';
-  const html=`<section class="st-card lh-homecard" id="lhHomeCard" aria-labelledby="lhHomeT"><div><div class="st-eyebrow">LEARNING HUB · อีก ${pi.daysLeft} วันถึงวันสอบ (${esc(thDate(pi.exam))})</div><h2 id="lhHomeT">${wait?'วันนี้ทำครบแล้ว':e?'วันนี้: '+esc(entryTitle(e)):'เรียนครบทั้งเส้นทางแล้ว'}</h2><p class="lh-mini">${esc(wait||!e||a.k==='step'?pi.status:describe(a))}</p>${bar(done/UNITS*100)}</div><div class="lh-homecard-actions"><button type="button" class="st-btn lh-cta" data-act="hub" data-fn="continue"><span>เรียนต่อ</span><small>ปุ่มเดียว เรียนทั้งแอป</small></button><button type="button" class="st-btn ghost small" data-act="hub" data-fn="open">ดูแผนและเส้นทาง</button></div></section>`;
+  const s=st(),e=curDay(),a=nextAction(),pi=planInfo();
+  const V=W.TGAT1HubV57||null;
+  const totalCh=V?28:UNITS;
+  const done=V?V.getAllChapters(W).filter(c=>{const vst=V.getState();return (vst.chapterDone&&vst.chapterDone[String(c.n)]&&vst.chapterDone[String(c.n)].done)||(vst.labDone&&vst.labDone[String(c.n)]&&vst.labDone[String(c.n)].done)||(c.coreUnit&&s.units[c.coreUnit]&&s.units[c.coreUnit].st==='done')}).length:Object.values(s.units).filter(x=>x.st==='done').length;
+  const wait=a.k==='wait';
+  const html=`<section class="st-card lh-homecard" id="lhHomeCard" aria-labelledby="lhHomeT"><div><div class="st-eyebrow">LEARNING HUB · อีก ${pi.daysLeft} วันถึงวันสอบ (${esc(thDate(pi.exam))})</div><h2 id="lhHomeT">${wait?'วันนี้ทำครบแล้ว':e?'วันนี้: '+esc(entryTitle(e)):'เรียนครบทั้งเส้นทางแล้ว'}</h2><p class="lh-mini">${esc(wait||!e||a.k==='step'?pi.status:describe(a))}</p>${bar(done/totalCh*100)}</div><div class="lh-homecard-actions"><button type="button" class="st-btn lh-cta" data-act="hub" data-fn="continue"><span>เรียนต่อ</span><small>ปุ่มเดียว เรียนทั้งแอป</small></button><button type="button" class="st-btn ghost small" data-act="hub" data-fn="open">ดูแผนและเส้นทาง</button></div></section>`;
   el.insertAdjacentHTML('afterbegin',html);
   homeFocus();
   // one button: the hero's own call to action continues the path, and the other home planners move into a
@@ -2984,13 +3103,25 @@ function analyticsCard(){
      เพิ่มการนับจากหลักฐานจริง: มีผลทบทวน (res) หรือมีคำศัพท์ที่เรียนแล้วของบทนั้น */
   const s=st();
   const V=W.TGAT1HubV57||null;
-  const totalCh=V?50:UNITS;
-  const bDone=V?Object.values(V.getState().labDone||V.getState().boosterDone||{}).filter(x=>x&&x.done).length:0;
-  const learned=Object.values(s.units).filter(unitLearned).length+bDone,
-        passed=Object.values(s.units).filter(unitPassed).length+bDone,
-        acc=s.stats.answered?Math.round(s.stats.correct/s.stats.answered*100):0;
+  const totalCh=V?28:UNITS;
+  let learned=0,passed=0;
+  if(V){
+    const vst=V.getState();
+    const allC=V.getAllChapters(W);
+    allC.forEach(c=>{
+      const cd=vst.chapterDone&&vst.chapterDone[String(c.n)]&&vst.chapterDone[String(c.n)].done;
+      const ld=vst.labDone&&vst.labDone[String(c.n)]&&vst.labDone[String(c.n)].done;
+      const uRec=c.coreUnit?s.units[c.coreUnit]:null;
+      if(cd||ld||(uRec&&unitLearned(uRec)))learned++;
+      if(cd||ld||(uRec&&unitPassed(uRec)))passed++;
+    });
+  }else{
+    learned=Object.values(s.units).filter(unitLearned).length;
+    passed=Object.values(s.units).filter(unitPassed).length;
+  }
+  const acc=s.stats.answered?Math.round(s.stats.correct/s.stats.answered*100):0;
   const head=el.firstElementChild;
-  const html=`<section class="st-card lh-card" id="lhAnalytics" aria-labelledby="lhAnT"><div class="st-eyebrow">LEARNING HUB · ${totalCh} บท</div><h2 id="lhAnT">ความคืบหน้าเส้นทางรายวัน</h2><div class="lh-kpis"><div><b>${learned}/${totalCh}</b><small>บทที่เรียนแล้ว</small></div><div><b>${passed}/${totalCh}</b><small>บทที่สอบผ่าน</small></div><div><b>${learned===passed?learned:learned+'/'+passed}</b><small>เรียนแล้ว · สอบผ่าน</small></div><div><b>${s.stats.answered?acc+'%':'—'}</b><small>ความแม่นยำ · ${s.stats.answered} ข้อ</small></div><div><b>${Object.values(s.words).filter(r=>isObj(r)&&r.k>0).length}</b><small>ศัพท์ที่เรียนแล้ว</small></div></div><button type="button" class="st-btn ghost small" data-act="hub" data-fn="open">เปิด Learning Hub</button></section>`;
+  const html=`<section class="st-card lh-card" id="lhAnalytics" aria-labelledby="lhAnT"><div class="st-eyebrow">LEARNING HUB · ${totalCh} บท (4 เฟส)</div><h2 id="lhAnT">ความคืบหน้าเส้นทางรายวัน</h2><div class="lh-kpis"><div><b>${learned}/${totalCh}</b><small>บทที่เรียนแล้ว</small></div><div><b>${passed}/${totalCh}</b><small>บทที่สอบผ่าน</small></div><div><b>${learned===passed?learned:learned+'/'+passed}</b><small>เรียนแล้ว · สอบผ่าน</small></div><div><b>${s.stats.answered?acc+'%':'—'}</b><small>ความแม่นยำ · ${s.stats.answered} ข้อ</small></div><div><b>${Object.values(s.words).filter(r=>isObj(r)&&r.k>0).length}</b><small>ศัพท์ที่เรียนแล้ว</small></div></div><button type="button" class="st-btn ghost small" data-act="hub" data-fn="open">เปิด Learning Hub</button></section>`;
   if(head)head.insertAdjacentHTML('afterend',html);else el.insertAdjacentHTML('afterbegin',html);
 }
 function render(){renderHub()}
@@ -3081,7 +3212,8 @@ W.TGAT1Hub=Object.freeze({
     return {minutes:goalMinutes(s),exam:examOf(s)}}catch(e){(W.TGAT1_ERR||Object)(e,'learning-hub');return null}},
   goal(){try{return goalMinutes(st())}catch(_){return 120}},calendar:()=>calendar().map(x=>({d:x.d,k:x.e.k,n:x.e.n||null,set:x.e.set||null,label:entryTitle(x.e)})),
   step:(n,k)=>{try{STUDIO_PAGE='hub';W.studioUpdateChrome('hub')}catch(_){(W.TGAT1_ERR||Object)(_,'learning-hub')}stepEntry(n,k)},
-  openUnit:(n,allowFreeJump)=>{try{STUDIO_PAGE='hub';W.studioUpdateChrome('hub')}catch(_){(W.TGAT1_ERR||Object)(_,'learning-hub')}openUnit(n,allowFreeJump)},
+  openSpiral:(n)=>{try{STUDIO_PAGE='hub';W.studioUpdateChrome('hub')}catch(_){(W.TGAT1_ERR||Object)(_,'learning-hub')}openSpiral(n)},
+  openUnit:(n,allowFreeJump,spiralOverride)=>{try{STUDIO_PAGE='hub';W.studioUpdateChrome('hub')}catch(_){(W.TGAT1_ERR||Object)(_,'learning-hub')}openUnit(n,allowFreeJump,spiralOverride)},
   openDay:i=>{try{STUDIO_PAGE='hub';W.studioUpdateChrome('hub')}catch(_){(W.TGAT1_ERR||Object)(_,'learning-hub')}openDay(i)},
   pick:pickOption,conf:setConf,next:nextQ,pause:pauseRun,extra:startExtra,dk:dontKnow,
   lesson:n=>{try{STUDIO_PAGE='hub';W.studioUpdateChrome('hub')}catch(_){(W.TGAT1_ERR||Object)(_,'learning-hub')}startLesson(n||st().unit)},

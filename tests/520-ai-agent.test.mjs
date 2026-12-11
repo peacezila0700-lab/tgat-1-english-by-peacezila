@@ -137,7 +137,7 @@ test('collectLearnerTelemetry & formatTelemetryDigest capture real HubScience me
   assert.equal(t.weakConcepts[0].acc, 40);
 
   const digest = Agent.formatTelemetryDigest(t);
-  assert.match(digest, /บทที่ 9\/36/);
+  assert.match(digest, /บทที่ 9\/28/);
   assert.match(digest, /~63\/100/);
   assert.match(digest, /Speaking Tone & Register/);
   assert.match(digest, /มั่นใจผิด 22%/);
@@ -149,7 +149,7 @@ test('collectLearnerTelemetry & formatTelemetryDigest capture real HubScience me
 test('buildAgentSystemPrompt embeds app architecture, diagnostic rules, telemetry, and live screen', () => {
   const prompt = Agent.buildAgentSystemPrompt('TEST_TELEMETRY_LINE', 'TEST_SCREEN_CONTEXT');
   assert.match(prompt, /TGAT1 English Studio/);
-  assert.match(prompt, /36 บท/);
+  assert.match(prompt, /28 บท/);
   assert.match(prompt, /4,217 คำ/);
   assert.match(prompt, /CBM/);
   assert.match(prompt, /Root-Cause Autopsy/);

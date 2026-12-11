@@ -16,8 +16,12 @@ function setBest(v){try{localStorage.setItem(BEST,String(v))}catch(e){}}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function bank(){try{return VLT_BANK}catch(e){return []}}
 function missed(){try{return VLT_STATE.missed||{}}catch(e){return {}}}
+function isZen(){try{return JSON.parse(localStorage.getItem('tgat1_zen_game_v1')||'false')===true}catch(e){return false}}
+function gameLvl(){try{return JSON.parse(localStorage.getItem('tgat1_game_lvl_v1')||'"all"')||'all'}catch(e){return 'all'}}
 function pick(){
   var qr=bank().filter(function(q){return q.category==='qr'&&q.options&&q.options.length===4});
+  var lv=gameLvl(),dMap={A:1,B:2,C:3};
+  if(dMap[lv]){var lf=qr.filter(function(q){return q.difficulty===dMap[lv]});if(lf.length>=4)qr=lf}
   var miss=missed(),m=shuffle(qr.filter(function(q){return miss[q.id]})),rest=shuffle(qr.filter(function(q){return !miss[q.id]}));
   return m.slice(0,3).concat(rest).slice(0,N);
 }
@@ -26,15 +30,15 @@ function L(i){return 'ABCD'[i]}
 
 function start(){
   var go=function(){var qs=pick();if(qs.length<4){if(W.VLT_toast)VLT_toast('ยังโหลดข้อสอบไม่เสร็จ ลองใหม่อีกครั้ง');return}
-    S={qs:qs,i:0,score:0,combo:0,bestCombo:0,correct:0,answers:[],t0:0,locked:false,warned:false};render()};
+    S={qs:qs,i:0,score:0,combo:0,bestCombo:0,correct:0,answers:[],t0:0,locked:false,warned:false,zen:isZen()};render()};
   if(!bank().length&&typeof W.VLT_ensureBank==='function'){W.VLT_ensureBank().then(go).catch(function(){if(W.VLT_toast)VLT_toast('โหลดข้อสอบไม่สำเร็จ')});}else go();
 }
 function header(){
   var segs=S.qs.map(function(q,i){var a=S.answers[i];return '<i class="'+(a==null?(i===S.i?'is-now':''):(a.ok?'is-ok':'is-bad'))+'"></i>'}).join('');
   var hot=S.combo>=5?' is-hot':S.combo>=3?' is-warm':'';
   return '<div class="rr-top"><button type="button" class="rr-quit" data-rr="quit">ออก</button>'+
-    '<div class="rr-meta"><span class="rr-n">ข้อ '+(S.i+1)+' จาก '+S.qs.length+'</span>'+
-    '<span class="rr-combo'+hot+'" aria-live="polite">'+(S.combo>=2?'ต่อเนื่อง ×'+S.combo:'ตอบถูกต่อกันเพื่อเพิ่มคอมโบ')+'</span>'+
+    '<div class="rr-meta"><span class="rr-n">ข้อ '+(S.i+1)+' จาก '+S.qs.length+(S.zen?' · 🌿 Zen':'')+'</span>'+
+    '<span class="rr-combo'+hot+'" aria-live="polite">'+(S.combo>=2?'ต่อเนื่อง ×'+S.combo:(S.zen?'โหมดสบาย ไม่หักคอมโบไว':'ตอบถูกต่อกันเพื่อเพิ่มคอมโบ'))+'</span>'+
     '<span class="rr-score"><b id="rrScore">'+S.score+'</b> คะแนน</span></div></div><div class="rr-segs" aria-hidden="true">'+segs+'</div>';
 }
 function render(){
@@ -45,7 +49,7 @@ function render(){
   var fb='';
   if(ans){var why=firstSentence(q.explanation||q.hint||'');
     fb='<div class="rr-fb '+(ans.ok?'is-ok':'is-bad')+'" role="status"><b>'+(ans.ok?(ans.gain>100?'ถูก · ไว +'+ans.gain:'ถูก +'+ans.gain):'ยังไม่ใช่ · คำตอบคือ '+L(q.answer))+'</b>'+
-      (why?'<p>'+esc(why)+'</p>':'')+(ans.fast&&!ans.ok?'<p class="rr-note">ตอบเร็วเกินไปจนคอมโบหลุด อ่านคำถามให้จบก่อนเลือก</p>':'')+
+      (why?'<p>'+esc(why)+'</p>':'')+(ans.fast&&!ans.ok&&!S.zen?'<p class="rr-note">ตอบเร็วเกินไปจนคอมโบหลุด อ่านคำถามให้จบก่อนเลือก</p>':'')+
       '<button type="button" class="st-btn rr-next" data-rr="next">'+(S.i<S.qs.length-1?'ข้อต่อไป':'ดูผล')+'</button></div>';}
   var ctx=q.context?'<p class="rr-ctx" lang="en">'+esc(q.context)+'</p>':'';
   a.innerHTML='<section class="rr" aria-label="Reply Rush">'+header()+
@@ -54,8 +58,8 @@ function render(){
   var f=a.querySelector(ans?'.rr-next':'.rr-opt');if(f&&!ans&&S.i===0){}else if(f)f.focus({preventScroll:true});
 }
 function pickAns(i){
-  if(!S||S.answers[S.i]||S.locked)return;var q=S.qs[S.i],ok=i===q.answer,dt=(performance.now()-S.t0)/1000,fast=dt<1.5;
-  var gain=0;if(ok){gain=100+Math.max(0,Math.round(20*Math.min(1,(12-dt)/8)));S.combo++;S.correct++;S.bestCombo=Math.max(S.bestCombo,S.combo)}else{S.combo=0}
+  if(!S||S.answers[S.i]||S.locked)return;var q=S.qs[S.i],ok=i===q.answer,dt=(performance.now()-S.t0)/1000,fast=!S.zen&&dt<1.5;
+  var gain=0;if(ok){gain=S.zen?100:(100+Math.max(0,Math.round(20*Math.min(1,(12-dt)/8))));S.combo++;S.correct++;S.bestCombo=Math.max(S.bestCombo,S.combo)}else{if(!S.zen)S.combo=0}
   S.score+=gain;S.answers[S.i]={pick:i,ok:ok,gain:gain,fast:fast,dt:dt};
   try{if(typeof W.VLT_record==='function')VLT_record(q,ok)}catch(e){}
   render();
@@ -66,12 +70,13 @@ function pickAns(i){
 function next(){if(!S||!S.answers[S.i])return;if(S.i<S.qs.length-1){S.i++;render()}else finish()}
 function finish(){
   var a=app();if(!a)return;var b=best(),isBest=S.score>b;if(isBest)setBest(S.score);
+  try{if(W.TGAT1V65Labs&&typeof W.TGAT1V65Labs.recordGameRun==='function')W.TGAT1V65Labs.recordGameRun('ReplyRush',S.score)}catch(e){}
   var acc=Math.round(S.correct/S.qs.length*100);
   var miss=S.qs.map(function(q,i){return {q:q,a:S.answers[i]}}).filter(function(x){return x.a&&!x.a.ok});
   var list=miss.length?'<h2 class="rr-h">ข้อที่พลาด ('+miss.length+')</h2><ol class="rr-miss">'+miss.map(function(x){var q=x.q;
     return '<li><p class="rr-mq" lang="en">'+esc(q.prompt)+'</p><p><span class="rr-tag is-bad">คุณเลือก</span> <span lang="en">'+esc(q.options[x.a.pick])+'</span></p><p><span class="rr-tag is-ok">ที่ถูก</span> <span lang="en">'+esc(q.options[q.answer])+'</span></p><p class="rr-why">'+esc(firstSentence(q.explanation||''))+'</p></li>'}).join('')+'</ol>':'<p class="rr-allok">ถูกครบทุกข้อ ลองรอบใหม่เพื่อเจอชุดคำถามอื่น</p>';
   a.innerHTML='<section class="rr rr-end" aria-label="ผล Reply Rush"><article class="rr-card rr-result">'+
-    '<p class="rr-k">Reply Rush · ผลรอบนี้</p><p class="rr-big"><b id="rrFinal">0</b> คะแนน</p>'+
+    '<p class="rr-k">Reply Rush · ผลรอบนี้'+(S.zen?' · 🌿 Zen Mode':'')+'</p><p class="rr-big"><b id="rrFinal">0</b> คะแนน</p>'+
     '<div class="rr-stats"><p><b>'+S.correct+'/'+S.qs.length+'</b><span>ตอบถูก ('+acc+'%)</span></p><p><b>×'+S.bestCombo+'</b><span>คอมโบสูงสุด</span></p><p><b>'+Math.max(b,S.score)+'</b><span>'+(isBest?'สถิติใหม่ของคุณ':'สถิติดีที่สุด')+'</span></p></div>'+
     '<div class="rr-actions"><button type="button" class="st-btn rr-again" data-rr="again">เล่นอีกรอบ</button><button type="button" class="st-btn ghost" data-rr="quit">กลับ Game Center</button></div></article>'+
     '<section class="rr-card rr-review">'+list+'<p class="rr-mini">ข้อที่พลาดถูกเพิ่มเข้า “ทบทวนข้อที่ผิด” ในศูนย์สอบแล้ว</p></section></section>';

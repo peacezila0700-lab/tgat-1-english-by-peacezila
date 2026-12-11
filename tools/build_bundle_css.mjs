@@ -175,17 +175,43 @@ export function minifyCss(css) {
         let sel = chunk.slice(0, b).trim()
           .replace(/\s*\+\s*/g, '+')
           .replace(/\[((?!data-ui-theme\b)[a-zA-Z0-9_-]+)="([a-zA-Z_][a-zA-Z0-9_-]*)"\]/g, '[$1=$2]');
-        if (sel.includes(',') && !sel.includes('::') && !sel.includes('#') && !sel.includes('data-ui-theme')) {
-          const parts = sel.split(',');
-          const pm = parts[0].match(/^(:root\[data-theme=dark\] |html\[data-theme=dark\] |html\[data-theme=dark\]\[data-oled="1"\] |html\[data-skin="101"\] |html\[data-skin="101"\]\[data-theme=dark\] |html\[data-dock\] |html\[data-dock-hide\] |html\[data-cz-fx=off\] )/);
-          if (pm && parts.length >= 2 && parts.every(p => p.startsWith(pm[1]))) {
-            const inner = parts.map(p => p.slice(pm[1].length));
-            if (inner.every(x => !x.includes('(') && !x.includes(')'))) {
-              const cand = pm[1] + ':is(' + inner.join(',') + ')';
-              if (cand.length < sel.length) sel = cand;
+        const compactSel = (s) => {
+          if (!s.includes(',') || s.includes('(') || s.includes('::') || s.includes('data-ui-theme')) return s;
+          const parts = s.split(',');
+          const groups = new Map();
+          const rest = [];
+          const PFX = /^((?::root|html)\[data-theme=dark\](?:\[data-oled="1"\])?(?: #app)? |html\[data-skin="101"\](?:\[data-theme=dark\])?(?: #app)? |html\[data-dock(?:-hide)?\](?: #app)? |html\[data-cz-fx=off\] |#app |\.studio-mobile-nav |\.studio-topbar |\.st-modal )/;
+          for (const p of parts) {
+            const pm = p.match(PFX);
+            if (pm) {
+              const tail = p.slice(pm[1].length);
+              if (tail && !/[()#]/.test(tail)) {
+                const clsCount = (tail.match(/\./g) || []).length + (tail.match(/:/g) || []).length + (tail.match(/\[/g) || []).length;
+                const tagCount = (tail.match(/(?:^|[ >+~])[a-zA-Z]/g) || []).length;
+                const key = pm[1] + '|' + clsCount + ':' + tagCount;
+                let arr = groups.get(key);
+                if (!arr) { arr = { pfx: pm[1], tails: [] }; groups.set(key, arr); }
+                arr.tails.push(tail);
+                continue;
+              }
             }
+            rest.push(p);
           }
+          const rebuilt = [...rest];
+          for (const g of groups.values()) {
+            if (g.tails.length >= 2) rebuilt.push(g.pfx + ':is(' + g.tails.join(',') + ')');
+            else rebuilt.push(g.pfx + g.tails[0]);
+          }
+          const cand = rebuilt.join(',');
+          return cand.length < s.length ? cand : s;
+        };
+        const DEAD_LEGACY = /^(?:(?::root|html)\[data-theme=dark\](?:\[data-oled="1"\])?(?: #app)? |html\[data-skin="101"\](?:\[data-theme=dark\])?(?: #app)? |html\[data-cz-fx=off\] |body |#app )?(?:\.studio-mobile-nav|\.mobile-more-menu|\.studio-topbar|\.studio-header)(?:[\s.:>+~]|$)/;
+        if (!sel.includes('(') && !sel.includes('data-ui-theme') && !sel.includes('data-dock')) {
+          const keptParts = sel.split(',').filter(p => !DEAD_LEGACY.test(p.trim()));
+          if (!keptParts.length) continue;
+          sel = keptParts.join(',');
         }
+        sel = compactSel(sel);
         const body = chunk.slice(b + 1, -1);
         items.push({ flat: true, sel, body, raw: chunk });
       } else {
@@ -213,8 +239,21 @@ export function minifyCss(css) {
         if (later && (!isImp || later.isImp) && !later.maybeFallback) continue;
         kept.push(rawDecl);
         const maybeFallback = /color-mix\(|dvh|svh|lvh|-webkit-|env\(/i.test(val);
+        const SHORTHAND_LONG = {
+          padding: ['padding-top', 'padding-right', 'padding-bottom', 'padding-left'],
+          margin: ['margin-top', 'margin-right', 'margin-bottom', 'margin-left'],
+          border: ['border-width', 'border-style', 'border-color', 'border-top', 'border-right', 'border-bottom', 'border-left'],
+          background: ['background-color', 'background-image', 'background-position', 'background-size', 'background-repeat'],
+          inset: ['top', 'right', 'bottom', 'left']
+        };
         if (!later || (isImp && !later.isImp)) {
           map.set(prop, { isImp, maybeFallback });
+        }
+        if (SHORTHAND_LONG[prop]) {
+          for (const lh of SHORTHAND_LONG[prop]) {
+            const lhLater = map.get(lh);
+            if (!lhLater || (isImp && !lhLater.isImp)) map.set(lh, { isImp, maybeFallback });
+          }
         }
       }
       if (!kept.length) { outItems[k] = ''; continue; }
@@ -369,7 +408,39 @@ export function minifyCss(css) {
         finalParts.push(cur);
       }
     }
-    return finalParts.map(x => typeof x === 'string' ? x : (x.sel + '{' + x.body + '}')).join('');
+    return finalParts.map(x => {
+      if (typeof x === 'string') return x;
+      let s = x.sel;
+      if (s.includes(',') && !s.includes('(') && !s.includes('::') && !s.includes('data-ui-theme')) {
+        const parts = s.split(',');
+        const groups = new Map();
+        const rest = [];
+        const PFX = /^((?::root|html)\[data-theme=dark\](?:\[data-oled="1"\])?(?: #app)? |html\[data-skin="101"\](?:\[data-theme=dark\])?(?: #app)? |html\[data-dock(?:-hide)?\](?: #app)? |html\[data-cz-fx=off\] |#app |\.studio-mobile-nav |\.studio-topbar |\.st-modal )/;
+        for (const p of parts) {
+          const pm = p.match(PFX);
+          if (pm) {
+            const tail = p.slice(pm[1].length);
+            if (tail && !/[()#]/.test(tail)) {
+              const clsCount = (tail.match(/\./g) || []).length + (tail.match(/:/g) || []).length + (tail.match(/\[/g) || []).length;
+              const key = pm[1] + '|' + clsCount + ':' + (tail.match(/(?:^|[ >+~])[a-zA-Z]/g) || []).length;
+              let arr = groups.get(key);
+              if (!arr) { arr = { pfx: pm[1], tails: [] }; groups.set(key, arr); }
+              arr.tails.push(tail);
+              continue;
+            }
+          }
+          rest.push(p);
+        }
+        const rebuilt = [...rest];
+        for (const g of groups.values()) {
+          if (g.tails.length >= 2) rebuilt.push(g.pfx + ':is(' + g.tails.join(',') + ')');
+          else rebuilt.push(g.pfx + g.tails[0]);
+        }
+        const cand = rebuilt.join(',');
+        if (cand.length < s.length) s = cand;
+      }
+      return s + '{' + x.body + '}';
+    }).join('');
   }
 
   let finalCss = dedupeScope(dedupedBlocks);

@@ -251,9 +251,11 @@
   /* ---- Layer 2 resilience (v55.4.1 hotfix): timeout · retry 429/408/5xx · สลับโมเดลเมื่อคิวเต็ม (503) ---- */
   var GEMINI_MODELS = [
     { id: 'gemini-3.1-flash-lite', thinking: 'MINIMAL' },
-    { id: 'gemma-3-4b-it', noSystem: true },
+    { id: 'gemini-3.5-flash-lite', thinking: 'MINIMAL' },
     { id: 'gemma-3-12b-it', noSystem: true },
     { id: 'gemma-3-27b-it', noSystem: true },
+    { id: 'gemma-3-4b-it', noSystem: true },
+    { id: 'gemini-3.8-flash', thinking: 'LOW' },
     { id: 'gemini-4-hydrogen', thinking: 'LOW' },
   ];
   var GEMINI_TIMEOUT_MS = 20000, GEMINI_BUDGET_MS = 60000, GEMINI_MAX_ATTEMPTS = 2;
@@ -265,10 +267,11 @@
   }
   function geminiFallbackIds(pref) {
     var chosen = pref && GEMINI_MODELS.some(function (m) { return m.id === pref; }) ? pref : GEMINI_MODELS[0].id;
-    if (chosen === 'gemini-3.1-flash-lite') return ['gemini-3.1-flash-lite', 'gemini-4-hydrogen'];
-    if (chosen === 'gemma-3-4b-it') return ['gemma-3-4b-it', 'gemma-3-12b-it', 'gemini-3.1-flash-lite'];
-    if (/^gemma-/i.test(chosen)) return [chosen, 'gemini-3.1-flash-lite'];
-    return [chosen, 'gemini-3.1-flash-lite'];
+    if (chosen === 'gemini-3.1-flash-lite') return ['gemini-3.1-flash-lite', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemma-3-12b-it'];
+    if (chosen === 'gemini-3.5-flash-lite') return ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemma-3-12b-it'];
+    if (chosen === 'gemma-3-4b-it') return ['gemma-3-4b-it', 'gemma-3-12b-it', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+    if (/^gemma-/i.test(chosen)) return [chosen, 'gemma-3-12b-it', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+    return [chosen, 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemma-3-12b-it'];
   }
   function geminiSleep(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
   function geminiBackoff(attempt) { return 1000 * Math.pow(2, attempt) + Math.floor(Math.random() * 400); }

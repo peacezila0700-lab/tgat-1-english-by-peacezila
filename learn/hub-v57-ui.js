@@ -80,7 +80,7 @@
     });
   }
 
-  /* ------------------------------------------------------------------ 1) Mastery Lab Chapter Detail View (Unified 1..50) */
+  /* ------------------------------------------------------------------ 1) Integrated Chapter Drill / Boss Arena (Unified 1..28) */
   function openLab(chapterNo) {
     stopTimer();
     RUN = null;
@@ -88,17 +88,12 @@
       var V = W.TGAT1HubV57;
       var el = appEl();
       if (!V || !el) return;
-      var u = Math.max(1, Math.min(50, Number(chapterNo) || 29));
-      var meta = V.getChapterMeta(u, W);
-      if (meta && !meta.isLab && meta.coreUnit && W.TGAT1Hub && typeof W.TGAT1Hub.openUnit === 'function') {
-        W.TGAT1Hub.openUnit(meta.coreUnit, true);
-        return;
-      }
+      var u = Math.max(1, Math.min(28, Number(chapterNo) || 1));
       var session = V.buildLabSession(u, W);
       if (!session) return;
-      meta = session.meta;
+      var meta = session.meta;
       var st = V.getState();
-      var doneRec = (st.labDone && st.labDone[String(u)]) || null;
+      var doneRec = (st.chapterDone && st.chapterDone[String(u)]) || (st.labDone && st.labDone[String(u)]) || null;
       var formula = meta.clozeFormula || V.getClozeFormulaForConcepts(meta.concepts);
       setChrome('บทที่ ' + u + ' · ' + (meta.worldShort || meta.archetypeMeta.short));
 
@@ -125,7 +120,7 @@
         '<div class="lh-top"><button type="button" class="st-btn ghost small" data-act="hub" data-fn="open">← กลับหน้าเรียน</button></div>' +
         '<section class="st-card lh-card" data-world="' + esc(meta.worldId || 'w1') + '">' +
           '<div class="lh-v57-meta-line">' +
-            '<span>บทที่ ' + u + '/50</span><span aria-hidden="true">·</span>' +
+            '<span>บทที่ ' + u + '/28</span><span aria-hidden="true">·</span>' +
             '<span>' + esc(meta.worldShort || meta.archetypeMeta.label) + '</span><span aria-hidden="true">·</span>' +
             '<span class="lh-v57-val">' + esc(meta.scoreValue.label) + '</span>' +
           '</div>' +
@@ -159,7 +154,7 @@
     ensureBankThen(function () {
       var V = W.TGAT1HubV57;
       if (!V) return;
-      var u = Math.max(1, Math.min(50, Number(chapterNo) || 29));
+      var u = Math.max(1, Math.min(28, Number(chapterNo) || 1));
       var session = V.buildLabSession(u, W);
       if (!session || !session.items.length) return;
       startRun({
@@ -173,12 +168,41 @@
     });
   }
 
+  /* ------------------------------------------------------------------ 1B) 100% Full-Pool Chapter Bank Runner (Written ~91/ch + Vocab ~344/ch) */
+  function startChapterBank(chapterNo, mode, count) {
+    ensureBankThen(function () {
+      var V = W.TGAT1HubV57;
+      if (!V) return;
+      var u = Math.max(1, Math.min(28, Number(chapterNo) || 1));
+      var m = String(mode || 'next');
+      var lim = Number(count) || (m === 'heavy' ? 30 : 15);
+      var meta = V.getChapterMeta ? V.getChapterMeta(u, W) : null;
+      var isVocab = m === 'vocab';
+      var items = isVocab
+        ? (V.buildChapterVocabRound ? V.buildChapterVocabRound(u, lim, W) : [])
+        : (V.buildChapterPracticeRound ? V.buildChapterPracticeRound(u, m === 'heavy' ? 'next' : m, lim, W) : []);
+      if (!items.length) return;
+      var modeLabel = isVocab
+        ? 'ตะลุยคลังศัพท์ CEFR ประจำบท'
+        : (m === 'wrong' ? 'ซ่อมข้อที่เคยพลาด' : (m === 'heavy' ? 'ตะลุยโจทย์จริงชุดหนัก' : 'ตะลุยโจทย์จริงไม่ซ้ำเดิม'));
+      startRun({
+        kind: isVocab ? 'ch-vocab' : 'ch-bank',
+        mode: m,
+        unit: u,
+        title: 'บทที่ ' + u + '/28 · ' + modeLabel,
+        subtitle: (meta ? meta.title + ' · CEFR ' + meta.cefr : '') + ' (' + items.length + ' ข้อ)',
+        items: items.map(shuffleOpts),
+        timedSec: 0
+      });
+    });
+  }
+
   /* ------------------------------------------------------------------ 2) Mini-TGAT1 Checkpoint (15 Qs / 15 min) */
   function startMiniCheckpoint(cpNo) {
     ensureBankThen(function () {
       var V = W.TGAT1HubV57;
       if (!V) return;
-      var cp = Math.max(1, Math.min(12, Number(cpNo) || 1));
+      var cp = Math.max(1, Math.min(7, Number(cpNo) || 1));
       var items = V.buildMiniCheckpointItems(cp, W);
       if (!items.length) return;
       startRun({
@@ -301,7 +325,7 @@
     ensureBankThen(function () {
       var V = W.TGAT1HubV57;
       if (!V) return;
-      var u = Math.max(1, Math.min(50, Number(unitNo) || 1));
+      var u = Math.max(1, Math.min(28, Number(unitNo) || 1));
       var items = [];
       var bank = Array.isArray(W.VLT_BANK) ? W.VLT_BANK : [];
       var sx = (W.TGAT1_STRUCTURE_EXTRA && Array.isArray(W.TGAT1_STRUCTURE_EXTRA.items)) ? W.TGAT1_STRUCTURE_EXTRA.items : [];
@@ -385,6 +409,7 @@
     stopTimer();
     RUN = {
       kind: cfg.kind,
+      mode: cfg.mode || '',
       unit: cfg.unit || 0,
       cp: cfg.cp || 0,
       title: cfg.title,
@@ -396,6 +421,8 @@
       partStats: { speaking: { k: 0, t: 0 }, tc: { k: 0, t: 0 }, rc: { k: 0, t: 0 } },
       timedSec: Number(cfg.timedSec) || 0,
       leftSec: Number(cfg.timedSec) || 0,
+      onBreak: false,
+      breaksTaken: [],
       itemAt: Date.now()
     };
     if (RUN.timedSec > 0) {
@@ -414,9 +441,101 @@
     scrollTop();
   }
 
+  function formatContextHtml(it) {
+    if (!it || !it.ctx) return '';
+    var raw = String(it.ctx || '').replace(/\r\n?/g, '\n').trim();
+    if (!raw) return '';
+    var V60 = W.TGAT1V60 || null;
+    var catHint = String(it.part || it.c || '').toLowerCase();
+    var hasMultiSpk = /(?:^|\n|[.?!'"]\s+)(?!Note\s*:|Tip\s*:|Example\s*:|Warning\s*:|Situation\s*:|Context\s*:|Setting\s*:)(?:[A-Z][a-z]{1,14}(?:\s+[A-Z][a-z]{1,10})?|Speaker\s*\d+|Person\s*[A-Z0-9]|[A-Z]):\s/.test(raw);
+    var isDlg = /^speaking|^qr|^short|^long/.test(catHint) || hasMultiSpk;
+
+    if (V60) {
+      var targetBlank = typeof V60.extractTargetBlank === 'function' ? V60.extractTargetBlank(it.stem || '') : null;
+      if (isDlg && typeof V60.formatDialogue === 'function') {
+        var sliced = (catHint === 'short' && typeof V60.sliceShortConv === 'function')
+          ? V60.sliceShortConv(raw, it.stem || '')
+          : { focused: raw };
+        return '<div class="lh-ctx lh-ctx-rich" lang="en" tabindex="0">' + V60.formatDialogue(sliced.focused || raw, targetBlank) + '</div>';
+      }
+      if (typeof V60.formatPassage === 'function') {
+        var spots = typeof V60.extractRcSpotTerms === 'function' ? V60.extractRcSpotTerms(it.stem || '') : [];
+        return '<div class="lh-ctx lh-ctx-rich" lang="en" tabindex="0">' + V60.formatPassage(raw, targetBlank, null, spots) + '</div>';
+      }
+    }
+
+    // Fallback formatter (node tests or minimal boot)
+    if (isDlg) {
+      var sp = raw
+        .replace(/((?:Situation|Context|Setting)\s*:[^\n]*?[.?!])\s+([A-Za-z][A-Za-z0-9 .'\-]{0,16}:)/g, '$1\n$2')
+        .replace(/([.?!'"])\s+((?!Note\s*:|Tip\s*:|Example\s*:|Warning\s*:)(?:[A-Z][a-z]{1,14}(?:\s+[A-Z][a-z]{1,10})?|Speaker\s*\d+|Person\s*[A-Z0-9]|[A-Z])\s*:)/g, '$1\n$2');
+      var lines = sp.split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+      var spks = [];
+      var turns = lines.map(function (ln) {
+        if (/^(?:situation|context|setting)\s*:/i.test(ln)) return '<div class="v60-dlg-sit">' + esc(ln) + '</div>';
+        var m = ln.match(/^([A-Za-z][A-Za-z0-9 .'\-]{0,20}):\s*(.*)$/);
+        var spk = m ? m[1].trim() : '';
+        var say = m ? m[2].trim() : ln;
+        var sIdx = 0;
+        if (spk) {
+          sIdx = spks.indexOf(spk.toLowerCase());
+          if (sIdx < 0) { spks.push(spk.toLowerCase()); sIdx = spks.length - 1; }
+        }
+        return '<div class="v60-turn ' + ((sIdx % 2) ? 'is-s2' : 'is-s1') + '">' +
+          (spk ? '<span class="v60-spk is-spk' + (sIdx % 2) + '">' + esc(spk) + '</span>' : '') +
+          '<span class="v60-say">' + esc(say) + '</span></div>';
+      }).join('');
+      return '<div class="lh-ctx lh-ctx-rich" lang="en" tabindex="0"><div class="v60-dlg" lang="en">' + turns + '</div></div>';
+    }
+
+    var blocks = raw.split(/\n{2,}/).map(function (b) { return b.trim(); }).filter(Boolean);
+    var paras = [];
+    blocks.forEach(function (blk) {
+      if (blk.length < 230) { paras.push(blk); return; }
+      var sents = blk.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g) || [blk];
+      if (sents.length <= 3) { paras.push(blk); return; }
+      for (var i = 0; i < sents.length; i += 2) {
+        paras.push(sents.slice(i, i + 2).map(function (s) { return s.trim(); }).filter(Boolean).join(' '));
+      }
+    });
+    return '<div class="lh-ctx lh-ctx-rich" lang="en" tabindex="0"><div class="v60-read-body" lang="en">' +
+      paras.map(function (p) { return '<p class="v60-para">' + esc(p) + '</p>'; }).join('') +
+      '</div></div>';
+  }
+
+  function resumeFromBreak() {
+    if (!RUN) return;
+    RUN.onBreak = false;
+    RUN.itemAt = Date.now();
+    renderRun();
+    scrollTop();
+  }
+
   function renderRun() {
     var el = appEl();
     if (!el || !RUN) return;
+    if (RUN.onBreak) {
+      setChrome(RUN.title + ' · พักสายตา');
+      var doneCount = RUN.i;
+      var accNow = Math.round((RUN.score / Math.max(1, doneCount)) * 100);
+      var pctDone = Math.round((doneCount / Math.max(1, RUN.items.length)) * 100);
+      el.innerHTML =
+        '<div class="lh-top">' +
+          '<button type="button" class="st-btn ghost small" ' + callAct('exit') + '>← กลับ Learning Hub</button>' +
+          '<span class="lh-count">ทำไปแล้ว ' + doneCount + ' / ' + RUN.items.length + ' ข้อ</span>' +
+        '</div>' +
+        '<section class="st-card lh-flow lh-rest-card" role="status" aria-live="polite">' +
+          '<div class="lh-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pctDone + '"><i style="width:' + pctDone + '%"></i></div>' +
+          '<div class="st-eyebrow u-mt-8">พักสายตา &amp; ฟื้นสมาธิ · ช่วงที่ ' + Math.max(1, Math.floor(doneCount / 10)) + '</div>' +
+          '<h1 class="st-title u-mt-4">ทำไปแล้ว ' + doneCount + ' ข้อ (แม่น ' + accNow + '%)</h1>' +
+          '<p class="lh-p">พักสายตาสัก 20 วินาที: ลองมองไกลออกไปจากหน้าจอสักครู่ กระพริบตาช้าๆ หรือจิบน้ำ ก่อนลุยอีกชุด จะช่วยให้สมองไม่ล้าและอ่านแม่นขึ้นใน iPad</p>' +
+          '<div class="lh-actions u-mt-12">' +
+            '<button type="button" class="st-btn" id="lhV57ResumeBreak" ' + callAct('resumeFromBreak') + '>พักพอแล้ว ลุยต่อข้อที่ ' + (doneCount + 1) + ' →</button>' +
+            '<button type="button" class="st-btn ghost small" ' + callAct('exit') + '>พักแค่นี้ก่อน (ระบบบันทึกให้แล้ว)</button>' +
+          '</div>' +
+        '</section>';
+      return;
+    }
     var it = RUN.items[RUN.i];
     if (!it) { finishRun(); return; }
     var a = RUN.ans[RUN.i] || null;
@@ -440,9 +559,7 @@
         '</div>';
     }
 
-    var ctxHtml = it.ctx
-      ? '<div class="lh-ctx" lang="en" tabindex="0">' + esc(it.ctx).replace(/\n\n/g, '<br><br>') + '</div>'
-      : '';
+    var ctxHtml = formatContextHtml(it);
 
     var optsHtml = (it.opts || []).map(function (o, idx) {
       var cls = '';
@@ -537,6 +654,9 @@
           why: it.why || ''
         });
       }
+      if ((RUN.kind === 'ch-bank' || RUN.kind === 'ch-vocab') && RUN.unit >= 1 && W.TGAT1HubV57 && typeof W.TGAT1HubV57.recordBankAnswer === 'function') {
+        W.TGAT1HubV57.recordBankAnswer(RUN.unit, it.id, ok, RUN.kind === 'ch-vocab' ? 'vocab' : 'written');
+      }
     } catch (_) {}
 
     RUN.ans[RUN.i] = { sel: sel, ok: ok, done: true, autoCause: autoCause, elapsedSec: elapsedSec };
@@ -545,8 +665,21 @@
 
   function next() {
     if (!RUN) return;
+    if (RUN.onBreak) {
+      resumeFromBreak();
+      return;
+    }
     if (RUN.i < RUN.items.length - 1) {
-      RUN.i++;
+      var nextIdx = RUN.i + 1;
+      if (RUN.timedSec === 0 && RUN.items.length >= 12 && nextIdx < RUN.items.length && nextIdx % 10 === 0 && RUN.breaksTaken.indexOf(nextIdx) < 0) {
+        RUN.breaksTaken.push(nextIdx);
+        RUN.i = nextIdx;
+        RUN.onBreak = true;
+        renderRun();
+        scrollTop();
+        return;
+      }
+      RUN.i = nextIdx;
       RUN.itemAt = Date.now();
       renderRun();
       scrollTop();
@@ -570,7 +703,7 @@
     if (V) {
       if ((r.kind === 'lab' || r.kind === 'booster') && r.unit >= 1) {
         V.markLabDone(r.unit, r.score, total);
-        summaryNote = 'จบบทที่ ' + r.unit + '/50 แล้ว เดี๋ยวอีก 2 วันค่อยมาลองทวนสั้นๆ อีกทีนะ';
+        summaryNote = 'จบบทที่ ' + r.unit + '/28 แล้ว เดี๋ยวอีก 2 วันค่อยมาลองทวนสั้นๆ อีกทีนะ';
       } else if (r.kind === 'checkpoint' && r.cp >= 1) {
         V.saveMiniCheckpointResult(r.cp, r.score, total, r.partStats);
         summaryNote = 'เทียบสเกล TGAT1 เต็ม 100 ของชุด ' + r.cp + ' ประมาณ ' + pct + '/100 คะแนน';
@@ -579,6 +712,35 @@
         summaryNote = ver.verified
           ? 'แม่นเลย! บทที่ ' + r.unit + ' จำได้ข้ามวันแล้ว'
           : 'ยังมีบางจุดที่เลือนนิดหน่อย เก็บไว้ให้เจอรอบหน้าอีกทีนะ';
+      } else if ((r.kind === 'ch-bank' || r.kind === 'ch-vocab') && r.unit >= 1 && typeof V.getChapterBankStats === 'function') {
+        var bSt = V.getChapterBankStats(r.unit, W);
+        if (r.kind === 'ch-vocab') {
+          summaryNote = 'เก็บคลังโจทย์ศัพท์บทที่ ' + r.unit + ' ไปแล้ว ' + bSt.vocabDone + ' / ' + bSt.vocabTotal + ' ข้อ (เหลืออีก ' + bSt.vocabLeft + ' ข้อใหม่)';
+        } else {
+          summaryNote = 'เก็บคลังโจทย์จริงบทที่ ' + r.unit + ' ไปแล้ว ' + bSt.writtenDone + ' / ' + bSt.writtenTotal + ' ข้อ (แม่น ' + bSt.writtenAcc + '% · เหลืออีก ' + bSt.writtenLeft + ' ข้อใหม่)';
+          if (bSt.writtenDone >= Math.min(30, bSt.writtenTotal) && bSt.writtenAcc >= 70) {
+            V.markChapterDone(r.unit, bSt.writtenRight, bSt.writtenDone);
+          }
+        }
+      }
+    }
+
+    var bankNextHtml = '';
+    if ((r.kind === 'ch-bank' || r.kind === 'ch-vocab') && r.unit >= 1 && V && typeof V.getChapterBankStats === 'function') {
+      var stNow = V.getChapterBankStats(r.unit, W);
+      if (r.kind === 'ch-vocab') {
+        bankNextHtml = '<button type="button" class="st-btn" ' + callAct('startChapterBank', [r.unit, 'vocab', 15]) + '>ลุยศัพท์บทที่ ' + r.unit + ' ต่ออีก 15 ข้อ →</button>';
+      } else {
+        if (stNow.writtenLeft > 0) {
+          bankNextHtml += '<button type="button" class="st-btn" ' + callAct('startChapterBank', [r.unit, 'next', 15]) + '>ลุยชุดถัดไป 15 ข้อใหม่ (เหลือ ' + stNow.writtenLeft + ' ข้อ) →</button>';
+        }
+        if (stNow.writtenWrong > 0) {
+          bankNextHtml += '<button type="button" class="st-btn secondary" ' + callAct('startChapterBank', [r.unit, 'wrong', 15]) + '>ซ่อมข้อที่ผิด (' + stNow.writtenWrong + ' ข้อ)</button>';
+        }
+      }
+      bankNextHtml += '<button type="button" class="st-btn ghost" data-act="hub" data-fn="openSpiral" data-args="[' + r.unit + ']">กลับหน้าบทที่ ' + r.unit + '</button>';
+      if (r.unit < 28) {
+        bankNextHtml += '<button type="button" class="st-btn secondary" data-act="hub" data-fn="openSpiral" data-args="[' + (r.unit + 1) + ']">ลุยต่อบทที่ ' + (r.unit + 1) + ' 🚀</button>';
       }
     }
 
@@ -598,9 +760,10 @@
         (summaryNote ? '<p class="lh-p">' + esc(summaryNote) + '</p>' : '') +
         breakdownHtml +
         '<div class="lh-actions u-mt-12">' +
-          '<button type="button" class="st-btn" ' + callAct('exit') + '>กลับ Learning Hub</button>' +
-          ((r.kind === 'lab' || r.kind === 'booster') && r.unit < 50 ? '<button type="button" class="st-btn secondary" ' + callAct('openLab', [r.unit + 1]) + '>ไปบทที่ ' + (r.unit + 1) + ' →</button>' : '') +
-          (r.kind === 'checkpoint' && r.cp < 12 ? '<button type="button" class="st-btn secondary" ' + callAct('startMiniCheckpoint', [r.cp + 1]) + '>ลุย Checkpoint ' + (r.cp + 1) + ' →</button>' : '') +
+          bankNextHtml +
+          '<button type="button" class="st-btn ' + (bankNextHtml ? 'ghost' : '') + '" ' + callAct('exit') + '>กลับ Learning Hub</button>' +
+          ((r.kind === 'lab' || r.kind === 'booster') && r.unit < 28 ? '<button type="button" class="st-btn secondary" data-act="hub" data-fn="openSpiral" data-args="[' + (r.unit + 1) + ']">ไปบทที่ ' + (r.unit + 1) + ' →</button>' : '') +
+          (r.kind === 'checkpoint' && r.cp < 7 ? '<button type="button" class="st-btn secondary" ' + callAct('startMiniCheckpoint', [r.cp + 1]) + '>ลุย Checkpoint ' + (r.cp + 1) + ' →</button>' : '') +
         '</div>' +
       '</section>';
     scrollTop();
@@ -617,6 +780,7 @@
   var API = Object.freeze({
     openLab: openLab,
     startLab: startLab,
+    startChapterBank: startChapterBank,
     openBooster: openLab,
     startBooster: startLab,
     startMiniCheckpoint: startMiniCheckpoint,
@@ -627,8 +791,9 @@
     startGenreReading: startGenreReading,
     pick: pick,
     next: next,
+    resumeFromBreak: resumeFromBreak,
     exit: exit,
-    activeRun: function () { return RUN ? { kind: RUN.kind, i: RUN.i, total: RUN.items.length, score: RUN.score } : null; }
+    activeRun: function () { return RUN ? { kind: RUN.kind, i: RUN.i, total: RUN.items.length, score: RUN.score, onBreak: Boolean(RUN.onBreak) } : null; }
   });
 
   if (typeof module !== 'undefined' && module.exports) {

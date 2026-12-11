@@ -61,23 +61,19 @@ function loadRealV58Env() {
   });
 
   if (ctx.__TGAT1_DATA.vault && Array.isArray(ctx.__TGAT1_DATA.vault[0]) && Array.isArray(ctx.__TGAT1_DATA.vault[1])) {
-    const dict = ctx.__TGAT1_DATA.vault[0];
+    const __VLT_FIELDS = ['id', 'set', 'category', 'kind', 'section', 'prompt', 'context', 'options', 'answer', 'explanation', 'hint', 'topic', 'difficulty'];
+    const pool = ctx.__TGAT1_DATA.vault[0];
     const rows = ctx.__TGAT1_DATA.vault[1];
-    ctx.VLT_BANK = rows.map((r) => ({
-      id: dict[r[0]],
-      set: r[1],
-      no: r[2],
-      category: dict[r[3]],
-      catLabel: dict[r[4]],
-      part: dict[r[5]],
-      prompt: dict[r[6]],
-      context: dict[r[7]],
-      options: [dict[r[8]], dict[r[9]], dict[r[10]], dict[r[11]]],
-      answer: r[12],
-      explanation: dict[r[13]],
-      hint: dict[r[14]],
-      topic: dict[r[15]]
-    }));
+    ctx.VLT_BANK = rows.map((row) => {
+      const q = {};
+      for (let i = 0; i < __VLT_FIELDS.length; i++) {
+        const v = row[i];
+        q[__VLT_FIELDS[i]] = Array.isArray(v)
+          ? v.map((x) => pool[x])
+          : (typeof v === 'number' && ['set', 'answer', 'difficulty'].includes(__VLT_FIELDS[i]) ? v : pool[v]);
+      }
+      return q;
+    });
     const mapById = new Map(ctx.VLT_BANK.map((q) => [q.id, q]));
     ctx.VLT_get = (id) => mapById.get(id) || ctx.VLT_BANK[0];
   }
@@ -282,20 +278,20 @@ test('v58 CEFR tagger covers 100% of all 4,217+ words in STUDIO_DATA.words', () 
   assert.equal(untagged.length, 0, `Expected 0 untagged words, got ${untagged.length}`);
 });
 
-test('v58 Learning Hub integrates 9,500+ Corpus Drill in inventory, validates all 14 Mastery Labs, and partitions 180/180 unique Checkpoint IDs', () => {
+test('v58 Learning Hub integrates 9,500+ Corpus Drill in inventory, validates all integrated Lab sessions, and partitions 105/105 unique Checkpoint IDs', () => {
   const ctx = loadRealV58Env();
   const V = ctx.TGAT1HubV57;
   assert.ok(V, 'TGAT1HubV57 loaded');
 
   const inv = V.computeResourceInventory(ctx);
-  assert.equal(inv.chaptersTotal, 50, 'Inventory reports 50 unified chapters');
+  assert.equal(inv.chaptersTotal, 28, 'Inventory reports 28 unified chapters');
   assert.ok(inv.corpusDrillQuestions >= 8400, `Corpus Drill >= 8,400 questions (got ${inv.corpusDrillQuestions})`);
   assert.ok(inv.totalAllQuestions >= 10500, `Total All Questions >= 10,500 (got ${inv.totalAllQuestions})`);
   assert.equal(inv.passagesTotal, 32, `Inventory passagesTotal === 32 real passages (got ${inv.passagesTotal})`);
 
-  // All 14 Mastery Labs must have 0 duplicate options and non-empty stems
+  // All chapters carrying integrated Mastery Lab banks must have 0 duplicate options and non-empty stems
   const labs = V.getLabChapters(ctx);
-  assert.equal(labs.length, 14, '14 Mastery Labs');
+  assert.ok(labs.length >= 10, `Expected >=10 integrated Lab chapters (got ${labs.length})`);
   labs.forEach((lab) => {
     const sess = V.buildLabSession(lab.n, ctx);
     assert.ok(sess && sess.items && sess.items.length >= 6, `Lab Ch ${lab.n} (${lab.labId}) has >= 6 items (got ${sess && sess.items && sess.items.length})`);
@@ -309,9 +305,9 @@ test('v58 Learning Hub integrates 9,500+ Corpus Drill in inventory, validates al
     });
   });
 
-  // All 12 Mini-TGAT1 Checkpoints (12 x 15 = 180) must have 180 unique IDs and 0 empty stems
+  // All 7 Mini-TGAT1 Checkpoints (7 x 15 = 105) must have 105 unique IDs and 0 empty stems
   const seenIds = new Set();
-  for (let cp = 1; cp <= 12; cp++) {
+  for (let cp = 1; cp <= 7; cp++) {
     const items = V.buildMiniCheckpointItems(cp, ctx);
     assert.equal(items.length, 15, `CP ${cp} has 15 items`);
     items.forEach((it, idx) => {
@@ -319,11 +315,11 @@ test('v58 Learning Hub integrates 9,500+ Corpus Drill in inventory, validates al
       const opts = it.opts || it.options || [];
       assert.ok(String(stem).trim().length > 0, `CP ${cp} item ${idx} has non-empty stem`);
       assert.equal(opts.length, 4, `CP ${cp} item ${idx} has 4 options`);
-      assert.ok(!seenIds.has(it.id), `CP ${cp} item ${it.id} is unique across all 12 checkpoints`);
+      assert.ok(!seenIds.has(it.id), `CP ${cp} item ${it.id} is unique across all 7 checkpoints`);
       seenIds.add(it.id);
     });
   }
-  assert.equal(seenIds.size, 180, 'All 180 Mini-TGAT1 Checkpoint slots are 100% unique');
+  assert.equal(seenIds.size, 105, 'All 105 Mini-TGAT1 Checkpoint slots are 100% unique');
 });
 
 test('TGAT1ClozeSprint pure pool builder and 5-second speed-bonus scoring work deterministically', () => {
@@ -344,3 +340,133 @@ test('TGAT1ClozeSprint pure pool builder and 5-second speed-bonus scoring work d
   assert.deepEqual({ ...S.scoreSprintAnswer(true, 8, 1) }, { points: 12, streak: 2, speedBonus: false });
   assert.deepEqual({ ...S.scoreSprintAnswer(false, 2, 4) }, { points: 0, streak: 0, speedBonus: false });
 });
+
+test('100% Full-Pool 28-Chapter Partition covers ALL 2,542 written + 9,600+ vocab drill questions with smooth Easy→Hard progression and zero-repeat rounds', () => {
+  const ctx = loadRealV58Env();
+  const V = ctx.TGAT1HubV57;
+  assert.ok(V && typeof V.getGlobalCoverageSummary === 'function', 'Full-pool coverage API available');
+
+  const cov = V.getGlobalCoverageSummary(ctx);
+  assert.equal(cov.chapters, 28);
+  assert.equal(cov.breakdown.vault, 1200, '100% of 1,200 VLT_BANK exam questions allocated across 28 chapters');
+  assert.equal(cov.breakdown.structure, 652, '100% of 652 Structure Extra + Extra Grammar questions allocated');
+  assert.equal(cov.breakdown.curriculum, 364, '100% of 364 Curriculum items allocated');
+  assert.equal(cov.breakdown.extra, 80, '100% of 80 Grammar Clinic extra items allocated');
+  assert.equal(cov.breakdown.passages, 150, '100% of 150 Reading Passage questions allocated');
+  assert.equal(cov.breakdown.idioms, 80, '100% of 80 Speaking Idiom drills allocated');
+  assert.equal(cov.breakdown.traps, 16, '100% of 16 Thai-L1 Traps + Choice Clusters allocated');
+  assert.equal(cov.writtenTotal, 2542, `Exact 2,542/2,542 unique written questions allocated (got ${cov.writtenTotal})`);
+  const expectedVocabDrill = ((ctx.STUDIO_DATA.words || []).length + (ctx.STUDIO_DATA.phrases || []).length) * 2;
+  assert.equal(cov.vocabTotal, expectedVocabDrill, `100% of all words + phrases allocated into vocab drill (got ${cov.vocabTotal}, expected ${expectedVocabDrill})`);
+  assert.ok(cov.vocabTotal >= 9590, `Vocab+phrase drill capacity >= 9,590 (got ${cov.vocabTotal})`);
+  assert.equal(cov.grandTotal, cov.writtenTotal + cov.vocabTotal, 'Grand total equals exact written + vocab drill total');
+  assert.ok(cov.grandTotal >= 12100, `Grand total playable in 28 chapters >= 12,100 (got ${cov.grandTotal})`);
+
+  // Verify 0 global duplicates across all 28 chapters & smooth Phase 1 -> Phase 4 difficulty ramp
+  const globalIds = new Set();
+  const phaseDiffs = [0, 0, 0, 0];
+  const phaseCounts = [0, 0, 0, 0];
+  for (let u = 1; u <= 28; u++) {
+    const pool = V.getChapterWrittenPool(u, ctx);
+    assert.ok(pool.length >= 60, `Chapter ${u} has >=60 unique written questions (got ${pool.length})`);
+    const phIdx = Math.floor((u - 1) / 7);
+    pool.forEach((it) => {
+      assert.ok(!globalIds.has(it.id), `Written item ${it.id} is globally unique across all 28 chapters`);
+      globalIds.add(it.id);
+      phaseDiffs[phIdx] += Number(it.diff) || 2;
+      phaseCounts[phIdx]++;
+    });
+  }
+  assert.equal(globalIds.size, cov.writtenTotal, 'Zero duplicate written IDs across 28 chapters');
+  const avgP1 = phaseDiffs[0] / phaseCounts[0];
+  const avgP2 = phaseDiffs[1] / phaseCounts[1];
+  const avgP3 = phaseDiffs[2] / phaseCounts[2];
+  const avgP4 = phaseDiffs[3] / phaseCounts[3];
+  assert.ok(avgP1 < avgP2 && avgP2 < avgP3 && avgP3 < avgP4, `Smooth Easy→Hard phase ramp (${avgP1.toFixed(2)} < ${avgP2.toFixed(2)} < ${avgP3.toFixed(2)} < ${avgP4.toFixed(2)})`);
+
+  // Verify zero-repeat rounds + wrong-only recovery + vocab drill round
+  const r1 = V.buildChapterPracticeRound(1, 'next', 15, ctx);
+  assert.equal(r1.length, 15, 'Round 1 serves 15 written questions');
+  r1.forEach((it, i) => V.recordBankAnswer(1, it.id, i >= 3, 'written')); // miss first 3, pass 12
+  const r2 = V.buildChapterPracticeRound(1, 'next', 15, ctx);
+  assert.equal(r2.length, 15, 'Round 2 serves 15 fresh unseen questions');
+  const r1Ids = new Set(r1.map((x) => x.id));
+  assert.ok(r2.every((x) => !r1Ids.has(x.id)), 'Round 2 has 0 overlap with Round 1');
+  const wrongOnly = V.buildChapterPracticeRound(1, 'wrong', 15, ctx);
+  assert.equal(wrongOnly.length, 3, 'Wrong-only recovery returns exact 3 missed items');
+
+  const v1 = V.buildChapterVocabRound(1, 15, ctx);
+  assert.equal(v1.length, 15, 'Vocab drill round serves 15 chapter CEFR questions');
+  v1.forEach((it) => V.recordBankAnswer(1, it.id, true, 'vocab'));
+  const v2 = V.buildChapterVocabRound(1, 15, ctx);
+  const v1Ids = new Set(v1.map((x) => x.id));
+  assert.ok(v2.every((x) => !v1Ids.has(x.id)), 'Vocab round 2 has 0 overlap with round 1');
+});
+
+test('UX & Readability: aligned dialogues, chunked passages, no long-text TTS clutter, and scheduled 10-Q eye-rest break', () => {
+  const ctx = loadRealV58Env();
+  const appEl = { innerHTML: '', querySelector() { return null; }, querySelectorAll() { return []; } };
+  const docEl = { classList: { toggle() {}, add() {}, remove() {}, contains() { return false; } }, setAttribute() {}, removeAttribute() {}, getAttribute() { return ''; }, style: { setProperty() {} } };
+  ctx.document = {
+    readyState: 'complete',
+    documentElement: docEl,
+    body: { classList: docEl.classList, appendChild() {} },
+    addEventListener() {},
+    getElementById(id) { return id === 'app' ? appEl : null; },
+    querySelector() { return null; },
+    querySelectorAll() { return []; },
+    createElement() { return { style: {}, classList: docEl.classList, setAttribute() {}, appendChild() {}, remove() {}, getContext() { return null; } }; }
+  };
+  ctx.scrollTo = () => {};
+  ctx.setTimeout = () => 0;
+  ctx.clearTimeout = () => {};
+  ctx.VLT_renderContext = (q) => `<div class="vault-context">${q.context || ''}</div>`;
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'learn/v60-core-fixes.js'), 'utf8'), ctx, { filename: 'learn/v60-core-fixes.js' });
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'learn/hub-v57-ui.js'), 'utf8'), ctx, { filename: 'learn/hub-v57-ui.js' });
+
+  // 1) Inline speaker switches split onto separate aligned speaker turns
+  const inlineDlg = ctx.TGAT1V60.formatDialogue(
+    'Situation: At a library desk. Student: Excuse me, where can I return (1) ____? Librarian: Just place them in the drop box by 10:30 AM. Student: Got it, thanks!',
+    '1'
+  );
+  assert.equal((inlineDlg.match(/class="v60-turn /g) || []).length, 3, 'Inline 3-turn dialogue aligns into 3 .v60-turn rows');
+  assert.ok(inlineDlg.includes('10:30 AM'), 'Time colon 10:30 AM is preserved cleanly inside speaker turn');
+
+  // 2) Medium-long single-block passage splits into multiple readable paragraphs
+  const medPassage = ctx.TGAT1V60.formatPassage(
+    'Many cities have expanded bike lanes to cut morning traffic. Commuters report faster arrivals and cleaner air across central districts. However, planners still face resistance when parking spaces are removed. Shopkeepers worry about delivery access during peak hours.',
+    null
+  );
+  assert.ok((medPassage.match(/<p class="v60-para">/g) || []).length >= 2, '4-sentence passage >= 230 chars chunks into multiple paragraphs');
+
+  // 3) VLT_renderContext removes long-text TTS clutter while keeping A-/A+ and highlighter controls
+  const longRc = ctx.VLT_BANK.find((q) => q.category === 'rc' && String(q.context || '').length > 400);
+  assert.ok(longRc, 'Expected long RC question');
+  const rcRendered = ctx.VLT_renderContext(longRc);
+  assert.equal(/vault-passage-audio|ฟังทั้งบท|ฟังบทสนทนา/.test(rcRendered), false, 'Long passage context must not render distracting read-aloud button');
+  assert.ok(rcRendered.includes('v60-rsize-bar'), 'Keeps A-/A+ text resize bar');
+  assert.ok(rcRendered.includes('v60-hl-bar'), 'Keeps passage highlighter bar');
+
+  // 4) app.js fallback VLT_renderContext also omits long-text TTS button
+  const appSrc = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const appRenderMatch = appSrc.match(/function VLT_renderContext\(q\)\{[\s\S]*?\n\}/);
+  assert.ok(appRenderMatch && !appRenderMatch[0].includes('vault-passage-audio'), 'app.js VLT_renderContext removes long-text TTS button');
+
+  // 5) hub-v57-ui formats rich contexts on reading/dialogue drills and inserts scheduled 10-question Eye-Rest Break on 15-Q chapter bank
+  const UI = ctx.TGAT1HubV57UI;
+  UI.startGenreReading('functional');
+  assert.ok(appEl.innerHTML.includes('lh-ctx-rich') && appEl.innerHTML.includes('v60-para'), 'hub-v57-ui renders structured .lh-ctx-rich with .v60-para on reading drills');
+
+  UI.startChapterBank(1, 'next', 15);
+  for (let qIdx = 0; qIdx < 10; qIdx++) {
+    UI.pick(0);
+    UI.next();
+  }
+  const stAt10 = UI.activeRun();
+  assert.ok(stAt10 && stAt10.onBreak === true && stAt10.i === 10, 'Pauses for calm Eye-Rest break right after question 10');
+  assert.ok(appEl.innerHTML.includes('lh-rest-card') && appEl.innerHTML.includes('พักสายตา'), 'Renders dedicated Eye-Rest card');
+  UI.resumeFromBreak();
+  const stAfter = UI.activeRun();
+  assert.ok(stAfter && stAfter.onBreak === false && stAfter.i === 10, 'Resumes smoothly onto question 11 after break');
+});
+

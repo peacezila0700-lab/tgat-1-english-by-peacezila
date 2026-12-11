@@ -30,11 +30,11 @@ function makeSandbox() {
   return { ctx, HC: ctx.TGAT1HumanCraft, store };
 }
 
-test('All 50 CHAPTER_HOOKS exist, are unique, and contain concise Thai memory tricks', () => {
+test('All 28 CHAPTER_HOOKS exist, are unique, and contain concise Thai memory tricks', () => {
   const { HC } = makeSandbox();
   assert.ok(HC && HC.CHAPTER_HOOKS);
   const seen = new Set();
-  for (let n = 1; n <= 50; n++) {
+  for (let n = 1; n <= 28; n++) {
     const h = HC.getChapterHook(n);
     assert.ok(typeof h === 'string' && h.length >= 15, `Chapter ${n} hook must be non-empty Thai memory trick`);
     assert.ok(!seen.has(h), `Chapter ${n} hook must be unique`);
@@ -164,10 +164,13 @@ test('Coach voice uses พี่ติว and stale curriculum numbers are absen
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const hubJs = fs.readFileSync(path.join(ROOT, 'learning-hub.js'), 'utf8');
   assert.ok(askAi.includes('พี่ติว'), 'ask-ai.js uses พี่ติว label');
+  assert.ok(askAi.includes('28 บท'), 'ask-ai.js uses 28 บท count');
+  assert.ok(!askAi.includes('50 บท'), 'ask-ai.js has no stale 50 บท count');
   assert.ok(!askAi.includes('48 บท'), 'ask-ai.js has no stale 48 บท count');
   assert.ok(!askAi.includes('12 บทพิเศษ'), 'ask-ai.js has no stale 12 บทพิเศษ count');
   assert.ok(!askAi.includes('22 บทอ่าน'), 'ask-ai.js has no stale 22 บทอ่าน count');
   assert.ok(html.includes('learn/human-craft.js'), 'index.html loads learn/human-craft.js');
-  assert.ok(!html.includes('36 บท + 12 บทพิเศษ'), 'index.html has updated 50-chapter label');
+  assert.ok(html.includes('28 บท'), 'index.html has updated 28-chapter label');
+  assert.ok(!html.includes('50 บท'), 'index.html has no stale 50-chapter label');
   assert.ok(!hubJs.includes('Pareto'), 'learning-hub.js removed Pareto jargon');
 });

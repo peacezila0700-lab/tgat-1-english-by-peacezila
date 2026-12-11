@@ -475,33 +475,28 @@
   }
 
   /* =========================================================================
-     #23 COLLAPSIBLE "พี่ติว" + QUICK SEARCH HELPER PAIR (tucks cleanly to right edge)
+     #23 INDEPENDENT FLOATING "พี่ติว" FAB (foldable & vertically draggable, zero overlap)
      ========================================================================= */
+  var FAB_Y_KEY = 'tgat1_askai_y_v1';
   function setupCollapsibleFab() {
     var fab = D.querySelector('.askai-fab');
-    var qSearch = D.getElementById('tgQuickSearch');
-    var qFocus = D.getElementById('tgFocusBtn');
     if (!fab) return;
-    var existing = D.getElementById('v60FabFold');
+    if (D.getElementById('v60FabFold')) return;
     var saved = false;
-    try { saved = localStorage.getItem(FAB_FOLD_KEY) === '1'; } catch (_) {}
-    if (existing) {
-      var folded = fab.classList.contains('v60-folded');
-      if (qSearch) qSearch.classList.toggle('v60-folded', folded);
-      if (qFocus) qFocus.classList.toggle('v60-folded', folded);
-      return;
-    }
+    try {
+      saved = localStorage.getItem(FAB_FOLD_KEY) === '1';
+      var savedY = parseFloat(localStorage.getItem(FAB_Y_KEY) || '');
+      if (Number.isFinite(savedY) && savedY >= 14 && savedY <= 82) {
+        D.documentElement.style.setProperty('--askai-y', savedY + '%');
+      }
+    } catch (_) {}
     var fold = D.createElement('button');
     fold.type = 'button';
     fold.id = 'v60FabFold';
     fold.className = 'v60-fab-fold';
-    fold.setAttribute('aria-label', 'พับหรือกางแถบเครื่องมือขวาล่าง');
+    fold.setAttribute('aria-label', 'พับหรือกางปุ่มพี่ติว');
     var applyFold = function (isFolded) {
       fab.classList.toggle('v60-folded', isFolded);
-      var qs = D.getElementById('tgQuickSearch');
-      if (qs) qs.classList.toggle('v60-folded', isFolded);
-      var qf = D.getElementById('tgFocusBtn');
-      if (qf) qf.classList.toggle('v60-folded', isFolded);
       fold.classList.toggle('v60-folded', isFolded);
       fold.textContent = isFolded ? '‹' : '›';
     };
@@ -512,6 +507,33 @@
       try { localStorage.setItem(FAB_FOLD_KEY, next ? '1' : '0'); } catch (_) {}
     });
     fab.insertAdjacentElement('afterend', fold);
+
+    /* Allow smooth vertical drag along the right edge without accidentally opening chat */
+    var dragStartY = null, moved = false;
+    fab.addEventListener('pointerdown', function (ev) {
+      if (ev.button && ev.button !== 0) return;
+      dragStartY = ev.clientY;
+      moved = false;
+      try { fab.setPointerCapture(ev.pointerId); } catch (_) {}
+    });
+    fab.addEventListener('pointermove', function (ev) {
+      if (dragStartY == null) return;
+      if (Math.abs(ev.clientY - dragStartY) < 8 && !moved) return;
+      moved = true;
+      var vh = Math.max(320, W.innerHeight || 720);
+      var pct = Math.max(14, Math.min(80, Math.round((ev.clientY / vh) * 100)));
+      D.documentElement.style.setProperty('--askai-y', pct + '%');
+      try { localStorage.setItem(FAB_Y_KEY, String(pct)); } catch (_) {}
+    });
+    fab.addEventListener('pointerup', function () { dragStartY = null; });
+    fab.addEventListener('pointercancel', function () { dragStartY = null; });
+    fab.addEventListener('click', function (ev) {
+      if (moved) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        moved = false;
+      }
+    }, true);
   }
 
   /* =========================================================================
@@ -981,7 +1003,7 @@
         if (gAnchor) {
           gAnchor.insertAdjacentHTML('afterend',
             '<div class="st-card v60-guide-bar" id="v60TabletGuide">' +
-              '<div class="v60-guide-txt"><b>เคล็ดลับใช้บนแท็บเล็ต:</b> มุมขวาล่างมีปุ่ม <b>⛶ โหมดโฟกัส</b> (ซ่อนแถบล่าง) · <b>🔍 ค้นหา</b> (Ctrl+K) · <b>พี่ติว</b> (แนบ 📷 รูปโจทย์ / 🎙️ พูดถามได้) · แตะคำศัพท์ในบทอ่านเพื่อแปลทันที · กดเลข <b>1–4</b> ตอบข้อสอบได้เลย</div>' +
+              '<div class="v60-guide-txt"><b>เคล็ดลับใช้บนแท็บเล็ต:</b> ปุ่ม <b>พี่ติว</b> ลอยแยกอยู่ขอบขวา (ลากขึ้น–ลงได้ แนบ 📷 รูปโจทย์ / 🎙️ พูดถามได้) · มุมขวาล่างมี <b>⛶ โหมดโฟกัส</b> และ <b>🔍 ค้นหา</b> · แตะคำศัพท์ในบทอ่านเพื่อแปลทันที · กด <b>1–4</b> ตอบข้อสอบได้เลย</div>' +
               '<button type="button" class="v60-mini-pill" data-act="call" data-fn="TGAT1V60Labs.dismissTabletGuide">รับทราบ ✕</button>' +
             '</div>'
           );
@@ -989,18 +1011,20 @@
       }
     }
 
-    // Vocab entry: Confusable Pairs (#8), Fuzzy Spelling, & Transitions (#9)
+    // Vocab entry: group secondary labs neatly in a calm collapsible bar (#14)
     var pg = '';
     try { pg = typeof STUDIO_PAGE !== 'undefined' ? STUDIO_PAGE : ''; } catch (_) {}
     if (pg === 'vocab' && !app.querySelector('#v60VocabLabBar')) {
       var headV = app.querySelector('.st-section-head, h1');
       if (headV) {
         headV.insertAdjacentHTML('afterend',
-          '<div class="st-inline v60-lab-bar u-mt-10" id="v60VocabLabBar">' +
-            '<button type="button" class="st-btn small" data-act="call" data-fn="TGAT1V60Labs.startSpelling">⌨️ ฝึกพิมพ์สะกดคำ (Fuzzy)</button>' +
-            '<button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1V60Labs.openConfusables">⚖️ คำศัพท์สับสนบ่อย (24 คู่)</button>' +
-            '<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1V60Labs.openTransitions">🔗 ตารางคำเชื่อม TGAT1</button>' +
-          '</div>'
+          '<details class="v60-extra-labs u-mt-10" id="v60VocabLabBar"><summary>🧰 เครื่องมือฝึกศัพท์เสริม (สะกดคำ · 24 คู่สับสน · ตารางคำเชื่อม)</summary>' +
+            '<div class="st-inline v60-lab-bar u-mt-8">' +
+              '<button type="button" class="st-btn small" data-act="call" data-fn="TGAT1V60Labs.startSpelling">⌨️ ฝึกพิมพ์สะกดคำ (Fuzzy)</button>' +
+              '<button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1V60Labs.openConfusables">⚖️ คำศัพท์สับสนบ่อย (24 คู่)</button>' +
+              '<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1V60Labs.openTransitions">🔗 ตารางคำเชื่อม TGAT1</button>' +
+            '</div>' +
+          '</details>'
         );
       }
     }
@@ -1015,15 +1039,17 @@
         );
       }
     }
-    // Grammar entry: Transitions Cheat Sheet (#9)
+    // Grammar entry: Transitions Cheat Sheet (#9) in clean collapsible bar (#14)
     if (pg === 'grammar' && !app.querySelector('#v60GramLabBar')) {
       var headG = app.querySelector('.st-section-head, h1');
       if (headG) {
         headG.insertAdjacentHTML('afterend',
-          '<div class="st-inline v60-lab-bar u-mt-10" id="v60GramLabBar">' +
-            '<button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1V60Labs.openTransitions">🔗 ตารางคำเชื่อม Clause vs คำนาม + ฝึก 12 ข้อ</button>' +
-            '<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1V60Labs.openConfusables">⚖️ คำสับสนบ่อย (24 คู่)</button>' +
-          '</div>'
+          '<details class="v60-extra-labs u-mt-10" id="v60GramLabBar"><summary>🧰 เครื่องมือเสริม (ตารางคำเชื่อม Clause vs คำนาม · คำสับสนบ่อย)</summary>' +
+            '<div class="st-inline v60-lab-bar u-mt-8">' +
+              '<button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1V60Labs.openTransitions">🔗 ตารางคำเชื่อม + ฝึก 12 ข้อ</button>' +
+              '<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1V60Labs.openConfusables">⚖️ คำสับสนบ่อย (24 คู่)</button>' +
+            '</div>' +
+          '</details>'
         );
       }
     }

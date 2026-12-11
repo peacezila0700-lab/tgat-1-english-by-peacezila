@@ -80,83 +80,105 @@ function loadBrowserEnv() {
   return { ctx, V: ctx.TGAT1HubV57, store };
 }
 
-test('Unified 5-World × 10-Chapter (50-Chapter) architecture maps all 36 core units 1-to-1 + 14 Mastery Labs', () => {
+test('Unified 4-Phase × 7-Chapter (28-Chapter Spiral) maps all 36 core units + all 14 Mastery Lab banks + all 32 unique passages', () => {
   const { ctx, V } = loadBrowserEnv();
   assert.ok(V, 'TGAT1HubV57 loaded');
   assert.equal(ctx.TGAT1_PATH_DATA.chapters.length, 36, 'Core TGAT1_PATH_DATA remains 36 for static contract compatibility');
-  assert.equal(V.WORLDS.length, 5, 'Exactly 5 Skill Worlds');
+  assert.equal(V.WORLDS.length, 4, 'Exactly 4 Spiral Phases');
 
   const all = V.getAllChapters(ctx);
-  assert.equal(all.length, 50, 'Total Learning Hub chapters = 50 (5 Worlds × 10 chapters)');
+  assert.equal(all.length, 28, 'Total Learning Hub chapters = 28 (4 Phases × 7 chapters)');
 
-  // Every World has exactly 10 chapters
+  // Every Phase has exactly 7 chapters (including 1 Boss chapter)
   V.WORLDS.forEach((w) => {
     const inWorld = all.filter((c) => c.worldId === w.id);
-    assert.equal(inWorld.length, 10, `World ${w.id} has exactly 10 chapters`);
+    assert.equal(inWorld.length, 7, `Phase ${w.id} has exactly 7 chapters`);
+    assert.equal(inWorld.filter((c) => c.isBoss).length, 1, `Phase ${w.id} has 1 Boss chapter`);
   });
 
-  // All 36 coreUnit chapters appear EXACTLY ONCE with zero duplicates
-  const coreChapters = all.filter((c) => !c.isLab);
-  assert.equal(coreChapters.length, 36, '36 curated core chapters mapped');
-  const coreUnitSet = new Set(coreChapters.map((c) => c.coreUnit));
-  assert.equal(coreUnitSet.size, 36, 'All 36 coreUnit IDs are unique');
+  // Zero separate core/lab split — every chapter is unified (isLab === false)
+  assert.ok(all.every((c) => !c.isLab && !c.isBooster), 'All 28 chapters are unified (no separate Lab/Booster chapters)');
+
+  // All 36 underlying coreUnits are 100% covered across the 28 unified chapters
+  const coreUnitSet = new Set();
+  all.forEach((c) => {
+    assert.ok(Array.isArray(c.coreUnits) && c.coreUnits.length >= 1, `Ch ${c.n} maps >=1 coreUnits`);
+    c.coreUnits.forEach((cu) => coreUnitSet.add(cu));
+  });
+  assert.equal(coreUnitSet.size, 36, 'All 36 underlying coreUnits are 100% mapped');
   for (let cu = 1; cu <= 36; cu++) {
-    assert.ok(coreUnitSet.has(cu), `coreUnit ${cu} is mapped into the 50-chapter curriculum`);
+    assert.ok(coreUnitSet.has(cu), `coreUnit ${cu} is mapped into the 28-chapter curriculum`);
   }
 
-  // Exactly 14 Mastery Labs
-  const labs = all.filter((c) => c.isLab);
-  assert.equal(labs.length, 14, '14 Exam Mastery Labs integrated across Worlds 3–5');
+  // All 14 LAB_SPECS are integrated across the 28 chapters
+  const integratedLabIds = new Set();
+  all.forEach((c) => (c.labIds || []).forEach((id) => integratedLabIds.add(id)));
+  assert.equal(integratedLabIds.size, Object.keys(V.LAB_SPECS).length, 'All 14 Lab banks are integrated into the 28 chapters');
+
+  // All 32 authentic reading passages are partitioned with zero overlap (24x1 + 4x2 = 32)
+  const seenPassages = new Set();
+  all.forEach((c) => {
+    const pList = V.getPassagesForChapter(c.n, ctx);
+    assert.equal(pList.length, c.isBoss ? 2 : 1, `Ch ${c.n} gets ${c.isBoss ? 2 : 1} authentic passage(s)`);
+    pList.forEach((p) => {
+      assert.ok(!seenPassages.has(p.id), `Passage ${p.id} appears uniquely without overlap`);
+      seenPassages.add(p.id);
+    });
+  });
+  assert.equal(seenPassages.size, 32, 'All 32 authentic reading passages are uniquely covered across 28 chapters');
 
   const archSet = new Set(all.map((c) => c.archetype));
   assert.deepEqual([...archSet].sort(), ['cloze', 'reading', 'speaking', 'vocab']);
 
   all.forEach((ch, idx) => {
     assert.equal(ch.n, idx + 1, `Chapter number sequential: ${ch.n}`);
-    assert.ok(ch.worldId && ch.worldShort, `Ch ${ch.n} has World metadata`);
+    assert.ok(ch.worldId && ch.worldShort, `Ch ${ch.n} has Phase metadata`);
     assert.ok(ch.scoreValue && ch.scoreValue.label.includes('คะแนน'), `Ch ${ch.n} has score value tag`);
     assert.equal(ch.microNodes.length, 3, `Ch ${ch.n} has 3 Micro-Nodes A/B/C`);
     assert.ok(ch.clozeFormula && ch.clozeFormula.before && ch.clozeFormula.after && ch.clozeFormula.elim, `Ch ${ch.n} has 5-sec cloze formula`);
   });
 });
 
-test('Pareto 80/20 ordering, Fast-Track 20 track, World filters (w1–w5) and Archetype filters work deterministically', () => {
+test('Pareto 80/20 ordering, Fast-Track 14 track, Phase filters (w1–w4) and Archetype filters work deterministically', () => {
   const { ctx, V } = loadBrowserEnv();
-  const full = V.getOrderedChapters('full50', 'all', ctx);
-  assert.equal(full.length, 50);
+  const full = V.getOrderedChapters('full28', 'all', ctx);
+  assert.equal(full.length, 28);
   assert.equal(full[0].n, 1);
-  assert.equal(full[49].n, 50);
+  assert.equal(full[27].n, 28);
 
   // Backward-compatible track aliases
-  assert.equal(V.getOrderedChapters('full48', 'all', ctx).length, 50);
-  assert.equal(V.getOrderedChapters('fast16', 'all', ctx).length, 20);
+  assert.equal(V.getOrderedChapters('full50', 'all', ctx).length, 28);
+  assert.equal(V.getOrderedChapters('full48', 'all', ctx).length, 28);
+  assert.equal(V.getOrderedChapters('fast16', 'all', ctx).length, 14);
+  assert.equal(V.getOrderedChapters('fast20', 'all', ctx).length, 14);
 
   const pareto = V.getOrderedChapters('pareto', 'all', ctx);
-  assert.equal(pareto.length, 50);
+  assert.equal(pareto.length, 28);
   assert.ok(pareto[0].paretoRank <= pareto[10].paretoRank, 'Pareto track sorts highest ROI chapters first');
 
-  const fast20 = V.getOrderedChapters('fast20', 'all', ctx);
-  assert.equal(fast20.length, 20, 'Fast-Track contains exactly 20 high-ROI blueprint chapters');
-  assert.ok(fast20.every((c) => c.fastTrack));
+  const fast14 = V.getOrderedChapters('fast14', 'all', ctx);
+  assert.equal(fast14.length, 14, 'Fast-Track contains exactly 14 high-ROI blueprint chapters');
+  assert.ok(fast14.every((c) => c.fastTrack));
 
-  // World filters w1..w5
-  ['w1', 'w2', 'w3', 'w4', 'w5'].forEach((wid) => {
-    const wList = V.getOrderedChapters('full50', wid, ctx);
-    assert.equal(wList.length, 10, `World filter ${wid} returns 10 chapters`);
+  // Phase filters w1..w4
+  ['w1', 'w2', 'w3', 'w4'].forEach((wid) => {
+    const wList = V.getOrderedChapters('full28', wid, ctx);
+    assert.equal(wList.length, 7, `Phase filter ${wid} returns 7 chapters`);
     assert.ok(wList.every((c) => c.worldId === wid));
   });
 
   // Archetype filter still supported
-  const speakingOnly = V.getOrderedChapters('full50', 'speaking', ctx);
-  assert.ok(speakingOnly.length >= 5);
+  const speakingOnly = V.getOrderedChapters('full28', 'speaking', ctx);
+  assert.ok(speakingOnly.length >= 4);
   assert.ok(speakingOnly.every((c) => c.archetype === 'speaking'));
 });
 
-test('100% Resource Utilization Allocator distributes every corpus word across 50 chapters and reports honest inventory', () => {
+test('100% Resource Utilization Allocator distributes every CEFR-sorted corpus word across 28 chapters and reports honest inventory', () => {
   const { ctx, V } = loadBrowserEnv();
   const inv = V.computeResourceInventory(ctx);
-  assert.equal(inv.chaptersTotal, 50);
-  assert.equal(inv.worldsTotal, 5);
+  assert.equal(inv.chaptersTotal, 28);
+  assert.equal(inv.worldsTotal, 4);
+  assert.equal(inv.bossChapters, 4);
   assert.ok(inv.wordsTotal >= 4017, `Expected >=4017 words, got ${inv.wordsTotal}`);
   assert.ok(inv.structureExtra >= 500, `Expected >=500 structure-extra items, got ${inv.structureExtra}`);
   assert.ok(inv.passagesTotal >= 32, `Expected >=32 real passages, got ${inv.passagesTotal}`);
@@ -164,20 +186,20 @@ test('100% Resource Utilization Allocator distributes every corpus word across 5
   assert.ok(inv.totalQuestions >= 1900, `Expected >=1900 total questions, got ${inv.totalQuestions}`);
 
   let allocatedTotal = 0;
-  for (let u = 1; u <= 50; u++) {
+  for (let u = 1; u <= 28; u++) {
     const slice = V.getChapterAllocatedWords(u, ctx);
     assert.ok(slice.length > 0, `Chapter ${u} receives allocated corpus words`);
     allocatedTotal += slice.length;
   }
-  assert.equal(allocatedTotal, ctx.STUDIO_DATA.words.length, 'Every single word in the 4,017+ corpus is allocated across the 50 chapters');
+  assert.equal(allocatedTotal, ctx.STUDIO_DATA.words.length, 'Every single word in the 4,017+ corpus is allocated across the 28 chapters');
 });
 
 test('Pre-Passage Lexical Priming extracts real vocabulary from chapter texts', () => {
   const { ctx, V } = loadBrowserEnv();
   const primed1 = V.extractPrimedVocabForChapter(1, ctx);
   assert.ok(primed1.length >= 6, 'Extracts at least 6 primed vocabulary words for Ch 1');
-  const primed48 = V.extractPrimedVocabForChapter(48, ctx);
-  assert.ok(primed48.length >= 6, 'Extracts primed vocabulary words for World 5 Lab Ch 48');
+  const primed28 = V.extractPrimedVocabForChapter(28, ctx);
+  assert.ok(primed28.length >= 6, 'Extracts primed vocabulary words for Phase 4 Boss Ch 28');
 });
 
 test('Adaptive Chapter Morphing adapts weights to Silent Autopilot error profile', () => {
@@ -260,12 +282,12 @@ test('48-Hour Post-Chapter Verification schedules, detects due chapters, and loc
   assert.equal(V.getDueVerifications(t0 + 50 * 3600000).length, 0, 'Cleared from due queue once verified');
 });
 
-test('12 Simulated Mini-TGAT1 Checkpoints build exact 15-item 7+4+4 blueprint and persist score', () => {
+test('7 Simulated Mini-TGAT1 Checkpoints build exact 15-item 7+4+4 blueprint and persist score', () => {
   const { ctx, V } = loadBrowserEnv();
   const cps = V.getMiniCheckpoints({});
-  assert.equal(cps.length, 12);
+  assert.equal(cps.length, 7);
 
-  for (let cp = 1; cp <= 12; cp++) {
+  for (let cp = 1; cp <= 7; cp++) {
     const items = V.buildMiniCheckpointItems(cp, ctx);
     assert.equal(items.length, 15, `Checkpoint ${cp} has 15 items`);
     assert.equal(items.filter((x) => x.part === 'speaking').length, 7, `Checkpoint ${cp} has 7 Speaking`);
@@ -278,20 +300,20 @@ test('12 Simulated Mini-TGAT1 Checkpoints build exact 15-item 7+4+4 blueprint an
   assert.equal(V.getMiniCheckpoints({})[0].passed, true);
 });
 
-test('All 14 Exam Mastery Labs build complete interactive sessions with valid options', () => {
+test('All integrated Lab/Boss Drill sessions across 28 chapters build complete interactive sessions with valid options', () => {
   const { ctx, V } = loadBrowserEnv();
   const labs = V.getLabChapters(ctx);
-  assert.equal(labs.length, 14, '14 Mastery Labs exist');
+  assert.ok(labs.length >= 10, `Expected >=10 chapters carrying integrated Lab banks (got ${labs.length})`);
   labs.forEach((lab) => {
     const ses = V.buildLabSession(lab.n, ctx);
     assert.ok(ses, `Lab Ch ${lab.n} (${lab.labId}) session created`);
     assert.ok(ses.items.length >= 6, `Lab Ch ${lab.n} (${lab.labId}) has >=6 interactive items (got ${ses.items.length})`);
     if (lab.labId === 'showdown-2choice') {
-      assert.ok(ses.items.filter((x) => x.t === 'showdown' && x.opts.length === 2).length >= 8, 'Ch 46 Showdown lab has >= 8 2-choice showdowns');
+      assert.ok(ses.items.filter((x) => x.t === 'showdown' && x.opts.length === 2).length >= 8, `Ch ${lab.n} Showdown lab has >= 8 2-choice showdowns`);
     } else if (lab.labId === 'reverse-autopsy') {
-      assert.ok(ses.items.filter((x) => x.t === 'reveng' && x.opts.length === 4).length >= 6, 'Ch 47 Reverse Autopsy lab has >= 6 reveng diagnostics');
+      assert.ok(ses.items.filter((x) => x.t === 'reveng' && x.opts.length === 4).length >= 6, `Ch ${lab.n} Reverse Autopsy lab has >= 6 reveng diagnostics`);
     } else if (lab.labId === 'thai-l1-detox') {
-      assert.ok(ses.items.some((x) => String(x.tag || '').includes('Thai-L1 Detox')), 'Ch 48 Thai-L1 Detox includes curated L1 traps');
+      assert.ok(ses.items.some((x) => String(x.tag || '').includes('Thai-L1 Detox')), `Ch ${lab.n} Thai-L1 Detox includes curated L1 traps`);
     } else {
       assert.ok(ses.items.some((x) => x.t === 'showdown'), `Lab Ch ${lab.n} includes 2-Choice Showdown`);
       assert.ok(ses.items.some((x) => x.t === 'reveng'), `Lab Ch ${lab.n} includes Reverse Engineering`);

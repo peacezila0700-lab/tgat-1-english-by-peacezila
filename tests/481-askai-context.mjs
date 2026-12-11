@@ -142,7 +142,7 @@ test('Ask AI systemInstruction carries TGAT1 Knowledge Digest + live screen ques
   assert.equal(m.calls.length, 1);
   const sys = m.calls[0].body.systemInstruction.parts[0].text;
   assert.ok(sys.includes('TGAT1 (60 ข้อ'), 'includes TGAT1 60Q structure digest');
-  assert.ok(sys.includes('36 บท') && sys.includes('4,021 คำ'), 'includes Learning Hub & Vocab digest');
+  assert.ok(sys.includes('28 บท') && sys.includes('4,217 คำ'), 'includes Learning Hub & Vocab digest');
   assert.ok(sys.includes('เป้า 80 คะแนน') && sys.includes('Text Completion (55%)'), 'includes learner stats & weak part');
   assert.ok(sys.includes('The manager insisted that the report ___ by Friday.'), 'auto-extracts active stem');
   assert.ok(sys.includes('B) be submitted'), 'auto-extracts active choices');

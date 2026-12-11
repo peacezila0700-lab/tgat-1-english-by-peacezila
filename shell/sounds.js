@@ -4,9 +4,23 @@
    - Fires subtle Android vibration (navigator.vibrate) on answer/combo/tap when enabled. */
 (function(){
 'use strict';
-var D=document,W=window,H=D.documentElement,AC=null,BUF={},LOADING=null,NAMES=['ok','bad','done','tap'],VOL={ok:.5,bad:.45,done:.48,tap:.22};
+var D=document,W=window,H=D.documentElement,AC=null,BUF={},LOADING=null,NAMES=['ok','bad','done','tap'],VOL={ok:.5,bad:.45,done:.48,tap:.22},VOL_KEY='tgat1_sfx_vol_v1';
+function getVolume(){
+  try{
+    var v=parseFloat(localStorage.getItem(VOL_KEY));
+    if(Number.isFinite(v))return Math.max(0,Math.min(1,v));
+  }catch(e){}
+  return 0.7;
+}
+function setVolume(v){
+  var n=Math.max(0,Math.min(1,Number(v)));
+  if(!Number.isFinite(n))n=0.7;
+  try{localStorage.setItem(VOL_KEY,String(Math.round(n*100)/100))}catch(e){}
+  return n;
+}
 function enabled(){
   try{
+    if(getVolume()<=0)return false;
     var raw=localStorage.getItem('tgat1_custom_v1');
     if(!raw)return true;
     var c=JSON.parse(raw);
@@ -23,6 +37,7 @@ function load(){
 }
 function synth(name){
   var c=ctx();if(!c)return false;
+  var mv=getVolume();if(mv<=0)return false;
   try{
     if(c.state==='suspended')c.resume();
     var now=c.currentTime;
@@ -36,7 +51,7 @@ function synth(name){
       o.type=name==='bad'?'triangle':'sine';
       o.frequency.setValueAtTime(n[0],now+n[1]);
       g.gain.setValueAtTime(0.0001,now+n[1]);
-      g.gain.exponentialRampToValueAtTime(name==='tap'?0.05:0.12,now+n[1]+0.012);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.001,(name==='tap'?0.05:0.14)*mv),now+n[1]+0.012);
       g.gain.exponentialRampToValueAtTime(0.0001,now+n[1]+n[2]);
       o.connect(g);g.connect(c.destination);
       o.start(now+n[1]);o.stop(now+n[1]+n[2]+0.02);
@@ -46,6 +61,7 @@ function synth(name){
 }
 function play(name){
   if(!enabled())return false;
+  var mv=getVolume();
   if(name==='combo'){vibrate([16,28,26]);return synth('combo')}
   if(name==='ok')vibrate([16]);
   else if(name==='bad')vibrate([36]);
@@ -56,7 +72,7 @@ function play(name){
   try{
     if(c.state==='suspended')c.resume();
     var s=c.createBufferSource(),g=c.createGain();
-    g.gain.value=VOL[name]||.48;s.buffer=BUF[name];s.connect(g);g.connect(c.destination);s.start();
+    g.gain.value=(VOL[name]||.48)*mv;s.buffer=BUF[name];s.connect(g);g.connect(c.destination);s.start();
     return true;
   }catch(e){return synth(name)}
 }
@@ -89,5 +105,5 @@ function watch(){
   checkRender();
 }
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',watch);else watch();
-W.TGAT1Sound=Object.freeze({play:play,vibrate:vibrate,ready:function(){return load()}});
+W.TGAT1Sound=Object.freeze({play:play,vibrate:vibrate,getVolume:getVolume,setVolume:setVolume,ready:function(){return load()}});
 })();

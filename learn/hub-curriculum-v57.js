@@ -1,22 +1,19 @@
-/* TGAT1 Learning Hub — Unified 5-World × 10-Chapter (50-Chapter) Outcome Curriculum Engine
- * Redesigned around real TGAT1 exam results (no artificial "36 core + 12 booster" split):
- *  - World 1 (Ch 1–10):  โครงสร้างประโยค & ระบบกริยา (Structure & Verb Engine)
- *  - World 2 (Ch 11–20): ไวยากรณ์ทำแต้ม Text Completion (High-ROI Grammar Surgery)
- *  - World 3 (Ch 21–30): ศัพท์ปราบเซียน & คำเชื่อมพลิกเกม (Vocab, Polysemy & Discourse)
- *  - World 4 (Ch 31–40): Speaking 50% & อ่านจับใจความตามแนว (Speaking & Genre Reading)
- *  - World 5 (Ch 41–50): ห้องแล็บปราบกับดัก & อัปคะแนน 90+ (Exam Mastery Labs)
- * Preserves TGAT1_PATH_DATA.chapters.length === 36 cleanly via 1-to-1 coreUnit mapping (36 curated units)
- * + 14 interactive Exam Mastery Labs (total = 50 unified chapters).
- * Includes: 3 Micro-Nodes per chapter, Pareto 80/20 ordering, Fast-Track 20, Pre-Passage Lexical Priming,
- * 5-Sec Cloze Formulas, Exam Choice-Clusters, 2-Choice Showdown, Wrong-Choice Reverse Engineering,
- * Thai-L1 Trap Detox, Cross-Chapter Ghost Traps, 48h Post-Chapter Verification, 12 Mini-TGAT1 Checkpoints,
- * and 100% deterministic word-corpus allocation across all 50 chapters.
+/* TGAT1 Learning Hub — Unified 4-Phase × 7-Chapter (28-Chapter) Spiral Mastery Curriculum
+ * Out-of-the-box unified architecture (NO core-vs-lab split, NO 50/36/14 fragmentation):
+ *  - Phase 1 (Ch 1–7):   ปูฐานโครงสร้าง & สื่อสารพื้นฐาน (CEFR A1–A2 · Boss Ch 7)
+ *  - Phase 2 (Ch 8–14):  ไวยากรณ์ทำแต้ม & Speaking 50% (CEFR A2+–B1 · Boss Ch 14)
+ *  - Phase 3 (Ch 15–21): คำเชื่อม ศัพท์ปราบเซียน & อ่านบทความจริง (CEFR B1+–B2 · Boss Ch 21)
+ *  - Phase 4 (Ch 22–28): ปราบกับดักแยกคะแนน 75→90+ & สนามจริง (CEFR B2+ · Final Boss Ch 28)
+ * Absorbs 100% of all 36 underlying TGAT1_PATH_DATA units + all 14 Exam Mastery Labs +
+ * all 32 authentic reading passages (24×1 + 4 Boss×2 = 32/32 exact) + all 4,217 CEFR-graded words
+ * + 7 Mini-TGAT1 Checkpoints (15 Qs each = 105 unique exam items).
  */
 (function (root) {
   'use strict';
   var W = root || (typeof window !== 'undefined' ? window : globalThis);
   var STATE_KEY = 'tgat1_hub_v57_state_v1';
   var HOUR = 3600000;
+  var TOTAL_CHAPTERS = 28;
 
   /* ------------------------------------------------------------------ Storage */
   function readStore(fallback) {
@@ -41,29 +38,31 @@
   }
   function normalizeTrack(t) {
     if (t === 'pareto') return 'pareto';
-    if (t === 'fast20' || t === 'fast16') return 'fast20';
-    return 'full50';
+    if (t === 'fast14' || t === 'fast20' || t === 'fast16') return 'fast14';
+    return 'full28';
   }
   function normalizeFilter(f) {
-    var valid = ['all', 'w1', 'w2', 'w3', 'w4', 'w5', 'vocab', 'speaking', 'cloze', 'reading'];
+    var valid = ['all', 'w1', 'w2', 'w3', 'w4', 'vocab', 'speaking', 'cloze', 'reading'];
     return valid.indexOf(f) >= 0 ? f : 'all';
   }
   function getState() {
     var s = readStore({});
     var labDone = (s.labDone && typeof s.labDone === 'object') ? s.labDone : {};
     var boosterDone = (s.boosterDone && typeof s.boosterDone === 'object') ? s.boosterDone : {};
-    // Merge legacy boosterDone records cleanly into labDone view without data loss
+    var chapterDone = (s.chapterDone && typeof s.chapterDone === 'object') ? s.chapterDone : {};
     var mergedLabs = Object.assign({}, boosterDone, labDone);
     return {
       track: normalizeTrack(s.track),
       worldFilter: normalizeFilter(s.worldFilter || s.archetypeFilter || 'all'),
       archetypeFilter: normalizeFilter(s.archetypeFilter || s.worldFilter || 'all'),
       nodeDone: (s.nodeDone && typeof s.nodeDone === 'object') ? s.nodeDone : {},
+      chapterDone: chapterDone,
       labDone: mergedLabs,
       boosterDone: mergedLabs,
       checkpoints: (s.checkpoints && typeof s.checkpoints === 'object') ? s.checkpoints : {},
       verifications: (s.verifications && typeof s.verifications === 'object') ? s.verifications : {},
-      fastForwards: (s.fastForwards && typeof s.fastForwards === 'object') ? s.fastForwards : {}
+      fastForwards: (s.fastForwards && typeof s.fastForwards === 'object') ? s.fastForwards : {},
+      bankProgress: (s.bankProgress && typeof s.bankProgress === 'object') ? s.bankProgress : {}
     };
   }
   function saveState(next) {
@@ -99,13 +98,13 @@
     var s = getState();
     return s.nodeDone[String(Number(unitNo) || 1)] || {};
   }
-  function markLabDone(chapterNo, score, total) {
+  function markChapterDone(chapterNo, score, total) {
     var s = getState();
-    var u = String(Number(chapterNo) || 29);
+    var u = String(Math.max(1, Math.min(TOTAL_CHAPTERS, Number(chapterNo) || 1)));
     var sc = Number(score) || 0;
     var tt = Math.max(1, Number(total) || 1);
     var pct = Math.round((sc / tt) * 100);
-    var prev = s.labDone[u] || { bestPct: 0, attempts: 0 };
+    var prev = s.chapterDone[u] || { bestPct: 0, attempts: 0 };
     var rec = {
       done: true,
       bestPct: Math.max(Number(prev.bestPct) || 0, pct),
@@ -115,69 +114,62 @@
       attempts: (Number(prev.attempts) || 0) + 1,
       at: Date.now()
     };
+    s.chapterDone[u] = rec;
     s.labDone[u] = rec;
     s.boosterDone[u] = rec;
     saveState(s);
-    scheduleVerification(Number(chapterNo), Date.now());
+    scheduleVerification(Number(u), Date.now());
     return rec;
   }
+  function markLabDone(chapterNo, score, total) {
+    return markChapterDone(chapterNo, score, total);
+  }
 
-  /* ------------------------------------------------------------------ 5 Skill Worlds (10 Chapters Each = 50) */
+  /* ------------------------------------------------------------------ 4 Spiral Phases (7 Chapters Each = 28) */
   var WORLDS = Object.freeze([
     {
       id: 'w1',
       num: 1,
       from: 1,
-      to: 10,
-      short: 'World 1 · โครงสร้าง & กริยา',
-      title: 'World 1 · โครงสร้างประโยค & ระบบกริยา (บท 1–10)',
-      en: 'Structure & Verb Engine',
-      cefr: 'A1–A2+',
-      outcome: 'มองหน้า–หลังช่องว่างแล้วตัดช้อยส์ผิดชนิดคำกับผิดรูปกริยาได้ใน 5 วินาที'
+      to: 7,
+      short: 'เฟส 1 · ปูฐาน (A1–A2)',
+      title: 'เฟส 1 · ปูฐานโครงสร้าง & สื่อสารพื้นฐาน (บท 1–7)',
+      en: 'Foundation & Daily Communication',
+      cefr: 'A1–A2',
+      outcome: 'อ่านโครงประโยคออก เลือกชนิดคำและ Tense พื้นฐานแม่น คุยสถานการณ์ทั่วไปและสแกนประกาศสั้นได้'
     },
     {
       id: 'w2',
       num: 2,
-      from: 11,
-      to: 20,
-      short: 'World 2 · ไวยากรณ์ทำแต้ม',
-      title: 'World 2 · ไวยากรณ์ทำแต้ม Text Completion (บท 11–20)',
-      en: 'High-ROI Grammar',
+      from: 8,
+      to: 14,
+      short: 'เฟส 2 · ไวยากรณ์ & พูด (A2+–B1)',
+      title: 'เฟส 2 · ไวยากรณ์ทำแต้ม & Speaking 50% (บท 8–14)',
+      en: 'High-ROI Grammar & Speaking Sprint',
       cefr: 'A2+–B1',
-      outcome: 'เก็บคะแนนพาร์ทโครงสร้างประโยคซับซ้อนที่ออกประจำใน Text Completion'
+      outcome: 'เก็บคะแนน Text Completion ชุดโครงสร้างซับซ้อน พร้อมลุย Speaking 30 ข้อแรกอย่างมั่นใจ'
     },
     {
       id: 'w3',
       num: 3,
-      from: 21,
-      to: 30,
-      short: 'World 3 · ศัพท์ & คำเชื่อม',
-      title: 'World 3 · ศัพท์ปราบเซียน & คำเชื่อมพลิกเกม (บท 21–30)',
-      en: 'Vocab, Polysemy & Connectors',
-      cefr: 'B1–B2',
-      outcome: 'รู้ทันคำหลายความหมาย คู่คำสับสน กริยาวลี และคำเชื่อมหลักทั้ง 3 พาร์ท'
+      from: 15,
+      to: 21,
+      short: 'เฟส 3 · ศัพท์ คำเชื่อม & อ่าน (B1+–B2)',
+      title: 'เฟส 3 · คำเชื่อม ศัพท์ปราบเซียน & อ่านบทความจริง (บท 15–21)',
+      en: 'Connectors, Polysemy & Genre Reading',
+      cefr: 'B1+–B2',
+      outcome: 'คุมคำเชื่อมพลิกเกม ศัพท์ความหมายรอง คู่คำสับสน และแกะบทความจริงครบทุกแนวข้อสอบ'
     },
     {
       id: 'w4',
       num: 4,
-      from: 31,
-      to: 40,
-      short: 'World 4 · Speaking & Reading',
-      title: 'World 4 · Speaking 50% & อ่านจับใจความตามแนว (บท 31–40)',
-      en: 'Speaking & Genre Reading',
-      cefr: 'B1–B2',
-      outcome: 'เก็บคะแนนพาร์ท Speaking 30 ข้อแรก และฝึกอ่านบทความครบ 6 แนวข้อสอบ'
-    },
-    {
-      id: 'w5',
-      num: 5,
-      from: 41,
-      to: 50,
-      short: 'World 5 · ปราบกับดักก่อนสอบ',
-      title: 'World 5 · ห้องฝึกปราบกับดัก & เตรียมเข้าห้องสอบ (บท 41–50)',
-      en: 'Exam Mastery Labs',
-      cefr: 'B1+–B2',
-      outcome: 'ฝึกวัดใจ 2 ช้อยส์สุดท้าย เช็กจุดผิดตัวลวง ล้างกับดักแปลไทย และคุมเวลา 1 นาที/ข้อ'
+      from: 22,
+      to: 28,
+      short: 'เฟส 4 · ปราบกับดัก & สนามจริง (B2+)',
+      title: 'เฟส 4 · ปราบกับดักแยกคะแนน 75→90+ & สนามจริง (บท 22–28)',
+      en: 'Distractor Autopsy, Inference & Full Mock',
+      cefr: 'B2+',
+      outcome: 'ปราบข้อสอบแยกคะแนนสูง (Paraphrase, Tone/Inference, 2-Choice Showdown) และคุมเวลา 60 ข้อ/60 นาที'
     }
   ]);
 
@@ -665,70 +657,104 @@
     }
   });
 
-  /* ------------------------------------------------------------------ Unified 50-Chapter Blueprint
-   * Every single one of the 36 curated TGAT1_PATH_DATA chapters (coreUnit: 1..36) appears EXACTLY ONCE,
-   * paired with 14 Mastery Labs across 5 Skill Worlds (10 chapters per World = 50 total). */
-  var CURRICULUM_50 = Object.freeze([
-    /* World 1 (Ch 1–10): โครงสร้างประโยค & ระบบกริยา */
-    { n: 1,  worldId: 'w1', coreUnit: 1,  archetype: 'cloze',    fastTrack: true,  paretoRank: 15 },
-    { n: 2,  worldId: 'w1', coreUnit: 2,  archetype: 'cloze',    fastTrack: false, paretoRank: 26 },
-    { n: 3,  worldId: 'w1', coreUnit: 3,  archetype: 'cloze',    fastTrack: true,  paretoRank: 16 },
-    { n: 4,  worldId: 'w1', coreUnit: 4,  archetype: 'vocab',    fastTrack: true,  paretoRank: 17 },
-    { n: 5,  worldId: 'w1', coreUnit: 5,  archetype: 'cloze',    fastTrack: false, paretoRank: 29 },
-    { n: 6,  worldId: 'w1', coreUnit: 6,  archetype: 'cloze',    fastTrack: false, paretoRank: 27 },
-    { n: 7,  worldId: 'w1', coreUnit: 7,  archetype: 'cloze',    fastTrack: false, paretoRank: 28 },
-    { n: 8,  worldId: 'w1', coreUnit: 10, archetype: 'cloze',    fastTrack: false, paretoRank: 30 },
-    { n: 9,  worldId: 'w1', coreUnit: 11, archetype: 'cloze',    fastTrack: false, paretoRank: 31 },
-    { n: 10, worldId: 'w1', coreUnit: 12, archetype: 'cloze',    fastTrack: false, paretoRank: 25 },
+  /* ------------------------------------------------------------------ Unified 28-Chapter Spiral Blueprint
+   * 4 Phases × 7 Chapters = 28 unified chapters (ZERO core-vs-lab split).
+   * Maps 100% of all 36 underlying TGAT1_PATH_DATA units AND all 14 LAB_SPECS cleanly. */
+  var CURRICULUM_28 = Object.freeze([
+    /* Phase 1 (Ch 1–7): A1–A2 · ปูฐานโครงสร้าง & สื่อสารพื้นฐาน */
+    { n: 1,  worldId: 'w1', cefr: 'A1',     coreUnit: 1,  coreUnits: [1, 2],       labIds: [],                                archetype: 'cloze',    readingGenre: 'functional',  fastTrack: true,  paretoRank: 11,
+      title: 'แกนประโยค (S+V+O/C) · Speaking ทักทาย & ประกาศสั้น', en: 'Core Sentence Engine, Daily Greetings & Short Notices',
+      obj: ['จับประธาน กริยาแท้ กรรม และส่วนเติมเต็มในประโยคได้แม่นยำ', 'ตอบคำถามทักทายและถาม-ตอบพื้นฐานในพาร์ท Speaking ได้ทันที', 'สแกนวันเวลาและเงื่อนไขจากประกาศสั้นระดับ A1–A2'] },
+    { n: 2,  worldId: 'w1', cefr: 'A1–A2',  coreUnit: 3,  coreUnits: [3, 4],       labIds: [],                                archetype: 'vocab',    readingGenre: 'functional',  fastTrack: true,  paretoRank: 6,
+      title: 'ชนิดคำจากตำแหน่ง & Suffix (POS/Word Forms) · เดาคำง่าย', en: 'Parts of Speech, Suffixes & Basic Context Clues',
+      obj: ['มอง 2 คำหน้า–หลังช่องว่างแล้วเลือก n / v / adj / adv ได้ใน 5 วินาที', 'จำหางคำ Suffix (-tion, -ment, -ive, -ous, -ly) เพื่อตัดช้อยส์ไว'] },
+    { n: 3,  worldId: 'w1', cefr: 'A1–A2',  coreUnit: 5,  coreUnits: [5, 6],       labIds: [],                                archetype: 'cloze',    readingGenre: 'health',      fastTrack: false, paretoRank: 20,
+      title: 'นามวลี (Article / นับได้–ไม่ได้) & คำขยาย (-ed / -ing)', en: 'Noun Phrases, Articles, Countability & Modifiers',
+      obj: ['แยกนามนับได้/นับไม่ได้ที่ข้อสอบชอบหลอก (information, advice, equipment)', 'แยกความต่าง -ed (คนรู้สึก) กับ -ing (สิ่งนั้นน่า...) ไม่สับสน'] },
+    { n: 4,  worldId: 'w1', cefr: 'A2',     coreUnit: 7,  coreUnits: [7],          labIds: ['thai-l1-detox'],                 archetype: 'cloze',    readingGenre: 'functional',  fastTrack: false, paretoRank: 18,
+      title: 'บุพบทเวลา–สถานที่ & ล้างกับดักแปลไทยชุดพื้นฐาน', en: 'Prepositions & Essential Thai-L1 Trap Detox',
+      obj: ['ใช้ in / on / at กับเวลาและสถานที่ได้แม่นไม่แปลตรงตัวจากไทย', 'เลิกพลาดกับดัก discuss about, marry with, borrow vs lend'] },
+    { n: 5,  worldId: 'w1', cefr: 'A2',     coreUnit: 10, coreUnits: [10, 11],     labIds: [],                                archetype: 'speaking', readingGenre: 'psychology',  fastTrack: false, paretoRank: 19,
+      title: 'Tense ปัจจุบัน–อดีต (Present/Past & used to) · Speaking ชีวิตประจำวัน', en: 'Present & Past Tenses, Past Habits & Everyday Speaking',
+      obj: ['เลือก Present/Past Simple–Continuous ตามคำบอกเวลาได้ถูกแกน', 'แยก used to + V.1 (เคยทำ) กับ be/get used to + V-ing (ชินแล้ว)'] },
+    { n: 6,  worldId: 'w1', cefr: 'A2',     coreUnit: 14, coreUnits: [14, 15],     labIds: [],                                archetype: 'speaking', readingGenre: 'tech_biz',    fastTrack: true,  paretoRank: 9,
+      title: 'ประธานคู่กริยา (SVA) & Modal Verbs ขอความช่วยเหลือสุภาพ', en: 'Subject–Verb Agreement & Polite Modal Requests',
+      obj: ['ตัดส่วนขยายหลัง of/with เพื่อจับคู่ประธานกับกริยาให้ตรงพจน์', 'ใช้ Modal Verbs (would, could, should, must) ทั้งใน Cloze และ Speaking สุภาพ'] },
+    { n: 7,  worldId: 'w1', cefr: 'A2',     coreUnit: 9,  coreUnits: [9],          labIds: ['read-functional'],               archetype: 'reading',  readingGenre: 'functional',  fastTrack: true,  paretoRank: 4, isBoss: true,
+      title: 'บอสเฟส 1: วิเคราะห์ประโยค + สแกนประกาศ/อีเมล (2 เรื่อง)', en: 'Phase 1 Boss: Sentence Analysis & Functional Speed-Reading',
+      obj: ['ผ่าโครงสร้างประโยครวมทุกเรื่องในเฟส 1 ได้ครบในพริบตา', 'เก็บคะแนนเต็ม Functional Reading (ประกาศ อีเมล โฆษณา) ภายใน 4 นาที'] },
 
-    /* World 2 (Ch 11–20): ไวยากรณ์ทำแต้ม Text Completion */
-    { n: 11, worldId: 'w2', coreUnit: 13, archetype: 'cloze',    fastTrack: false, paretoRank: 33 },
-    { n: 12, worldId: 'w2', coreUnit: 14, archetype: 'cloze',    fastTrack: true,  paretoRank: 18 },
-    { n: 13, worldId: 'w2', coreUnit: 15, archetype: 'speaking', fastTrack: false, paretoRank: 23 },
-    { n: 14, worldId: 'w2', coreUnit: 16, archetype: 'cloze',    fastTrack: true,  paretoRank: 19 },
-    { n: 15, worldId: 'w2', coreUnit: 17, archetype: 'cloze',    fastTrack: false, paretoRank: 34 },
-    { n: 16, worldId: 'w2', coreUnit: 18, archetype: 'cloze',    fastTrack: false, paretoRank: 24 },
-    { n: 17, worldId: 'w2', coreUnit: 8,  archetype: 'cloze',    fastTrack: false, paretoRank: 35 },
-    { n: 18, worldId: 'w2', coreUnit: 27, archetype: 'cloze',    fastTrack: true,  paretoRank: 20 },
-    { n: 19, worldId: 'w2', coreUnit: 28, archetype: 'cloze',    fastTrack: false, paretoRank: 32 },
-    { n: 20, worldId: 'w2', coreUnit: 9,  archetype: 'cloze',    fastTrack: false, paretoRank: 36 },
+    /* Phase 2 (Ch 8–14): A2+–B1 · ไวยากรณ์ทำแต้ม & Speaking 50% */
+    { n: 8,  worldId: 'w2', cefr: 'A2+',    coreUnit: 12, coreUnits: [12, 13],     labIds: [],                                archetype: 'cloze',    readingGenre: 'environment', fastTrack: false, paretoRank: 22,
+      title: 'Tense สมบูรณ์ & อนาคต (Perfect, Future & Time Clauses)', en: 'Perfect Tenses, Future Forms & Time Clauses',
+      obj: ['จับจุด since/for/by 2030 เพื่อใช้ Present/Future Perfect ได้แม่น', 'จำกฎเหล็กหลัง when/until/as soon as ห้ามใส่ will ซ้ำ'] },
+    { n: 9,  worldId: 'w2', cefr: 'A2+–B1', coreUnit: 16, coreUnits: [16],         labIds: [],                                archetype: 'cloze',    readingGenre: 'tech_biz',    fastTrack: true,  paretoRank: 10,
+      title: 'Passive Voice & Causative (have/get done) ใน 5 วิ', en: 'Passive Voice & Causative Structures',
+      obj: ['เช็กประธานสิ่งของ/รายงานแล้วเลือก be + V.3 ได้ทันทีใน 5 วินาที', 'ใช้ have/get something done ในบริบทการจ้าง/ให้ผู้อื่นทำให้'] },
+    { n: 10, worldId: 'w2', cefr: 'A2+–B1', coreUnit: 17, coreUnits: [17, 18],     labIds: [],                                archetype: 'cloze',    readingGenre: 'health',      fastTrack: false, paretoRank: 21,
+      title: 'การเปรียบเทียบ & Gerund / Infinitive (รวมกับดัก to + V-ing)', en: 'Comparatives, Superlatives, Gerunds & Infinitives',
+      obj: ['ใช้ขั้นกว่า/ขั้นสุด และ The more..., the more... ไม่ซ้อนคำผิดรูป', 'จำกลุ่มกริยาตามด้วย V-ing vs to V.1 และกับดัก look forward to + V-ing'] },
+    { n: 11, worldId: 'w2', cefr: 'B1',     coreUnit: 8,  coreUnits: [8, 29],      labIds: [],                                archetype: 'reading',  readingGenre: 'psychology',  fastTrack: false, paretoRank: 23,
+      title: 'อนุประโยคหลัก–รอง (Noun Clause) & การอ้างถึง (it/they/this/such)', en: 'Subordinate / Noun Clauses & Pronoun Reference',
+      obj: ['แยก Noun Clause (what/that/whether + S + V) ทำหน้าที่ประธานและกรรม', 'แก้ข้อ Pronoun Reference ในบทความอ่านได้แม่นยำ 100%'] },
+    { n: 12, worldId: 'w2', cefr: 'B1',     coreUnit: 27, coreUnits: [27, 31],     labIds: [],                                archetype: 'cloze',    readingGenre: 'environment', fastTrack: true,  paretoRank: 12,
+      title: 'Relative Clauses & Participle Clauses แกะประโยคยาว', en: 'Relative Clauses, Reduced Participles & Long Sentences',
+      obj: ['ใช้ who/which/whose/where และกฎห้ามใช้ that หลังจุลภาคได้แม่น', 'ย่อและแกะประโยคยาวที่มี V-ing / V.3 นำหน้าคอมม่าได้คล่อง'] },
+    { n: 13, worldId: 'w2', cefr: 'B1',     coreUnit: 15, coreUnits: [15],         labIds: ['speak-workplace', 'speak-campus'], archetype: 'speaking', readingGenre: 'functional', fastTrack: true, paretoRank: 1,
+      title: 'Speaking Sprint: ที่ทำงาน บริการ นัดหมาย มหาวิทยาลัย & แก้ปัญหา', en: 'Workplace, Service, Campus & Everyday Crisis Speaking',
+      obj: ['เก็บคะแนนพาร์ท Speaking 30 ข้อแรก ทั้ง Short และ Long Conversation', 'แก้กับดัก Would you mind, การปฏิเสธอ้อม และการปลอบใจอย่างเป็นธรรมชาติ'] },
+    { n: 14, worldId: 'w2', cefr: 'B1',     coreUnit: 16, coreUnits: [16, 14],     labIds: ['cloze-surgery'],                 archetype: 'cloze',    readingGenre: 'tech_biz',    fastTrack: true,  paretoRank: 5, isBoss: true,
+      title: 'บอสเฟส 2: ผ่าช่องว่าง 5 วิ (Cloze Surgery) + สอบครึ่งทาง (2 เรื่อง)', en: 'Phase 2 Boss: 5-Sec Cloze Surgery & Midpoint Arena',
+      obj: ['ผ่าช่องว่าง Text Completion ด้วยสูตร POS → SVA/Tense → Passive ใน 5 วิ', 'ทดสอบรวมครึ่งทางทั้ง Speaking, Cloze และบทความอ่าน 2 เรื่อง'] },
 
-    /* World 3 (Ch 21–30): ศัพท์ปราบเซียน & คำเชื่อมพลิกเกม */
-    { n: 21, worldId: 'w3', coreUnit: 19, archetype: 'vocab',    fastTrack: false, paretoRank: 21 },
-    { n: 22, worldId: 'w3', coreUnit: 20, archetype: 'vocab',    fastTrack: false, paretoRank: 37 },
-    { n: 23, worldId: 'w3', coreUnit: 21, archetype: 'vocab',    fastTrack: false, paretoRank: 38 },
-    { n: 24, worldId: 'w3', coreUnit: 22, archetype: 'cloze',    fastTrack: false, paretoRank: 39, discourseSpine: true },
-    { n: 25, worldId: 'w3', coreUnit: 23, archetype: 'cloze',    fastTrack: false, paretoRank: 40, discourseSpine: true },
-    { n: 26, worldId: 'w3', coreUnit: 24, archetype: 'cloze',    fastTrack: true,  paretoRank: 22, discourseSpine: true },
-    { n: 27, worldId: 'w3', coreUnit: 25, archetype: 'cloze',    fastTrack: false, paretoRank: 41, discourseSpine: true },
-    { n: 28, worldId: 'w3', coreUnit: 26, archetype: 'cloze',    fastTrack: false, paretoRank: 42, discourseSpine: true },
-    { n: 29, worldId: 'w3', labId: 'polysemy' },
-    { n: 30, worldId: 'w3', labId: 'choice-cluster' },
+    /* Phase 3 (Ch 15–21): B1+–B2 · คำเชื่อม ศัพท์ปราบเซียน & อ่านบทความจริง */
+    { n: 15, worldId: 'w3', cefr: 'B1+',    coreUnit: 22, coreUnits: [22, 23, 25, 28], labIds: [],                            archetype: 'cloze',    readingGenre: 'opinion',     fastTrack: false, paretoRank: 16, discourseSpine: true,
+      title: 'คำเชื่อมเหตุ–ผล–เงื่อนไข (Cause/Result, Conditionals & Wish)', en: 'Coordination, Cause–Effect, Conditionals & Wish',
+      obj: ['ใช้คู่เชื่อม both/either/neither, so/such...that และ unless ได้ไม่พลาด', 'จับคู่ If-Clause ทั้ง 3 แบบ + Mixed และ wish/if only ได้เป๊ะ'] },
+    { n: 16, worldId: 'w3', cefr: 'B1+',    coreUnit: 24, coreUnits: [24, 26, 32], labIds: ['discourse-spine'],               archetype: 'cloze',    readingGenre: 'opinion',     fastTrack: true,  paretoRank: 2, discourseSpine: true,
+      title: 'คำเชื่อมขัดแย้งระดับสูง & ลำดับความ (Although/Despite + Discourse Spine)', en: 'Contrast, Advanced Connectors & 3-Part Discourse Spine',
+      obj: ['แยกโครงสร้าง + S+V (although/whereas) vs + N/V-ing (despite) ใน 3 วิ', 'ใช้คำเชื่อมตัวเดียวปลดล็อกคะแนนทั้ง Speaking, Cloze และ Reading'] },
+    { n: 17, worldId: 'w3', cefr: 'B1+',    coreUnit: 19, coreUnits: [19, 20],     labIds: [],                                archetype: 'vocab',    readingGenre: 'health',      fastTrack: false, paretoRank: 17,
+      title: 'เดาศัพท์จากบริบทระดับสูง & Collocations ออกสอบบ่อย', en: 'Advanced Context Clues & High-Frequency Collocations',
+      obj: ['ใช้คำเชื่อมและบริบทรอบข้างเดาความหมายคำศัพท์ที่ไม่เคยเห็นมาก่อน', 'จำ Collocation ออกสอบจริง (make a decision, take measures, heavy rain)'] },
+    { n: 18, worldId: 'w3', cefr: 'B1+–B2', coreUnit: 21, coreUnits: [21],         labIds: ['choice-cluster'],                archetype: 'vocab',    readingGenre: 'tech_biz',    fastTrack: true,  paretoRank: 7,
+      title: 'Phrasal Verbs, คู่คำสับสน & Choice-Cluster ตัดช้อยส์ใน 3 วิ', en: 'Phrasal Verbs, Confusable Twins & Exam Choice-Clusters',
+      obj: ['แยกคำสับสนออกบ่อย (adapt/adopt, affect/effect, economic/economical)', 'ตัดช้อยส์ตามขั้วความหมายบวก/ลบในชุดคำคู่ปรับภายใน 3 วินาที'] },
+    { n: 19, worldId: 'w3', cefr: 'B1+–B2', coreUnit: 21, coreUnits: [21],         labIds: ['polysemy', 'speak-idioms'],      archetype: 'vocab',    readingGenre: 'opinion',     fastTrack: true,  paretoRank: 3,
+      title: 'Polysemy (ศัพท์คุ้นตาความหมายรอง) & สำนวน Speaking 2–4 คำ', en: 'Academic Polysemy & Short Idiomatic Speaking Reactions',
+      obj: ['รู้ทันความหมายรองที่ออกสอบจริง (address, measure, account for, conduct)', 'จำขาดสำนวนตอบกลับสั้น (Tell me about it, Beats me) และน้ำเสียงประชด'] },
+    { n: 20, worldId: 'w3', cefr: 'B2',     coreUnit: 30, coreUnits: [30],         labIds: ['read-env-health'],               archetype: 'reading',  readingGenre: 'environment', fastTrack: false, paretoRank: 15,
+      title: 'Reading แนววิทย์–สิ่งแวดล้อม–สุขภาพ & เรียงประโยค (Rearrangement)', en: 'Science & Environment Reading + Paragraph Rearrangement',
+      obj: ['แกะบทความวิทย์/สิ่งแวดล้อมด้วยสูตร ปัญหา → สาเหตุ → ผลกระทบ → ทางแก้', 'เรียงประโยคเป็นย่อหน้าจากตัวเปิด ตัวเชื่อม และคำอ้างอิงได้แม่นยำ'] },
+    { n: 21, worldId: 'w3', cefr: 'B2',     coreUnit: 31, coreUnits: [31],         labIds: ['read-psych-tech', 'thai-l1-detox'], archetype: 'reading', readingGenre: 'psychology', fastTrack: false, paretoRank: 14, isBoss: true,
+      title: 'บอสเฟส 3: Reading จิตวิทยา–เทคฯ (2 เรื่อง) + Thai-L1 Detox เต็มชุด', en: 'Phase 3 Boss: Psych/Tech Reading & Full Thai-L1 Detox',
+      obj: ['แกะบทความวิจัยจิตวิทยา–เทคโนโลยี 2 เรื่องเต็มภายใต้เกณฑ์เวลาจริง', 'ล้างกับดักแปลไทย-อังกฤษครบ 8 อันดับที่เด็กไทยพลาดซ้ำทุกปี'] },
 
-    /* World 4 (Ch 31–40): Speaking 50% & อ่านจับใจความตามแนว */
-    { n: 31, worldId: 'w4', labId: 'speak-workplace' },
-    { n: 32, worldId: 'w4', labId: 'speak-campus' },
-    { n: 33, worldId: 'w4', labId: 'speak-idioms' },
-    { n: 34, worldId: 'w4', labId: 'read-functional' },
-    { n: 35, worldId: 'w4', coreUnit: 29, archetype: 'reading',  fastTrack: false, paretoRank: 43 },
-    { n: 36, worldId: 'w4', coreUnit: 30, archetype: 'reading',  fastTrack: false, paretoRank: 44 },
-    { n: 37, worldId: 'w4', labId: 'read-env-health' },
-    { n: 38, worldId: 'w4', labId: 'read-psych-tech' },
-    { n: 39, worldId: 'w4', coreUnit: 31, archetype: 'reading',  fastTrack: false, paretoRank: 45 },
-    { n: 40, worldId: 'w4', coreUnit: 32, archetype: 'reading',  fastTrack: false, paretoRank: 46, discourseSpine: true },
-
-    /* World 5 (Ch 41–50): ห้องแล็บปราบกับดัก & อัปคะแนน 90+ */
-    { n: 41, worldId: 'w5', coreUnit: 33, archetype: 'reading',  fastTrack: false, paretoRank: 47 },
-    { n: 42, worldId: 'w5', coreUnit: 34, archetype: 'reading',  fastTrack: false, paretoRank: 48 },
-    { n: 43, worldId: 'w5', labId: 'read-tone-infer' },
-    { n: 44, worldId: 'w5', labId: 'cloze-surgery' },
-    { n: 45, worldId: 'w5', labId: 'discourse-spine' },
-    { n: 46, worldId: 'w5', labId: 'showdown-2choice' },
-    { n: 47, worldId: 'w5', labId: 'reverse-autopsy' },
-    { n: 48, worldId: 'w5', labId: 'thai-l1-detox' },
-    { n: 49, worldId: 'w5', coreUnit: 35, archetype: 'speaking', fastTrack: false, paretoRank: 49 },
-    { n: 50, worldId: 'w5', coreUnit: 36, archetype: 'reading',  fastTrack: false, paretoRank: 50 }
+    /* Phase 4 (Ch 22–28): B2+ · ปราบกับดักแยกคะแนน 75→90+ & สนามจริง */
+    { n: 22, worldId: 'w4', cefr: 'B2',     coreUnit: 33, coreUnits: [33],         labIds: [],                                archetype: 'reading',  readingGenre: 'opinion',     fastTrack: false, paretoRank: 24,
+      title: 'Paraphrase Mastery — จับคำถอดความ 100% ระหว่างโจทย์กับเรื่อง', en: 'Recognising Exam Paraphrase & Semantic Equivalence',
+      obj: ['มองออกทันทีเมื่อข้อสอบเปลี่ยนรูปคำ (Paraphrase) จากข้อความเดิมในบทความ', 'ไม่ติดกับดักช้อยส์ที่ลอกคำเดิมมาแปะแต่ความหมายผิดบริบท'] },
+    { n: 23, worldId: 'w4', cefr: 'B2',     coreUnit: 33, coreUnits: [33],         labIds: ['read-tone-infer'],               archetype: 'reading',  readingGenre: 'opinion',     fastTrack: true,  paretoRank: 8,
+      title: 'Higher-Order Reading — น้ำเสียง (Tone), ทัศนคติ & อนุมาน (Inference)', en: 'Tone, Attitude, Author Purpose & Inference Mastery',
+      obj: ['พิชิตข้อแยกคะแนนสูง 75→90+: Inference, Author’s Tone และ Purpose', 'แยกคำคุณศัพท์บอกอารมณ์ผู้เขียน (cautious, skeptical, concerned, supportive)'] },
+    { n: 24, worldId: 'w4', cefr: 'B2',     coreUnit: 34, coreUnits: [34],         labIds: ['reverse-autopsy'],               archetype: 'reading',  readingGenre: 'psychology',  fastTrack: true,  paretoRank: 13,
+      title: 'Wrong-Choice Autopsy — ผ่าศพช้อยส์หลอกด้วยสายตาคนออกข้อสอบ', en: 'Reverse-Engineering Exam Distractors',
+      obj: ['วินิจฉัยจุดผิดของตัวลวง (ผิด POS / ผิดกริยา / ผิดโทน / ข้อมูลสุดโต่ง)', 'ตัดช้อยส์หลอกทิ้งได้เร็วขึ้นเกือบเท่าตัวในทุกพาร์ท'] },
+    { n: 25, worldId: 'w4', cefr: 'B2+',    coreUnit: 34, coreUnits: [34],         labIds: ['showdown-2choice'],              archetype: 'cloze',    readingGenre: 'opinion',     fastTrack: true,  paretoRank: 10,
+      title: '2-Choice Showdown — ดวล 2 ช้อยส์สุดท้าย แก้ลังเล 50/50', en: 'Final 2-Choice Decision Arena',
+      obj: ['ฝึกตัดสินใจเฉียบขาดเมื่อเหลือ 2 ช้อยส์ใกล้เคียงที่สุดโดยอิงหลักฐานจริง', 'ลดอาการลังเลแล้วเปลี่ยนคำตอบจากถูกเป็นผิดในห้องสอบ'] },
+    { n: 26, worldId: 'w4', cefr: 'B2+',    coreUnit: 35, coreUnits: [35],         labIds: ['speak-idioms', 'speak-campus'],  archetype: 'speaking', readingGenre: 'functional',  fastTrack: false, paretoRank: 25,
+      title: 'Speaking ระดับโหด — Long Conversation ซับซ้อน & สำนวนแฝง', en: 'Advanced Long Conversations, Nuance & Register',
+      obj: ['เก็บคะแนนเต็มบทสนทนายาว 5 ช่องว่างที่ซับซ้อนและพลิกอารมณ์', 'จับน้ำเสียงแฝง ประชด และระดับความสุภาพ Formal vs Informal แม่นยำ'] },
+    { n: 27, worldId: 'w4', cefr: 'B2+',    coreUnit: 35, coreUnits: [35, 36],     labIds: [],                                archetype: 'reading',  readingGenre: 'tech_biz',    fastTrack: false, paretoRank: 26,
+      title: 'คุมเวลา 60 ข้อ/60 นาที & ผ่าจุดผิดซ้ำส่วนตัว (Error-Pattern Surgery)', en: '60-Min Exam Time Control & Personal Error-Pattern Surgery',
+      obj: ['วางแผนเวลา 22 นาที Speaking + 35 นาที Cloze/Reading + 3 นาทีตรวจทาน', 'สรุปและปิดรูปแบบข้อผิดซ้ำส่วนตัวก่อนลงสนามสอบจริง'] },
+    { n: 28, worldId: 'w4', cefr: 'B2+',    coreUnit: 36, coreUnits: [36],         labIds: ['showdown-2choice', 'reverse-autopsy'], archetype: 'reading', readingGenre: 'opinion', fastTrack: false, paretoRank: 27, isBoss: true,
+      title: 'ไฟนอลบอส: สอบจำลอง TGAT1 เต็มชุด 60 นาที (สุ่มชุดสำรองจาก 20 ชุด)', en: 'Final Boss: Full 60-Min TGAT1 Simulation & Pre-Exam Taper',
+      obj: ['ลงสนามจำลองเต็มรูปแบบ 60 ข้อ/60 นาที พร้อมคลังสำรอง 20 ชุดไม่ซ้ำเดิม', 'สรุปคะแนนประเมินรายพาร์ทและแผนทวน 3 วันสุดท้ายก่อนสอบจริง'] }
   ]);
+  /* Backward-compatible alias */
+  var CURRICULUM_50 = CURRICULUM_28;
 
   /* ------------------------------------------------------------------ Chapter Builders */
   function computeScoreValue(ch, archetype) {
@@ -736,11 +762,11 @@
     var cs = (ch && Array.isArray(ch.concepts)) ? ch.concepts : [];
     var hasConn = cs.some(function (c) { return /connector|conditional|contrast|cause|connect/.test(c); });
     var hasWf = cs.some(function (c) { return /wordform|word-form|vocab|colloc|pos/.test(c); });
-    if (archetype === 'speaking') return { minQ: 4, maxQ: 5, minPts: 6.6, maxPts: 8.3, label: '4–5 ข้อ (+6.6–8.3 คะแนน)' };
-    if (hasConn) return { minQ: 4, maxQ: 5, minPts: 6.6, maxPts: 8.3, label: '4–5 ข้อ (+6.6–8.3 คะแนน)' };
+    if (archetype === 'speaking') return { minQ: 4, maxQ: 6, minPts: 6.6, maxPts: 10.0, label: '4–6 ข้อ (+6.6–10 คะแนน)' };
+    if (hasConn) return { minQ: 4, maxQ: 6, minPts: 6.6, maxPts: 10.0, label: '4–6 ข้อ (+6.6–10 คะแนน)' };
     if (hasWf || archetype === 'vocab') return { minQ: 3, maxQ: 5, minPts: 5.0, maxPts: 8.3, label: '3–5 ข้อ (+5.0–8.3 คะแนน)' };
-    if (archetype === 'reading') return { minQ: 3, maxQ: 4, minPts: 5.0, maxPts: 6.6, label: '3–4 ข้อ (+5.0–6.6 คะแนน)' };
-    return { minQ: 2, maxQ: 4, minPts: 3.3, maxPts: 6.6, label: '2–4 ข้อ (+3.3–6.6 คะแนน)' };
+    if (archetype === 'reading') return { minQ: 4, maxQ: 5, minPts: 6.6, maxPts: 8.3, label: '4–5 ข้อ (+6.6–8.3 คะแนน)' };
+    return { minQ: 3, maxQ: 4, minPts: 5.0, maxPts: 6.6, label: '3–4 ข้อ (+5.0–6.6 คะแนน)' };
   }
 
   function buildMicroNodesMeta(archetype) {
@@ -748,28 +774,49 @@
       {
         id: 'A',
         code: 'ช่วงที่ 1',
-        title: 'ดูคำยากก่อนอ่าน',
-        th: 'ปูศัพท์ในบทอ่าน + คู่คำสับสน',
-        minutes: 10,
-        desc: 'เก็บเฉพาะคำศัพท์ที่เจอในบทนี้พร้อมคู่คำที่ข้อสอบชอบเอามาหลอก'
+        title: 'ปูศัพท์ & สำนวนประจำบท',
+        th: 'ศัพท์คัดระดับ + วลี/สำนวน Speaking',
+        minutes: 25,
+        desc: 'เก็บคำศัพท์และสำนวนที่ต้องใช้จริงในบทนี้ก่อนลงสนามโจทย์'
       },
       {
         id: 'B',
         code: 'ช่วงที่ 2',
-        title: archetype === 'speaking' ? 'จับโทน & สำนวน Speaking' : 'สูตรมองช่องว่าง 5 วิ',
-        th: archetype === 'speaking' ? 'สูตรจับโทน + สำนวน Speaking' : 'สูตรมองช่องว่าง 5 วิ + เช็กจุดผิดช้อยส์หลอก',
-        minutes: 10,
-        desc: 'ฝึกมองหน้า–หลังช่องว่างแล้วจับจุดผิดของตัวลวงให้ไวขึ้น'
+        title: archetype === 'speaking' ? 'จับโทน & สำนวน Speaking' : 'แกนหลัก & สูตรมองช่องว่าง 5 วิ',
+        th: archetype === 'speaking' ? 'สูตรจับโทน + สำนวน Speaking' : 'แกนไวยากรณ์ + สูตรมองช่องว่าง 5 วิ',
+        minutes: 35,
+        desc: 'ฝึกมองหน้า–หลังช่องว่าง ตัดช้อยส์หลอก และแยกจุดที่คนไทยพลาดบ่อย'
       },
       {
         id: 'C',
         code: 'ช่วงที่ 3',
-        title: 'ลองโจทย์แนวข้อสอบจริง',
-        th: 'ประโยคสั้น → บทความจริง + วัดใจ 2 ช้อยส์',
-        minutes: 12,
-        desc: 'ไล่จากประโยคสั้นไปจนถึงบทความจริง พร้อมข้อวัดใจ 2 ช้อยส์สุดท้าย'
+        title: 'ลงสนาม Speaking + Reading + วัดใจ',
+        th: 'บทสนทนา + บทความจริง + วัดใจ 2 ช้อยส์',
+        minutes: 40,
+        desc: 'ไล่จากประโยคสั้นไปสู่บทสนทนา บทความจริง และโจทย์ทวนข้ามบท (Interleaving)'
       }
     ];
+  }
+
+  function mergeCoreUnitsData(coreUnits, coreByN, slot) {
+    var list = (Array.isArray(coreUnits) && coreUnits.length ? coreUnits : [slot.coreUnit || 1])
+      .map(function (cu) { return coreByN[cu]; })
+      .filter(Boolean);
+    var primary = list[0] || { n: slot.coreUnit || 1, title: slot.title, en: slot.en || '', concepts: [], words: [], phrases: [], obj: [] };
+    var concepts = [], cSeen = Object.create(null);
+    var words = [], wSeen = Object.create(null);
+    var phrases = [], pSeen = Object.create(null);
+    list.forEach(function (u) {
+      (u.concepts || []).forEach(function (c) { if (!cSeen[c]) { cSeen[c] = 1; concepts.push(c); } });
+      (u.words || []).forEach(function (w) { var k = String(w).toLowerCase(); if (!wSeen[k]) { wSeen[k] = 1; words.push(w); } });
+      (u.phrases || []).forEach(function (p) { var k = String(p).toLowerCase(); if (!pSeen[k]) { pSeen[k] = 1; phrases.push(p); } });
+    });
+    (slot.labIds || []).forEach(function (lid) {
+      var sp = LAB_SPECS[lid];
+      if (!sp) return;
+      (sp.concepts || []).forEach(function (c) { if (!cSeen[c]) { cSeen[c] = 1; concepts.push(c); } });
+    });
+    return { primary: primary, concepts: concepts, words: words, phrases: phrases };
   }
 
   function getAllChapters(env) {
@@ -778,57 +825,52 @@
     var coreList = (pd && Array.isArray(pd.chapters)) ? pd.chapters : [];
     var coreByN = Object.create(null);
     coreList.forEach(function (c) { if (c && c.n) coreByN[c.n] = c; });
-    var genres = ['functional', 'environment', 'health', 'psychology', 'tech_biz', 'opinion'];
 
-    return CURRICULUM_50.map(function (slot) {
+    return CURRICULUM_28.map(function (slot) {
       var world = WORLD_BY_ID[slot.worldId] || WORLDS[0];
-      if (slot.labId) {
-        var spec = LAB_SPECS[slot.labId];
-        var arch = spec.archetype || 'cloze';
-        return Object.assign({}, spec, {
-          n: slot.n,
-          worldId: world.id,
-          worldNum: world.num,
-          worldShort: world.short,
-          worldTitle: world.title,
-          isLab: true,
-          isBooster: true,
-          labId: slot.labId,
-          coreUnit: null,
-          archetype: arch,
-          archetypeMeta: ARCHETYPES[arch],
-          microNodes: buildMicroNodesMeta(arch)
-        });
-      }
-      var raw = coreByN[slot.coreUnit] || { n: slot.coreUnit, title: 'บทที่ ' + slot.n, en: '', concepts: [] };
+      var merged = mergeCoreUnitsData(slot.coreUnits, coreByN, slot);
       var archC = slot.archetype || 'cloze';
-      var scoreValue = computeScoreValue(raw, archC);
-      return Object.assign({}, raw, {
+      var labIds = Array.isArray(slot.labIds) ? slot.labIds.slice() : [];
+      var primaryLabSpec = labIds.length ? LAB_SPECS[labIds[0]] : null;
+      var scoreValue = computeScoreValue(Object.assign({}, merged.primary, { concepts: merged.concepts }), archC);
+      return Object.assign({}, merged.primary, {
         n: slot.n,
+        title: slot.title,
+        en: slot.en,
+        obj: (slot.obj && slot.obj.length) ? slot.obj.slice() : (merged.primary.obj || []),
+        concepts: merged.concepts,
+        words: merged.words,
+        phrases: merged.phrases,
         coreUnit: slot.coreUnit,
+        coreUnits: (slot.coreUnits || [slot.coreUnit]).slice(),
+        labIds: labIds,
+        labId: labIds[0] || null,
+        isBoss: Boolean(slot.isBoss),
+        isLab: false,
+        isBooster: false,
         worldId: world.id,
         worldNum: world.num,
         worldShort: world.short,
         worldTitle: world.title,
-        isLab: false,
-        isBooster: false,
-        labId: null,
-        cefr: raw.cefr || world.cefr,
+        cefr: slot.cefr || world.cefr,
         archetype: archC,
         archetypeMeta: ARCHETYPES[archC],
         scoreValue: scoreValue,
         paretoRank: slot.paretoRank || slot.n,
         fastTrack: Boolean(slot.fastTrack),
         discourseSpine: Boolean(slot.discourseSpine),
-        readingGenre: genres[(slot.n - 1) % genres.length],
-        clozeFormula: getClozeFormulaForConcepts(raw.concepts),
+        readingGenre: slot.readingGenre || 'functional',
+        idiomFns: (primaryLabSpec && primaryLabSpec.idiomFns) || [],
+        structFams: (primaryLabSpec && primaryLabSpec.structFams) || [],
+        vocabGroup: (primaryLabSpec && primaryLabSpec.vocabGroup) || 'all',
+        clozeFormula: getClozeFormulaForConcepts(merged.concepts),
         microNodes: buildMicroNodesMeta(archC)
       });
     });
   }
 
   function getChapterMeta(chapterNo, env) {
-    var u = Number(chapterNo) || 1;
+    var u = Math.max(1, Math.min(TOTAL_CHAPTERS, Number(chapterNo) || 1));
     var all = getAllChapters(env);
     for (var i = 0; i < all.length; i++) {
       if (Number(all[i].n) === u) return all[i];
@@ -842,6 +884,9 @@
     for (var i = 0; i < all.length; i++) {
       if (Number(all[i].coreUnit) === cu) return all[i];
     }
+    for (var j = 0; j < all.length; j++) {
+      if (Array.isArray(all[j].coreUnits) && all[j].coreUnits.indexOf(cu) >= 0) return all[j];
+    }
     return all[0] || null;
   }
 
@@ -849,7 +894,7 @@
     var all = getAllChapters(env);
     var normTrack = normalizeTrack(track);
     var list = all.slice();
-    if (normTrack === 'fast20') {
+    if (normTrack === 'fast14') {
       list = list.filter(function (c) { return c.fastTrack; });
       list.sort(function (a, b) { return (a.paretoRank || 99) - (b.paretoRank || 99) || a.n - b.n; });
     } else if (normTrack === 'pareto') {
@@ -867,8 +912,9 @@
     return list;
   }
 
+  /* Returns chapters that carry integrated Exam Mastery Lab drills */
   function getLabChapters(env) {
-    return getAllChapters(env).filter(function (c) { return c.isLab; });
+    return getAllChapters(env).filter(function (c) { return Array.isArray(c.labIds) && c.labIds.length > 0; });
   }
 
   /* ------------------------------------------------------------------ 100% Resource Utilization Allocator */
@@ -882,6 +928,16 @@
     if (arr.length) return arr;
     var pd = E.TGAT1_PATH_DATA;
     return (pd && pd.words) ? Object.values(pd.words) : [];
+  }
+
+  function cefrSortRank(w) {
+    var c = String((w && (w.cefr || w.lv)) || 'B1').toUpperCase();
+    if (c.indexOf('A1') === 0) return 1;
+    if (c.indexOf('A2') === 0) return 2;
+    if (c.indexOf('B1') === 0) return 3;
+    if (c.indexOf('B2') === 0) return 4;
+    if (c.indexOf('C1') === 0 || c.indexOf('C2') === 0) return 5;
+    return 3;
   }
 
   /* Strictly collects REAL reading passages (excludes STUDIO_DATA.reading strategy glossary terms!) */
@@ -911,7 +967,9 @@
     var allCh = getAllChapters(E);
     var words = getStudioWords(E);
     var pd = E.TGAT1_PATH_DATA || {};
-    var phrasesCount = pd.phrases ? Object.keys(pd.phrases).length : 0;
+    var studioPhrasesLen = (E.STUDIO_DATA && Array.isArray(E.STUDIO_DATA.phrases)) ? E.STUDIO_DATA.phrases.length : ((E.__TGAT1_DATA && E.__TGAT1_DATA.studio && Array.isArray(E.__TGAT1_DATA.studio.phrases)) ? E.__TGAT1_DATA.studio.phrases.length : 0);
+    var pdPhrasesLen = pd.phrases ? Object.keys(pd.phrases).length : 0;
+    var phrasesCount = Math.max(studioPhrasesLen, pdPhrasesLen);
     var bankLen = (Array.isArray(E.VLT_BANK) && E.VLT_BANK.length)
       ? E.VLT_BANK.length
       : ((E.__TGAT1_DATA && E.__TGAT1_DATA.vault && Array.isArray(E.__TGAT1_DATA.vault[1])) ? E.__TGAT1_DATA.vault[1].length : 1200);
@@ -932,10 +990,11 @@
     var totalAllQuestions = totalQuestions + corpusDrillQuestions;
     return {
       worldsTotal: WORLDS.length,
-      chaptersTotal: 50,
-      coreChapters: 36,
-      labChapters: 14,
-      boosterChapters: 14,
+      chaptersTotal: TOTAL_CHAPTERS,
+      coreChapters: TOTAL_CHAPTERS,
+      bossChapters: allCh.filter(function (c) { return c.isBoss; }).length,
+      labChapters: 0,
+      boosterChapters: 0,
       fastTrackChapters: allCh.filter(function (c) { return c.fastTrack; }).length,
       wordsTotal: wordsTotal,
       phrasesTotal: phrasesCount,
@@ -950,25 +1009,563 @@
       totalQuestions: totalQuestions,
       corpusDrillQuestions: corpusDrillQuestions,
       totalAllQuestions: totalAllQuestions,
-      wordsPerChapterAvg: Math.round(Math.max(wordsTotal, 4017) / 50)
+      wordsPerChapterAvg: Math.round(Math.max(wordsTotal, 4217) / TOTAL_CHAPTERS)
     };
   }
 
-  /* Allocates EVERY word in the 4,217+ word corpus deterministically across all 50 chapters */
+  /* Allocates EVERY word in the 4,217-word corpus across all 28 chapters sorted smoothly A1 → B2+ */
   function getChapterAllocatedWords(chapterNo, env) {
     var E = env || W;
-    var u = Math.max(1, Math.min(50, Number(chapterNo) || 1));
+    var u = Math.max(1, Math.min(TOTAL_CHAPTERS, Number(chapterNo) || 1));
     var all = getStudioWords(E);
     if (!all.length) return [];
-    var sliceSize = Math.ceil(all.length / 50);
-    var start = (u - 1) * sliceSize;
-    return all.slice(start, Math.min(all.length, start + sliceSize));
+    var graded = all.map(function (w, idx) { return { w: w, r: cefrSortRank(w), i: idx }; });
+    graded.sort(function (a, b) { return a.r - b.r || a.i - b.i; });
+    var total = graded.length;
+    var start = Math.floor(((u - 1) * total) / TOTAL_CHAPTERS);
+    var end = Math.floor((u * total) / TOTAL_CHAPTERS);
+    return graded.slice(start, end).map(function (x) { return x.w; });
+  }
+
+  function getStudioPhrases(env) {
+    var E = env || W;
+    var arr = (E.STUDIO_DATA && Array.isArray(E.STUDIO_DATA.phrases) && E.STUDIO_DATA.phrases.length)
+      ? E.STUDIO_DATA.phrases
+      : (E.__TGAT1_DATA && E.__TGAT1_DATA.studio && Array.isArray(E.__TGAT1_DATA.studio.phrases) ? E.__TGAT1_DATA.studio.phrases : []);
+    if (arr.length) return arr;
+    var pd = E.TGAT1_PATH_DATA;
+    return (pd && pd.phrases) ? Object.values(pd.phrases) : [];
+  }
+
+  /* Allocates EVERY phrase across all 28 chapters with zero leftovers */
+  function getChapterAllocatedPhrases(chapterNo, env) {
+    var E = env || W;
+    var u = Math.max(1, Math.min(TOTAL_CHAPTERS, Number(chapterNo) || 1));
+    var all = getStudioPhrases(E);
+    if (!all.length) return [];
+    var total = all.length;
+    var start = Math.floor(((u - 1) * total) / TOTAL_CHAPTERS);
+    var end = Math.floor((u * total) / TOTAL_CHAPTERS);
+    return all.slice(start, end);
+  }
+
+  /* ------------------------------------------------------------------ 100% Full-Pool Question Partitioner (ALL ~2,542 written + ~9,600 vocab drill = 100% coverage) */
+  var _partitionCache = { key: '', buckets: null, summary: null };
+
+  function normalizeVltCat(cat) {
+    var s = String(cat || '').toLowerCase();
+    if (s === 'qr' || s.indexOf('question') >= 0) return 'qr';
+    if (s === 'short' || s.indexOf('short') >= 0) return 'short';
+    if (s === 'long' || s.indexOf('long') >= 0) return 'long';
+    if (s === 'tc' || s.indexOf('text') >= 0 || s.indexOf('cloze') >= 0) return 'tc';
+    if (s === 'rc' || s.indexOf('reading') >= 0) return 'rc';
+    return 'tc';
+  }
+
+  function scoreVltDifficulty(q, catKey, idx) {
+    var base = ({ qr: 1.0, short: 1.35, tc: 1.7, long: 2.05, rc: 2.35 })[catKey] || 1.7;
+    var ctxLen = String((q && q.context) || '').length;
+    var prLen = String((q && q.prompt) || '').length;
+    var explicitD = Number(q && q.difficulty) || 0;
+    var setNo = Number(q && q.set) || 1;
+    return base + Math.min(1.6, (ctxLen + prLen) / 420) + (explicitD * 0.45) + (setNo * 0.025) + (idx * 0.00001);
+  }
+
+  function structureFamilyPhaseRange(fam) {
+    var f = String(fam || '').toLowerCase();
+    // Phase 1 (Ch 1–7): Core S+V, Articles/Quantifiers, Prepositions, Comparisons, Simple Speaking
+    if (/agreement|article|quant|prep|compare|qr\.suggest/.test(f)) return [1, 7];
+    // Phase 2 (Ch 8–14): Tenses, Passive, Modals, Gerund/Inf, Used-to, Perfect/Future, Speaking Opinion
+    if (/tense|passive|modal|gerund|used-to|perfect|future|qr\.opinion/.test(f)) return [8, 14];
+    // Phase 3 (Ch 15–21): Connectors, Conditionals, Relative, Word-Form, Correlative, Result, Reading Ref
+    if (/connector|conditional|relative|word-form|correlative|result|rc\.reference/.test(f)) return [15, 21];
+    // Phase 4 (Ch 22–28): Participle, Causative, Wish, Noun-Clause, Structure Traps, Inference/Paraphrase
+    return [22, 28];
+  }
+
+  function conceptPhaseRange(concept) {
+    var c = String(concept || '').toLowerCase();
+    if (/sv|be|pron|art|prep|quant|comp|basic|wh|time|offer|polite|adv|adj/.test(c)) return [1, 7];
+    if (/tense|past|fut|perf|pass|mod|ger|inf|used|speak|conv|tone|agree|suggest/.test(c)) return [8, 14];
+    if (/conn|cond|rel|word|form|vocab|colloc|poly|syn|ant|ref|main|detail/.test(c)) return [15, 21];
+    return [22, 28];
+  }
+
+  function buildFullWrittenPartition(env) {
+    var E = env || W;
+    var bank = Array.isArray(E.VLT_BANK) ? E.VLT_BANK : [];
+    var sxItems = (E.TGAT1_STRUCTURE_EXTRA && Array.isArray(E.TGAT1_STRUCTURE_EXTRA.items)) ? E.TGAT1_STRUCTURE_EXTRA.items : [];
+    var extraG = (E.TGAT1_EXAM_PACK_V56 && Array.isArray(E.TGAT1_EXAM_PACK_V56.extraGrammar)) ? E.TGAT1_EXAM_PACK_V56.extraGrammar : [];
+    var hubCurItems = (E.TGAT1_HUB_CURRICULUM && Array.isArray(E.TGAT1_HUB_CURRICULUM.items)) ? E.TGAT1_HUB_CURRICULUM.items : [];
+    var pdExtraObj = (E.TGAT1_PATH_DATA && E.TGAT1_PATH_DATA.extra && typeof E.TGAT1_PATH_DATA.extra === 'object') ? E.TGAT1_PATH_DATA.extra : {};
+    var pdExtraKeys = Object.keys(pdExtraObj);
+    var passages = getAllPassages(E);
+    var idioms = (E.TGAT1_IDIOMS && Array.isArray(E.TGAT1_IDIOMS.entries)) ? E.TGAT1_IDIOMS.entries : [];
+
+    var cacheKey = [bank.length, sxItems.length, extraG.length, hubCurItems.length, pdExtraKeys.length, passages.length, idioms.length].join(':');
+    if (_partitionCache.key === cacheKey && _partitionCache.buckets) {
+      return _partitionCache;
+    }
+
+    var buckets = {};
+    for (var ch = 1; ch <= TOTAL_CHAPTERS; ch++) buckets[ch] = [];
+    var globalSeen = Object.create(null);
+    var counts = { vault: 0, structure: 0, curriculum: 0, extra: 0, passages: 0, idioms: 0, traps: 0, total: 0 };
+
+    function pushItem(chNo, item) {
+      var u = Math.max(1, Math.min(TOTAL_CHAPTERS, chNo));
+      if (!item || !item.id || !Array.isArray(item.opts) || item.opts.length < 2) return false;
+      var stemStr = String(item.stem || '').trim();
+      if (!stemStr) return false;
+      var gid = String(item.id);
+      if (globalSeen[gid]) return false;
+      globalSeen[gid] = 1;
+      buckets[u].push(item);
+      counts.total++;
+      return true;
+    }
+
+    // 1) ALL VLT_BANK (1,200/1,200) — stratified by category & sorted easiest → hardest across Ch 1..28
+    var vltByCat = { qr: [], short: [], long: [], tc: [], rc: [] };
+    bank.forEach(function (q, idx) {
+      if (!q || !q.id || !Array.isArray(q.options) || q.options.length < 2) return;
+      var ck = normalizeVltCat(q.category);
+      vltByCat[ck].push({ q: q, ck: ck, score: scoreVltDifficulty(q, ck, idx), idx: idx });
+    });
+    ['qr', 'short', 'long', 'tc', 'rc'].forEach(function (ck) {
+      var arr = vltByCat[ck];
+      arr.sort(function (a, b) { return a.score - b.score || a.idx - b.idx; });
+      var total = arr.length;
+      var partMap = { qr: 'speaking', short: 'speaking', long: 'speaking', tc: 'tc', rc: 'rc' };
+      var tagMap = {
+        qr: 'Speaking · Question–Response',
+        short: 'Speaking · Short Conversation',
+        long: 'Speaking · Long Conversation',
+        tc: 'Reading · Text Completion',
+        rc: 'Reading · Comprehension'
+      };
+      for (var i = 0; i < total; i++) {
+        var targetCh = Math.min(TOTAL_CHAPTERS, Math.floor((i * TOTAL_CHAPTERS) / Math.max(1, total)) + 1);
+        var q = arr[i].q;
+        var normDiff = targetCh <= 7 ? 1 : (targetCh <= 18 ? 2 : 3);
+        var stemVal = String(q.prompt || q.context || '').trim();
+        var ctxVal = String(q.context || '').trim();
+        if (pushItem(targetCh, {
+          id: String(q.id),
+          source: 'vault',
+          part: partMap[ck],
+          c: q.category || ck,
+          diff: normDiff,
+          diffRank: arr[i].score,
+          tag: tagMap[ck],
+          ctx: ctxVal && ctxVal !== stemVal ? ctxVal : '',
+          stem: stemVal,
+          opts: q.options.slice(),
+          ans: Number(q.answer) || 0,
+          why: q.explanation || q.hint || ''
+        })) counts.vault++;
+      }
+    });
+
+    // 2) ALL TGAT1_STRUCTURE_EXTRA + extraGrammar deduplicated (652/652) — grouped by family phase & sorted by difficulty
+    var sxDedup = [];
+    var sxSeen = Object.create(null);
+    sxItems.concat(extraG).forEach(function (sx, idx) {
+      if (!sx) return;
+      var sid = String(sx.i || sx.id || ('sx-' + idx));
+      if (sxSeen[sid]) return;
+      var opts = sx.options || sx.o || [];
+      var stemTxt = String(sx.s || sx.prompt || sx.p || '').trim();
+      if (opts.length < 2 || !stemTxt) return;
+      sxSeen[sid] = 1;
+      var dVal = Number(sx.d || sx.difficulty) || 2;
+      sxDedup.push({ sx: sx, id: sid, opts: opts, stem: stemTxt, d: dVal, range: structureFamilyPhaseRange(sx.f), idx: idx });
+    });
+    // Partition each phase bucket evenly across its 7 chapters sorted Easy → Hard
+    var sxPhaseGroups = { '1-7': [], '8-14': [], '15-21': [], '22-28': [] };
+    sxDedup.forEach(function (x) {
+      var rk = x.range[0] + '-' + x.range[1];
+      (sxPhaseGroups[rk] || sxPhaseGroups['15-21']).push(x);
+    });
+    Object.keys(sxPhaseGroups).forEach(function (rk) {
+      var arr = sxPhaseGroups[rk];
+      var parts = rk.split('-');
+      var lo = Number(parts[0]), hi = Number(parts[1]), span = hi - lo + 1;
+      arr.sort(function (a, b) { return a.d - b.d || a.idx - b.idx; });
+      for (var i = 0; i < arr.length; i++) {
+        var targetCh = lo + Math.min(span - 1, Math.floor((i * span) / Math.max(1, arr.length)));
+        var x = arr[i], sx = x.sx;
+        if (pushItem(targetCh, {
+          id: x.id,
+          source: 'structure',
+          part: /^qr\./.test(String(sx.f || '')) ? 'speaking' : (/^rc\./.test(String(sx.f || '')) ? 'rc' : 'tc'),
+          c: sx.f || 'tc.structure',
+          diff: x.d,
+          diffRank: x.d + (i / Math.max(1, arr.length)) * 0.5,
+          tag: 'Grammar & Cloze · ' + (sx.f || 'Structure'),
+          ctx: sx.ctx && sx.ctx !== x.stem ? sx.ctx : '',
+          stem: x.stem,
+          opts: x.opts.slice(),
+          ans: Number(sx.answer != null ? sx.answer : sx.a) || 0,
+          why: sx.explanation || sx.w || sx.h || ''
+        })) counts.structure++;
+      }
+    });
+
+    // 3) ALL TGAT1_HUB_CURRICULUM.items (364/364) — sorted by difficulty (1..3) and concept phase
+    var curPhaseGroups = { '1-7': [], '8-14': [], '15-21': [], '22-28': [] };
+    hubCurItems.forEach(function (row, idx) {
+      if (!Array.isArray(row) || row.length < 7) return;
+      var cid = 'cur-' + String(row[0] || idx);
+      var concept = String(row[1] || 'st.core');
+      var diff = Number(row[2]) || 1;
+      var stem = String(row[3] || '').trim();
+      var ctxTxt = String(row[4] || '').trim();
+      var opts = Array.isArray(row[5]) ? row[5] : [];
+      var ans = Number(row[6]) || 0;
+      var why = String(row[8] || row[7] || '').trim();
+      if (!stem || opts.length < 2) return;
+      var range = conceptPhaseRange(concept);
+      // Respect explicit difficulty: diff 1 leans earlier, diff 3 leans later
+      if (diff === 1 && range[0] >= 15) range = [8, 14];
+      if (diff === 3 && range[1] <= 7) range = [8, 14];
+      var rk = range[0] + '-' + range[1];
+      (curPhaseGroups[rk] || curPhaseGroups['8-14']).push({ id: cid, concept: concept, diff: diff, stem: stem, ctx: ctxTxt, opts: opts, ans: ans, why: why, idx: idx });
+    });
+    Object.keys(curPhaseGroups).forEach(function (rk) {
+      var arr = curPhaseGroups[rk];
+      var parts = rk.split('-');
+      var lo = Number(parts[0]), hi = Number(parts[1]), span = hi - lo + 1;
+      arr.sort(function (a, b) { return a.diff - b.diff || a.idx - b.idx; });
+      for (var i = 0; i < arr.length; i++) {
+        var targetCh = lo + Math.min(span - 1, Math.floor((i * span) / Math.max(1, arr.length)));
+        var it = arr[i];
+        if (pushItem(targetCh, {
+          id: it.id,
+          source: 'curriculum',
+          part: /^s\.|^qr|^conv/.test(it.concept) ? 'speaking' : (/^rc/.test(it.concept) ? 'rc' : 'tc'),
+          c: it.concept,
+          diff: it.diff,
+          diffRank: it.diff + (i / Math.max(1, arr.length)) * 0.4,
+          tag: 'Curriculum Core · ' + it.concept,
+          ctx: it.ctx,
+          stem: it.stem,
+          opts: it.opts.slice(),
+          ans: it.ans,
+          why: it.why
+        })) counts.curriculum++;
+      }
+    });
+
+    // 4) ALL TGAT1_PATH_DATA.extra (80/80 Grammar Clinic items) — distributed smoothly Ch 1..28
+    pdExtraKeys.forEach(function (k, idx) {
+      var it = pdExtraObj[k];
+      if (!it || !Array.isArray(it.opts) || it.opts.length < 2) return;
+      var targetCh = Math.min(TOTAL_CHAPTERS, Math.floor((idx * TOTAL_CHAPTERS) / Math.max(1, pdExtraKeys.length)) + 1);
+      var dVal = targetCh <= 9 ? 1 : (targetCh <= 19 ? 2 : 3);
+      if (pushItem(targetCh, {
+        id: 'pdx-' + String(it.id || k),
+        source: 'extra',
+        part: 'tc',
+        c: it.c || 'gr.core',
+        diff: dVal,
+        diffRank: dVal,
+        tag: it.origin || 'Grammar Clinic',
+        ctx: it.ctx || '',
+        stem: it.stem || '',
+        opts: it.opts.slice(),
+        ans: Number(it.ans) || 0,
+        why: it.why || it.hint || ''
+      })) counts.extra++;
+    });
+
+    // 5) ALL 32 Authentic Reading Passages (150/150 items) — exact match with getPassagesForChapter
+    for (var pch = 1; pch <= TOTAL_CHAPTERS; pch++) {
+      var chPassages = getPassagesForChapter(pch, E);
+      var pDiff = pch <= 7 ? 1 : (pch <= 18 ? 2 : 3);
+      chPassages.forEach(function (p) {
+        (p.items || []).forEach(function (it, idx) {
+          var pid = 'psg-' + String(it.id || (p.id + '-' + idx));
+          if (pushItem(pch, {
+            id: pid,
+            source: 'passage',
+            part: 'rc',
+            c: it.type || 'rc.detail',
+            diff: pDiff,
+            diffRank: pDiff + 0.35,
+            tag: 'Reading · ' + (p.genre || p.format || 'Passage'),
+            ctx: p.title + '\n\n' + p.text,
+            stem: it.prompt || '',
+            opts: (it.options || []).slice(),
+            ans: Number(it.answer) || 0,
+            why: it.why || it.hint || ''
+          })) counts.passages++;
+        });
+      });
+    }
+
+    // 6) ALL 80 Speaking Idioms + 8 Thai-L1 Traps + 8 Exam Choice Clusters (96/96)
+    idioms.forEach(function (idm, idx) {
+      if (!idm) return;
+      var targetCh = Math.min(TOTAL_CHAPTERS, Math.floor((idx * TOTAL_CHAPTERS) / Math.max(1, idioms.length)) + 1);
+      var dVal = targetCh <= 9 ? 1 : (targetCh <= 19 ? 2 : 3);
+      if (pushItem(targetCh, {
+        id: 'idm-full-' + String(idm.id || idx),
+        source: 'idiom',
+        part: 'speaking',
+        c: 'qr.social',
+        diff: dVal,
+        diffRank: dVal + 0.1,
+        tag: 'Speaking Idiom · ' + (idm.fn || 'Register'),
+        ctx: 'สำนวนออกสอบจริง · ' + (idm.fn || 'Speaking'),
+        stem: (idm.ex && idm.ex.q) || ('ถ้าอีกฝ่ายพูดว่า "' + idm.idiom + '" ควรตอบอย่างไร?'),
+        opts: pickUniqueIdiomDistractors(idioms, idm, idx * 3 + targetCh),
+        ans: 0,
+        why: idm.idiom + ' (' + idm.th + ') → ' + (idm.respTh || '')
+      })) counts.idioms++;
+    });
+
+    THAI_L1_TRAPS.forEach(function (tr, idx) {
+      var targetCh = 22 + (idx % 7); // Phase 4 Trap Detox
+      if (pushItem(targetCh, {
+        id: 'tr-' + tr.id,
+        source: 'trap',
+        part: 'tc',
+        c: tr.c || 'tc.l1-trap',
+        diff: 3,
+        diffRank: 3.1,
+        tag: tr.tag || 'Thai-L1 Detox',
+        ctx: tr.ctx || '',
+        stem: tr.stem,
+        opts: tr.opts.slice(),
+        ans: tr.ans,
+        why: tr.why
+      })) counts.traps++;
+    });
+
+    EXAM_CHOICE_CLUSTERS.forEach(function (cl, idx) {
+      var targetCh = 15 + (idx % 14); // Phase 3–4 Choice Clusters
+      if (pushItem(targetCh, {
+        id: 'cl-full-' + cl.id,
+        source: 'trap',
+        part: 'tc',
+        c: 'tc.vocab',
+        diff: targetCh <= 21 ? 2 : 3,
+        diffRank: targetCh <= 21 ? 2.4 : 3.2,
+        tag: 'Choice-Cluster · ' + cl.title,
+        ctx: 'คู่ปรับในช้อยส์: ' + cl.words.map(function (w) { return w.w + ' (' + w.th + ')'; }).join(' · '),
+        stem: cl.stem,
+        opts: cl.opts.slice(),
+        ans: cl.ans,
+        why: cl.why
+      })) counts.traps++;
+    });
+
+    // Sort EVERY chapter internally from Easy → Medium → Hard so rounds ramp smoothly!
+    for (var sCh = 1; sCh <= TOTAL_CHAPTERS; sCh++) {
+      buckets[sCh].sort(function (a, b) {
+        return (a.diff - b.diff) || ((a.diffRank || 0) - (b.diffRank || 0));
+      });
+    }
+
+    _partitionCache = { key: cacheKey, buckets: buckets, summary: counts };
+    return _partitionCache;
+  }
+
+  function getChapterWrittenPool(chapterNo, env) {
+    var u = Math.max(1, Math.min(TOTAL_CHAPTERS, Number(chapterNo) || 1));
+    var part = buildFullWrittenPartition(env);
+    return (part.buckets && part.buckets[u]) ? part.buckets[u].slice() : [];
+  }
+
+  function recordBankAnswer(chapterNo, itemId, ok, poolType) {
+    if (!itemId) return null;
+    var u = String(Math.max(1, Math.min(TOTAL_CHAPTERS, Number(chapterNo) || 1)));
+    var pKey = poolType === 'vocab' ? 'vocab' : 'written';
+    var s = getState();
+    s.bankProgress[u] = s.bankProgress[u] || { written: {}, vocab: {} };
+    s.bankProgress[u][pKey] = s.bankProgress[u][pKey] || {};
+    s.bankProgress[u][pKey][String(itemId)] = ok ? 1 : 0;
+    saveState(s);
+    return s.bankProgress[u];
+  }
+
+  function getChapterBankStats(chapterNo, env) {
+    var E = env || W;
+    var u = Math.max(1, Math.min(TOTAL_CHAPTERS, Number(chapterNo) || 1));
+    var pool = getChapterWrittenPool(u, E);
+    var allocWords = getChapterAllocatedWords(u, E);
+    var allocPhrases = getChapterAllocatedPhrases(u, E);
+    var vocabCapacity = (allocWords.length + allocPhrases.length) * 2;
+    var s = getState();
+    var rec = (s.bankProgress && s.bankProgress[String(u)]) || { written: {}, vocab: {} };
+    var wMap = rec.written || {};
+    var vMap = rec.vocab || {};
+    var wDone = 0, wRight = 0, wWrong = 0;
+    pool.forEach(function (it) {
+      if (Object.prototype.hasOwnProperty.call(wMap, it.id)) {
+        wDone++;
+        if (wMap[it.id] === 1) wRight++;
+        else wWrong++;
+      }
+    });
+    var vKeys = Object.keys(vMap);
+    var vDone = vKeys.length;
+    var vRight = vKeys.filter(function (k) { return vMap[k] === 1; }).length;
+    return {
+      chapter: u,
+      writtenTotal: pool.length,
+      writtenDone: wDone,
+      writtenLeft: Math.max(0, pool.length - wDone),
+      writtenRight: wRight,
+      writtenWrong: wWrong,
+      writtenAcc: wDone ? Math.round((wRight / wDone) * 100) : 0,
+      vocabTotal: vocabCapacity,
+      vocabDone: vDone,
+      vocabLeft: Math.max(0, vocabCapacity - vDone),
+      vocabRight: vRight,
+      wordsCount: allocWords.length,
+      phrasesCount: allocPhrases.length,
+      grandTotal: pool.length + vocabCapacity
+    };
+  }
+
+  /* Builds a non-repeating playable round from this chapter's 100% written pool (Easy -> Medium -> Hard) */
+  function buildChapterPracticeRound(chapterNo, mode, count, env) {
+    var E = env || W;
+    var u = Math.max(1, Math.min(TOTAL_CHAPTERS, Number(chapterNo) || 1));
+    var lim = Math.max(5, Math.min(50, Number(count) || 15));
+    var m = String(mode || 'next');
+    var pool = getChapterWrittenPool(u, E);
+    if (!pool.length) return [];
+    var s = getState();
+    var wMap = (s.bankProgress && s.bankProgress[String(u)] && s.bankProgress[String(u)].written) || {};
+
+    var selected = [];
+    if (m === 'wrong') {
+      selected = pool.filter(function (it) { return wMap[it.id] === 0; });
+    } else if (m === 'next') {
+      var unseen = pool.filter(function (it) { return !Object.prototype.hasOwnProperty.call(wMap, it.id); });
+      var missed = pool.filter(function (it) { return wMap[it.id] === 0; });
+      if (unseen.length >= lim) {
+        selected = unseen;
+      } else if (unseen.length > 0) {
+        selected = unseen.concat(missed);
+      } else if (missed.length > 0) {
+        selected = missed;
+      } else {
+        selected = pool.slice();
+      }
+    } else {
+      selected = pool.slice();
+    }
+    return selected.slice(0, lim).map(function (it) {
+      return Object.assign({}, it, { opts: it.opts.slice(), poolType: 'written' });
+    });
+  }
+
+  /* Builds a non-repeating vocab/phrase drill round from THIS chapter's CEFR-allocated words & phrases (~340-350/ch = 9,600+ total) */
+  function buildChapterVocabRound(chapterNo, count, env) {
+    var E = env || W;
+    var u = Math.max(1, Math.min(TOTAL_CHAPTERS, Number(chapterNo) || 1));
+    var lim = Math.max(5, Math.min(40, Number(count) || 15));
+    var words = getChapterAllocatedWords(u, E);
+    var phrases = getChapterAllocatedPhrases(u, E);
+    var allEntries = words.concat(phrases);
+    if (!allEntries.length) return [];
+    var s = getState();
+    var vMap = (s.bankProgress && s.bankProgress[String(u)] && s.bankProgress[String(u)].vocab) || {};
+    var cd = E.TGAT1_CORPUS_DRILL;
+
+    // Build candidate slots (2 modes per word/phrase: cloze + meaning = 100% capacity)
+    var candidates = [];
+    allEntries.forEach(function (entry, idx) {
+      if (!entry || !entry.w) return;
+      var baseKey = String(entry.w).toLowerCase().replace(/\s+/g, '_');
+      ['meaning', 'cloze'].forEach(function (modeName, mi) {
+        var qid = 'vb-' + u + '-' + modeName + '-' + baseKey + '-' + idx;
+        var stVal = Object.prototype.hasOwnProperty.call(vMap, qid) ? vMap[qid] : -1;
+        candidates.push({ entry: entry, modeName: modeName, qid: qid, seenRank: stVal === -1 ? 0 : (stVal === 0 ? 1 : 2), idx: idx * 2 + mi });
+      });
+    });
+    candidates.sort(function (a, b) { return a.seenRank - b.seenRank || a.idx - b.idx; });
+
+    var out = [];
+    for (var i = 0; i < candidates.length && out.length < lim; i++) {
+      var cand = candidates[i];
+      var e = cand.entry;
+      if (cd && typeof cd.buildQuestionForItem === 'function') {
+        var built = cd.buildQuestionForItem(e, allEntries, cand.modeName, u * 1000 + cand.idx);
+        var opts = (built && (built.options || built.opts)) || [];
+        var stemTxt = String((built && (built.prompt || built.stem)) || '').trim();
+        if (opts.length >= 4 && stemTxt) {
+          out.push({
+            id: cand.qid,
+            source: 'vocab-drill',
+            poolType: 'vocab',
+            part: 'tc',
+            c: 'tc.vocab',
+            diff: u <= 7 ? 1 : (u <= 18 ? 2 : 3),
+            tag: 'คลังศัพท์บทที่ ' + u + ' · ' + (e.cefr || 'TGAT1') + (cand.modeName === 'cloze' ? ' (เติมบริบท)' : ' (ความหมาย)'),
+            ctx: built.context || built.ctx || '',
+            stem: stemTxt,
+            opts: opts.slice(0, 4),
+            ans: Number(built.answer != null ? built.answer : built.ans) || 0,
+            why: built.explanation || built.why || (e.w + ' = ' + (e.th || ''))
+          });
+          continue;
+        }
+      }
+      var firstSense = (Array.isArray(e.senses) && e.senses[0]) || null;
+      var exSent = (firstSense && (firstSense.example || firstSense.en)) || e.ex || '';
+      var exTh = (firstSense && (firstSense.translation || firstSense.exTh)) || e.exTh || '';
+      out.push({
+        id: cand.qid,
+        source: 'vocab-drill',
+        poolType: 'vocab',
+        part: 'tc',
+        c: 'tc.vocab',
+        diff: u <= 7 ? 1 : (u <= 18 ? 2 : 3),
+        tag: 'คลังศัพท์บทที่ ' + u + ' · ' + (e.cefr || 'TGAT1'),
+        ctx: exSent,
+        stem: 'คำว่า “' + e.w + '” มีความหมายตรงกับข้อใด?',
+        opts: pickUniqueThaiMeanings(allEntries, e.th || e.w, cand.idx * 7 + u),
+        ans: 0,
+        why: e.w + ' = ' + (e.th || '') + (exTh ? ' · ' + exTh : '')
+      });
+    }
+    return out;
+  }
+
+  function getGlobalCoverageSummary(env) {
+    var E = env || W;
+    var part = buildFullWrittenPartition(E);
+    var totalWritten = part.summary.total;
+    var totalVocab = 0;
+    var doneWritten = 0;
+    var doneVocab = 0;
+    for (var u = 1; u <= TOTAL_CHAPTERS; u++) {
+      var st = getChapterBankStats(u, E);
+      totalVocab += st.vocabTotal;
+      doneWritten += st.writtenDone;
+      doneVocab += st.vocabDone;
+    }
+    return {
+      chapters: TOTAL_CHAPTERS,
+      breakdown: part.summary,
+      writtenTotal: totalWritten,
+      writtenDone: doneWritten,
+      vocabTotal: totalVocab,
+      vocabDone: doneVocab,
+      grandTotal: totalWritten + totalVocab,
+      grandDone: doneWritten + doneVocab
+    };
   }
 
   /* ------------------------------------------------------------------ Pre-Passage Lexical Priming */
   function extractPrimedVocabForChapter(chapterNo, env) {
     var E = env || W;
-    var u = Math.max(1, Math.min(50, Number(chapterNo) || 1));
+    var u = Math.max(1, Math.min(TOTAL_CHAPTERS, Number(chapterNo) || 1));
     var ch = getChapterMeta(u, E);
     var pd = E.TGAT1_PATH_DATA || {};
     var corpusMap = Object.create(null);
@@ -983,7 +1580,7 @@
     }
 
     var texts = [];
-    if (ch && !ch.isLab && ch.practice) {
+    if (ch && ch.practice) {
       var refs = [].concat(ch.practice.s || [], ch.practice.r || []);
       refs.forEach(function (r) {
         var q = (r && r.src === 'bank' && typeof E.VLT_get === 'function') ? E.VLT_get(r.id) : null;
@@ -1034,24 +1631,33 @@
     return primed;
   }
 
+  /* Exact 32/32 passage partition across 28 chapters:
+   * 24 regular chapters get 1 unique passage each; 4 Boss chapters (7, 14, 21, 28) get 2 unique passages each = 32/32 exact! */
   function getPassagesForChapter(chapterNo, env) {
     var E = env || W;
-    var u = Math.max(1, Math.min(50, Number(chapterNo) || 1));
-    var ch = getChapterMeta(u, E);
+    var u = Math.max(1, Math.min(TOTAL_CHAPTERS, Number(chapterNo) || 1));
     var all = getAllPassages(E);
     if (!all.length) return [];
-    if (ch && ch.isLab) {
-      var lid = ch.labId;
-      var matched = all.filter(function (p) {
-        if (lid === 'read-functional') return p.genreKey === 'functional' || p.functional;
-        if (lid === 'read-env-health') return p.genreKey === 'environment' || p.genreKey === 'health';
-        if (lid === 'read-psych-tech') return p.genreKey === 'psychology' || p.genreKey === 'tech_biz';
-        if (lid === 'read-tone-infer') return p.genreKey === 'opinion' || (p.items || []).some(function (it) { return /inference|tone|attitude|purpose/.test(String(it.type || '')); });
-        return p.genreKey === (ch.readingGenre || 'functional');
-      });
-      return (matched.length ? matched : all).slice(0, 4);
+    // Order passages smoothly from Functional (easiest) -> Health/Env -> Psych/Tech -> Opinion (hardest)
+    var genreOrder = { functional: 1, health: 2, environment: 3, psychology: 4, tech_biz: 5, opinion: 6 };
+    var sorted = all.map(function (p, idx) {
+      return { p: p, g: genreOrder[p.genreKey] || 3, i: idx };
+    }).sort(function (a, b) { return a.g - b.g || a.i - b.i; }).map(function (x) { return x.p; });
+
+    var cursor = 0;
+    for (var chIdx = 1; chIdx <= TOTAL_CHAPTERS; chIdx++) {
+      var isBoss = (chIdx % 7 === 0);
+      var count = isBoss ? 2 : 1;
+      if (chIdx === u) {
+        var slice = [];
+        for (var k = 0; k < count; k++) {
+          slice.push(sorted[(cursor + k) % sorted.length]);
+        }
+        return slice;
+      }
+      cursor += count;
     }
-    return [all[(u - 1) % all.length]];
+    return [sorted[0]];
   }
 
   /* ------------------------------------------------------------------ Adaptive Chapter Morphing */
@@ -1295,12 +1901,12 @@
     return s.verifications[u];
   }
 
-  /* ------------------------------------------------------------------ 12 Simulated Mini-TGAT1 Checkpoints */
+  /* ------------------------------------------------------------------ 7 Simulated Mini-TGAT1 Checkpoints (1 per 4 chapters = 28) */
   var MINI_CHECKPOINTS = Object.freeze((function () {
     var arr = [];
-    for (var cp = 1; cp <= 12; cp++) {
+    for (var cp = 1; cp <= 7; cp++) {
       var from = (cp - 1) * 4 + 1;
-      var to = cp === 12 ? 50 : cp * 4;
+      var to = Math.min(TOTAL_CHAPTERS, cp * 4);
       arr.push({
         cp: cp,
         from: from,
@@ -1323,9 +1929,9 @@
       var doneCount = 0;
       for (var u = def.from; u <= def.to; u++) {
         var meta = allCh[u - 1];
-        var doneCore = meta && meta.coreUnit && units[meta.coreUnit] && units[meta.coreUnit].st === 'done';
-        var doneLab = meta && meta.isLab && s.labDone[String(u)] && s.labDone[String(u)].done;
-        if (doneCore || doneLab) doneCount++;
+        var doneSpiral = Boolean((s.chapterDone && s.chapterDone[String(u)] && s.chapterDone[String(u)].done) || (s.labDone && s.labDone[String(u)] && s.labDone[String(u)].done));
+        var doneCore = Boolean(meta && meta.coreUnit && units[meta.coreUnit] && units[meta.coreUnit].st === 'done');
+        if (doneSpiral || doneCore) doneCount++;
       }
       return Object.assign({}, def, {
         doneInBlock: doneCount,
@@ -1340,7 +1946,7 @@
   }
 
   function saveMiniCheckpointResult(cpNo, score, total, breakdown) {
-    var cp = Math.max(1, Math.min(12, Number(cpNo) || 1));
+    var cp = Math.max(1, Math.min(7, Number(cpNo) || 1));
     var sc = Math.max(0, Number(score) || 0);
     var tt = Math.max(1, Number(total) || 15);
     var pct = Math.round((sc / tt) * 100);
@@ -1515,12 +2121,12 @@
     return speakingOut.slice(0, 7).concat(tcOut.slice(0, 4), rcOut.slice(0, 4));
   }
 
-  /* ------------------------------------------------------------------ Mastery Lab Session Builder (14 Labs) */
+  /* ------------------------------------------------------------------ Integrated Chapter Drill & Boss Session Builder (Ch 1..28) */
   function buildLabSession(chapterNo, env) {
     var E = env || W;
-    var u = Math.max(1, Math.min(50, Number(chapterNo) || 29));
+    var u = Math.max(1, Math.min(TOTAL_CHAPTERS, Number(chapterNo) || 1));
     var meta = getChapterMeta(u, E);
-    if (!meta || !meta.isLab) return null;
+    if (!meta) return null;
 
     var items = [];
     var sxItems = (E.TGAT1_STRUCTURE_EXTRA && Array.isArray(E.TGAT1_STRUCTURE_EXTRA.items)) ? E.TGAT1_STRUCTURE_EXTRA.items : [];
@@ -1530,7 +2136,7 @@
     var passages = getPassagesForChapter(u, E);
     var primed = extractPrimedVocabForChapter(u, E);
     var allocWords = getChapterAllocatedWords(u, E);
-    var lid = meta.labId;
+    var lid = meta.labId || '';
 
     if (lid === 'showdown-2choice') {
       // Dedicated 2-Choice Showdown Lab (10 curated 50/50 showdowns + 1 Reverse Engineering)
@@ -1609,7 +2215,8 @@
         });
       });
       var bSpeak = bank.filter(function (q) { return q && String(q.prompt || '').trim().length >= 6 && (q.category === 'qr' || q.category === 'short' || q.category === 'long'); });
-      var speakOffset = Math.max(0, (u - 31) * 6);
+      var speakSpan = Math.max(1, bSpeak.length - 4);
+      var speakOffset = ((Math.max(1, u) - 1) * 6) % speakSpan;
       bSpeak.slice(speakOffset, speakOffset + 4).forEach(function (q) {
         items.push({
           id: q.id, rung: 2, tag: 'Exam Speaking Arena', c: q.category || 'conv.short',
@@ -1710,13 +2317,16 @@
   /* ------------------------------------------------------------------ Public API */
   var API = Object.freeze({
     VERSION: '58.0.0',
+    TOTAL_CHAPTERS: TOTAL_CHAPTERS,
     WORLDS: WORLDS,
     ARCHETYPES: ARCHETYPES,
     READING_GENRES: READING_GENRES,
     CLOZE_FORMULAS: CLOZE_FORMULAS,
     EXAM_CHOICE_CLUSTERS: EXAM_CHOICE_CLUSTERS,
     THAI_L1_TRAPS: THAI_L1_TRAPS,
+    CURRICULUM_28: CURRICULUM_28,
     CURRICULUM_50: CURRICULUM_50,
+    LAB_SPECS: LAB_SPECS,
     MINI_CHECKPOINTS: MINI_CHECKPOINTS,
     TRAP_DIAGNOSES: TRAP_DIAGNOSES,
     getState: getState,
@@ -1725,6 +2335,7 @@
     setArchetypeFilter: setArchetypeFilter,
     markNodeDone: markNodeDone,
     getNodeDone: getNodeDone,
+    markChapterDone: markChapterDone,
     markLabDone: markLabDone,
     markBoosterDone: markLabDone,
     getAllChapters: getAllChapters,
@@ -1735,6 +2346,13 @@
     getAllPassages: getAllPassages,
     computeResourceInventory: computeResourceInventory,
     getChapterAllocatedWords: getChapterAllocatedWords,
+    getChapterAllocatedPhrases: getChapterAllocatedPhrases,
+    getChapterWrittenPool: getChapterWrittenPool,
+    getChapterBankStats: getChapterBankStats,
+    getGlobalCoverageSummary: getGlobalCoverageSummary,
+    recordBankAnswer: recordBankAnswer,
+    buildChapterPracticeRound: buildChapterPracticeRound,
+    buildChapterVocabRound: buildChapterVocabRound,
     extractPrimedVocabForChapter: extractPrimedVocabForChapter,
     getPassagesForChapter: getPassagesForChapter,
     classifyReadingGenre: classifyReadingGenre,

@@ -278,11 +278,14 @@ var MODE_LABELS={
   ant:'Antonym & Contrast'
 };
 
+function isZen(){try{return JSON.parse(localStorage.getItem('tgat1_zen_game_v1')||'false')===true}catch(e){return false}}
+function gameLvl(){try{return JSON.parse(localStorage.getItem('tgat1_game_lvl_v1')||'"all"')||'all'}catch(e){return 'all'}}
+
 function start(mode){
   var m=MODE_LABELS[mode]?mode:'mix';
   var qs=buildQuestions(m);
   if(!qs.length){try{if(W.studioToast)W.studioToast('กำลังโหลดคลังคำศัพท์ TGAT1')}catch(e){}return}
-  S={mode:m,qs:qs,i:0,score:0,combo:0,maxCombo:0,startedAt:Date.now(),ans:[]};
+  S={mode:m,qs:qs,i:0,score:0,combo:0,maxCombo:0,startedAt:Date.now(),ans:[],zen:isZen(),lvl:gameLvl()};
   launching=true;nav('game');launching=false;
   render();
 }
@@ -301,7 +304,7 @@ function render(){
   }).join('');
   a.innerHTML='<section class="rr ws" aria-label="Synonym & Word-Form Sprint">'+
     '<div class="rr-top"><button type="button" class="rr-quit" data-ws="quit">ออก</button>'+
-    '<div class="rr-meta"><span class="rr-n">ข้อ '+(S.i+1)+'/'+S.qs.length+'</span><span class="rr-combo">คอมโบ '+S.combo+'x</span><span class="rr-score"><b>'+S.score+'</b> คะแนน</span></div></div>'+
+    '<div class="rr-meta"><span class="rr-n">ข้อ '+(S.i+1)+'/'+S.qs.length+(S.zen?' · 🌿 Zen':'')+(S.lvl&&S.lvl!=='all'?' · ระดับ '+esc(S.lvl):'')+'</span><span class="rr-combo">คอมโบ '+S.combo+'x</span><span class="rr-score"><b>'+S.score+'</b> คะแนน</span></div></div>'+
     '<div class="ws-modes" role="tablist" aria-label="โหมด Word Sprint">'+modeBtns+'</div>'+
     '<article class="rr-card'+(an?' has-fb':'')+'"><p class="rr-k">'+esc(q.tag)+'</p>'+
     '<h1 class="rr-q" lang="en">'+esc(q.prompt)+'</h1>'+
@@ -315,7 +318,7 @@ function pick(idx){
   var q=S.qs[S.i],ok=idx===q.answer;
   S.ans[S.i]={pick:idx,ok:ok};
   if(ok){S.combo++;S.maxCombo=Math.max(S.maxCombo,S.combo);S.score+=10+(S.combo>=3?2:0)}
-  else{S.combo=0}
+  else if(!S.zen){S.combo=0}
   try{
     if(W.STUDIO_VSTATE&&W.STUDIO_VSTATE.items&&q&&q.word){
       var old=W.STUDIO_VSTATE.items[q.word]||{reps:0};
@@ -362,11 +365,12 @@ function finish(){
   if(!best.high||S.score>best.high)best.high=S.score;
   best.runs=(best.runs||0)+1;
   saveBest(best);
+  try{if(W.TGAT1V65Labs&&typeof W.TGAT1V65Labs.recordGameRun==='function')W.TGAT1V65Labs.recordGameRun('WordSprint',S.score)}catch(_){}
   var miss=S.qs.map(function(q,idx){return {q:q,a:S.ans[idx]}}).filter(function(x){return x.a&&!x.a.ok});
   a.innerHTML='<section class="rr rr-end ws" aria-label="สรุปผล Word Sprint">'+
-    '<article class="rr-card rr-result"><p class="rr-k">Word-Form &amp; Synonym Sprint · '+esc(MODE_LABELS[S.mode])+'</p>'+
+    '<article class="rr-card rr-result"><p class="rr-k">Word-Form &amp; Synonym Sprint · '+esc(MODE_LABELS[S.mode])+(S.zen?' · 🌿 Zen Mode':'')+'</p>'+
     '<p class="rr-big"><b>'+ok+'/'+total+'</b></p>'+
-    '<div class="rr-stats"><p><b>'+S.score+'</b><span>คะแนน (สูงสุด '+best.high+')</span></p><p><b>'+S.maxCombo+'x</b><span>คอมโบสูงสุด</span></p><p><b>'+sec+' วิ</b><span>เวลาที่ใช้</span></p></div>'+
+    '<div class="rr-stats"><p><b>'+S.score+'</b><span>คะแนน (สูงสุด '+best.high+')</span></p><p><b>'+S.maxCombo+'x</b><span>คอมโบสูงสุด</span></p><p><b>'+(S.zen?'สบายๆ':sec+' วิ')+'</b><span>'+(S.zen?'โหมด Zen':'เวลาที่ใช้')+'</span></p></div>'+
     '<div class="rr-actions"><button type="button" class="st-btn rr-again" data-ws="again" data-ws-m="'+esc(S.mode)+'">เล่นอีกรอบ</button><button type="button" class="st-btn ghost" data-ws="quit">กลับ Game Center</button></div></article>'+
     (miss.length?'<section class="rr-card rr-review"><h2 class="rr-h">คำที่พลาดในรอบนี้ ('+miss.length+')</h2><ol class="rr-miss">'+miss.map(function(x){var q=x.q;return '<li><p class="rr-mq" lang="en">'+esc(q.word)+' — '+esc(q.meaning)+'</p><p><span class="rr-tag is-bad">คุณเลือก</span> <span lang="en">'+esc(q.options[x.a.pick])+'</span></p><p><span class="rr-tag is-ok">ที่ถูก</span> <span lang="en">'+esc(q.options[q.answer])+'</span></p><p class="rr-why">'+esc(q.explain)+'</p></li>'}).join('')+'</ol></section>':'')+
     '</section>';

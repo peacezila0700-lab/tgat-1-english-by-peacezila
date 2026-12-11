@@ -77,6 +77,289 @@
     };
   }
 
+  var READ_SIZE_KEY = 'tgat1_read_size_v1';
+  var READ_SIZES = ['sm', 'md', 'lg', 'xl'];
+
+  function getReadSize() {
+    try {
+      var v = localStorage.getItem(READ_SIZE_KEY);
+      if (READ_SIZES.indexOf(v) >= 0) return v;
+    } catch (_) {}
+    return 'md';
+  }
+  function applyReadSize(sz) {
+    var v = READ_SIZES.indexOf(sz) >= 0 ? sz : 'md';
+    try {
+      D.documentElement.setAttribute('data-read-size', v);
+      localStorage.setItem(READ_SIZE_KEY, v);
+    } catch (_) {}
+    return v;
+  }
+  function stepReadSize(delta) {
+    var cur = READ_SIZES.indexOf(getReadSize());
+    if (cur < 0) cur = 1;
+    var next = Math.max(0, Math.min(READ_SIZES.length - 1, cur + (delta >= 0 ? 1 : -1)));
+    return applyReadSize(READ_SIZES[next]);
+  }
+
+  function extractTargetBlank(prompt) {
+    var m = String(prompt || '').match(/\((\d+)\)|blank\s*(\d+)|ช่อง(?:ว่าง)?\s*\(?(\d+)\)?/i);
+    return m ? (m[1] || m[2] || m[3]) : null;
+  }
+
+  /* #10 Collect user's already-answered blanks for the same TC passage */
+  function collectFilledBlanks(q) {
+    var map = {};
+    try {
+      var r = (typeof VLT_RUN !== 'undefined') ? VLT_RUN : null;
+      if (!r || !Array.isArray(r.qs) || !r.answers || !q || !q.context) return map;
+      var sameCtx = String(q.context).trim();
+      for (var i = 0; i < r.qs.length; i++) {
+        var item = r.qs[i];
+        if (!item || String(item.context || '').trim() !== sameCtx) continue;
+        var aIdx = r.answers[item.id];
+        if (!Number.isInteger(aIdx) || !item.options || !item.options[aIdx]) continue;
+        var bNum = extractTargetBlank(item.prompt);
+        if (bNum) map[String(bNum)] = String(item.options[aIdx]).trim();
+      }
+    } catch (_) {}
+    return map;
+  }
+
+  /* #11 Detect quoted keywords / pronouns in RC prompts for passage spotlighting */
+  function extractRcSpotTerms(prompt) {
+    var p = String(prompt || '');
+    if (!p) return [];
+    var out = [];
+    var re = /[“"‘']([A-Za-z][A-Za-z0-9\s'-]{1,28})[”"’']/g;
+    var m;
+    while ((m = re.exec(p)) !== null) {
+      var w = m[1].trim();
+      if (w.length >= 2 && out.indexOf(w) < 0) out.push(w);
+    }
+    return out.slice(0, 3);
+  }
+
+  function spotlightTerms(escapedHtml, terms) {
+    if (!Array.isArray(terms) || !terms.length) return escapedHtml;
+    var parts = escapedHtml.split(/(<[^>]+>)/g);
+    var res = terms.map(function (t) {
+      return new RegExp('\\b(' + String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')\\b', 'gi');
+    });
+    for (var i = 0; i < parts.length; i++) {
+      if (!parts[i] || parts[i].charAt(0) === '<') continue;
+      for (var k = 0; k < res.length; k++) {
+        parts[i] = parts[i].replace(res[k], '<mark class="v60-kw-spot">$1</mark>');
+      }
+    }
+    return parts.join('');
+  }
+
+  function highlightBlanks(escapedHtml, targetBlank, filledMap) {
+    var fmap = filledMap || {};
+    return escapedHtml.replace(/\((\d+)\)\s*_+/g, function (_m, num) {
+      var isTarget = targetBlank && String(num) === String(targetBlank);
+      var filled = fmap[String(num)];
+      if (filled) {
+        return '<span class="v60-blank is-filled' + (isTarget ? ' is-target' : '') + '">(' + num + ') ' + esc(filled) + '</span>';
+      }
+      return isTarget
+        ? '<span class="v60-blank is-target">(' + num + ') ＿＿＿＿</span>'
+        : '<span class="v60-blank">(' + num + ') ____</span>';
+    });
+  }
+
+  var DLG_META_RE = /^(?:situation|context|setting|note|tip|example|topic|title)\s*:/i;
+  var DLG_SPK_RE = /^([A-Za-z][A-Za-z0-9 .'\-]{0,20}):\s*(.*)$/;
+
+  function normalizeDialogueLines(text) {
+    var raw = String(text || '').replace(/\r\n?/g, '\n').trim();
+    if (!raw) return [];
+    // Split inline speaker switches onto their own lines (preserving times like 10:30 or URLs)
+    var splitInline = raw
+      .replace(/((?:Situation|Context|Setting)\s*:[^\n]*?[.?!])\s+((?:[A-Z][a-z]{1,14}(?:\s+[A-Z][a-z]{1,10})?|Speaker\s*\d+|Person\s*[A-Z0-9]|[A-Z])\s*:)/g, '$1\n$2')
+      .replace(/([.?!'"])\s+((?!Note\s*:|Tip\s*:|Example\s*:|Warning\s*:)(?:[A-Z][a-z]{1,14}(?:\s+[A-Z][a-z]{1,10})?|Speaker\s*\d+|Person\s*[A-Z0-9]|[A-Z])\s*:)/g, '$1\n$2')
+      .replace(/(\)\s*_+)\s+((?!Note\s*:|Tip\s*:|Example\s*:|Warning\s*:)(?:[A-Z][a-z]{1,14}(?:\s+[A-Z][a-z]{1,10})?|Speaker\s*\d+|Person\s*[A-Z0-9]|[A-Z])\s*:)/g, '$1\n$2');
+    var rawLines = splitInline.split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean);
+    var merged = [];
+    for (var i = 0; i < rawLines.length; i++) {
+      var ln = rawLines[i];
+      if (DLG_META_RE.test(ln) || DLG_SPK_RE.test(ln)) {
+        merged.push(ln);
+      } else if (merged.length && !DLG_META_RE.test(merged[merged.length - 1]) && DLG_SPK_RE.test(merged[merged.length - 1])) {
+        merged[merged.length - 1] += ' ' + ln;
+      } else {
+        merged.push(ln);
+      }
+    }
+    return merged;
+  }
+
+  function isDialogueText(text, cat) {
+    if (cat === 'short' || cat === 'long') return true;
+    var ls = normalizeDialogueLines(text);
+    if (ls.length < 2) return false;
+    var spk = ls.filter(function (l) { return !DLG_META_RE.test(l) && DLG_SPK_RE.test(l); }).length;
+    return spk >= 2;
+  }
+
+  function formatDialogueTurns(text, targetBlank, filledMap) {
+    var lines = normalizeDialogueLines(text);
+    if (!lines.length) return '';
+    var speakers = [];
+    var idx = 0;
+    var rows = lines.map(function (ln) {
+      if (/^(?:situation|context|setting)\s*:/i.test(ln)) {
+        return '<div class="v60-dlg-sit">' + esc(ln) + '</div>';
+      }
+      var sm = ln.match(DLG_SPK_RE);
+      var spk = sm ? sm[1].trim() : '';
+      var say = sm ? sm[2].trim() : ln;
+      var sIdx = 0;
+      if (spk) {
+        sIdx = speakers.indexOf(spk.toLowerCase());
+        if (sIdx < 0) { speakers.push(spk.toLowerCase()); sIdx = speakers.length - 1; }
+      }
+      var hasTarget = !!(targetBlank && new RegExp('\\(' + targetBlank + '\\)\\s*_+').test(say));
+      var spkSlot = sIdx % 2;
+      var cls = 'v60-turn v60-sh-line ' + (spkSlot === 1 ? 'is-s2' : 'is-s1') + (hasTarget ? ' is-target' : '');
+      var row = '<div class="' + cls + '" data-sh-idx="' + (idx++) + '">' +
+        (spk ? '<span class="v60-spk is-spk' + spkSlot + '">' + esc(spk) + '</span>' : '') +
+        '<span class="v60-say">' + highlightBlanks(esc(say), targetBlank, filledMap) + '</span>' +
+      '</div>';
+      return row;
+    }).join('');
+    return '<div class="v60-dlg" lang="en">' + rows + '</div>';
+  }
+
+  function formatReadingPassage(text, targetBlank, filledMap, spotTerms) {
+    var raw = String(text || '').replace(/\r\n?/g, '\n').trim();
+    if (!raw) return '';
+    var blocks = raw.split(/\n{2,}/).map(function (b) { return b.trim(); }).filter(Boolean);
+    if (blocks.length === 1 && raw.indexOf('\n') >= 0) {
+      blocks = raw.split(/\n+/).map(function (b) { return b.trim(); }).filter(Boolean);
+    }
+    var heading = '';
+    if (blocks.length >= 2 && blocks[0].length <= 80 && !/[.?!]$/.test(blocks[0])) {
+      heading = '<div class="v60-read-hd" lang="en">' + esc(blocks.shift()) + '</div>';
+    }
+    var paras = [];
+    blocks.forEach(function (blk) {
+      if (blk.length < 230) { paras.push(blk); return; }
+      var sents = blk.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g) || [blk];
+      if (sents.length <= 3) { paras.push(blk); return; }
+      var cur = [];
+      for (var i = 0; i < sents.length; i++) {
+        var s = sents[i].trim();
+        if (!s) continue;
+        var isShift = i >= 2 && cur.length >= 2 && /^(?:However|Meanwhile|In addition|Furthermore|Moreover|On the other hand|Instead|Although|For example|Finally|As a result|Therefore|Today|Now|Some|Many|Experts|Consumer|The organisers|One organiser|Riders|Only time)\b/i.test(s);
+        if (cur.length >= 3 || (sents.length === 4 && cur.length >= 2) || isShift) {
+          paras.push(cur.join(' '));
+          cur = [s];
+        } else {
+          cur.push(s);
+        }
+      }
+      if (cur.length) paras.push(cur.join(' '));
+    });
+    var body = paras.map(function (p) {
+      var h = highlightBlanks(esc(p), targetBlank, filledMap);
+      if (spotTerms && spotTerms.length) h = spotlightTerms(h, spotTerms);
+      return '<p class="v60-para">' + h + '</p>';
+    }).join('');
+    return heading + '<div class="v60-read-body" lang="en">' + body + '</div>';
+  }
+
+  /* #15 Dual-voice dialogue TTS with distinct speaker pitch/voice & natural turn pause */
+  var DLG_TTS_SEQ = 0;
+  function speakDialogue(rawText) {
+    try {
+      if (!W.speechSynthesis || typeof SpeechSynthesisUtterance !== 'function') return false;
+      var seq = ++DLG_TTS_SEQ;
+      W.speechSynthesis.cancel();
+      D.querySelectorAll('.v60-sh-line.is-live').forEach(function (el) { el.classList.remove('is-live'); });
+      var lines = String(rawText || '').split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean);
+      if (!lines.length) return false;
+      var voices = (W.speechSynthesis.getVoices && W.speechSynthesis.getVoices()) || [];
+      var enVoices = voices.filter(function (v) { return /^en/i.test(v.lang || ''); });
+      var vA = enVoices[0] || null;
+      var vB = enVoices.find(function (v) { return v !== vA && /male|female|gb|au|us/i.test(v.name || v.lang || ''); }) || enVoices[1] || vA;
+      var speakers = [];
+      var turns = [];
+      lines.forEach(function (ln, idx) {
+        if (/^(?:situation|context|setting)\s*:/i.test(ln)) return;
+        var sm = ln.match(/^([A-Za-z][A-Za-z0-9 .'\-]{0,20}):\s*(.*)$/);
+        var spk = sm ? sm[1].trim().toLowerCase() : '';
+        var say = (sm ? sm[2] : ln).replace(/\(\d+\)\s*_+/g, 'blank').trim();
+        if (!say) return;
+        var slot = 0;
+        if (spk) {
+          slot = speakers.indexOf(spk);
+          if (slot < 0) { speakers.push(spk); slot = speakers.length - 1; }
+        }
+        turns.push({ idx: idx, slot: slot % 2, text: say });
+      });
+      if (!turns.length) return false;
+      var pos = 0;
+      function nextTurn() {
+        if (seq !== DLG_TTS_SEQ || pos >= turns.length) {
+          D.querySelectorAll('.v60-sh-line.is-live').forEach(function (el) { el.classList.remove('is-live'); });
+          return;
+        }
+        var t = turns[pos++];
+        D.querySelectorAll('.v60-sh-line.is-live').forEach(function (el) { el.classList.remove('is-live'); });
+        var row = D.querySelector('.v60-sh-line[data-sh-idx="' + t.idx + '"]');
+        if (row) row.classList.add('is-live');
+        var u = new SpeechSynthesisUtterance(t.text);
+        u.lang = 'en-US';
+        if (t.slot === 0) { if (vA) u.voice = vA; u.pitch = 1.08; u.rate = 0.96; }
+        else { if (vB) u.voice = vB; u.pitch = 0.85; u.rate = 0.98; }
+        u.onend = function () { if (seq === DLG_TTS_SEQ) setTimeout(nextTurn, 320); };
+        u.onerror = function () { if (seq === DLG_TTS_SEQ) setTimeout(nextTurn, 160); };
+        W.speechSynthesis.speak(u);
+      }
+      nextTurn();
+      return true;
+    } catch (_) { return false; }
+  }
+
+  /* #17 Concrete keyword-extracting hint when static hint is generic */
+  function buildConcreteHint(q) {
+    if (!q) return '';
+    var raw = String(q.hint || '').trim();
+    var isGeneric = !raw || raw.length < 18 || /^(?:ลองอ่าน|ดูบริบท|หาข้อมูล|อ่านคำถาม)/.test(raw);
+    if (!isGeneric) return raw;
+    var ctx = String(q.context || '');
+    var pr = String(q.prompt || '');
+    var bNum = extractTargetBlank(pr);
+    if (bNum && ctx) {
+      var re = new RegExp('([A-Za-z0-9’\']+\\s+){0,4}\\(' + bNum + '\\)\\s*_+(\\s+[A-Za-z0-9’\']+){0,4}', 'i');
+      var hit = ctx.match(re);
+      if (hit && hit[0]) {
+        return 'โฟกัสคำหน้า–หลังช่อง (' + bNum + '): “' + hit[0].trim() + '” แล้วเช็กชนิดคำหรือจังหวะตอบรับให้เข้าคู่กัน';
+      }
+    }
+    if (q.category === 'rc' && ctx) {
+      var spots = extractRcSpotTerms(pr);
+      if (spots.length) {
+        return 'จับตาคำที่โจทย์ถาม “' + spots[0] + '” (ไฮไลต์สีฟ้าอ่อนไว้ในบทอ่านแล้ว) แล้วอ่านประโยคก่อนหน้าและถัดไป 1 ประโยค';
+      }
+      var pToks = optionTokens(pr).slice(0, 3);
+      if (pToks.length) {
+        return 'สแกนหาคำสำคัญในบทอ่าน: ' + pToks.map(function (w) { return '“' + w + '”'; }).join(', ') + ' แล้วเทียบกับช้อยส์ทีละข้อ';
+      }
+    }
+    if (q.category === 'qr') {
+      var pLow = pr.toLowerCase();
+      if (/what time|when/.test(pLow)) return 'คำถามถามเวลา/วัน — ตัดช้อยส์ที่ไม่ได้บอกช่วงเวลาออกก่อน';
+      if (/how often/.test(pLow)) return 'คำถาม “How often” ถามความถี่ (เช่น once a week / rarely) — ตัดช้อยส์ที่บอกระยะเวลาหรือสถานที่ออก';
+      if (/how long/.test(pLow)) return 'คำถาม “How long” ถามระยะเวลา (เช่น for two hours / about 20 minutes)';
+      if (/\bwhere\b/.test(pLow)) return 'คำถาม “Where” ถามสถานที่หรือตำแหน่ง — มองหาคำบอกตำแหน่ง/บุพบทสถานที่';
+      if (/would you mind/.test(pLow)) return '“Would you mind…?” ตอบอนุญาตใช้ปฏิเสธ (Not at all / No, go ahead)';
+    }
+    return raw || 'จับคำสำคัญในโจทย์ แล้วตัดตัวเลือกที่ผิดกาล ผิดชนิดคำ หรือผิดประเด็นออกก่อน';
+  }
+
   /* =========================================================================
      2. DEEP, SPECIFIC WRONG-OPTION EXPLANATION ENGINE
      Parses specific distractor clauses from q.explanation, performs real
@@ -429,12 +712,14 @@
       });
     }
     if (others.length) {
-      html += '<div class="v60-exp-others">' +
-        '<div class="v60-exp-tag is-muted">วิเคราะห์ตัวลวงข้ออื่น</div>' +
+      html += '<details class="v60-exp-others">' +
+        '<summary class="v60-exp-tag is-muted">วิเคราะห์ตัวลวงข้ออื่น (' + others.length + ' ข้อ · แตะเพื่อกางดู)</summary>' +
+        '<div class="v60-exp-others-body">' +
         others.map(function (o) {
           return '<div class="v60-exp-item"><b lang="en">' + o.letter + '. ' + esc(o.text) + '</b><p>' + esc(o.why) + '</p></div>';
         }).join('') +
-      '</div>';
+        '</div>' +
+      '</details>';
     }
     html += '</div>';
     return html;
@@ -492,6 +777,54 @@
       combo: 0,
       reviewOn: true
     });
+  }
+
+  /* #18 Lesson-linked vocab game using exact words from current Learning Hub chapter */
+  function getCurrentChapterInfo() {
+    var unit = 1;
+    try {
+      if (W.TGAT1Hub && typeof W.TGAT1Hub.state === 'function') {
+        var hs = W.TGAT1Hub.state();
+        if (hs && hs.unit) unit = Number(hs.unit) || 1;
+      } else {
+        var raw = JSON.parse(localStorage.getItem('tgat1_hub_v46') || '{}');
+        if (raw && raw.unit) unit = Number(raw.unit) || 1;
+      }
+    } catch (_) {}
+    var chs = (W.TGAT1_PATH_DATA && Array.isArray(W.TGAT1_PATH_DATA.chapters)) ? W.TGAT1_PATH_DATA.chapters : [];
+    var ch = chs.find(function (c) { return c.n === unit; }) || chs[0] || null;
+    return { unit: ch ? ch.n : unit, title: ch ? ch.title : ('บทที่ ' + unit), words: (ch && Array.isArray(ch.words)) ? ch.words : [] };
+  }
+
+  function startChapterVocabGame() {
+    var info = getCurrentChapterInfo();
+    var launch = function () {
+      var list = (typeof V !== 'undefined' && Array.isArray(V)) ? V : [];
+      var targetSet = {};
+      info.words.forEach(function (w) { targetSet[String(w || '').toLowerCase().trim()] = true; });
+      var idxs = [];
+      for (var i = 0; i < list.length; i++) {
+        var lw = String((list[i] && list[i][0]) || '').toLowerCase().trim();
+        if (targetSet[lw]) idxs.push(i);
+      }
+      if (idxs.length >= 4 && typeof mkMC === 'function' && typeof quiz === 'function') {
+        try { if (typeof STUDIO_SESSION_FINISHED !== 'undefined') STUDIO_SESSION_FINISHED = false; } catch (_) {}
+        W.STUDIO_GAME_RETURN = true;
+        var picked = idxs.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 12);
+        var qs = picked.map(function (ix) { return mkMC(ix); }).filter(Boolean);
+        if (qs.length) {
+          Q = { mode: 'game', qs: qs, i: 0, ok: 0, xp: 0, combo: 0, max: 0, ans: null, res: { A: [0, 0], B: [0, 0], C: [0, 0] }, miss: [], d: 0, run: 0, again: 'TGAT1V60.startChapterVocab()' };
+          quiz();
+          return;
+        }
+      }
+      if (typeof W.studioRunVocabGame === 'function') W.studioRunVocabGame('match');
+    };
+    if ((typeof V === 'undefined' || !V.length) && typeof W.studioEnsureVocab === 'function') {
+      W.studioEnsureVocab().then(launch).catch(launch);
+    } else {
+      launch();
+    }
   }
 
   function countPicsForLevel(lv) {
@@ -630,6 +963,10 @@
               '</div>' +
             '</div>' +
             '<div class="st-grid three u-mt-12">' +
+              '<button type="button" class="st-action-card v60-gcard v60-boss-card" data-act="call" data-fn="TGAT1V60.startChapterVocab">' +
+                '<span class="v60-gemo" aria-hidden="true">🎮</span>' +
+                '<span><b>ฝึกศัพท์บทที่ ' + getCurrentChapterInfo().unit + ' (กำลังเรียน)</b><small>ดึงคำศัพท์ตรงจากบท “' + esc(getCurrentChapterInfo().title) + '” มาควิซทันที</small></span>' +
+              '</button>' +
               miniGames.map(function (g) {
                 return '<button type="button" class="st-action-card v60-gcard" data-act="call" data-fn="studioRunVocabGame" data-args="[&quot;' + g[0] + '&quot;]">' +
                   '<span class="v60-gemo" aria-hidden="true">' + g[1] + '</span>' +
@@ -654,7 +991,7 @@
               '<button type="button" class="st-action-card v60-gcard" data-act="call" data-fn="VLT_startQuick"><span class="v60-gemo" aria-hidden="true">🎲</span><span><b>สุ่มข้อสอบ 10 ข้อ</b><small>สุ่มครบทุกพาร์ต ฝึกจังหวะไวพร้อมเฉลยละเอียด</small></span></button>' +
               '<button type="button" class="st-action-card v60-gcard" data-act="call" data-fn="VLT_startSprint"><span class="v60-gemo" aria-hidden="true">⏱️</span><span><b>สปรินต์ 90 วินาที</b><small>ทำข้อสอบให้ได้มากที่สุดในเวลาจำกัด</small></span></button>' +
               '<button type="button" class="st-action-card v60-gcard" data-act="call" data-fn="VLT_startReview"><span class="v60-gemo" aria-hidden="true">🔁</span><span><b>แก้มือข้อที่เคยผิด</b><small>เจาะเฉพาะข้อสอบที่เคยพลาดในคลัง</small></span></button>' +
-              '<button type="button" class="st-action-card v60-gcard" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;bridge&quot;,15,&quot;mixed&quot;]"><span class="v60-gemo" aria-hidden="true">📚</span><span><b>ตะลุยคลังศัพท์ 9,500+ ข้อ</b><small>พื้นฐาน A1–B2 กริยาวลี และคำเชื่อม</small></span></button>' +
+              '<button type="button" class="st-action-card v60-gcard" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;bridge&quot;,15,&quot;mixed&quot;]"><span class="v60-gemo" aria-hidden="true">📚</span><span><b>ตะลุยคลังศัพท์ 9,800+ ข้อ</b><small>พื้นฐาน A1–B2 กริยาวลี และคำเชื่อม</small></span></button>' +
             '</div>' +
           '</section>' +
 
@@ -963,8 +1300,11 @@
     host.innerHTML = items.slice(0, 60).map(function (q, i) {
       var ok = q.userAnswer === q.answer;
       var sec = Math.round(Number(times[q.id]) || 0);
+      var tBlank = extractTargetBlank(q.prompt);
       var ctxObj = q.category === 'short' ? sliceShortConv(q.context, q.prompt) : { focused: q.context || '', sliced: false };
-      var ctxHtml = ctxObj.focused ? '<div class="vault-context">' + esc(ctxObj.focused).replace(/\n/g, '<br>') + '</div>' : '';
+      var ctxHtml = ctxObj.focused
+        ? '<div class="vault-context">' + (isDialogueText(ctxObj.focused, q.category) ? formatDialogueTurns(ctxObj.focused, tBlank) : formatReadingPassage(ctxObj.focused, tBlank)) + '</div>'
+        : '';
       return '<div class="vault-review v60-rev-item">' +
         '<div class="st-inline u-between"><b>' + (i + 1) + '. ' + esc(q.prompt) + '</b>' +
         '<span class="st-tag ' + (ok ? 'blue' : '') + '">' + (ok ? '✓ ถูก' : '✕ ผิด') + (sec > 0 ? ' · ' + sec + ' วิ' : '') + '</span></div>' +
@@ -979,19 +1319,29 @@
      5. PATCH EXISTING EXAM HOOKS CLEANLY
      ========================================================================= */
   function patchExamEngine() {
-    // A) Short Conversation Slicer + Highlighter toolbar inside VLT_renderContext
+    // A) Turn-by-turn Dialogue + Centered Editorial Reading inside VLT_renderContext
     if (typeof W.VLT_renderContext === 'function' && !W.VLT_renderContext.__v60) {
       W.VLT_renderContext = function (q) {
         if (!q || !q.context) return '';
         var isShort = q.category === 'short';
+        var isDialogue = isDialogueText(q.context, q.category);
+        var targetBlank = extractTargetBlank(q.prompt);
+        var filledMap = collectFilledBlanks(q);
+        var spotTerms = (!isDialogue && q.category === 'rc') ? extractRcSpotTerms(q.prompt) : [];
         var sliced = isShort ? sliceShortConv(q.context, q.prompt) : { focused: q.context, full: q.context, sliced: false };
         var bodyText = sliced.focused || q.context;
-        var htmlText = esc(bodyText).replace(/\((\d+)\)\s*_+/g, '<b class="vault-pill">($1) ____</b>').replace(/\n/g, '<br>');
-        var plain = String(bodyText).replace(/\(\d+\)\s*_+/g, 'blank').replace(/\s+/g, ' ').trim();
-        var isReading = (q.category === 'rc' || q.category === 'tc' || bodyText.length > 220);
+        var htmlText = isDialogue
+          ? formatDialogueTurns(bodyText, targetBlank, filledMap)
+          : formatReadingPassage(bodyText, targetBlank, filledMap, spotTerms);
+        var isReading = !isDialogue && (q.category === 'rc' || q.category === 'tc' || bodyText.length > 220);
 
+        var sizeBar =
+          '<div class="v60-rsize-bar" role="group" aria-label="ปรับขนาดตัวอักษรบทอ่าน">' +
+            '<button type="button" class="v60-hl-btn" data-v60-rsize="-1" aria-label="ลดขนาดตัวอักษร">A-</button>' +
+            '<button type="button" class="v60-hl-btn" data-v60-rsize="1" aria-label="เพิ่มขนาดตัวอักษร">A+</button>' +
+          '</div>';
         var topBar = '<div class="v60-ctx-bar">' +
-          (plain ? '<button type="button" class="vault-passage-audio" data-tgat-audio-text="' + esc(plain).slice(0, 1200) + '" aria-label="ฟังเสียงช่วงนี้"><span aria-hidden="true">🔊</span> ' + (isShort ? 'ฟังช่วงนี้' : 'ฟังทั้งบท') + '</button>' : '') +
+          sizeBar +
           (isReading
             ? '<div class="v60-hl-bar" role="group" aria-label="ปากกาไฮไลต์บทอ่าน">' +
                 '<button type="button" class="v60-hl-btn' + (HL_ACTIVE && HL_COLOR === 'yellow' ? ' is-active' : '') + '" data-v60-hl="yellow" aria-pressed="' + (HL_ACTIVE && HL_COLOR === 'yellow') + '" data-act="call" data-fn="TGAT1V60.toggleHl" data-args="[&quot;yellow&quot;]">🖍️ เหลือง</button>' +
@@ -1003,16 +1353,16 @@
 
         var fullToggle = sliced.sliced
           ? '<details class="v60-full-ctx"><summary>ดูบทสนทนาเต็มทั้ง 3 ช่วง</summary><div class="v60-full-body">' +
-              esc(sliced.full).replace(/\((\d+)\)\s*_+/g, '<b class="vault-pill">($1) ____</b>').replace(/\n/g, '<br>') +
+              formatDialogueTurns(sliced.full, targetBlank, filledMap) +
             '</div></details>'
           : '';
 
-        return '<div class="vault-context' + (isReading ? ' v60-is-reading' : '') + (isShort ? ' v60-is-short' : '') + '">' + topBar + '<div class="v60-ctx-body">' + htmlText + '</div>' + fullToggle + '</div>';
+        return '<div class="vault-context' + (isReading ? ' v60-is-reading' : '') + (isDialogue ? ' v60-is-dialogue' : '') + (isShort ? ' v60-is-short' : '') + '">' + topBar + '<div class="v60-ctx-body">' + htmlText + '</div>' + fullToggle + '</div>';
       };
       W.VLT_renderContext.__v60 = true;
     }
 
-    // B) Replace generic VLT_explainPanel with Deep Point-by-Point Explanation Engine
+    // B) Replace generic VLT_explainPanel with Deep Point-by-Point Explanation Engine + Concrete Hints (#17)
     if (typeof W.VLT_explainPanel === 'function' && !W.VLT_explainPanel.__v60) {
       W.VLT_explainPanel = function (q) {
         var userAns = null;
@@ -1024,6 +1374,27 @@
         return buildDeepExplainHtml(q, userAns);
       };
       W.VLT_explainPanel.__v60 = true;
+    }
+    W.VLT_hintText = buildConcreteHint;
+
+    // B2) #2 Exam Set Difficulty Tier Badges (Sets 1-4 มือใหม่, 5-12 มาตรฐาน, 13-20 เข้มข้น)
+    if (typeof W.VLT_showSets === 'function' && !W.VLT_showSets.__v60) {
+      var origShowSets = W.VLT_showSets;
+      W.VLT_showSets = function () {
+        var ret = origShowSets.apply(this, arguments);
+        decorateExamSetTiers();
+        return ret;
+      };
+      W.VLT_showSets.__v60 = true;
+    }
+    if (typeof W.VLT_home === 'function' && !W.VLT_home.__v60) {
+      var origVltHome = W.VLT_home;
+      W.VLT_home = function () {
+        var ret = origVltHome.apply(this, arguments);
+        decorateExamSetTiers();
+        return ret;
+      };
+      W.VLT_home.__v60 = true;
     }
 
     // C) Hook VLT_begin to apply custom Timer Mode (#2) + save initial resume snapshot
@@ -1052,7 +1423,7 @@
       W.VLT_begin.__v60 = true;
     }
 
-    // D) Hook VLT_answer / VLT_goto / VLT_next / VLT_prev / VLT_renderQuiz for Auto-Resume + Split-Pane + Highlighter
+    // D) Hook VLT_renderQuiz for Auto-Resume + Centered Reading Flow + Top Question Strip (#16) + Strike-through (#9)
     if (typeof W.VLT_renderQuiz === 'function' && !W.VLT_renderQuiz.__v60) {
       var origRenderQuiz = W.VLT_renderQuiz;
       W.VLT_renderQuiz = function () {
@@ -1067,12 +1438,48 @@
             if (dt) dt.textContent = 'ไม่จับเวลา';
           }
         }
-        // #6 Split-Pane Reading class on desktop/tablet when passage is long
         var qcard = D.querySelector('#app .vault-qcard');
-        var ctxBox = qcard && qcard.querySelector('.vault-context.v60-is-reading');
+        if (qcard) {
+          // #16 Top 1-tap horizontal question number strip for multi-question runs
+          if (r && Array.isArray(r.qs) && r.qs.length > 1 && !qcard.querySelector('.v60-qstrip')) {
+            var strip = D.createElement('div');
+            strip.className = 'v60-qstrip';
+            strip.setAttribute('role', 'navigation');
+            strip.setAttribute('aria-label', 'แถบกระโดดข้ามข้อ');
+            strip.innerHTML = r.qs.map(function (item, idx) {
+              var done = r.answers && Number.isInteger(r.answers[item.id]);
+              var fl = r.flagged && (r.flagged[idx] || r.flagged[item.id]);
+              var cur = idx === r.index;
+              var cls = 'v60-qs-btn' + (cur ? ' is-cur' : '') + (done ? ' is-done' : '') + (fl ? ' is-flag' : '');
+              return '<button type="button" class="' + cls + '" data-v60-jump="' + idx + '" aria-label="ข้อ ' + (idx + 1) + '">' + (idx + 1) + '</button>';
+            }).join('');
+            qcard.insertBefore(strip, qcard.firstChild);
+            var activeBtn = strip.querySelector('.is-cur');
+            if (activeBtn && strip.scrollWidth > strip.clientWidth) {
+              strip.scrollLeft = Math.max(0, activeBtn.offsetLeft - Math.floor(strip.clientWidth / 2) + Math.floor(activeBtn.offsetWidth / 2));
+            }
+          }
+          // #9 1-tap choice strike-through button on active options
+          qcard.querySelectorAll('.vault-option:not(:disabled)').forEach(function (optBtn) {
+            if (optBtn.querySelector('.v60-elim-x')) return;
+            var x = D.createElement('span');
+            x.setAttribute('role', 'button');
+            x.setAttribute('tabindex', '0');
+            x.className = 'v60-elim-x';
+            x.setAttribute('data-v60-elim-opt', '1');
+            x.setAttribute('aria-label', 'ขีดฆ่าตัดตัวเลือกนี้ทิ้ง');
+            x.setAttribute('title', 'แตะเพื่อตัดช้อยส์นี้ทิ้ง');
+            x.textContent = '✕';
+            optBtn.appendChild(x);
+          });
+        }
+        // Centered single-column reading & dialogue flow (passage/dialogue on top, choices cleanly below)
+        var ctxBox = qcard && qcard.querySelector('.vault-context');
         if (qcard && ctxBox) {
-          qcard.classList.add('v60-split-ready');
-          wrapPassageSentences(ctxBox.querySelector('.v60-ctx-body'));
+          qcard.classList.add('v60-read-flow');
+          if (ctxBox.classList.contains('v60-is-reading')) {
+            wrapPassageSentences(ctxBox.querySelector('.v60-ctx-body'));
+          }
         }
         // Remove duplicate generic explanation line right above .v60-explain so feedback is crisp & zero-redundancy
         var fb = D.querySelector('#app .vault-feedback');
@@ -1188,10 +1595,29 @@
           var head = app.querySelector('.ex-head');
           if (head) head.insertAdjacentHTML('afterend', cardHtml);
         }
+        decorateExamSetTiers();
         return ret;
       };
       W.studioExam.__v60 = true;
     }
+  }
+
+  function decorateExamSetTiers() {
+    D.querySelectorAll('#app .vault-sets .vault-set').forEach(function (btn) {
+      if (btn.querySelector('.v60-tier')) return;
+      var m = String(btn.textContent || '').match(/ชุดที่\s*(\d+)/);
+      var n = m ? Number(m[1]) : 0;
+      if (!n) return;
+      var tier = n <= 4
+        ? { cls: 'is-easy', label: '🌱 มือใหม่' }
+        : n <= 12
+          ? { cls: 'is-std', label: '⚡ มาตรฐาน' }
+          : { cls: 'is-hard', label: '🔥 เข้มข้น' };
+      var tag = D.createElement('span');
+      tag.className = 'v60-tier ' + tier.cls;
+      tag.textContent = tier.label;
+      btn.insertBefore(tag, btn.firstChild);
+    });
   }
 
   function enrichResultScreen() {
@@ -1254,10 +1680,38 @@
   }
 
   /* =========================================================================
-     6. GLOBAL DELEGATED EVENTS: BUBBLE JUMP, HIGHLIGHT TAP, KEYBOARD (#36)
+     6. GLOBAL DELEGATED EVENTS: BUBBLE JUMP, STRIKE-THROUGH, TTS, ZOOM, KEYS
      ========================================================================= */
   D.addEventListener('click', function (e) {
-    // Bubble sheet 1-60 jump
+    // #9 1-tap Choice Strike-through (capture phase so parent .vault-option does not submit answer)
+    var elim = e.target && e.target.closest && e.target.closest('[data-v60-elim-opt]');
+    if (elim) {
+      e.preventDefault();
+      e.stopPropagation();
+      var opt = elim.closest('.vault-option');
+      if (opt) {
+        var struck = opt.classList.toggle('v60-struck');
+        elim.setAttribute('aria-pressed', struck ? 'true' : 'false');
+      }
+      return;
+    }
+    // #15 Dual-voice dialogue TTS
+    var dlgBtn = e.target && e.target.closest && e.target.closest('[data-v60-dlg-tts]');
+    if (dlgBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      speakDialogue(dlgBtn.getAttribute('data-v60-dlg-tts'));
+      return;
+    }
+    // #20 Inline A-/A+ reading font size zoom
+    var rsz = e.target && e.target.closest && e.target.closest('[data-v60-rsize]');
+    if (rsz) {
+      e.preventDefault();
+      e.stopPropagation();
+      stepReadSize(Number(rsz.getAttribute('data-v60-rsize')) || 1);
+      return;
+    }
+    // Bubble sheet & top question strip 1-60 jump
     var jb = e.target && e.target.closest && e.target.closest('[data-v60-jump]');
     if (jb) {
       var idx = Number(jb.getAttribute('data-v60-jump'));
@@ -1295,6 +1749,13 @@
   }
 
   D.addEventListener('keydown', function (e) {
+    var elim = e.target && e.target.closest && e.target.closest('[data-v60-elim-opt]');
+    if (elim && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      e.stopPropagation();
+      elim.click();
+      return;
+    }
     var tag = e.target && e.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -1344,6 +1805,7 @@
   });
 
   function boot() {
+    applyReadSize(getReadSize());
     patchExamEngine();
     patchGameHub();
     // Idle background warming of heavy chunks after first paint (#30)
@@ -1361,9 +1823,20 @@
 
   W.TGAT1V60 = Object.freeze({
     sliceShortConv: sliceShortConv,
+    formatDialogue: formatDialogueTurns,
+    formatPassage: formatReadingPassage,
+    extractTargetBlank: extractTargetBlank,
+    collectFilledBlanks: collectFilledBlanks,
+    extractRcSpotTerms: extractRcSpotTerms,
     explainQuestion: buildDeepExplainHtml,
+    buildConcreteHint: buildConcreteHint,
+    speakDialogue: speakDialogue,
+    stepReadSize: stepReadSize,
+    getReadSize: getReadSize,
+    decorateExamSetTiers: decorateExamSetTiers,
     diagnoseGrammarWrong: diagnoseGrammarWrong,
     startNemesis: startNemesisMode,
+    startChapterVocab: startChapterVocabGame,
     saveGameStat: saveGameStat,
     setTimerMode: setTimerMode,
     getTimerMode: getTimerMode,

@@ -2469,16 +2469,9 @@ input::placeholder, textarea::placeholder{color:#a0aabd}
 button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{outline:3px solid rgba(89,101,216,.48);outline-offset:3px}
 button:disabled{opacity:.55;transform:none;box-shadow:none}
 .st-card h2, .st-card h3{color:#24334c}
-.studio-mobile-nav{display:none}
 @media (max-width:960px){
 .studio-shell{display:block;min-height:100vh}
-.studio-topbar{min-height:66px;padding:10px 18px}
 .studio-content{padding:22px 18px 48px}
-.studio-mobile-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;position:fixed;z-index:1000;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:6px 5px calc(6px + env(safe-area-inset-bottom,0px));border:1px solid rgba(222,228,239,.9);border-radius:17px;background:rgba(250,251,253,.94);box-shadow:0 10px 28px rgba(24,38,66,.15);backdrop-filter:blur(18px)}
-.studio-mobile-nav button{display:flex;min-width:0;min-height:47px;padding:4px 1px;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:11px;background:transparent;color:#8995a9;font-size:10px;font-weight:850;line-height:1.2;white-space:nowrap}
-.studio-mobile-nav button span{font-size:16px;line-height:1.15}
-.studio-mobile-nav button.active{background:#eef0fb;color:#5865bd}
-.studio-mobile-nav button.active:after{top:auto;bottom:2px;left:29%;right:29%;height:2px;border-radius:99px;background:#6874c7;box-shadow:none}
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .dash-hero{grid-template-columns:minmax(0,1fr) minmax(220px,.8fr);min-height:300px}
 .dash-hero-visual{min-height:230px}
@@ -2523,9 +2516,6 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .st-inline>.st-btn, .st-actions>.st-btn{flex:1 1 135px}
 .tgat-safety-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:420px){
-.studio-mobile-nav{left:6px;right:6px;gap:1px;padding-inline:3px}
-.studio-mobile-nav button{font-size:10px;letter-spacing:-.15px}
-.studio-mobile-nav button span{font-size:14px}
 .studio-content{padding-inline:11px}
 .dash-hero{padding:20px 15px 34px}
 .dash-hero-foot{gap:7px 10px;font-size:10px}
@@ -2718,15 +2708,8 @@ input:focus, select:focus, textarea:focus{border-color:#aaa1cf;box-shadow:0 0 0 
 .dash-feature-grid, .dash-bottom-grid{grid-template-columns:1fr}}
 @media (max-width:900px){
 .studio-shell{display:block}
-.studio-topbar{min-height:68px;padding:10px 16px}
 .studio-content{padding:20px 16px 92px}
 .studio-footer{padding:0 16px 80px}
-.studio-mobile-nav{display:grid;position:fixed;z-index:90;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));grid-template-columns:repeat(7,minmax(0,1fr));padding:7px;border:1px solid #dedfe4;border-radius:19px;background:rgba(255,255,255,.95);box-shadow:0 14px 35px rgba(18,24,39,.14);backdrop-filter:blur(20px)}
-.studio-mobile-nav button{min-height:48px;border:0;border-radius:13px;background:transparent;color:#5f6672;font-size:10px;font-weight:800}
-html[data-theme="dark"] .studio-mobile-nav button:not(.active){color:#aeb6c4}
-html[data-theme="dark"] .studio-topbar .crumb{color:#9aa3b2}
-.studio-mobile-nav button span{display:block;font-size:16px;line-height:1;margin-bottom:2px}
-.studio-mobile-nav button.active{background:#f1eef9;color:#665b91}
 .dash-hero{grid-template-columns:1fr;min-height:auto;padding:25px;border-radius:24px}
 .dash-hero-visual{min-height:240px;margin-top:4px}
 .dash-hero h1{font-size:34px}
@@ -2749,7 +2732,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .opt, .xw, .xe, .xm, .xs{min-height:56px}
 @media (min-width:768px) and (max-width:900px){
 .studio-shell{display:block}
-.studio-topbar{min-height:74px;padding:12px 28px}
 .studio-content{padding:28px 30px 90px;max-width:1180px}
 .studio-footer{padding:0 30px 90px}
 .dash-hero{grid-template-columns:minmax(0,1.05fr) minmax(260px,.95fr);min-height:350px;padding:30px}
@@ -2757,14 +2739,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .dash-kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .dash-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .dash-feature-grid{grid-template-columns:1fr 1fr}
-.dash-bottom-grid{grid-template-columns:1fr 1fr}
-.studio-mobile-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));left:22px;right:22px;bottom:calc(18px + env(safe-area-inset-bottom))}
-.studio-mobile-nav button{min-height:54px;font-size:10px}
-.studio-mobile-nav button span{font-size:18px}}
-@media (max-width:767px){
-.studio-mobile-nav{grid-template-columns:repeat(7,minmax(0,1fr))}
-.studio-mobile-nav button{min-height:50px;padding-inline:2px;font-size:10px}
-.studio-mobile-nav button span{font-size:15px}}
+.dash-bottom-grid{grid-template-columns:1fr 1fr}}
 .v382-reading-layout{align-items:start}
 .v382-passage-panel, .v382-question-panel{box-shadow:0 12px 30px rgba(23,38,68,.055)}
 .v382-passage-panel p{font-size:clamp(15px,1.5vw,17px);line-height:1.95;color:#2b3850}
@@ -2774,35 +2749,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .st-btn:hover, .btn:hover{transform:none}}
 @media (min-width:800px) and (max-width:950px) and (orientation:portrait){
 .studio-shell{display:block}
-.studio-topbar{
-    min-height:76px;
-    padding:12px 24px;
-    position:sticky;
-    top:0;
-    z-index:80}
-.studio-content{
-    padding:24px 28px 112px;
-    width:100%}
+.studio-content{padding:24px 28px 112px;width:100%}
 .studio-footer{padding:0 28px 108px}
-.studio-mobile-nav{
-    display:grid;
-    grid-template-columns:repeat(7,minmax(0,1fr));
-    left:24px;right:24px;
-    bottom:calc(16px + env(safe-area-inset-bottom));
-    padding:8px;
-    border-radius:20px;
-    z-index:100}
-.studio-mobile-nav button{
-    min-width:0;
-    min-height:54px;
-    padding:7px 4px;
-    border-radius:14px;
-    font-size:11px;
-    font-weight:800}
-.studio-mobile-nav button span{font-size:18px;margin-bottom:3px}
-.studio-topbar .crumb{font-size:11px}
-.studio-topbar .topbar-title{font-size:22px;line-height:1.25}
-.studio-topbar .top-metric{min-height:44px}
 .avatar-button{width:44px;height:44px}
 .dash-hero{grid-template-columns:minmax(0,1fr) minmax(280px,.72fr);min-height:360px;padding:28px}
 .dash-hero h1{font-size:38px;line-height:1.08}
@@ -2813,33 +2761,22 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .dash-bottom-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .v382-page-head, .v382-quiz-head{gap:16px}
 .v382-phrase-grid, .v382-reading-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.v382-reading-layout{grid-template-columns:minmax(0,1fr)}
-.v382-passage-panel{position:static;max-height:none}
 .opt, .xw, .xe, .xm, .xs{padding:15px}
 .st-btn, .btn{padding:13px 18px}}
 @media (min-width:1100px) and (max-width:1600px) and (orientation:landscape){
 .studio-shell{grid-template-columns:224px minmax(0,1fr)}
 .brand-lockup{padding-bottom:24px}
 .studio-content{padding:26px 34px 42px;max-width:1420px}
-.studio-topbar{min-height:74px;padding:12px 34px}
 .dash-hero{grid-template-columns:minmax(0,1.08fr) minmax(360px,.92fr);min-height:350px}
 .dash-hero h1{font-size:36px}
 .dash-kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .dash-quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .dash-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .dash-bottom-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.v382-reading-layout{grid-template-columns:minmax(360px,.95fr) minmax(420px,1.05fr);gap:18px}
-.v382-passage-panel{position:sticky;top:92px;max-height:calc(100vh - 120px);overflow:auto}
 .v382-question-panel{min-width:0}
 .opt, .xw, .xe, .xm, .xs{padding:14px 16px}}
 @media (min-width:800px) and (max-width:1600px){
 .studio-content input, .studio-content select, .studio-content textarea{font-size:16px}}
-@media (prefers-reduced-motion:reduce){
-.studio-mobile-nav, .studio-topbar{scroll-behavior:auto}}
-@media (max-width:950px) and (orientation:portrait){
-.studio-mobile-nav{bottom:max(12px,env(safe-area-inset-bottom))}
-.tg-keyboard-open .studio-mobile-nav{display:none}
-.tg-keyboard-open .studio-topbar{position:static}}
 @media screen and (min-width:900px) and (min-height:500px) and (min-aspect-ratio:1.45) and (orientation:landscape){
 .studio-shell{
     display:grid;
@@ -2850,17 +2787,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
     min-height:100dvh;
     margin:0}
 .studio-main{min-width:0;width:100%;overflow:visible}
-.studio-topbar{
-    min-height:74px;
-    height:auto;
-    padding:12px var(--mp6-landscape-gutter)}
 .studio-content{
     width:100%;
     max-width:1480px;
     margin:0 auto;
     padding:26px var(--mp6-landscape-gutter) 48px}
 .studio-footer{max-width:1480px;padding-left:var(--mp6-landscape-gutter);padding-right:var(--mp6-landscape-gutter)}
-.studio-mobile-nav{display:none}
 .dash-hero{
     grid-template-columns:minmax(0,1.08fr) minmax(350px,.92fr);
     min-height:350px;
@@ -2871,8 +2803,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .st-tool-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .st-word-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .v382-phrase-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-.v382-reading-layout{grid-template-columns:minmax(390px,.9fr) minmax(480px,1.1fr);gap:20px}
-.v382-passage-panel{position:sticky;top:92px;max-height:calc(100dvh - 120px);overflow:auto}
 .v382-question-panel{min-width:0}
 .st-btn, .btn, .opt, .xw, .xe, .xm, .xs, input, select, textarea{min-height:var(--mp6-landscape-touch)}
 .st-btn, .btn{padding:13px 18px}
@@ -2880,8 +2810,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .studio-content input, .studio-content select, .studio-content textarea{font-size:16px}
 .qp, .qt, .tgat-prompt, .vault-qcard{max-width:100%}
 .vault-view{max-width:1180px}}
-@media screen and (min-aspect-ratio:1.45) and (orientation:landscape) and (min-width:900px){
-.studio-mobile-nav{display:none}}
 @media (prefers-reduced-motion:reduce){
 .studio-content *{scroll-behavior:auto}}
 html, body{background:var(--bg)}

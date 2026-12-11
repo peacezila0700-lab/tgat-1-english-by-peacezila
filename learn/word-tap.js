@@ -7,7 +7,7 @@
 (function(){
 'use strict';
 var D=document,W=window;
-var ZONES='#app .st-card > p[style*="pre-wrap"],.lh-ctx,.lh-en,.cc-ctx p,.vault-context,.st-reading-passage,.st-passage,.st-reading-context,.v382-passage-panel,.lh-passage,.lh-reading,.st-conversation,.st-dialogue';
+var ZONES='#app .st-card > p[style*="pre-wrap"],.lh-ctx,.lh-en,.lh-p-read,.lh-stem,.cc-ctx p,.vault-context,.vault-prompt,.v60-say,.v60-para,.v60-read-body,.v60-read-hd,.st-reading-passage,.st-passage,.st-reading-context,.v382-passage-panel,.lh-passage,.lh-reading,.st-conversation,.st-dialogue';
 var MAP=null,loading=null;
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function words(){try{if(typeof STUDIO_DATA!=='undefined'&&STUDIO_DATA&&Array.isArray(STUDIO_DATA.words))return STUDIO_DATA.words}catch(e){}var d=W.__TGAT1_DATA;return d&&d.studio&&d.studio.words||[]}
@@ -64,8 +64,9 @@ function show(range,info,word){
     (x?'<button type="button" class="wt-queue" data-wt-queue="'+esc(head)+'">+ เก็บเข้าคิวทวนพรุ่งนี้</button>':'')+'</div>';
   D.body.appendChild(pop);
   var pw=pop.offsetWidth,ph=pop.offsetHeight,vw=W.innerWidth,vh=W.innerHeight;
-  var left=Math.min(Math.max(12,r.left+r.width/2-pw/2),vw-pw-12),top=r.bottom+10;
-  if(top+ph>vh-110)top=Math.max(12,r.top-ph-10);
+  var left=Math.min(Math.max(12,r.left+r.width/2-pw/2),vw-pw-12);
+  var above=r.top-ph-12,below=r.bottom+12;
+  var top=(above>=14)?above:(below+ph<=vh-96?below:Math.max(12,Math.min(vh-ph-12,below)));
   pop.style.left=left+'px';pop.style.top=top+'px';pop.style.transformOrigin=(r.left+r.width/2-left)+'px '+(top>r.top?'0':'100%');
   try{if(W.TGAT1Shell&&pop.animate&&!(W.matchMedia&&W.matchMedia('(prefers-reduced-motion: reduce)').matches)){var s=W.TGAT1Shell.springs.snappy;pop.animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],{duration:s.ms,easing:s.easing})}}catch(e){}
 }

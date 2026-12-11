@@ -85,18 +85,26 @@
 
   function formatDialogue(ctx, prompt, cat) {
     if (!ctx) return '';
-    var sliced = (cat === 'short' && W.TGAT1V60 && typeof W.TGAT1V60.sliceShortConv === 'function')
-      ? W.TGAT1V60.sliceShortConv(ctx, prompt)
+    var V60 = W.TGAT1V60;
+    var sliced = (cat === 'short' && V60 && typeof V60.sliceShortConv === 'function')
+      ? V60.sliceShortConv(ctx, prompt)
       : { focused: ctx, full: ctx, sliced: false };
-    var lines = String(sliced.focused || ctx).split(/\n+/).filter(Boolean);
-    var body = lines.map(function (ln, idx) {
-      return '<div class="v60-sh-line" data-sh-idx="' + idx + '">' +
-        esc(ln).replace(/\((\d+)\)\s*_+/g, '<b class="vault-pill">($1) ____</b>') +
-      '</div>';
-    }).join('');
+    var targetBlank = (V60 && typeof V60.extractTargetBlank === 'function')
+      ? V60.extractTargetBlank(prompt)
+      : null;
+    var renderTurns = (V60 && typeof V60.formatDialogue === 'function')
+      ? function (txt) { return V60.formatDialogue(txt, targetBlank); }
+      : function (txt) {
+          return String(txt || '').split(/\n+/).filter(Boolean).map(function (ln, idx) {
+            return '<div class="v60-sh-line" data-sh-idx="' + idx + '">' +
+              esc(ln).replace(/\((\d+)\)\s*_+/g, '<b class="vault-pill">($1) ____</b>') +
+            '</div>';
+          }).join('');
+        };
+    var body = renderTurns(sliced.focused || ctx);
     if (sliced.sliced) {
       body += '<details class="v60-full-ctx"><summary>ดูบทสนทนาเต็มทั้ง 3 ช่วง</summary><div class="v60-full-body">' +
-        esc(sliced.full).replace(/\((\d+)\)\s*_+/g, '<b class="vault-pill">($1) ____</b>').replace(/\n/g, '<br>') +
+        renderTurns(sliced.full) +
       '</div></details>';
     }
     return body;
