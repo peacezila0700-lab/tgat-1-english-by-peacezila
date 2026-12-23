@@ -54,15 +54,8 @@ function decorate(){
   }
   if(phase==='fb'){
     var wp=fb.querySelector('p'),why=wp?wp.textContent:'';html=markClues(html,clues(why,[ok,bad]));
-    /* fold the options that played no part, and the long per-option reasons */
     var opts=app.querySelector('.lh-opts');if(opts){opts.classList.add('ax-done');if(hasBlank)opts.classList.add('ax-compact')}
     var ul=fb.querySelector('ul');if(ul&&!ul.closest('details')){var d=D.createElement('details');d.className='ax-more';d.innerHTML='<summary>ดูเหตุผลตัวเลือกอื่น</summary>';ul.parentNode.insertBefore(d,ul);d.appendChild(ul)}
-    /* "ไปต่อ" right under the sentence */
-    var real=D.getElementById('lhNext');
-    if(real&&!app.querySelector('.ax-next')){var b=D.createElement('button');b.type='button';b.className='st-btn ax-next';b.textContent=(real.textContent||'ไปต่อ').replace(/\s*→\s*$/,'');
-      b.addEventListener('click',function(){real.click()});real.classList.add('ax-hidden');var row=D.createElement('div');row.className='ax-row';
-      var vb=fb.querySelector('b'),vt=vb?vb.textContent.trim():'';var cls=fb.classList.contains('good')?'is-ok':fb.classList.contains('bad')?'is-bad':'is-mid';
-      row.innerHTML='<span class="ax-verdict '+cls+'">'+esc(vt)+'</span>';row.appendChild(b);stem.insertAdjacentElement('afterend',row)}
   }
   stem.innerHTML=html;
 }

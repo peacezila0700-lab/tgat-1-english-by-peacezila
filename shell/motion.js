@@ -92,7 +92,7 @@ function showCombo(n){
   }
 }
 function injectCheckSvg(el,isOk){
-  if(done.has(el)||el.querySelector('.mo-mark'))return;done.add(el);
+  if(done.has(el)||el.querySelector('.mo-mark,.lh-mark'))return;done.add(el);
   var s=D.createElement('span');s.className='mo-mark '+(isOk?'is-ok':'is-bad');s.setAttribute('aria-hidden','true');
   s.innerHTML=isOk
     ?'<svg viewBox="0 0 20 20" width="16" height="16"><path class="mo-path" d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>'

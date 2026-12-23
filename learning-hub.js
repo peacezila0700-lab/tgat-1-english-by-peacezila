@@ -1410,7 +1410,7 @@ function dontKnow(){const cu=current();if(!cu||!cu.item)return;const {a}=cu;a.s1
 function setConf(v){const cu=current();if(!cu)return;cu.a.cf=v;save();renderRun()}
 function nextQ(){
   const r=st().active;if(!r)return;const a=r.ans[r.i]||{};
-  if(!Number.isInteger(a.s1)){toast('เลือกคำตอบ หรือกด “ไม่รู้” ก่อน');return}if(needConf(r)&&!a.cf&&!a.dk){toast('เลือกระดับความมั่นใจก่อน');return}
+  if(!Number.isInteger(a.s1)){toast('เลือกคำตอบก่อน');return}
   if(r.i<r.items.length-1){r.i++;save();renderRun();scrollTop();return}
   finishRun();
 }
@@ -2026,7 +2026,7 @@ const PART_INTRO={pre:['ลองเดาก่อน 3 ข้อ (ไม่ค
 function renderFlow(focusFb){
   const el=app(),x=fcur();if(!el||!x)return renderHub();const {f,c,a}=x;const n=f.unit,ch=unitDef(n)||{};
   chrome(f.day?dayLabel(f.day):'บทที่ '+n+' · '+(f.remed?'ทบทวน':(PART_TH[c.part]||'บทเรียน')));
-  let body='',next=true,nextLabel=f.i<f.cards.length-1?'ต่อไป →':(f.day?'จบวันนี้':'จบบทเรียน');
+  let body='',next=true,nextLabel=f.i<f.cards.length-1?'ต่อไป →':(f.day?'จบวันนี้':'จบบทเรียน'),dockMsg='',dockOk=true;
   if(c.t==='open'){const pi=planInfo();
     const _v50m=(W.TGAT1HubV57&&W.TGAT1HubV57.getChapterByCoreUnit)?W.TGAT1HubV57.getChapterByCoreUnit(n,W):null;
     const _dispN=_v50m?_v50m.n:n;
@@ -2061,6 +2061,7 @@ function renderFlow(focusFb){
       <div class="lh-opts">${(c.opts||[]).map((o,k)=>{let cls='';if(a.done){if(k===c.ans)cls='ok';else if(k===a.sel)cls='bad'}return `<button type="button" class="lh-opt ${cls}" ${a.done?'disabled':''} ${hubAct('flowPick',k)}><span class="lh-L">${String.fromCharCode(65+k)}</span><span class="lh-o" ${/[฀-๿]/.test(o)?'':'lang="en"'}>${esc(o)}</span>${a.done&&k===c.ans?'<span class="lh-mark">ถูก</span>':''}</button>`}).join('')}</div>
       ${a.done?`<div class="lh-fb ${a.ok?'good':'bad'}" role="status" id="lhFb" tabindex="-1"><b>${a.ok?'ถูกต้อง':'ยังไม่ถูก'}</b><p><b>เหตุผล:</b> ${esc(why)}</p></div>`:''}`;
     next=!!a.done;
+    if(a.done){dockOk=!!a.ok;dockMsg=a.ok?'✓ ถูกต้อง!':'✗ เฉลย: '+String.fromCharCode(65+Number(c.ans));}
   }else if(c.t==='part'){const P=PART_INTRO[c.p]||['',''];
     body=`<div class="st-eyebrow">${f.day?esc(dayLabel(f.day)):'บทที่ '+n}</div><h1 class="st-title">${esc(P[0])}</h1><p class="lh-p">${esc(P[1])}</p>${c.p==='buffer'?'<div class="lh-actions"><button type="button" class="st-btn ghost small" data-act="hub" data-fn="skipBuffer">ใช้วันเผื่อไปเรียนบทถัดไป</button></div>':''}`;
     nextLabel='ไปต่อ →'}
@@ -2107,7 +2108,7 @@ function renderFlow(focusFb){
   else if(c.t==='g'&&c.g==='qtype'){const q=W.VLT_get?W.VLT_get(c.qid):null;
     body=`<div class="st-eyebrow">ฝึกจับชนิดคำถาม Q–R · ${esc(G_TITLE.qtype)}</div><p class="lh-big" lang="en">${esc(q?q.prompt:'')}</p>
       <div class="lh-opts">${c.opts.map((o,k)=>{let cls='';if(a.done){if(k===c.ans)cls='ok';else if(k===a.sel)cls='bad'}return `<button type="button" class="lh-opt ${cls}" ${a.done?'disabled':''} ${hubAct('flowPick',k)}><span class="lh-L">${k+1}</span><span class="lh-o">${esc(o)}</span></button>`}).join('')}</div>
-      ${a.done&&q?`<div class="lh-fb ${a.ok?'good':'mid'}" role="status" id="lhFb" tabindex="-1"><b>${a.ok?'ใช่ จับชนิดถูก':'ชนิดที่ถูกคือ: '+esc(c.opts[c.ans])}</b><p>คำตอบที่ถูกของข้อนี้: <span lang="en">“${esc(q.options[q.answer])}”</span></p><p class="lh-mini">ชนิดคำถามบอก “หน้าตา” ของคำตอบ: Wh- ต้องให้ข้อมูลตรงคำถาม (Where → สถานที่) · Yes/No ตอบอ้อมได้ · คำขอร้อง/ชวน ตอบรับหรือปฏิเสธอย่างสุภาพ · ตัวลวงมักเป็นคำตอบที่ถูกของคำถามอีกชนิด</p></div>`:''}`;next=!!a.done}
+      ${a.done&&q?`<div class="lh-fb ${a.ok?'good':'mid'}" role="status" id="lhFb" tabindex="-1"><b>${a.ok?'ใช่ จับชนิดถูก':'ชนิดที่ถูกคือ: '+esc(c.opts[c.ans])}</b><p>คำตอบที่ถูกของข้อนี้: <span lang="en">“${esc(q.options[q.answer])}”</span></p><p class="lh-mini">ชนิดคำถามบอก “หน้าตา” ของคำตอบ: Wh- ต้องให้ข้อมูลตรงคำถาม (Where → สถานที่) · Yes/No ตอบอ้อมได้ · คำขอร้อง/ชวน ตอบรับหรือปฏิเสธอย่างสุภาพ · ตัวลวงมักเป็นคำตอบที่ถูกของคำถามอีกชนิด</p></div>`:''}`;next=!!a.done;if(a.done){dockOk=!!a.ok;dockMsg=a.ok?'✓ จับชนิดถูก!':'✗ ชนิดที่ถูก: '+esc(c.opts[c.ans]);}}
   else if(c.t==='g'){
     const w=c.g==='phrase'?phraseObj(c.w):wordObj(c.w);let prompt='',opts='';
     if(c.g==='meaning')prompt=`<p class="lh-big" lang="en">${esc(c.w)} ${spkBtn(c.w)}</p>`;
@@ -2139,6 +2140,7 @@ function renderFlow(focusFb){
       }
     }
     body=`<div class="st-eyebrow">${c.rv?'ทวนศัพท์':'มินิเกม'} · ${esc(G_TITLE[c.g]||'')}</div>${prompt}${opts}`;next=!!a.done;
+    if(a.done){dockOk=!!a.ok;dockMsg=a.ok?'✓ ถูกต้อง!':'✓ เฉลย: '+esc(c.w||(c.opts&&c.opts[c.ans])||'เรียบร้อย');}
   }else if(c.t==='q'){
     const it=getItem(c);if(!it){f.cards.splice(f.i,1);if(f.i>=f.cards.length)f.i=f.cards.length-1;save();return renderFlow()}
     const def=conceptDef(c.c||it.c),ans=it.ans,ph=a.ph||'q';
@@ -2149,28 +2151,25 @@ function renderFlow(focusFb){
       const predMain=`<h2 class="lh-stem" lang="en">${esc(it.stem)}</h2>
         <p class="lh-p">อ่านคำก่อนและหลังช่อง แล้วเลือกว่าช่องนี้ต้องการอะไร (ตัวเลือกจะเปิดหลังจากนี้)</p>
         <div class="lh-opts">${GAP_TH.map(([k,t])=>`<button type="button" class="lh-opt" ${hubAct('predict',String(k))}><span class="lh-o">${esc(t)}</span></button>`).join('')}</div>
-        <button type="button" class="lh-dk" ${hubAct('predict','skip')}>ข้ามขั้นนี้</button>`;
+        <div class="lh-actions"><button type="button" class="st-btn ghost small" ${hubAct('predict','skip')}>ข้ามขั้นนี้</button></div>`;
       body=`<div class="st-eyebrow">${esc(PART_TH[c.part]||'')} · ทายก่อนดูตัวเลือก</div>${isLongCtx?`<div class="lh-q-split"><div>${same0?'<p class="lh-mini">บทเดิมจากข้อก่อนหน้า</p>':''}${ctxBox}</div><div>${predMain}</div></div>`:`${same0?'<p class="lh-mini">บทเดิมจากข้อก่อนหน้า</p>':''}${ctxBox}${predMain}`}`;
       next=false;
     }else{
-    const elims=a.elims||{};
     const optsHtml=c.o.map((orig,k)=>{let cls='',dis=false,mark='';
       if(ph==='fb'){dis=true;if(orig===ans){cls='ok';mark='ถูก'}else if(orig===a.s1||orig===a.s2){cls='bad';mark='ผิด'}}
       else if(ph==='hint'&&orig===a.s1){cls='bad crossed';dis=true;mark='ตัดออก'}
-      else if(elims[k]){cls='crossed lh-opt-elim';mark='ตัดทิ้ง'}
-      const actStr=(!dis&&a.elimMode)?hubAct('flowToggleElim',k):hubAct('flowPick',k);
+      const actStr=dis?'':hubAct('flowPick',k);
       return `<button type="button" class="lh-opt ${cls}" ${dis?'disabled':''} ${actStr}><span class="lh-L">${String.fromCharCode(65+k)}</span><span class="lh-o" ${/[฀-๿]/.test(it.opts[orig])?'':'lang="en"'}>${esc(it.opts[orig])}</span>${mark?`<span class="lh-mark">${mark}</span>`:''}</button>`}).join('');
     let fb='';if(ph==='hint')fb=`<div class="lh-hint" role="status"><b>ยังไม่ใช่ ลองคิดอีกครั้ง</b><p>${esc(it.hint||'')}</p></div>`;
     if(ph==='fb'){const wr=Array.isArray(it.wrong)?it.wrong:[];const good=a.ok1||a.ok2;
       const gm=W.TGAT1GrammarMastery;const gBridge=(!a.ok1&&gm)?gm.renderBridgeHtml(refFam(c)||c.c||it.c,{collapsible:true,hideCheck:true}):'';
       const evLine=(sc&&it.ctx&&c.part==='r')?sc.extractEvidenceSentence(it.ctx,it.stem,it.opts[ans]):'';
-      const cbmTag=a.cbmRes?`<span class="st-tag ${a.cbmRes.code==='danger_misconception'?'':'blue'}">CBM: ${esc(a.cbmRes.label)}</span>`:'';
       const paceTag=a.pace?`<span class="lh-pace-pill is-${a.pace.zone}">${a.pace.sec} วิ · ${esc(a.pace.label)}</span>`:'';
       const autopsyBox=(!a.ok1&&!c.pre&&sc)?`<p class="lh-mini u-mt-6">✓ ระบบวิเคราะห์สาเหตุและปรับคิวให้อัตโนมัติแล้ว: <b>${esc(a.autoCause?a.autoCause.label:(sc.AUTOPSY_REASONS[a.autopsy||'vocab']?sc.AUTOPSY_REASONS[a.autopsy||'vocab'].label:'ขาดศัพท์/บริบท'))}</b>${a.autoCause&&a.autoCause.detail?' — '+esc(a.autoCause.detail):''}</p>`:'';
       const ghostBox=c.ghostTrap?`<p class="lh-mini u-mt-6"><b>Ghost Trap จากบทที่ ${c.fromUnit}:</b> ข้อนี้แฝงจากบทก่อนหน้าโดยไม่บอกชื่อบท เพื่อฝึกแยกโจทย์เหมือนอยู่ในห้องสอบรวมจริง</p>`:'';
       const ffEval=(c.pre&&W.TGAT1HubV57&&!f.fastForwarded)?W.TGAT1HubV57.evaluatePreTestFastForward(f):null;
       const ffBox=(ffEval&&ffEval.perfect&&f.i+1===ffEval.firstAfterPreIdx)?`<div class="lh-v57-ff"><div><b>Fast-Forward ปลดล็อก! (ตอบถูก 3/3 ก่อนเรียน)</b><div class="lh-mini">คุณแม่นพื้นฐานบทนี้แล้ว ข้ามสไลด์พื้นฐานไปตะลุยด่านข้อสอบจริงได้ทันที</div></div><button type="button" class="st-btn small" data-act="hub" data-fn="fastForward">ข้ามพื้นฐานไปด่านข้อสอบจริง →</button></div>`:'';
-      fb=`<div class="lh-fb ${a.ok1?'good':good?'mid':c.pre?'mid':'bad'}" role="status" tabindex="-1" id="lhFb"><div class="st-inline u-between"><b>${c.pre?(a.ok1?'เดาถูก!':'ไม่เป็นไร เดาผิดได้ เดี๋ยวจะได้เรียนเรื่องนี้'):a.ok1?'ถูกต้อง':a.ok2?'ถูกในครั้งที่สอง':a.dk?'ไม่เป็นไร นี่คือคำตอบและเหตุผล':'ยังไม่ถูก'}</b>${paceTag}</div>${cbmTag?`<div class="u-mt-6">${cbmTag}</div>`:''}
+      fb=`<div class="lh-fb ${a.ok1?'good':good?'mid':c.pre?'mid':'bad'}" role="status" tabindex="-1" id="lhFb"><div class="st-inline u-between"><b>${c.pre?(a.ok1?'เดาถูก!':'ไม่เป็นไร เดาผิดได้ เดี๋ยวจะได้เรียนเรื่องนี้'):a.ok1?'ถูกต้อง':a.ok2?'ถูกในครั้งที่สอง':a.dk?'ไม่เป็นไร นี่คือคำตอบและเหตุผล':'ยังไม่ถูก'}</b>${paceTag}</div>
        <p><b>เหตุผล:</b> ${esc(it.why||'')}</p>
        ${ghostBox}${ffBox}
        ${evLine?`<div class="st-clarity-box u-mt-8"><div class="st-clarity-head">🔎 ประโยคหลักฐานในบทอ่าน (Evidence Locator)</div><p lang="en">“${esc(evLine)}”</p></div>`:''}
@@ -2178,17 +2177,14 @@ function renderFlow(focusFb){
     const same=f.cards[f.i-1]&&f.cards[f.i-1].t==='q'&&getItem(f.cards[f.i-1])&&getItem(f.cards[f.i-1]).ctx===it.ctx&&it.ctx;
     const notYet=!f.day&&!c.pre&&!taughtBy(c,n)&&!MINI[refFam(c)];
     const speakTag=(sc&&c.part==='s')?sc.classifySpeakingRegister(it.stem):null;
-    const stemDisplay=(a.xray&&W.TGAT1HubLabs&&W.TGAT1HubLabs.renderXRayHtml&&!/[฀-๿]/.test(it.stem))?W.TGAT1HubLabs.renderXRayHtml(it.stem):esc(it.stem);
-    const qTools=ph==='q'?`<div class="st-inline u-between u-mt-8"><div class="st-inline">${!c.pre?`<span class="lh-mini">ความมั่นใจ:</span>${[['sure','💯 ชัวร์'],['unsure','🤔 ลังเล'],['guess','🎲 เดา']].map(([cv,cl])=>`<button type="button" class="st-btn ${(a.cbm||'unsure')===cv?'':'ghost'} small" ${hubAct('flowSetConf',cv)}>${cl}</button>`).join('')}`:''}</div><div class="st-inline"><button type="button" class="st-btn ${a.elimMode?'secondary':'ghost'} small" data-act="hub" data-fn="flowToggleElimMode">${a.elimMode?'✕ โหมดตัดช้อยส์เปิดอยู่':'✕ ตัดช้อยส์ผิด'}</button>${!/[฀-๿]/.test(it.stem)?`<button type="button" class="st-btn ${a.xray?'':'ghost'} small" data-act="hub" data-fn="flowToggleXRay">${a.xray?'✓ X-Ray เปิดอยู่':'🔍 X-Ray S–V'}</button>`:''}</div></div>`:'';
     const qMain=`${speakTag?`<div class="u-mt-6"><span class="st-tag blue">💬 ${esc(speakTag.tag)}</span> <small class="lh-mini">${esc(speakTag.tip)}</small></div>`:''}
-      ${a.xray?'<p class="lh-mini u-mt-4"><mark class="lh-xr-subj">ประธาน [S]</mark> · <mark class="lh-xr-verb">กริยาแท้ [V]</mark> · <span class="lh-xr-mod">(ส่วนขยาย)</span></p>':''}
-      <h2 class="lh-stem" ${/[฀-๿]/.test(it.stem)?'':'lang="en"'}>${stemDisplay}</h2>
+      <h2 class="lh-stem" ${/[฀-๿]/.test(it.stem)?'':'lang="en"'}>${esc(it.stem)}</h2>
       ${c.pred&&a.pd&&a.pd!=='skip'?`<p class="lh-mini">${a.pok?'✓ ทายชนิดช่องว่างถูก':'ช่องนี้ต้องการ: '+esc((GAP_TH.find(x=>x[0]===c.pred)||['',''])[1])}</p>`:''}
-      ${qTools}
-      <div class="lh-opts">${optsHtml}</div>${ph==='q'?`<button type="button" class="lh-dk" data-act="hub" data-fn="flowDK">ไม่รู้ข้อนี้ (ดีกว่าเดา)</button>`:''}${fb}`;
+      <div class="lh-opts">${optsHtml}</div>${fb}`;
     body=`<div class="st-eyebrow">${c.pre?'ลองเดาก่อน · ไม่คิดคะแนน':esc(PART_TH[c.part]||'ฝึกโจทย์')} · ${esc(def.t||'')}${it.origin?' · '+esc(it.origin):''}</div>${notYet?'<p class="lh-mini">ข้อนี้เป็นเรื่องที่ยังไม่ได้เรียน (จะได้เรียนในบทหลัง) ลองเดาได้เลย ไม่นับเป็นจุดอ่อน</p>':''}
       ${isLongCtx?`<div class="lh-q-split"><div>${same?'<p class="lh-mini">บทเดิมจากข้อก่อนหน้า</p>':''}${ctxBox}</div><div>${qMain}</div></div>`:`${same?'<p class="lh-mini">บทเดิมจากข้อก่อนหน้า</p>':''}${ctxBox}${qMain}`}`;
-    next=ph==='fb';}
+    next=ph==='fb';
+    if(next){const ansPos=c.o.indexOf(ans);const ltr=ansPos>=0?String.fromCharCode(65+ansPos):'';dockOk=!!(a.ok1||a.ok2);dockMsg=a.ok1?'✓ ถูกต้อง!':a.ok2?'✓ ถูกในครั้งที่สอง!':('✗ เฉลย: '+ltr);}}
   }else if(c.t==='recap'){
     const ws=(!f.day&&!f.remed)?(ch.words||[]).slice(0,f.compress?15:(ch.srs||SRS_DEFAULT)).map(wordObj).filter(Boolean):[];
     body=`<div class="st-eyebrow">สรุปบทเรียนวันนี้</div><h1 class="st-title">${f.day?'ทบทวนครบแล้ว':f.remed?'ทบทวนครบแล้ว':'เก่งมาก! จบเนื้อหาบทที่ '+n}</h1>
@@ -2206,7 +2202,7 @@ function renderFlow(focusFb){
   el.innerHTML=`<div class="lh-top"><button type="button" class="st-btn ghost small" data-act="hub" data-fn="pause">พักไว้ก่อน (บันทึกแล้ว)</button><div class="st-inline">${f.micro?'<span class="st-tag blue">⚡ รอบไว 10 นาที</span>':`<span class="st-tag blue">ช่วง ${seg3}/3</span>`}<span class="lh-count">${f.i+1} / ${f.n0||f.cards.length}${f.n0&&f.cards.length>f.n0?` <small>+${f.cards.length-f.n0} ข้อทบทวน</small>`:''}</span></div></div>
    ${parts.length>1?`<ol class="lh-parts" aria-label="ส่วนของบท">${parts.map(p=>`<li class="${p===c.part?'now':''}">${esc(PART_TH[p]||p)}</li>`).join('')}</ol>`:''}
    <section class="st-card lh-q lh-flow" aria-live="polite">${bar(f.i/f.cards.length*100,'ความคืบหน้าบทเรียน')}${restBanner}${body}
-   <div class="lh-actions">${f.i>0&&!flowGradable(c)?`<button type="button" class="st-btn ghost small" data-act="hub" data-fn="flowBack">← ย้อนกลับ</button>`:''}${next?`<button type="button" class="st-btn" id="lhNext" data-act="hub" data-fn="flowNext">${nextLabel}</button>`:''}</div></section>`;
+   ${(f.i>0&&!flowGradable(c))||(next&&!dockMsg)?`<div class="lh-actions">${f.i>0&&!flowGradable(c)?`<button type="button" class="st-btn ghost small" data-act="hub" data-fn="flowBack">← ย้อนกลับ</button>`:''}${next&&!dockMsg?`<button type="button" class="st-btn" id="lhNext" data-act="hub" data-fn="flowNext">${nextLabel}</button>`:''}</div>`:''}</section>${next&&dockMsg?`<div class="lh-next-dock"><span class="lh-next-dock-msg ${dockOk?'is-ok':'is-bad'}">${dockMsg}</span><button type="button" class="st-btn" id="lhNext" data-act="hub" data-fn="flowNext">${nextLabel}</button></div>`:''}`;
   if(focusFb){const fbEl=D.getElementById('lhFb')||D.getElementById('lhNext');
     if(fbEl)try{fbEl.scrollIntoView({block:'nearest'});
       if(fbEl.id==='lhFb')fbEl.focus({preventScroll:true})}catch(_){(W.TGAT1_ERR||Object)(_,'learning-hub')}}
@@ -2229,8 +2225,7 @@ function renderRun(){
     return renderRun()}
   chrome(runTitle(r));const o=r.items[r.i].o;const def=conceptDef(r.items[r.i].c||item.c);
   const optsHtml=o.map((orig,k)=>`<button type="button" class="lh-opt ${a.s1===orig?'sel':''}" aria-pressed="${a.s1===orig?'true':'false'}" ${hubAct('pick',k)}><span class="lh-L">${String.fromCharCode(65+k)}</span><span class="lh-o" ${/[฀-๿]/.test(item.opts[orig])?'':'lang="en"'}>${esc(item.opts[orig])}</span></button>`).join('');
-  const confHtml=(needConf(r)&&!a.dk&&Number.isInteger(a.s1))?`<div class="lh-conf" role="group" aria-label="ความมั่นใจในคำตอบนี้"><span>มั่นใจแค่ไหน?</span>${[['sure','มั่นใจ'],['some','ค่อนข้างมั่นใจ'],['not','ไม่มั่นใจ']].map(([v,t])=>`<button type="button" class="lh-chip ${a.cf===v?'on':''}" aria-pressed="${a.cf===v}" ${hubAct('conf',String(v))}>${t}</button>`).join('')}</div>`:'';
-  const canNext=Number.isInteger(a.s1)&&(!needConf(r)||a.cf||a.dk);
+  const canNext=Number.isInteger(a.s1);
   const prev=r.items[r.i-1];
   const same=prev&&getItem(prev)&&item.ctx&&getItem(prev).ctx===item.ctx;
   el.innerHTML=`<div class="lh-top"><button type="button" class="st-btn ghost small" data-act="hub" data-fn="pause">พักไว้ก่อน (บันทึกแล้ว)</button><span class="lh-count">ข้อ ${r.i+1} / ${r.items.length}</span></div>
@@ -2239,9 +2234,8 @@ function renderRun(){
     ${r.mode==='assess'?'<p class="lh-mini">แบบทดสอบ: ไม่มีคำใบ้ เฉลยพร้อมวิเคราะห์เมื่อทำครบทุกข้อ</p>':''}
     ${item.ctx?`<div class="lh-ctx lh-ctx-rich" lang="en" tabindex="0" aria-label="บทอ่าน">${same?'<p class="lh-mini">บทเดิมจากข้อก่อนหน้า</p>':''}${splitCtxSents(item.ctx)}</div>`:''}
     <h2 id="lhQ" class="lh-stem" ${/[฀-๿]/.test(item.stem)?'':'lang="en"'} tabindex="-1">${esc(item.stem)}</h2>
-    <div class="lh-opts">${optsHtml}</div><button type="button" class="lh-dk ${a.dk?'on':''}" aria-pressed="${a.dk?'true':'false'}" data-act="hub" data-fn="dk">ไม่รู้ข้อนี้ (ดีกว่าเดา)</button>${confHtml}
-    <div class="lh-actions">${canNext?`<button type="button" class="st-btn" id="lhNext" data-act="hub" data-fn="next">${r.i<r.items.length-1?'ข้อถัดไป →':'ส่งคำตอบและดูผล'}</button>`:''}</div>
-  </section>`;
+    <div class="lh-opts">${optsHtml}</div>
+  </section>${canNext?`<div class="lh-next-dock"><span class="lh-next-dock-msg is-ok">✓ เลือกข้อ ${String.fromCharCode(65+Math.max(0,o.indexOf(a.s1)))} แล้ว</span><button type="button" class="st-btn" id="lhNext" data-act="hub" data-fn="next">${r.i<r.items.length-1?'ข้อถัดไป →':'ส่งคำตอบและดูผล'}</button></div>`:''}`;
 }
 function renderRunDone(k,total){const el=app();
   el.innerHTML=`<section class="st-card lh-card" role="status"><div class="st-eyebrow">ฝึกเพิ่มเสร็จแล้ว</div><h1 class="st-title">ตอบถูก ${k}/${total}</h1><div class="lh-actions"><button type="button" class="st-btn" data-act="hub" data-fn="open">กลับหน้า Learning Hub</button></div></section>`;

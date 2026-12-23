@@ -603,10 +603,15 @@
         specialBox +
         '<div class="lh-opts">' + optsHtml + '</div>' +
         fbHtml +
-        '<div class="lh-actions u-mt-10">' +
-          (done ? '<button type="button" class="st-btn" id="lhV57Next" ' + callAct('next') + '>' + (RUN.i < RUN.items.length - 1 ? 'ข้อถัดไป →' : 'สรุปคะแนน →') + '</button>' : '') +
-        '</div>' +
-      '</section>';
+      '</section>' +
+      (done
+        ? '<div class="lh-next-dock">' +
+            '<span class="lh-next-dock-msg ' + (a.ok ? 'is-ok' : 'is-bad') + '">' +
+              (a.ok ? '✓ ถูกต้อง!' : '✗ เฉลย: ' + String.fromCharCode(65 + Number(it.ans))) +
+            '</span>' +
+            '<button type="button" class="st-btn" id="lhV57Next" ' + callAct('next') + '>' + (RUN.i < RUN.items.length - 1 ? 'ข้อถัดไป →' : 'สรุปคะแนน →') + '</button>' +
+          '</div>'
+        : '');
   }
 
   function pick(idx) {

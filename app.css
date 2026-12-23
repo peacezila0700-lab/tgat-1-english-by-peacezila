@@ -276,7 +276,7 @@ h1>.tg-ic,h2>.tg-ic,h3>.tg-ic{vertical-align:-0.14em}
 .v12-skill-coach{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--st-paper);font-size:13px}
 @media (max-width:520px){
 .v12-meta-grid{grid-template-columns:1fr}}
-#app{contain:layout style}
+#app{contain:style}
 .st-word-grid{content-visibility:auto;contain-intrinsic-size:900px}
 .v14-wrap{display:grid;gap:14px;margin:18px 0}
 .v14-card{background:var(--card,#fff);border:1px solid var(--line,#dce3ed);border-radius:18px;padding:16px;min-width:0}
@@ -2022,6 +2022,14 @@ body{overscroll-behavior-y:auto}
 .vlt-dock-btn:active{transform:scale(.98)}
 
 .vlt-dock-btn:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+
+.vlt-dock-next{
+  flex:0 0 auto;min-height:44px;padding:10px 12px;
+  border:1px solid var(--line);border-radius:12px;
+  background:var(--bg);color:var(--ink);
+  font:700 14px/1.2 inherit;white-space:nowrap;cursor:pointer}
+
+:root[data-theme="dark"] .vlt-dock-next{background:#22304d;border-color:#3a4c6b;color:#f1f5f9}
 
 :root[data-theme="dark"] .vlt-dock-card{
   background:color-mix(in srgb,#18233d 94%,transparent);

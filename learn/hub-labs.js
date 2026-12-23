@@ -736,43 +736,25 @@
 
     var stemHtml = q.isRichStem
       ? renderBoldTarget(q.stem)
-      : (RUN.showXRay ? renderXRayHtml(q.stem) : esc(q.stem));
-
-    var cbmBar = (!RUN.answered && RUN.enableCbm)
-      ? '<div class="lh-cbm-bar u-mt-10" role="group" aria-label="ระดับความมั่นใจก่อนตอบ (CBM)">' +
-          '<span class="lh-mini">ความมั่นใจข้อนี้ (CBM):</span>' +
-          [
-            ['sure', '💯 ชัวร์ (+3 / ผิด −2)'],
-            ['unsure', '🤔 ลังเล (+2 / ผิด 0)'],
-            ['guess', '🎲 เดา (+1 / ไม่เลื่อนขั้น)']
-          ].map(function (c) {
-            return '<button type="button" class="st-btn ' + (RUN.conf === c[0] ? '' : 'ghost') + ' small" data-act="call" data-fn="TGAT1HubLabs.setConf" data-args="[&quot;' + c[0] + '&quot;]">' + c[1] + '</button>';
-          }).join('') +
-        '</div>'
-      : '';
+      : esc(q.stem);
 
     var choicesHtml = q.options.map(function (opt, idx) {
-      var isElim = !!RUN.eliminated[idx];
       var cls = 'st-btn secondary cd-choice';
       var mark = '';
       if (RUN.answered) {
         if (idx === q.ans) { cls = 'st-btn cd-choice cd-opt-ok'; mark = '<span aria-hidden="true">✓</span>'; }
         else if (idx === RUN.selected) { cls = 'st-btn cd-choice cd-opt-bad'; mark = '<span aria-hidden="true">✗</span>'; }
         else cls = 'st-btn ghost cd-choice';
-      } else if (isElim) {
-        cls = 'st-btn ghost cd-choice lh-opt-elim';
-        mark = '<small>ตัดทิ้งแล้ว</small>';
       }
-      var fn = (!RUN.answered && RUN.elimMode) ? 'TGAT1HubLabs.toggleElim' : 'TGAT1HubLabs.answer';
-      return '<button type="button" class="' + cls + '" ' + (RUN.answered ? 'disabled' : '') + ' data-act="call" data-fn="' + fn + '" data-args="[' + idx + ']">' +
+      return '<button type="button" class="' + cls + '" ' + (RUN.answered ? 'disabled' : '') + ' data-act="call" data-fn="TGAT1HubLabs.answer" data-args="[' + idx + ']">' +
         '<span class="cd-choice-l"><b>' + String.fromCharCode(65 + idx) + '.</b> ' + esc(opt) + '</span>' + mark +
       '</button>';
     }).join('');
 
     var fbHtml = '';
+    var nextDockHtml = '';
     if (RUN.answered) {
       var ok = RUN.selected === q.ans;
-      var cbmNote = RUN.cbmOutcome ? '<div class="st-tag ' + (RUN.cbmOutcome.code === 'danger_misconception' ? '' : 'blue') + ' u-mt-6">CBM: ' + esc(RUN.cbmOutcome.label) + '</div>' : '';
       var paceNote = RUN.paceOutcome ? '<span class="lh-pace-pill is-' + RUN.paceOutcome.zone + '">' + RUN.paceOutcome.sec + ' วิ · ' + esc(RUN.paceOutcome.label) + '</span>' : '';
       var autopsyHtml = '';
       if (!ok && sc && !RUN.isPlacement) {
@@ -780,16 +762,19 @@
         var cLbl = autoC ? autoC.label : (sc.AUTOPSY_REASONS[RUN.autopsyPicked || 'vocab'] ? sc.AUTOPSY_REASONS[RUN.autopsyPicked || 'vocab'].label : 'ขาดศัพท์/บริบท');
         autopsyHtml = '<p class="lh-mini u-mt-8">✓ ระบบวิเคราะห์สาเหตุและปรับคิวซ่อมให้อัตโนมัติแล้ว: <b>' + esc(cLbl) + '</b>' + (autoC && autoC.detail ? (' — ' + esc(autoC.detail)) : '') + '</p>';
       }
+      var nextBtnLabel = n >= total ? 'ดูสรุปผล →' : 'ข้อถัดไป (' + (n + 1) + '/' + total + ') →';
+      var dockVerdict = ok ? '✓ ถูกต้อง!' : '✗ เฉลย: ' + String.fromCharCode(65 + q.ans);
 
       fbHtml =
         '<div class="st-alert ' + (ok ? '' : 'bad') + ' u-mt-14">' +
           '<div class="st-inline u-between"><b>' + (ok ? '✓ ถูกต้อง!' : '✗ ยังไม่ถูก · คำตอบที่ถูกคือ ' + String.fromCharCode(65 + q.ans)) + '</b>' + paceNote + '</div>' +
-          cbmNote +
           '<div class="st-clarity-box u-mt-8"><div class="st-clarity-head">💡 เฉลยเชิงลึก</div><p>' + esc(q.why || '') + '</p></div>' +
           autopsyHtml +
-          '<div class="lh-actions u-mt-12"><button type="button" class="st-btn" data-act="call" data-fn="TGAT1HubLabs.next">' +
-            (n >= total ? 'ดูสรุปผล →' : 'ข้อต่อไป (' + (n + 1) + '/' + total + ') →') +
-          '</button></div>' +
+        '</div>';
+      nextDockHtml =
+        '<div class="lh-next-dock" role="region" aria-label="ไปข้อถัดไป">' +
+          '<span class="lh-next-dock-msg ' + (ok ? 'is-ok' : 'is-bad') + '">' + dockVerdict + '</span>' +
+          '<button type="button" class="st-btn" data-act="call" data-fn="TGAT1HubLabs.next">' + nextBtnLabel + '</button>' +
         '</div>';
     }
 
@@ -803,20 +788,13 @@
         '<h1 class="st-title">' + esc(RUN.title) + ' · ข้อ ' + n + '/' + total + '</h1>' +
         '<p class="lh-mini">' + esc(RUN.subtitle) + '</p>' +
         '<div class="lh-bar u-mt-10"><i style="width:' + pct + '%"></i></div>' +
-        '<div class="st-inline u-between u-mt-12">' +
-          '<span class="st-tag blue">' + esc(q.badge || 'TGAT1') + '</span>' +
-          '<div class="st-inline">' +
-            (RUN.enableXRay ? '<button type="button" class="st-btn ' + (RUN.showXRay ? '' : 'ghost') + ' small" data-act="call" data-fn="TGAT1HubLabs.toggleXRay">' + (RUN.showXRay ? '✓ X-Ray เปิดอยู่' : '🔍 X-Ray โครงสร้าง') + '</button>' : '') +
-            (!RUN.answered && RUN.enableElim ? '<button type="button" class="st-btn ' + (RUN.elimMode ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1HubLabs.toggleElimMode">' + (RUN.elimMode ? '✕ โหมดตัดช้อยส์เปิดอยู่' : '✕ ตัดช้อยส์ผิดก่อนตอบ') + '</button>' : '') +
-          '</div>' +
-        '</div>' +
+        '<div class="st-inline u-between u-mt-12"><span class="st-tag blue">' + esc(q.badge || 'TGAT1') + '</span></div>' +
         (q.clue ? '<p class="lh-mini u-mt-8"><b>แนวคิด:</b> ' + esc(q.clue) + '</p>' : '') +
-        (RUN.showXRay ? '<p class="lh-mini u-mt-4"><mark class="lh-xr-subj">ประธาน [S]</mark> · <mark class="lh-xr-verb">กริยาแท้ [V]</mark> · <span class="lh-xr-mod">(ส่วนขยาย)</span></p>' : '') +
         '<div class="st-clarity-box u-mt-10"><p class="lh-p-read" lang="en">' + stemHtml + '</p></div>' +
-        cbmBar +
         '<div class="st-grid two u-mt-12">' + choicesHtml + '</div>' +
         fbHtml +
-      '</section>';
+      '</section>' +
+      nextDockHtml;
   }
 
   function renderLabSummary() {

@@ -1459,19 +1459,6 @@
               strip.scrollLeft = Math.max(0, activeBtn.offsetLeft - Math.floor(strip.clientWidth / 2) + Math.floor(activeBtn.offsetWidth / 2));
             }
           }
-          // #9 1-tap choice strike-through button on active options
-          qcard.querySelectorAll('.vault-option:not(:disabled)').forEach(function (optBtn) {
-            if (optBtn.querySelector('.v60-elim-x')) return;
-            var x = D.createElement('span');
-            x.setAttribute('role', 'button');
-            x.setAttribute('tabindex', '0');
-            x.className = 'v60-elim-x';
-            x.setAttribute('data-v60-elim-opt', '1');
-            x.setAttribute('aria-label', 'ขีดฆ่าตัดตัวเลือกนี้ทิ้ง');
-            x.setAttribute('title', 'แตะเพื่อตัดช้อยส์นี้ทิ้ง');
-            x.textContent = '✕';
-            optBtn.appendChild(x);
-          });
         }
         // Centered single-column reading & dialogue flow (passage/dialogue on top, choices cleanly below)
         var ctxBox = qcard && qcard.querySelector('.vault-context');
@@ -1795,12 +1782,15 @@
       if (opts.length >= 4 && opts[idx]) { e.preventDefault(); opts[idx].click(); }
       return;
     }
-    // Enter advances to next question
+    // Enter advances to next question across all active runners
     if (e.key === 'Enter') {
+      if (tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY' || tag === 'DETAILS') return;
       if (typeof VLT_RUN !== 'undefined' && VLT_RUN && typeof W.VLT_next === 'function') {
         var nextBtn = D.querySelector('#app .vault-bottom .vault-btn:last-child');
-        if (nextBtn && !nextBtn.disabled) { e.preventDefault(); W.VLT_next(); }
+        if (nextBtn && !nextBtn.disabled) { e.preventDefault(); W.VLT_next(); return; }
       }
+      var dockBtn = D.querySelector('#app .lh-next-dock button:not(:disabled), #lhV57Next:not(:disabled), #lhNext:not(:disabled)');
+      if (dockBtn) { e.preventDefault(); dockBtn.click(); }
     }
   });
 

@@ -70,45 +70,10 @@
   function decorate() {
     var app = D.getElementById('app');
     if (!app) return;
-    var opts = app.querySelectorAll(OPTION_SEL);
-    if (!opts || !opts.length) return;
-    var qKey = currentQuestionKey();
-
-    for (var i = 0; i < opts.length; i++) {
-      var opt = opts[i];
-      var parentWrap = opt.parentNode && opt.parentNode.classList && opt.parentNode.classList.contains('ce-wrap') ? opt.parentNode : null;
-      if (isLockedOption(opt)) {
-        var oldInside = opt.querySelector('.ce-btn');
-        if (oldInside) oldInside.remove();
-        if (parentWrap) {
-          var oldSib = parentWrap.querySelector(':scope > .ce-btn');
-          if (oldSib) oldSib.remove();
-          parentWrap.classList.remove('ce-elim-wrap');
-        }
-        opt.classList.remove('ce-elim', 'ce-host');
-        continue;
-      }
-
-      var wrap = ensureWrap(opt);
-      if (!wrap) continue;
-      if (!opt.classList.contains('ce-host')) opt.classList.add('ce-host');
-      var btn = wrap.querySelector(':scope > .ce-btn');
-      if (!btn) {
-        btn = D.createElement('button');
-        btn.type = 'button';
-        btn.className = 'ce-btn';
-        btn.setAttribute('aria-label', 'ขีดฆ่าตัวเลือกนี้');
-        btn.setAttribute('title', 'ขีดฆ่าตัวเลือกนี้');
-        btn.textContent = '✕';
-        wrap.appendChild(btn);
-      }
-      btn.setAttribute('data-ce-q', qKey);
-      btn.setAttribute('data-ce-i', String(i));
-      var elim = isEliminated(qKey, i);
-      opt.classList.toggle('ce-elim', elim);
-      wrap.classList.toggle('ce-elim-wrap', elim);
-      btn.setAttribute('aria-pressed', elim ? 'true' : 'false');
-    }
+    app.querySelectorAll('.ce-btn').forEach(function (btn) { btn.remove(); });
+    app.querySelectorAll('.ce-elim, .ce-host').forEach(function (el) {
+      el.classList.remove('ce-elim', 'ce-host');
+    });
   }
 
   function handleActivate(e) {

@@ -4880,8 +4880,7 @@
     }).join('');
 
     var choicesHtml = q.options.map(function (opt, idx) {
-      var isElim = !!elimMap[String(idx)];
-      var btnCls = 'st-btn secondary cd-choice' + (isElim && !answered ? ' lh-opt-elim' : '');
+      var btnCls = 'st-btn secondary cd-choice';
       var mark = '';
       if (answered) {
         if (idx === q.answer) {
@@ -4893,39 +4892,18 @@
         } else {
           btnCls = 'st-btn ghost cd-choice';
         }
-      } else if (isElim) {
-        mark = '<span class="st-tag">ตัดออก</span>';
       }
-      var fnName = CORPUS_RUN.elimMode && !answered ? 'TGAT1_CORPUS_DRILL.toggleElim' : 'TGAT1_CORPUS_DRILL.answer';
-      return '<button type="button" class="' + btnCls + '" ' + (answered ? 'disabled' : '') + ' data-act="call" data-fn="' + fnName + '" data-args="[' + idx + ']">' +
+      return '<button type="button" class="' + btnCls + '" ' + (answered ? 'disabled' : '') + ' data-act="call" data-fn="TGAT1_CORPUS_DRILL.answer" data-args="[' + idx + ']">' +
         '<span class="cd-choice-l"><b>' + String.fromCharCode(65 + idx) + '.</b> ' + escHtml(opt) + '</span>' + mark +
       '</button>';
     }).join('');
 
-    var toolsHtml = !answered ? (
-      '<details class="hc-tools u-mt-10">' +
-        '<summary>ตัวช่วยทำข้อสอบ (ตัดช้อยส์ · โครงสร้างประโยค · ความมั่นใจ)</summary>' +
-        '<div class="hc-tools-body">' +
-          '<div class="st-inline">' +
-            '<span class="hc-muted">มั่นใจแค่ไหน:</span>' +
-            '<button type="button" class="st-btn ' + (conf === 'sure' ? '' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.setConf" data-args="[&quot;sure&quot;]">ชัวร์</button>' +
-            '<button type="button" class="st-btn ' + (conf === 'unsure' ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.setConf" data-args="[&quot;unsure&quot;]">ลังเล</button>' +
-            '<button type="button" class="st-btn ' + (conf === 'guess' ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.setConf" data-args="[&quot;guess&quot;]">เดา</button>' +
-          '</div>' +
-          '<div class="st-inline u-mt-8">' +
-            '<button type="button" class="st-btn ' + (CORPUS_RUN.elimMode ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.toggleElimMode">' + (CORPUS_RUN.elimMode ? 'ปิดโหมดขีดฆ่าช้อยส์' : 'ขีดฆ่าช้อยส์ผิด') + '</button>' +
-            '<button type="button" class="st-btn ' + (CORPUS_RUN.showXRay ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.toggleXRay">' + (CORPUS_RUN.showXRay ? 'ซ่อนโครงสร้าง [S]/[V]' : 'ดูโครงสร้าง [S]/[V]') + '</button>' +
-            '<button type="button" class="st-btn ' + (isFuzzyNow ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.toggleFuzzyCurrent">' + (isFuzzyNow ? 'อยู่ในคิวคำไม่ชัวร์แล้ว' : 'เก็บไว้ทวนคำนี้') + '</button>' +
-          '</div>' +
-        '</div>' +
-      '</details>'
-    ) : '';
+    var toolsHtml = '';
 
-    var ctxHtml = (CORPUS_RUN.showXRay && W.TGAT1HubLabs && typeof W.TGAT1HubLabs.renderXRayHtml === 'function')
-      ? W.TGAT1HubLabs.renderXRayHtml(q.context)
-      : escHtml(q.context);
+    var ctxHtml = escHtml(q.context);
 
     var explainHtml = '';
+    var nextDockHtml = '';
     if (answered) {
       var breakdownRows = q.optionMeta.map(function (m, idx) {
         var mark = idx === q.answer ? 'ถูก' : (idx === sel ? 'ที่เลือก' : '');
@@ -4943,21 +4921,16 @@
       }
 
       var cbmPaceBadges = '';
-      if (CORPUS_RUN.lastCbm || CORPUS_RUN.lastPace) {
-        var parts = [];
-        if (CORPUS_RUN.lastCbm && CORPUS_RUN.lastCbm.code === 'danger_misconception') {
-          parts.push('<span class="lh-pace-pill is-slow">มั่นใจแต่พลาด — เก็บไว้ทวนแล้ว</span>');
-        }
-        if (CORPUS_RUN.lastPace) {
-          var pcCls = CORPUS_RUN.lastPace.zone === 'slow' ? 'is-slow' : (CORPUS_RUN.lastPace.zone === 'warn' ? 'is-warn' : 'is-ok');
-          parts.push('<span class="lh-pace-pill ' + pcCls + '">' + CORPUS_RUN.lastPace.sec + ' วิ</span>');
-        }
-        if (parts.length) cbmPaceBadges = '<div class="st-inline u-mt-6">' + parts.join('') + '</div>';
+      if (CORPUS_RUN.lastPace) {
+        var pcCls = CORPUS_RUN.lastPace.zone === 'slow' ? 'is-slow' : (CORPUS_RUN.lastPace.zone === 'warn' ? 'is-warn' : 'is-ok');
+        cbmPaceBadges = '<div class="st-inline u-mt-6"><span class="lh-pace-pill ' + pcCls + '">' + CORPUS_RUN.lastPace.sec + ' วิ</span></div>';
       }
 
       var fbMsg = (W.TGAT1HumanCraft && typeof W.TGAT1HumanCraft.pickHumanFeedback === 'function')
         ? W.TGAT1HumanCraft.pickHumanFeedback({ ok: isOk, streak: CORPUS_RUN.streak || 0, elapsedSec: (CORPUS_RUN.lastPace && CORPUS_RUN.lastPace.sec) || 0, seed: n + CORPUS_RUN.correct })
         : (isOk ? 'ถูกต้อง' : 'ยังไม่ถูก ลองดูจุดสังเกตด้านล่างนะ');
+      var nextBtnLabel = n === total ? 'ดูสรุปคะแนน →' : 'ข้อถัดไป (' + (n + 1) + '/' + total + ') →';
+      var dockVerdict = isOk ? '✓ ถูกต้อง!' : '✗ เฉลย: ' + String.fromCharCode(65 + q.answer);
 
       explainHtml =
         '<div class="st-alert ' + (isOk ? '' : 'bad') + ' u-mt-14">' +
@@ -4969,10 +4942,14 @@
           sensesCompareHtml +
           '<div class="u-mt-8"><b>ความหมายแต่ละช้อยส์:</b>' + breakdownRows + '</div>' +
           '<div class="st-inline u-mt-14">' +
-            '<button type="button" class="st-btn" data-act="call" data-fn="TGAT1_CORPUS_DRILL.next">' + (n === total ? 'ดูสรุปคะแนน →' : 'ข้อต่อไป (' + (n + 1) + '/' + total + ') →') + '</button>' +
             (isFuzzyNow ? '<button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.clearFuzzyCurrent">จำได้แม่นแล้ว (เอาออกจากคิว)</button>' : '<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.toggleFuzzyCurrent">ยังไม่ชัวร์ (เก็บไว้ทวน)</button>') +
             (Number.isInteger(q.target._studioIndex) ? '<button type="button" class="st-btn ghost small" data-act="call" data-fn="studioWordDetail" data-args="[' + q.target._studioIndex + ']">ดูรายละเอียดคำนี้</button>' : '') +
           '</div>' +
+        '</div>';
+      nextDockHtml =
+        '<div class="lh-next-dock" role="region" aria-label="ไปข้อถัดไป">' +
+          '<span class="lh-next-dock-msg ' + (isOk ? 'is-ok' : 'is-bad') + '">' + dockVerdict + '</span>' +
+          '<button type="button" class="st-btn" data-act="call" data-fn="TGAT1_CORPUS_DRILL.next">' + nextBtnLabel + '</button>' +
         '</div>';
     }
 
@@ -5000,6 +4977,7 @@
         toolsHtml +
         explainHtml +
       '</div>' +
+      nextDockHtml +
       (!CORPUS_RUN.bossBlock && !CORPUS_RUN.isFuzzyMode ? (
         '<details class="st-card u-w-820 u-mt-10">' +
           '<summary class="hc-muted">เปลี่ยนหมวดโจทย์ รูปแบบ หรือจำนวนข้อ</summary>' +

@@ -470,3 +470,116 @@ test('UX & Readability: aligned dialogues, chunked passages, no long-text TTS cl
   assert.ok(stAfter && stAfter.onBreak === false && stAfter.i === 10, 'Resumes smoothly onto question 11 after break');
 });
 
+test('UX Simplification: no option/X-Ray/confidence/don\'t-know clutter and instant floating .lh-next-dock on answer across runners', () => {
+  const ctx = loadRealV58Env();
+  const appEl = {
+    innerHTML: '',
+    children: [],
+    querySelector() { return null; },
+    querySelectorAll() { return []; },
+    addEventListener() {},
+    appendChild() {},
+    removeAttribute() {}
+  };
+  const ceBtnStub = { classList: { contains() { return false; } }, remove() {} };
+  let removedCe = false;
+  ceBtnStub.remove = () => { removedCe = true; };
+  appEl.querySelectorAll = (sel) => (sel === '.ce-btn' ? [ceBtnStub] : []);
+  const busHandlers = [];
+  ctx.TGAT1RenderBus = { on(fn) { busHandlers.push(fn); } };
+  const docEl = {
+    classList: { toggle() {}, add() {}, remove() {}, contains() { return false; } },
+    setAttribute() {},
+    removeAttribute() {},
+    getAttribute() { return ''; },
+    style: { setProperty() {} }
+  };
+  ctx.document = {
+    readyState: 'complete',
+    documentElement: docEl,
+    body: { classList: docEl.classList, appendChild() {} },
+    addEventListener() {},
+    getElementById(id) { return id === 'app' ? appEl : null; },
+    querySelector() { return null; },
+    querySelectorAll(sel) { return sel === '.ce-btn' ? [ceBtnStub] : []; },
+    createElement() {
+      return { style: {}, classList: docEl.classList, setAttribute() {}, appendChild() {}, remove() {}, getContext() { return null; } };
+    }
+  };
+  ctx.scrollTo = () => {};
+  ctx.setTimeout = () => 0;
+  ctx.clearTimeout = () => {};
+  ctx.setInterval = () => 0;
+  ctx.clearInterval = () => {};
+  ctx.VLT_renderContext = (q) => `<div class="vault-context">${q.context || ''}</div>`;
+
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'learn/v60-core-fixes.js'), 'utf8'), ctx, { filename: 'learn/v60-core-fixes.js' });
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'learn/choice-elim.js'), 'utf8'), ctx, { filename: 'learn/choice-elim.js' });
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'learn/hub-science.js'), 'utf8'), ctx, { filename: 'learn/hub-science.js' });
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'learn/hub-labs.js'), 'utf8'), ctx, { filename: 'learn/hub-labs.js' });
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'learn/hub-v57-ui.js'), 'utf8'), ctx, { filename: 'learn/hub-v57-ui.js' });
+
+  // 1) choice-elim keeps public API while removing inline .ce-btn buttons
+  assert.ok(ctx.TGAT1ChoiceElim && typeof ctx.TGAT1ChoiceElim.toggle === 'function' && ctx.TGAT1ChoiceElim.selector, 'TGAT1ChoiceElim API preserved');
+  assert.ok(busHandlers.length >= 1, 'choice-elim hooks into TGAT1RenderBus');
+  busHandlers.forEach((fn) => fn());
+  assert.equal(removedCe, true, 'choice-elim strips legacy .ce-btn clutter instead of injecting X buttons');
+
+  // 2) v60-core-fixes does not inject .v60-elim-x into active questions
+  const v60Src = fs.readFileSync(path.join(ROOT, 'learn/v60-core-fixes.js'), 'utf8');
+  assert.equal(v60Src.includes('span class="v60-elim-x"'), false, 'v60-core-fixes no longer injects .v60-elim-x into .vault-option');
+  assert.ok(v60Src.includes('.lh-next-dock button:not(:disabled)'), 'v60-core-fixes Enter shortcut targets .lh-next-dock');
+
+  // 3) hub-v57-ui renders .lh-next-dock immediately after pick(0) without duplicate inline #lhV57Next
+  ctx.TGAT1HubV57UI.startChapterBank(1, 'next', 15);
+  assert.equal(appEl.innerHTML.includes('lh-next-dock'), false, 'No Next dock shown before answering');
+  ctx.TGAT1HubV57UI.pick(0);
+  assert.ok(appEl.innerHTML.includes('lh-next-dock'), 'hub-v57-ui renders .lh-next-dock immediately after picking option');
+  assert.equal((appEl.innerHTML.match(/data-act="call" data-fn="TGAT1HubV57UI\.next"/g) || []).length, 1, 'hub-v57-ui renders exactly 1 Next button when .lh-next-dock is shown');
+
+  // 4) hub-labs renders clean options (no X-Ray/CBM/Elim clutter) and shows single Next button in .lh-next-dock
+  ctx.TGAT1HubLabs.startWordFormLab();
+  assert.equal(/toggleXRay|toggleElimMode|cbmBar/.test(appEl.innerHTML), false, 'hub-labs omits X-Ray/Elim/CBM tool clutter');
+  ctx.TGAT1HubLabs.answer(0);
+  assert.ok(appEl.innerHTML.includes('lh-next-dock'), 'hub-labs renders .lh-next-dock after answering');
+  assert.equal((appEl.innerHTML.match(/TGAT1HubLabs\.next/g) || []).length, 1, 'hub-labs renders only 1 Next button inside .lh-next-dock');
+
+  // 5) exam-pack-v56 Corpus Drill omits <details class="hc-tools"> and shows single Next button in .lh-next-dock
+  ctx.TGAT1_CORPUS_DRILL.startTopic('Connectors & Sentence Structure', 10);
+  assert.equal(/hc-tools|ตัดช้อยส์ · โครงสร้างประโยค/.test(appEl.innerHTML), false, 'Corpus drill omits collapsible hc-tools clutter');
+  ctx.TGAT1_CORPUS_DRILL.answer(0);
+  assert.ok(appEl.innerHTML.includes('lh-next-dock'), 'Corpus drill renders .lh-next-dock after answering');
+  assert.equal((appEl.innerHTML.match(/TGAT1_CORPUS_DRILL\.next/g) || []).length, 1, 'Corpus drill renders only 1 Next button inside .lh-next-dock');
+
+  // 6) learning-hub.js, app.js, grammar-reading-engine.js, and grammar-extra.js wire clean single Next dock
+  const lhSrc = fs.readFileSync(path.join(ROOT, 'learning-hub.js'), 'utf8');
+  assert.equal(/if\s*\(\s*needConf\(r\)|!\s*needConf\(r\)/.test(lhSrc), false, 'learning-hub.js nextQ/renderRun no longer block on needConf confidence rating');
+  assert.equal(/data-fn="flowToggleXRay"|data-fn="flowToggleElimMode"|hubAct\('flowSetConf'/.test(lhSrc), false, 'learning-hub.js renderFlow omits X-Ray, Choice Elim, and confidence buttons');
+  assert.equal(/data-fn="flowDK"|data-fn="dk"/.test(lhSrc), false, 'learning-hub.js omits flowDK and dk buttons from active questions');
+  assert.ok(lhSrc.includes('class="lh-next-dock"'), 'learning-hub.js renders .lh-next-dock');
+  assert.ok(lhSrc.includes('next&&!dockMsg'), 'learning-hub.js suppresses duplicate inline #lhNext when .lh-next-dock is shown');
+
+  const appSrc = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert.ok(appSrc.includes('class="lh-next-dock"'), 'app.js renders .lh-next-dock on answered non-mock Exam Vault questions');
+  assert.ok(appSrc.includes('${isMock||!answered?'), 'app.js omits duplicate .vault-bottom Next button once answered in non-mock mode');
+  assert.ok(appSrc.includes('id="vltDockNext"'), 'app.js includes #vltDockNext inside #vltDock for Mock mode');
+
+  const greSrc = fs.readFileSync(path.join(ROOT, 'core/grammar-reading-engine.js'), 'utf8');
+  assert.equal((greSrc.match(/class="lh-next-dock"/g) || []).length, 2, 'grammar-reading-engine.js renders .lh-next-dock in both Grammar Clinic and Reading Trainer');
+  assert.equal((greSrc.match(/data-fn="STG_next"/g) || []).length, 1, 'Grammar Clinic renders only 1 STG_next button inside .lh-next-dock');
+  assert.equal((greSrc.match(/data-fn="STR_next"/g) || []).length, 1, 'Reading Trainer renders only 1 STR_next button inside .lh-next-dock');
+
+  const geSrc = fs.readFileSync(path.join(ROOT, 'learn/grammar-extra.js'), 'utf8');
+  assert.ok(geSrc.includes('class="lh-next-dock"'), 'grammar-extra.js renders .lh-next-dock on locked questions');
+  assert.equal((geSrc.match(/data-ge-next="1"/g) || []).length, 1, 'grammar-extra renders only 1 Next button inside .lh-next-dock');
+
+  // 7) Motion checkmarks skip options that already display .lh-mark, and fixed .lh-next-dock is not trapped inside #app
+  const motionSrc = fs.readFileSync(path.join(ROOT, 'shell/motion.js'), 'utf8');
+  assert.ok(motionSrc.includes("querySelector('.mo-mark,.lh-mark')"), 'motion.js skips injecting duplicate .mo-mark onto .lh-opt with .lh-mark');
+  const appCss = fs.readFileSync(path.join(ROOT, 'app.css'), 'utf8');
+  assert.equal(/#app\{[^}]*contain:\s*layout/.test(appCss), false, '#app does not trap fixed bottom docks with contain:layout');
+  const shellCss = fs.readFileSync(path.join(ROOT, 'shell/shell.css'), 'utf8');
+  assert.ok(shellCss.includes('html:has(.lh-next-dock) .tg-qsearch'), 'shell.css lifts mobile floating search button above .lh-next-dock');
+});
+
+

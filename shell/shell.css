@@ -143,6 +143,10 @@ html[data-dock-hide] .tg-qfocus{bottom:calc(68px + env(safe-area-inset-bottom,0p
   .tg-dk-l{font-size:11.5px}
   .tg-qsearch{bottom:calc(126px + env(safe-area-inset-bottom,0px));width:38px;height:38px}
   .tg-qfocus{bottom:calc(172px + env(safe-area-inset-bottom,0px));width:38px;height:38px}
+  html:has(.lh-next-dock) .tg-qsearch{bottom:calc(158px + env(safe-area-inset-bottom,0px))}
+  html:has(.lh-next-dock) .tg-qfocus{bottom:calc(204px + env(safe-area-inset-bottom,0px))}
+  html[data-dock-hide]:has(.lh-next-dock) .tg-qsearch{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  html[data-dock-hide]:has(.lh-next-dock) .tg-qfocus{bottom:calc(138px + env(safe-area-inset-bottom,0px))}
 }
 @media (max-width:359px){.tg-dk{width:50px}.tg-dk-l{font-size:11px}}
 @media (min-width:641px) and (max-width:1024px){

@@ -158,12 +158,19 @@
           ? '<div class="st-alert ge-exp ' + (RUN.selected === ans ? 'is-ok' : 'is-bad') + '">' +
               '<b>' + (RUN.selected === ans ? '✓ ถูกต้อง' : '✕ ยังไม่ถูก · เฉลย ' + (letters[ans] || (ans + 1))) + '</b><br>' +
               esc(exp) +
-            '</div>' +
-            '<div class="ge-actions"><button type="button" class="st-btn" data-ge-next="1">' +
-              (RUN.index === RUN.items.length - 1 ? 'ดูสรุปคะแนน' : 'ข้อถัดไป →') +
-            '</button></div>'
+            '</div>'
           : '') +
-      '</div>';
+      '</div>' +
+      (RUN.locked
+        ? '<div class="lh-next-dock">' +
+            '<span class="lh-next-dock-msg ' + (RUN.selected === ans ? 'is-ok' : 'is-bad') + '">' +
+              (RUN.selected === ans ? '✓ ถูกต้อง!' : '✗ เฉลย: ' + (letters[ans] || (ans + 1))) +
+            '</span>' +
+            '<button type="button" class="st-btn" data-ge-next="1">' +
+              (RUN.index === RUN.items.length - 1 ? 'ดูสรุปคะแนน' : 'ข้อถัดไป →') +
+            '</button>' +
+          '</div>'
+        : '');
   }
 
   function renderSummary(app) {
