@@ -26,14 +26,14 @@ window.__APP_ACTS=Object.freeze({
 window.TGAT1_ERR=window.TGAT1_ERR||(function(){var seen={};return function(e,where){try{var m=String(e&&e.message||e);var k=(where||'')+'|'+m;seen[k]=(seen[k]||0)+1;var L=window.TGAT1_ERRORS||(window.TGAT1_ERRORS=[]);if(seen[k]===1){L.push({t:Date.now(),where:where||'',msg:m});if(L.length>50)L.shift()}if(seen[k]<=3&&window.console&&console.debug)console.debug('[TGAT1 caught]',where||'',e)}catch(_){}}})();
 window.__TGAT_UNIFIED_AUDIO_V40=true;
 /* v40.7.4 lite-mode */ try{const m=navigator.deviceMemory;const lo=(typeof m==='number')?m<=4:(navigator.hardwareConcurrency||8)<=4;if(lo)document.documentElement.classList.add('lite')}catch(e){(window.TGAT1_ERR||Object)(e,'app')}
-/* TGAT1 English Studio v58.0.0 — modular production bundle.
+/* TGAT1 English Studio v58.1.0 — modular production bundle.
  * GitHub upload contract: index.html + app.js + data.js + data-vault.js + data-vocab.js + data-senses.js + manifest + sw + icons.
  * Existing learning engines are preserved in execution order; selection/quality fixes are consolidated in-place.
  */
 /* v40.9.0: one place for every version identifier. app = release, cache = service-worker cache name,
    content = question/vocabulary content revision, hub* = Learning Hub storage schema and curriculum.
    Storage keys keep their historical names (engdaily_vault_v1, tgat1_*_v382 …) so no saved progress is orphaned. */
-window.TGAT1_VERSION=Object.freeze({app:'58.0.0',cache:'tgat1-studio-v58.0.0',content:'58.0.0',hubSchema:3,hubCurriculum:'3.0.0',hubStorageKey:'tgat1_learning_hub_v1'});
+window.TGAT1_VERSION=Object.freeze({app:'58.1.0',cache:'tgat1-studio-v58.1.0',content:'58.1.0',hubSchema:3,hubCurriculum:'3.0.0',hubStorageKey:'tgat1_learning_hub_v1'});
 /* v48.18.0: unbiased in-place Fisher-Yates (replaces the biased random-comparator sort). */
 try{if(!Array.prototype.__fy)Object.defineProperty(Array.prototype,'__fy',{value:function(){for(let i=this.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=this[i];this[i]=this[j];this[j]=t}return this},writable:true,configurable:true,enumerable:false})}catch(_){}
 
