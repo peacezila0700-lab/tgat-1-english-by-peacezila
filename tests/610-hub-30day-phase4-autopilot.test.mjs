@@ -174,7 +174,7 @@ test('4-step autopilot progresses warmup -> learn -> game -> prove -> takeaway -
   AP.markStageDone(1, 'game', 80);
   r = AP.startNext(1);
   assert.deepEqual({ ...r }, { action: 'stage', dayNo: 1, stage: 'prove' });
-  assert.deepEqual(calls.at(-1), ['startChapterBank', 1, 'mega', 20]);
+  assert.deepEqual(calls.at(-1), ['startChapterBank', 1, 'mega', 30]);
 
   AP.markStageDone(1, 'prove', 90);
   passedSet.add(1);

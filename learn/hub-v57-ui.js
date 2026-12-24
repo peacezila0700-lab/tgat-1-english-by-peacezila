@@ -205,11 +205,11 @@
             : (V.buildChapterPracticeRound ? V.buildChapterPracticeRound(u, m === 'heavy' ? 'next' : m, lim, W) : [])));
       if (!items.length) return;
       var modeLabel = isGlobal
-        ? 'ชุดคละหัวกะทิ TGAT1 (คัดจากคลัง 9,800+ & ข้อสอบจริง)'
+        ? 'ชุดคละหัวกะทิ TGAT1 (20 ข้อ)'
         : (isMega
-          ? 'ชุดคัดพิเศษประจำวัน (ข้อสอบจริง + หัวกะทิคลัง 9,800+)'
+          ? 'ชุดโจทย์คัดพิเศษประจำวัน (ข้อสอบจริง + ศัพท์และคำเชื่อมคัดเน้น)'
           : (isVocab
-            ? 'คัดหัวกะทิคลัง 9,800+ ประจำวัน (Cloze · คำหลายความหมาย · กริยาวลี)'
+            ? 'คัดศัพท์และคำเชื่อมประจำวัน (Cloze · คำหลายความหมาย · กริยาวลี)'
             : (m === 'wrong' ? 'ซ่อมข้อที่เคยพลาด' : (m === 'heavy' ? 'ชุดข้อสอบจริง 30 ข้อ' : 'ชุดข้อสอบจริง 15 ข้อ'))));
       startRun({
         kind: isGlobal ? 'global-mega' : (isMega ? 'ch-mega' : (isVocab ? 'ch-vocab' : 'ch-bank')),
@@ -844,18 +844,17 @@
           ? 'แม่นเลย! วันที่ ' + r.unit + ' จำได้ข้ามวันแล้ว'
           : 'ยังมีบางจุดที่เลือนนิดหน่อย เก็บไว้ให้เจอรอบหน้าอีกทีนะ';
       } else if (r.kind === 'global-mega' && typeof V.getGlobalCoverageSummary === 'function') {
-        var gCov = V.getGlobalCoverageSummary(W);
-        summaryNote = 'เก็บชุดคัดพิเศษสะสมไปแล้ว ' + gCov.grandDone.toLocaleString() + ' / 900 ข้อ (เป้า 30 วัน × วันละ 30 ข้อ)';
+        summaryNote = 'ฝึกชุดคละหัวกะทิ TGAT1 เรียบร้อยแล้ว (' + pct + '%)';
       } else if ((r.kind === 'ch-bank' || r.kind === 'ch-vocab' || r.kind === 'ch-mega') && r.unit >= 1 && typeof V.getChapterBankStats === 'function') {
         var bSt = V.getChapterBankStats(r.unit, W);
         var dayDoneCap = Math.min(30, bSt.grandDone || 0);
         if (r.kind === 'ch-vocab') {
-          summaryNote = 'ฝึกชุดคัด Cloze/ศัพท์จากคลัง 9,800+ วันที่ ' + r.unit + ' เสร็จแล้ว (เก็บสะสมวันนี้ ' + dayDoneCap + '/30 ข้อ)';
+          summaryNote = 'ฝึกศัพท์และคำเชื่อมประจำวันที่ ' + r.unit + ' เสร็จแล้ว (' + dayDoneCap + '/30 ข้อ)';
         } else if (r.kind === 'ch-mega') {
           var starSuffixM = dayResult && dayResult.passed
             ? ' · ปลดล็อกวันที่ ' + (dayResult.unlockedNext || r.unit) + ' ' + (dayResult.stars === 3 ? '★★★' : dayResult.stars === 2 ? '★★☆' : '★☆☆')
             : '';
-          summaryNote = 'เก็บชุดคัดพิเศษวันที่ ' + r.unit + ' ไปแล้ว ' + dayDoneCap + '/30 ข้อ' + (bSt.grandDone >= 30 ? ' (ครบเป้าวันนี้แล้ว!)' : '') + starSuffixM;
+          summaryNote = 'ทำชุดสนามจริงวันที่ ' + r.unit + ' แล้ว ' + dayDoneCap + '/30 ข้อ' + (bSt.grandDone >= 30 ? ' (ครบเป้าวันนี้แล้ว!)' : '') + starSuffixM;
         } else {
           var starSuffix = dayResult && dayResult.passed
             ? ' · ปลดล็อกวันที่ ' + (dayResult.unlockedNext || r.unit) + ' ' + (dayResult.stars === 3 ? '★★★' : dayResult.stars === 2 ? '★★☆' : '★☆☆')

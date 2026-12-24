@@ -200,29 +200,34 @@ test('Phase 3: Speaking 50% pack integrity (10 decoder rules, 12 5-blank dialogu
   assert.ok(drawer0.includes('10 กฎทอง') && drawer1.includes('3 กฎทองประจำวันที่ 1'), 'Decoder drawer renders full & daily views');
 });
 
-test('Phase 3: Full 30-day partition expands to 2,662 unique written items with monotonic phase ramp & Lab integration', () => {
+test('Phase 3: Full 30-day partition holds 2,062 unique written items (600 Mock Sets 11-20 reserved fresh) with monotonic phase ramp & Lab integration', () => {
   const { ctx, V } = loadPhase3Env();
   const inv = V.computeResourceInventory(ctx);
   assert.equal(inv.speaking30dItems, 120, 'Inventory reports 120 Speaking30D items');
 
   const cov = V.getGlobalCoverageSummary(ctx);
-  assert.equal(cov.writtenTotal, 2662, `2,542 + 120 = 2,662 written questions (got ${cov.writtenTotal})`);
+  assert.equal(cov.breakdown.reservedMockQuestions, 600, 'Reserves 600 Qs (Mock Sets 11-20) fresh outside Learning Hub');
+  assert.equal(cov.breakdown.reservedMockSets, 10, 'Reserves 10 full 60-min mock sets');
+  assert.equal(cov.writtenTotal, 2062, `2,662 - 600 reserved = 2,062 written questions (got ${cov.writtenTotal})`);
   assert.equal(cov.breakdown.speaking30d, 120, 'Breakdown tracks 120 speaking30d items');
 
+  const reservedIds = new Set((ctx.VLT_BANK || []).filter((q) => Number(q.set) >= 11).map((q) => String(q.id)));
   const ids = new Set();
   const pDiff = [0, 0, 0, 0];
   const pCnt = [0, 0, 0, 0];
   for (let u = 1; u <= 30; u++) {
     const pool = V.getChapterWrittenPool(u, ctx);
+    assert.ok(pool.filter((x) => x.part === 'speaking').length >= 8, `Day ${u} has >= 8 Speaking Qs`);
     const pi = u <= 7 ? 0 : (u <= 15 ? 1 : (u <= 22 ? 2 : 3));
     pool.forEach((it) => {
+      assert.ok(!reservedIds.has(String(it.id)), `No reserved Mock Set 11-20 leaked on Day ${u}: ${it.id}`);
       assert.ok(!ids.has(it.id), `No duplicate id ${it.id}`);
       ids.add(it.id);
       pDiff[pi] += Number(it.diff) || 2;
       pCnt[pi]++;
     });
   }
-  assert.equal(ids.size, 2662, 'All 2,662 written IDs are globally unique');
+  assert.equal(ids.size, 2062, 'All 2,062 written IDs are globally unique');
   const avgs = pDiff.map((s, i) => s / pCnt[i]);
   assert.ok(avgs[0] < avgs[1] && avgs[1] < avgs[2] && avgs[2] < avgs[3], `Monotonic ramp (${avgs.map((x) => x.toFixed(2)).join(' < ')})`);
 

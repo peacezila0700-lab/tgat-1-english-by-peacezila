@@ -322,30 +322,30 @@
 
     var stages = [
       {
-        id: 'warmup', num: 1, minutes: 15, done: wDone,
-        short: 'อุ่นเครื่องศัพท์ + ทวนเนียน',
-        title: 'ขั้นที่ 1 · อุ่นเครื่องศัพท์ & ทวนจุดพลาดแบบเนียนๆ',
-        desc: 'ปูศัพท์ประจำวันและแอบทวนคำที่เคยพลาดในวันก่อนๆ ให้หัวพร้อมเรียน'
+        id: 'warmup', num: 1, minutes: 20, done: wDone,
+        short: 'อุ่นเครื่อง 12 คำ + ทวนเนียน',
+        title: 'ขั้นที่ 1 · อุ่นเครื่องศัพท์คัดเน้น 12 คำ & ทวนจุดพลาดแบบเนียนๆ',
+        desc: 'ปูศัพท์ประจำวันพร้อมบริบทจริงและแอบทวนคำที่เคยพลาดในวันก่อนๆ ให้หัวพร้อมเรียน'
       },
       {
-        id: 'learn', num: 2, minutes: 35, done: lDone,
-        short: 'เรียนหลักเข้าใจง่าย + ภาพช่วยจำ',
-        title: 'ขั้นที่ 2 · เรียนหลักให้เข้าใจ + สูตรมอง 5 วินาที',
+        id: 'learn', num: 2, minutes: 30, done: lDone,
+        short: 'เรียนหลัก + เช็ก 8 ข้อ',
+        title: 'ขั้นที่ 2 · เรียนหลักให้เข้าใจ + เช็กความแม่น 8 ข้อ & จับไต๋ตัวลวง',
         desc: 'จับแกนสำคัญพร้อมภาพช่วยจำ: ' + visualAid.label + ' — ไม่ต้องท่องจำลอยๆ'
       },
       {
         id: 'game', num: 3, minutes: 25, done: gDone,
-        short: 'เกมฝึกใช้จริงแก้เบื่อ',
-        title: 'ขั้นที่ 3 · เล่นเกมใช้ศัพท์ & ตัดช้อยส์แก้เบื่อ',
-        desc: 'เปลี่ยนจังหวะด้วยมินิเกมที่คัดตรงบท (ทำแล้ว ' + ((gamePlan.progress && gamePlan.progress.playsToday) || 0) + '/2 รอบ)'
+        short: 'สลับเล่น 2 มินิเกม',
+        title: 'ขั้นที่ 3 · สลับเล่น 2 มินิเกมแก้เบื่อ (คำศัพท์/โครงสร้าง + สนทนา/อ่าน)',
+        desc: 'เปลี่ยนจังหวะด้วยมินิเกมสลับแนวจากคลัง 18 โหมด (ทำแล้ว ' + ((gamePlan.progress && gamePlan.progress.playsToday) || 0) + '/2 เกม)'
       },
       {
         id: 'prove', num: 4, minutes: 45, done: pDone,
-        short: 'ลงสนามจริงปลดล็อกวันถัดไป',
-        title: 'ขั้นที่ 4 · ลงสนามจริง & วัดผ่าน (≥ 75% ปลดล็อกวันถัดไป)',
+        short: 'ลงสนามจริง 30 ข้อ',
+        title: 'ขั้นที่ 4 · ลงสนามจริง 30 ข้อ & วัดผ่าน (≥ 75% ปลดล็อกวันถัดไป)',
         desc: dayProg.passed
           ? ('ผ่านแล้ว! สูงสุด ' + dayProg.bestPct + '% (' + '★'.repeat(dayProg.stars || 1) + ')')
-          : 'ทำโจทย์จริงของวันนี้ให้ได้ ≥ 75% เพื่อรับดาวและปลดล็อกวันที่ ' + Math.min(30, d + 1)
+          : 'ทำโจทย์จริง 20 ข้อ + ศัพท์และคำเชื่อมคัดเน้น 10 ข้อ ให้ได้ ≥ 75% เพื่อปลดล็อกวันที่ ' + Math.min(30, d + 1)
       }
     ];
 
@@ -471,7 +471,7 @@
 
     if (stageId === 'warmup') {
       if (!(nodeDone.A && nodeDone.A.ok) && W.TGAT1Hub && typeof W.TGAT1Hub.startNode === 'function') {
-        W.TGAT1Hub.startNode(plan.coreUnit, 'A'); return true;
+        W.TGAT1Hub.startNode(plan.coreUnit, 'A', plan.dayNo); return true;
       }
       if (W.TGAT1HubV57UI && typeof W.TGAT1HubV57UI.startChapterBank === 'function') {
         W.TGAT1HubV57UI.startChapterBank(d, 'vocab', 15); return true;
@@ -479,7 +479,7 @@
     }
     if (stageId === 'learn') {
       if (!(nodeDone.B && nodeDone.B.ok) && W.TGAT1Hub && typeof W.TGAT1Hub.startNode === 'function') {
-        W.TGAT1Hub.startNode(plan.coreUnit, 'B'); return true;
+        W.TGAT1Hub.startNode(plan.coreUnit, 'B', plan.dayNo); return true;
       }
       if (W.TGAT1Hub && typeof W.TGAT1Hub.step === 'function') {
         W.TGAT1Hub.step(plan.coreUnit, 'lesson'); return true;
@@ -502,7 +502,7 @@
         W.TGAT1HubV57UI.startLab(d); return true;
       }
       if (W.TGAT1HubV57UI && typeof W.TGAT1HubV57UI.startChapterBank === 'function') {
-        W.TGAT1HubV57UI.startChapterBank(d, 'mega', 20); return true;
+        W.TGAT1HubV57UI.startChapterBank(d, 'mega', 30); return true;
       }
     }
     return false;

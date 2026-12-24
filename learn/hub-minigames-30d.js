@@ -194,6 +194,46 @@
       skill: 'vocab',
       estMin: 5,
       isNew: false
+    },
+    {
+      id: 'vocab-pic',
+      title: 'Picture Guess · ทายคำศัพท์จากรูป',
+      short: 'Picture Guess',
+      kicker: 'Vocab · ภาพจำ',
+      desc: 'ดูภาพจริงแล้วทายคำศัพท์ภาษาอังกฤษ ช่วยจำไวและไม่น่าเบื่อ (เหมาะกับช่วงปูฐาน)',
+      skill: 'vocab',
+      estMin: 6,
+      isNew: false
+    },
+    {
+      id: 'vocab-spell',
+      title: 'Word Spell · สะกดคำให้แม่น',
+      short: 'Word Spell',
+      kicker: 'Vocab · รูปคำ',
+      desc: 'แตะเรียงตัวอักษรฝึกจำรูปคำและรากศัพท์ที่ใช้จริงใน Cloze',
+      skill: 'vocab',
+      estMin: 6,
+      isNew: false
+    },
+    {
+      id: 'vocab-tr',
+      title: 'Quick Translate · แปลประโยคไว',
+      short: 'Quick Translate',
+      kicker: 'Vocab · บริบท',
+      desc: 'อ่านประโยคภาษาอังกฤษสั้นๆ แล้วเลือกความหมายที่ตรงที่สุดในบริบท',
+      skill: 'vocab',
+      estMin: 6,
+      isNew: false
+    },
+    {
+      id: 'confusable-duel',
+      title: 'Confusable & Syn/Ant Duel · ดวลคำคล้าย',
+      short: 'Confusable Duel',
+      kicker: 'Vocab · ดักกับดัก',
+      desc: 'สลับฝึกคู่คำสับสน (affect/effect, adapt/adopt) และ Synonym/Antonym ออกสอบบ่อย',
+      skill: 'vocab',
+      estMin: 6,
+      isNew: false
     }
   ]);
 
@@ -406,71 +446,55 @@
     gb.plays = (gb.plays || 0) + 1;
     st.gameBest[gameId] = gb;
     writeStore(st);
+    var prog = resolveDayProgress(d);
+    if (prog && prog.completed && W.TGAT1HubAutopilot && typeof W.TGAT1HubAutopilot.markStageDone === 'function') {
+      try { W.TGAT1HubAutopilot.markStageDone(d, 'game', 100); } catch (_) {}
+    }
+    return prog;
   }
 
-  /* ------------------------------------------------------------------ 30-day playlist */
-  var COMPANION_ROTATION = {
-    speaking: ['reply-rush', 'idiom-match', 'vocab-match', 'word-sprint'],
-    cloze: ['cloze-climb', 'cloze-sprint', 'connector-dash', 'sentence-unscramble', 'word-sprint'],
-    reading: ['showdown-2choice', 'reverse-autopsy', 'cloze-climb', 'word-sprint'],
-    vocab: ['vocab-match', 'word-sprint', 'idiom-match', 'sentence-unscramble']
-  };
-  var SPECIAL_SECONDARY_BY_DAY = {
-    4: 'reply-rush',
-    6: 'vocab-match',
-    7: 'cloze-climb',
-    11: 'idiom-match',
-    13: 'sentence-unscramble',
-    15: 'cloze-sprint',
-    17: 'connector-dash',
-    19: 'word-sprint',
-    20: 'idiom-match',
-    22: 'reverse-autopsy',
-    25: 'reverse-autopsy',
-    26: 'showdown-2choice',
-    29: 'sentence-unscramble',
-    30: 'showdown-2choice'
-  };
+  /* ------------------------------------------------------------------ 30-day 18-game rotation (0 consecutive repeats on slot 1 or 2) */
+  var DAY_GAME_SCHEDULE = Object.freeze({
+    1:  ['vocab-pic', 'dialogue-director', 'vocab-match'],
+    2:  ['active-vocab-forge', 'reply-rush', 'vocab-spell'],
+    3:  ['vocab-match', 'pos-surgeon', 'vocab-tr'],
+    4:  ['vocab-pic', 'sentence-unscramble', 'dialogue-director'],
+    5:  ['vocab-spell', 'dialogue-director', 'vocab-tr'],
+    6:  ['vocab-tr', 'reply-rush', 'pos-surgeon'],
+    7:  ['vocab-pic', 'paraphrase-hunter', 'cloze-climb'],
+    8:  ['pos-surgeon', 'vocab-match', 'cloze-sprint'],
+    9:  ['confusable-duel', 'cloze-climb', 'pos-surgeon'],
+    10: ['vocab-pic', 'active-vocab-forge', 'vocab-spell'],
+    11: ['idiom-match', 'dialogue-director', 'word-sprint'],
+    12: ['vocab-tr', 'paraphrase-hunter', 'cloze-sprint'],
+    13: ['sentence-unscramble', 'pos-surgeon', 'vocab-match'],
+    14: ['word-sprint', 'dialogue-director', 'reply-rush'],
+    15: ['cloze-sprint', 'paraphrase-hunter', 'pos-surgeon'],
+    16: ['connector-dash', 'active-vocab-forge', 'sentence-unscramble'],
+    17: ['pos-surgeon', 'connector-dash', 'word-sprint'],
+    18: ['active-vocab-forge', 'confusable-duel', 'vocab-tr'],
+    19: ['confusable-duel', 'pos-surgeon', 'word-sprint'],
+    20: ['idiom-match', 'dialogue-director', 'confusable-duel'],
+    21: ['word-sprint', 'paraphrase-hunter', 'cloze-climb'],
+    22: ['cloze-climb', 'reverse-autopsy', 'paraphrase-hunter'],
+    23: ['paraphrase-hunter', 'vocab-tr', 'showdown-2choice'],
+    24: ['confusable-duel', 'paraphrase-hunter', 'reverse-autopsy'],
+    25: ['reverse-autopsy', 'pos-surgeon', 'confusable-duel'],
+    26: ['showdown-2choice', 'active-vocab-forge', 'reverse-autopsy'],
+    27: ['dialogue-director', 'idiom-match', 'reply-rush'],
+    28: ['cloze-sprint', 'showdown-2choice', 'paraphrase-hunter'],
+    29: ['active-vocab-forge', 'sentence-unscramble', 'word-sprint'],
+    30: ['showdown-2choice', 'paraphrase-hunter', 'dialogue-director']
+  });
 
   function getDayGamePlan(dayNo, env) {
     var E = env || W;
     var cfg = getTierConfig(dayNo, E);
     var d = cfg.dayNo;
-    var meta = cfg.meta || {};
-    var arch = meta.archetype || 'cloze';
-    var labs = Array.isArray(meta.labIds) ? meta.labIds : [];
-
-    var primaryId = 'pos-surgeon';
-    if (arch === 'speaking') primaryId = (d === 20 || labs.indexOf('speak-idioms') >= 0 && d === 20) ? 'idiom-match' : 'dialogue-director';
-    else if (arch === 'reading') primaryId = 'paraphrase-hunter';
-    else if (arch === 'vocab') primaryId = 'active-vocab-forge';
-    else if (d === 17) primaryId = 'connector-dash';
-    else if (d === 25) primaryId = 'reverse-autopsy';
-    else if (d === 26) primaryId = 'showdown-2choice';
-    else primaryId = 'pos-surgeon';
-
-    /* Guarantee daily active vocabulary production in every day's featured 3 */
-    var comp1Id = primaryId === 'active-vocab-forge'
-      ? 'pos-surgeon'
-      : 'active-vocab-forge';
-    if (primaryId === 'idiom-match') comp1Id = 'dialogue-director';
-
-    var rot = COMPANION_ROTATION[arch] || COMPANION_ROTATION.cloze;
-    var comp2Id = SPECIAL_SECONDARY_BY_DAY[d] || rot[(d - 1) % rot.length];
-    if (comp2Id === primaryId || comp2Id === comp1Id) {
-      for (var i = 0; i < rot.length; i++) {
-        if (rot[i] !== primaryId && rot[i] !== comp1Id) { comp2Id = rot[i]; break; }
-      }
-    }
-    if (comp2Id === primaryId || comp2Id === comp1Id) {
-      comp2Id = GAME_CATALOG.map(function (g) { return g.id; }).find(function (id) {
-        return id !== primaryId && id !== comp1Id;
-      }) || 'reply-rush';
-    }
-
-    var primary = GAME_BY_ID[primaryId];
-    var companions = [GAME_BY_ID[comp1Id], GAME_BY_ID[comp2Id]];
-    var featured = [primary, companions[0], companions[1]];
+    var triplet = DAY_GAME_SCHEDULE[d] || ['active-vocab-forge', 'dialogue-director', 'pos-surgeon'];
+    var featured = triplet.map(function (id) { return GAME_BY_ID[id] || GAME_BY_ID['active-vocab-forge']; });
+    var primary = featured[0];
+    var companions = [featured[1], featured[2]];
 
     return {
       dayNo: d,
@@ -1145,6 +1169,107 @@
       }
     }
 
+    /* 1.8) Blend today's Grade-S curated items (Polysemy, Confusable Pairs, Syn/Ant) strictly matching tier! */
+    var dayGradeS = (V && typeof V.getChapterCuratedGradeS === 'function')
+      ? (V.getChapterCuratedGradeS(cfg.dayNo, E) || [])
+      : [];
+    function tierAllowsCefrStr(cefrStr) {
+      var c = normalizeCefr(cefrStr);
+      if (!c) return cfg.tier !== 'S';
+      return cfg.cefrs.indexOf(c) >= 0;
+    }
+    var gsShuf = shuffle(dayGradeS, rnd);
+    var gsAdded = 0;
+    for (var gi = 0; gi < gsShuf.length && gsAdded < 3 && items.length < count - 3; gi++) {
+      var gs = gsShuf[gi];
+      if (!gs || !gs.w) continue;
+      if (gs.gradeKind === 'confused' && gs.a && gs.b && cfg.tier !== 'S') {
+        var pkCf = uniqueOpts(gs.a, [gs.b].concat(distrPool.map(function (x) { return x.w; })), rnd);
+        if (!pkCf) continue;
+        var aLex = lex[String(gs.a).toLowerCase()] || {};
+        var maskedCf = aLex.ex ? maskTargetWord(aLex.ex, gs.a) : null;
+        if (!maskedCf) continue;
+        items.push({
+          id: 'avf:cf:' + gs.a.toLowerCase(),
+          gameId: 'active-vocab-forge',
+          mode: 'mcq',
+          tag: 'คู่คำสับสน · ' + gs.a + ' vs ' + gs.b,
+          context: 'ระวังคำคู่ปรับที่หน้าตาหรือเสียงคล้ายกัน!',
+          clue: 'เช็กความหมายและหน้าที่ในประโยคระหว่าง ' + gs.a + ' กับ ' + gs.b,
+          prompt: maskedCf,
+          opts: pkCf.opts,
+          ans: pkCf.ans,
+          chunks: null,
+          targetWord: gs.a,
+          category: 'tc.vocab',
+          difficulty: cfg.tier === 'C' ? 3 : 2,
+          cefr: cfg.tier === 'A' ? 'A2' : (cfg.tier === 'B' ? 'B1' : 'B2'),
+          why: gs.note || (gs.a + ' vs ' + gs.b),
+          _weaveKey: ''
+        });
+        usedWords[String(gs.a).toLowerCase()] = 1;
+        gsAdded++;
+        continue;
+      }
+      if (gs.gradeKind === 'vocabBoost' && Array.isArray(gs.syn) && gs.syn.length && cfg.tier !== 'S' && cfg.tier !== 'A') {
+        var synAns = gs.syn[0];
+        var synDist = (Array.isArray(gs.ant) ? gs.ant : []).concat(distrPool.map(function (x) { return x.w; }));
+        var pkSy = uniqueOpts(synAns, synDist, rnd);
+        if (!pkSy) continue;
+        items.push({
+          id: 'avf:syn:' + gs.w.toLowerCase(),
+          gameId: 'active-vocab-forge',
+          mode: 'mcq',
+          tag: 'Synonym ออกสอบ · ' + (cfg.cefr || cfg.tier),
+          context: 'คำหลัก: ' + gs.w + ' (' + (gs.th || '') + ')',
+          clue: 'หาคำที่ความหมายใกล้เคียงกันและขั้วความหมายเดียวกัน',
+          prompt: 'คำใดมีความหมายใกล้เคียงกับ “' + gs.w + '” มากที่สุด?',
+          opts: pkSy.opts,
+          ans: pkSy.ans,
+          chunks: null,
+          targetWord: gs.w,
+          category: 'tc.vocab',
+          difficulty: cfg.tier === 'C' ? 3 : 2,
+          cefr: cfg.tier === 'C' ? 'B2' : 'B1',
+          why: gs.w + ' (' + (gs.th || '') + ') ≈ ' + gs.syn.join(', ') + (gs.ant && gs.ant.length ? ' · ตรงข้าม: ' + gs.ant.join(', ') : ''),
+          _weaveKey: ''
+        });
+        usedWords[String(gs.w).toLowerCase()] = 1;
+        gsAdded++;
+        continue;
+      }
+      if (gs.gradeKind === 'bridge' && gs.group === 'polysemy' && Array.isArray(gs.senses) && gs.senses.length >= 2 && tierAllowsCefrStr(gs.cefr)) {
+        var sLast = gs.senses[gs.senses.length - 1];
+        if (!sLast || !sLast.example || !sLast.meaning) continue;
+        var polyKey = String(gs.w).toLowerCase();
+        if (usedWords[polyKey]) continue;
+        var mDistr = gsShuf.filter(function (x) { return x && x.w !== gs.w && x.th; }).map(function (x) { return String(x.th).split(';')[0].trim(); });
+        var altDist = distrPool.map(function (x) { return String(x.th || '').split(';')[0].trim(); });
+        var pkPm = uniqueOpts(sLast.meaning, mDistr.concat(altDist), rnd);
+        if (!pkPm) continue;
+        items.push({
+          id: 'avf:pm:' + polyKey,
+          gameId: 'active-vocab-forge',
+          mode: 'mcq',
+          tag: 'คำหลายความหมาย · ' + (normalizeCefr(gs.cefr) || cfg.tier),
+          context: sLast.example,
+          clue: 'อย่าแปลความหมายแรกที่นึกออก — เช็กว่าในประโยคนี้ทำหน้าที่เป็น ' + (sLast.pos || 'คำสำคัญ'),
+          prompt: 'คำว่า “' + gs.w + '” ในประโยคนี้หมายความว่าอย่างไร?',
+          opts: pkPm.opts,
+          ans: pkPm.ans,
+          chunks: null,
+          targetWord: gs.w,
+          category: 'tc.vocab',
+          difficulty: cfg.tier === 'S' ? 1 : (cfg.tier === 'C' ? 3 : 2),
+          cefr: normalizeCefr(gs.cefr) || (cfg.tier === 'S' ? 'A2' : 'B1'),
+          why: gs.clarity || (gs.w + ' = ' + sLast.meaning),
+          _weaveKey: ''
+        });
+        usedWords[polyKey] = 1;
+        gsAdded++;
+      }
+    }
+
     /* 2) Candidate words from Day's allocated CEFR slice + meta.words strictly gated by tier */
     var metaWords = (cfg.meta && Array.isArray(cfg.meta.words)) ? cfg.meta.words.map(function (w) { return enrich(lex[String(w).toLowerCase()] || { w: w }); }).filter(wordAllowed) : [];
     var allocWords = (V && typeof V.getChapterAllocatedWords === 'function')
@@ -1509,10 +1634,12 @@
     } catch (_) {}
 
     var plan = getDayGamePlan(r.dayNo, W);
-    var nextGame = plan.featured.find(function (g) { return g.id !== r.gameId; }) || plan.primary;
+    var nextGame = plan.featured.find(function (g) { return !prog.games[g.id]; }) || plan.featured.find(function (g) { return g.id !== r.gameId; }) || plan.primary;
+    var needSecondGame = !prog.completed;
     var apNextBtn = (r.fromHub && W.TGAT1HubAutopilot)
-      ? '<button type="button" class="st-btn" data-act="call" data-fn="TGAT1HubAutopilot.startNext" data-args="[' + r.dayNo + ']">🚀 ไปขั้นถัดไปของวันที่ ' + r.dayNo + ' →</button>'
+      ? '<button type="button" class="st-btn' + (needSecondGame ? ' secondary' : '') + '" data-act="call" data-fn="TGAT1HubAutopilot.startNext" data-args="[' + r.dayNo + ']">' + (needSecondGame ? ('ข้ามไปขั้นถัดไปของวันที่ ' + r.dayNo) : ('🚀 ไปขั้นที่ 4: ลงสนามจริงวันที่ ' + r.dayNo + ' →')) + '</button>'
       : '';
+    var nextGameBtn = '<button type="button" class="st-btn' + ((!needSecondGame && apNextBtn) ? ' secondary' : '') + '" ' + callAttr('launchForDay', [r.dayNo, nextGame.id]) + '>' + (needSecondGame ? ('🎮 เล่นเกมที่ 2/2 ของวันนี้: ' + esc(nextGame.short) + ' →') : ('เล่นต่อ: ' + esc(nextGame.short) + ' →')) + '</button>';
     var misses = [];
     for (var i = 0; i < r.items.length; i++) {
       if (r.answers[i] && !r.answers[i].ok) misses.push({ item: r.items[i], ans: r.answers[i] });
@@ -1536,8 +1663,7 @@
           '<p><b>' + prog.playsToday + '/' + prog.targetGames + '</b><span>' + (prog.completed ? 'ครบช่วงเกมวันนี้แล้ว' : 'รอบเกมวันที่ ' + r.dayNo) + '</span></p>' +
         '</div>' +
         '<div class="rr-actions">' +
-          apNextBtn +
-          '<button type="button" class="st-btn' + (apNextBtn ? ' secondary' : '') + '" ' + callAttr('launchForDay', [r.dayNo, nextGame.id]) + '>เล่นต่อ: ' + esc(nextGame.short) + ' →</button>' +
+          (needSecondGame ? (nextGameBtn + apNextBtn) : (apNextBtn + nextGameBtn)) +
           '<button type="button" class="st-btn secondary" ' + callAttr('startGame', [r.gameId, { dayNo: r.dayNo, fromHub: r.fromHub }]) + '>เล่นอีกรอบ</button>' +
           '<button type="button" class="st-btn ghost" ' + (r.fromHub ? ('data-act="hub" data-fn="openSpiral" data-args="[' + r.dayNo + ']"') : 'data-act="nav" data-arg="game"') + '>' + (r.fromHub ? ('← กลับวันที่ ' + r.dayNo) : 'กลับ Game Center') + '</button>' +
         '</div>' +
@@ -1549,7 +1675,7 @@
     scrollTop();
   }
 
-  /* ------------------------------------------------------------------ launcher for all 14 games */
+  /* ------------------------------------------------------------------ launcher for all 18 games */
   function launchForDay(dayNo, gameId) {
     var d = clampDay(dayNo);
     var cfg = getTierConfig(d, W);
@@ -1563,6 +1689,11 @@
     recordExternalLaunch(d, gameId);
     var arm = function () {
       if (W.TGAT1Hub && typeof W.TGAT1Hub.armReturnBanner === 'function') W.TGAT1Hub.armReturnBanner(d);
+    };
+    var setTier = function () {
+      if (typeof W.studioGameLevel === 'function') {
+        try { W.studioGameLevel(cfg.tier); } catch (_) {}
+      }
     };
     if (gameId === 'idiom-match' && W.TGAT1V65Labs && W.TGAT1V65Labs.startIdiomMatch) {
       W.TGAT1V65Labs.startIdiomMatch(); return true;
@@ -1592,7 +1723,28 @@
       arm(); W.TGAT1WordSprint.start(cfg.wordSprintMode); return true;
     }
     if (gameId === 'vocab-match' && typeof W.studioRunVocabGame === 'function') {
-      arm(); W.studioRunVocabGame('match'); return true;
+      arm(); setTier(); W.studioRunVocabGame('match'); return true;
+    }
+    if (gameId === 'vocab-pic' && typeof W.studioRunVocabGame === 'function') {
+      arm(); setTier(); W.studioRunVocabGame('pic'); return true;
+    }
+    if (gameId === 'vocab-spell' && typeof W.studioRunVocabGame === 'function') {
+      arm(); setTier(); W.studioRunVocabGame('spell'); return true;
+    }
+    if (gameId === 'vocab-tr' && typeof W.studioRunVocabGame === 'function') {
+      arm(); setTier(); W.studioRunVocabGame('tr'); return true;
+    }
+    if (gameId === 'confusable-duel') {
+      arm();
+      if (d % 2 === 0 && W.TGAT1V65Labs && typeof W.TGAT1V65Labs.openSynAntDrill === 'function') {
+        W.TGAT1V65Labs.openSynAntDrill(); return true;
+      }
+      if (W.TGAT1V60Labs && typeof W.TGAT1V60Labs.openConfusables === 'function') {
+        W.TGAT1V60Labs.openConfusables(); return true;
+      }
+      if (W.TGAT1V65Labs && typeof W.TGAT1V65Labs.openSynAntDrill === 'function') {
+        W.TGAT1V65Labs.openSynAntDrill(); return true;
+      }
     }
     startGame('active-vocab-forge', { dayNo: d, fromHub: true });
     return true;
@@ -1604,8 +1756,8 @@
     var p = plan.progress;
     var badgeTxt = p.completed
       ? ('✓ เล่นครบช่วงเกมวันนี้แล้ว (' + p.playsToday + ' รอบ)')
-      : ('แนะนำเล่น 2 เกม · ทำแล้ว ' + p.playsToday + '/' + p.targetGames);
-    var roleLabels = ['เกมหลักประจำวัน', 'เกมคู่หูฝึกใช้ศัพท์', 'เกมเปลี่ยนจังหวะแก้เบื่อ'];
+      : ('เล่น 2 เกมสลับกัน · ทำแล้ว ' + p.playsToday + '/' + p.targetGames);
+    var roleLabels = ['เกม 1 · คำศัพท์/โครงสร้าง', 'เกม 2 · สนทนา/อ่าน/บริบท', 'เกมสำรองสลับบรรยากาศ'];
     var featuredIds = Object.create(null);
     plan.featured.forEach(function (g) { featuredIds[g.id] = 1; });
     var restGames = plan.allGames.filter(function (g) { return !featuredIds[g.id]; });
@@ -1615,7 +1767,7 @@
       var metaLine = roleLabels[idx] + ' · ~' + g.estMin + ' นาที' + (rec ? (' · เล่นแล้ว ' + rec.plays + ' รอบ') : '');
       return '<div class="lh-v57-node' + (rec ? ' is-done' : '') + '">' +
         '<div>' +
-          '<div class="lh-v57-meta-line"><span>' + esc(metaLine) + '</span>' + (g.isNew ? '<span aria-hidden="true">·</span><span class="lh-v57-val">ใหม่</span>' : '') + '</div>' +
+          '<div class="lh-v57-meta-line"><span>' + esc(metaLine) + '</span>' + (g.isNew ? '<span aria-hidden="true">·</span><span class="lh-v57-val">เด่น</span>' : '') + '</div>' +
           '<div class="lh-v57-ch-t u-mt-4">' + esc(g.title) + '</div>' +
           '<p class="lh-mini u-mt-4">' + esc(g.desc) + '</p>' +
         '</div>' +
@@ -1633,7 +1785,7 @@
     var wrapCls = (opts && opts.embedded) ? 'u-mt-12' : 'st-card lh-card u-mt-12';
     return '<div class="' + wrapCls + '" data-day-games="' + plan.dayNo + '">' +
       '<div class="lh-v57-meta-line"><span>ช่วงเกมแก้เบื่อ ~' + plan.minutes + ' นาที</span><span aria-hidden="true">·</span><span>ระดับศัพท์ ' + esc(plan.vocabTier) + ' (CEFR ' + esc(String(plan.cefr || '').toUpperCase()) + ')</span><span aria-hidden="true">·</span><span class="lh-v57-val">' + esc(badgeTxt) + '</span></div>' +
-      '<h2 class="lh-h u-mt-4">เกมฝึกทักษะประจำวันที่ ' + plan.dayNo + ' (14 มินิเกมครบทุกพาร์ท)</h2>' +
+      '<h2 class="lh-h u-mt-4">เกมฝึกทักษะประจำวันที่ ' + plan.dayNo + ' (18 มินิเกมสลับครบทุกพาร์ท)</h2>' +
       '<div class="lh-v57-nodes u-mt-8">' + nodesHtml + '</div>' +
       extraHtml +
     '</div>';
@@ -1645,7 +1797,7 @@
     return '<section class="st-card lh-card lh-games-card" data-mg30-strip="' + plan.dayNo + '" aria-label="ช่วงเกมประจำวัน">' +
       '<div>' +
         '<div class="hc-kicker">ช่วงเกม 25 นาที · วันที่ ' + plan.dayNo + '/30 · ศัพท์ ' + esc(plan.vocabTier) + '</div>' +
-        '<p class="lh-mini">' + (p.completed ? 'เล่นครบช่วงเกมวันนี้แล้ว กดเล่นซ้ำได้ไม่จำกัด' : 'พักสมองจากโจทย์ยาวด้วย 3 เกมคัดตรงบท (ทำแล้ว ' + p.playsToday + '/' + p.targetGames + ' รอบ)') + '</p>' +
+        '<p class="lh-mini">' + (p.completed ? 'เล่นครบช่วงเกมวันนี้แล้ว ไปขั้นต่อไปได้เลย' : 'พักสมองด้วย 2 มินิเกมสลับแนวตรงบท (ทำแล้ว ' + p.playsToday + '/' + p.targetGames + ' รอบ)') + '</p>' +
       '</div>' +
       '<div class="lh-game-chips">' +
         plan.featured.map(function (g) {

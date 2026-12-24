@@ -1030,67 +1030,102 @@ function buildLesson(n,opt){
   cards.push({t:'recap',part:'recap'});
   return addMini(cards);
 }
-function buildNodeLesson(n,nodeId){
+const SPEAKING_DAY_UNITS={1:[31],5:[33],6:[32],11:[34,37],14:[35,36,39],20:[39,40],27:[38,40],29:[40]};
+function pushLearnUnit(cards,uid,role,part){
+  const u=libUnit(uid);if(!u||!u.learn)return;
+  cards.push({t:'learn',u:uid,p:0,role,part});
+  const L=u.learn;if((L.rules&&L.rules.length)||(L.ex&&L.ex.length)||(L.traps&&L.traps.length))cards.push({t:'learn',u:uid,p:1,role,part});
+}
+function addNodeQ(cards,r,part){cards.push({...qCard(r),part})}
+function buildNodeACards(ch,n,chMeta,V,cards,dayNoOverride){
+  const dayNo=Number(dayNoOverride)||curSpiralDay(n),seen=new Set(),picks=[];
+  const addW=w=>{const k=String(w||'').trim().toLowerCase();if(!k||picks.length>=12||seen.has(k)||!wordObj(w))return;seen.add(k);picks.push(w)};
+  weaveWordsFor(dayNo).slice(0,2).forEach(wo=>addW(wo&&wo.w));
+  const gs=(V&&V.getChapterCuratedGradeS)?V.getChapterCuratedGradeS(dayNo,W):[];
+  gs.forEach(it=>{if(picks.length<8&&it&&it.w&&it.gradeKind!=='confused')addW(it.w)});
+  const primed=V?V.extractPrimedVocabForChapter(dayNo,W):[];
+  primed.forEach(x=>addW(x&&x.w));
+  (ch.words||[]).forEach(addW);
+  const alloc=V&&V.getChapterAllocatedWords?V.getChapterAllocatedWords(dayNo,W):[];
+  alloc.forEach(x=>addW(x&&x.w));
+  const gPlan=['gap','meaning','reverse','trans','typed','gap'];
+  picks.forEach((w,i)=>{
+    const o=wordObj(w);if(!o)return;
+    cards.push({t:'word',w,part:'v',encounter:i<3?'1/3 · ปูศัพท์คัดเน้น':undefined});
+    const g1=gameCard(gPlan[i%gPlan.length],o);if(g1)cards.push({...g1,part:'v',encounter:i<3?'2/3 · ฝึกใช้จริง':undefined});
+    if(i<2){const g2=gameCard('trans',o);if(g2)cards.push({...g2,part:'v',encounter:'3/3 · ตีความในบริบท'})}
+  });
+  const m1=matchCard(picks.slice(0,4));if(m1)cards.push({...m1,part:'v'});
+  const m2=matchCard(picks.slice(4,8));if(m2)cards.push({...m2,part:'v'});
+  if(V&&V.EXAM_CHOICE_CLUSTERS.length){const cl=V.EXAM_CHOICE_CLUSTERS[(dayNo-1)%V.EXAM_CHOICE_CLUSTERS.length];cards.push({t:'cluster',cluster:cl,opts:cl.opts.slice(),ans:cl.ans,part:'v'})}
+}
+function pickNodeBQRefs(ch,n,dayNo,arch,V){
+  const primary=arch==='speaking'?(ch.practice.s||[]).slice(0,8):(arch==='reading'?(ch.practice.r||[]).concat(grammarRefs(ch,n)).slice(0,8):grammarRefs(ch,n).slice(0,8));
+  const refs=primary.slice(),seen=new Set(refs.map(r=>String(r&&r.id||'')));
+  const need=8-refs.length;
+  if(need>0&&V&&V.getChapterWrittenPool){
+    const wp=V.getChapterWrittenPool(dayNo,W);
+    const wantPart=arch==='speaking'?'speaking':(arch==='reading'?'rc':'tc');
+    wp.filter(x=>x.part===wantPart).concat(wp).forEach(x=>{
+      if(refs.length>=8||!x||seen.has(String(x.id)))return;
+      if(x.source==='vault'&&bankReady()){seen.add(String(x.id));refs.push({id:x.id,src:'bank',c:x.c})}
+      else if(x.source==='structure'&&sxAll()){seen.add(String(x.id));refs.push({id:x.id,src:'sx',c:x.c})}
+    });
+  }
+  return refs.slice(0,8);
+}
+function buildNodeBCards(ch,n,chMeta,V,cards,dayNoOverride){
+  const dayNo=Number(dayNoOverride)||curSpiralDay(n),arch=(chMeta&&chMeta.archetype)||'cloze';
+  if(arch==='speaking'){
+    (SPEAKING_DAY_UNITS[dayNo]||[39]).forEach(uid=>pushLearnUnit(cards,uid,'s','s'));
+    learnCards(ch,'s',cards);
+  }else if(arch==='reading'){
+    if(V&&chMeta&&chMeta.clozeFormula)cards.push({t:'cloze5',formula:chMeta.clozeFormula,part:'r'});
+    learnCards(ch,'r',cards);learnCards(ch,'g',cards);appendMergedLearn(chMeta,cards);
+  }else{
+    if(V&&chMeta&&chMeta.clozeFormula)cards.push({t:'cloze5',formula:chMeta.clozeFormula,part:'g'});
+    learnCards(ch,'g',cards);appendMergedLearn(chMeta,cards);
+  }
+  const qPart=arch==='speaking'?'s':(arch==='reading'?'r':'g');
+  const refs=pickNodeBQRefs(ch,n,dayNo,arch,V);
+  refs.forEach(r=>addNodeQ(cards,r,qPart));
+  if(V){refs.slice(0,2).forEach(r=>{const it0=getItem(r);if(it0){const re=V.buildReverseEngineeringCard(it0);if(re)cards.push({...re,part:qPart})}})}
+}
+function buildNodeLesson(n,nodeId,dayNoOverride){
   const ch=unitDef(n),cards=[];
   if(!ch)return cards;
   const nk=String(nodeId||'A').toUpperCase();
   const V=W.TGAT1HubV57||null;
-  const chMeta=V?(V.getChapterByCoreUnit?V.getChapterByCoreUnit(n,W):V.getChapterMeta(n,W)):null;
+  const dOv=Number(dayNoOverride)||0;
+  const chMeta=V?(dOv?V.getChapterMeta(dOv,W):(V.getChapterByCoreUnit?V.getChapterByCoreUnit(n,W):V.getChapterMeta(n,W))):null;
   cards.push({t:'open',part:'open',node:nk});
-  if(nk==='A'){
-    // Node A: Pre-Passage Lexical Priming + Triple-Context Encounters + Exam Choice-Cluster + Match
-    const primed=V?V.extractPrimedVocabForChapter(n,W):[];
-    const picks=[];const seen=new Set();
-    primed.map(x=>x.w).concat(ch.words||[]).forEach(w=>{const k=String(w||'').toLowerCase();if(picks.length<5&&wordObj(w)&&!seen.has(k)){seen.add(k);picks.push(w)}});
-    picks.forEach((w,i)=>{
-      const o=wordObj(w);if(!o)return;
-      cards.push({t:'word',w,part:'v',encounter:i<3?'1/3 · ปูศัพท์จากบทอ่าน':undefined});
-      const g1=gameCard(i%2===0?'gap':'meaning',o);if(g1)cards.push({...g1,part:'v',encounter:i<3?'2/3 · เติมคำ Cloze':undefined});
-      if(i<2){const g2=gameCard('trans',o);if(g2)cards.push({...g2,part:'v',encounter:'3/3 · ตีความในบริบทจริง'})}
-    });
-    const m=matchCard(picks.slice(0,4));if(m)cards.push({...m,part:'v'});
-    if(V&&V.EXAM_CHOICE_CLUSTERS.length){
-      const cl=V.EXAM_CHOICE_CLUSTERS[(n-1)%V.EXAM_CHOICE_CLUSTERS.length];
-      cards.push({t:'cluster',cluster:cl,opts:cl.opts.slice(),ans:cl.ans,part:'v'});
-    }
-  }else if(nk==='B'){
-    // Node B: 5-Sec Cloze Formula + Compact Rules + Merged Core Units + 4 Core Grammar Qs + Reverse Engineering
-    if(V&&chMeta&&chMeta.clozeFormula)cards.push({t:'cloze5',formula:chMeta.clozeFormula,part:'g'});
-    learnCards(ch,'g',cards);
-    appendMergedLearn(chMeta,cards);
-    const gRefs=grammarRefs(ch,n).slice(0,4);
-    gRefs.forEach(r=>cards.push({...qCard(r),part:'g'}));
-    if(V&&gRefs[0]){
-      const it0=getItem(gRefs[0]);
-      if(it0){const re=V.buildReverseEngineeringCard(it0);if(re)cards.push({...re,part:'g'})}
-    }
-  }else{
-    // Node C: 3-Rung Escalation Ladder (Sentence -> Mini-Cloze -> Exam Passage) + 2-Choice Showdown + Ghost Traps
+  if(nk==='A'){buildNodeACards(ch,n,chMeta,V,cards,dOv)}
+  else if(nk==='B'){buildNodeBCards(ch,n,chMeta,V,cards,dOv)}
+  else{
     const gRefs=grammarRefs(ch,n);
-    if(gRefs[0])cards.push({...qCard(gRefs[0]),part:'g',rung:'ขั้นที่ 1/3 · ประโยคสั้น (10–15 คำ)'});
-    (ch.practice.s||[]).slice(0,2).forEach(r=>cards.push({...qCard(r),part:'s',rung:'ขั้นที่ 2/3 · บทสนทนา & Mini-Cloze'}));
-    (ch.practice.r||[]).slice(0,2).forEach(r=>cards.push({...qCard(r),part:'r',rung:'ขั้นที่ 3/3 · บทความระดับข้อสอบจริง'}));
-    if(V){
-      const sdSrc=gRefs[1]?getItem(gRefs[1]):(gRefs[0]?getItem(gRefs[0]):null);
+    if(gRefs[0])addNodeQ(cards,gRefs[0],'g');
+    (ch.practice.s||[]).slice(0,2).forEach(r=>addNodeQ(cards,r,'s'));
+    (ch.practice.r||[]).slice(0,2).forEach(r=>addNodeQ(cards,r,'r'));
+    if(V){const sdSrc=gRefs[1]?getItem(gRefs[1]):(gRefs[0]?getItem(gRefs[0]):null);
       if(sdSrc){const sd=V.buildTwoChoiceShowdown(sdSrc);if(sd)cards.push({...sd,part:'r'})}
-      V.pickGhostTrapRefs(n,W).forEach(gr=>{const qc=qCard(gr,{ghostTrap:true,fromUnit:gr.fromUnit});if(getItem(qc))cards.push({...qc,part:'r'})});
-    }
+      V.pickGhostTrapRefs(n,W).forEach(gr=>{const qc=qCard(gr,{ghostTrap:true,fromUnit:gr.fromUnit});if(getItem(qc))cards.push({...qc,part:'r'})})}
   }
   cards.push({t:'recap',part:'recap',node:nk});
   return cards;
 }
-function startNodeLesson(n,nodeId){
+function startNodeLesson(n,nodeId,dayNoOverride){
   if(READONLY){toast(NOTICE);return}
   const s=st();if(s.flow){showFlow();return}if(s.active){showRun();return}
   const uNo=Number(n)||s.unit||1;
   if(locked(uNo)){toast('ต้องจบบทที่ '+s.unit+' ก่อน จึงจะเรียนบทถัดไปได้');return}
   const u=unitDef(uNo);if(!u)return;
   const nk=String(nodeId||'A').toUpperCase();
+  const dOv=Number(dayNoOverride)||0;
   ensureCorpusReady(uNo);
   withBank(()=>{
-    const cards=buildNodeLesson(uNo,nk);
+    const cards=buildNodeLesson(uNo,nk,dOv);
     const us=unitState(uNo);if(!us.started)us.started=now();
-    s.flow={unit:uNo,node:nk,cards,n0:cards.length,i:0,ans:{},k:0,t:0,rq:0,remed:false,started:now(),cardAt:now()};
+    s.flow={unit:uNo,dayNo:dOv||curSpiralDay(uNo),node:nk,cards,n0:cards.length,i:0,ans:{},k:0,t:0,rq:0,remed:false,started:now(),cardAt:now()};
     save();showFlow();
   });
 }
@@ -1348,7 +1383,7 @@ function finishLesson(){
     if(W.TGAT1HubAutopilot){
       const np=f.t?Math.round(f.k/f.t*100):100;
       const sk=nk==='A'?'warmup':'learn';
-      W.TGAT1HubAutopilot.markStageDone(curSpiralDay(n),sk,np);
+      W.TGAT1HubAutopilot.markStageDone(f.dayNo||curSpiralDay(n),sk,np);
     }
     log({k:'node',u:n,node:nk,score:f.k,total:f.t});
     s.flow=null;save();
@@ -2604,25 +2639,8 @@ function renderHub(){
       </div>
     </section>`:'';
 
-    const covSum=(V&&typeof V.getGlobalCoverageSummary==='function')?V.getGlobalCoverageSummary(W):null;
-    const curatedTarget=30*30;
-    const doneGrandQ=covSum?covSum.grandDone:0;
-    const doneCuratedPct=Math.min(100,Math.round((doneGrandQ/curatedTarget)*100));
     const curSpiralMeta=V&&V.getChapterByCoreUnit?V.getChapterByCoreUnit(s.unit,W):null;
     const curSpiralN=curSpiralMeta?curSpiralMeta.n:1;
-    const megaBankCardHtml=(V&&W.TGAT1HubV57UI)?`<section class="st-card lh-card" aria-labelledby="lhMegaBankT">
-      <div class="lh-v57-meta-line"><span>🎯 ชุดข้อสอบคัดหัวกะทิประจำวัน</span><span aria-hidden="true">·</span><span class="lh-v57-val">คัดเฉพาะตัวออกบ่อยสุดจากคลัง 9,800+ ข้อ + ข้อสอบจริง</span></div>
-      <h2 id="lhMegaBankT" class="u-mt-4">เป้าฝึกโจทย์วันละ 30 ข้อคัดเน้น ๆ (พอดีเวลา 2 ชม. · ไม่ล้นไม่ท้อ)</h2>
-      <p class="lh-mini">คัดเฉพาะข้อสอบจริง 15 ข้อ + ตัวออกบ่อยจากคลัง 9,800+ (คำหลายความหมาย · กริยาวลี · คำเชื่อม Cloze · คู่คำสับสน) อีก 15 ข้อ/วัน — เก็บไปแล้ว <b>${doneGrandQ.toLocaleString()} / ${curatedTarget.toLocaleString()} ข้อคัดเน้น</b> (${doneCuratedPct}%)</p>
-      ${bar(doneCuratedPct,'ความคืบหน้าชุดคัดพิเศษ 30 วัน')}
-      <div class="lh-actions u-mt-10">
-        <button type="button" class="st-btn small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${curSpiralN},&quot;mega&quot;,30]">🎯 ลุยชุดคัดวันที่ ${curSpiralN} (30 ข้อ) →</button>
-        <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${curSpiralN},&quot;mega&quot;,15]">⚡ รอบสั้น 15 ข้อ</button>
-        <button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1HubV57UI.startGlobalMegaBank" data-args="[20]">🎲 คละหัวกะทิ (20 ข้อ)</button>
-        ${W.TGAT1_CORPUS_DRILL?`<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;polysemy&quot;,15,&quot;mixed&quot;]">💡 คำหลายความหมาย (15)</button><button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;phrasal&quot;,15,&quot;cloze&quot;]">🔗 กริยาวลี &amp; คำเชื่อม (15)</button>`:''}
-      </div>
-    </section>`:'';
-
     const curTrack=v57St.track||'full30';
     const isFullTrack=(curTrack==='full30'||curTrack==='full28');
     const curFilter=v57St.worldFilter||v57St.archetypeFilter||'all';
@@ -2701,7 +2719,7 @@ function renderHub(){
     const todayGamesStrip=W.TGAT1HubMiniGames?W.TGAT1HubMiniGames.renderTodayQuickStripHtml(curSpiralN):'';
     const bentoHtml=(todayRadarHtml||todayGamesStrip)
       ?`<div class="lh-bento">${todayRadarHtml}${todayGamesStrip}</div>`:'';
-    tabBody=`${verifyBannerHtml}${bentoHtml}${megaBankCardHtml}${roadmapHtml}${todayDailyDrawer}`;
+    tabBody=`${verifyBannerHtml}${bentoHtml}${roadmapHtml}${todayDailyDrawer}`;
   }else if(HUB_TAB==='corpus'){
     const masteryHtml=`<section class="st-card lh-card" aria-labelledby="lhMasteryT">
       <div class="hc-kicker">ความแม่นยำคำศัพท์ 4 ระดับ</div>
@@ -3086,7 +3104,7 @@ function openUnit(n,allowFreeJump,spiralOverride){
          <div class="lh-v57-ch-t u-mt-4">${esc(nd.th)}</div>
          <p class="lh-mini u-mt-4">${esc(nd.desc)}</p>
        </div>
-       <div class="lh-actions"><button type="button" class="st-btn ${doneRec&&doneRec.ok?'ghost':'secondary'} small" ${hubAct('startNode',n,nd.id)}>${doneRec&&doneRec.ok?'ทบทวน '+esc(nd.code):'เริ่ม '+esc(nd.code)+' →'}</button></div>
+       <div class="lh-actions"><button type="button" class="st-btn ${doneRec&&doneRec.ok?'ghost':'secondary'} small" ${hubAct('startNode',n,nd.id,_u28)}>${doneRec&&doneRec.ok?'ทบทวน '+esc(nd.code):'เริ่ม '+esc(nd.code)+' →'}</button></div>
      </div>`;
    }).join('')}</div>`:'';
 
@@ -3118,28 +3136,28 @@ function openUnit(n,allowFreeJump,spiralOverride){
     ensureBank().then(()=>{try{if(page()==='hub'&&D.querySelector('[data-ch-bank-u="'+_u28+'"]'))openUnit(n,true,_u28)}catch(_){}}).catch(()=>{});
   }
   const dayCuratedDone=Math.min(30,bankStats?(bankStats.grandDone||0):0);
-  const chapterBankHtml=(bankStats&&W.TGAT1HubV57UI&&typeof W.TGAT1HubV57UI.startChapterBank==='function')?`<h2 class="lh-h" data-ch-bank-u="${_u28}">ชุดโจทย์คัดเน้น ๆ ประจำวันที่ ${_u28} (เป้าวันนี้ 30 ข้อ · ทำจบใน ~35–40 นาที)</h2>
+  const chapterBankHtml=(bankStats&&W.TGAT1HubV57UI&&typeof W.TGAT1HubV57UI.startChapterBank==='function')?`<h2 class="lh-h" data-ch-bank-u="${_u28}">ชุดโจทย์ประจำวันที่ ${_u28} (30 ข้อ · ~45 นาที)</h2>
    <div class="lh-v57-nodes">
      <div class="lh-v57-node is-next ${dayCuratedDone>=30?'is-done':''}">
        <div>
-         <div class="lh-v57-meta-line"><span>🎯 ชุดคัดพิเศษประจำวันที่ ${_u28}</span><span aria-hidden="true">·</span><span>ทำแล้ว ${dayCuratedDone}/30 ข้อ</span></div>
-         <div class="lh-v57-ch-t u-mt-4">ข้อสอบจริง 15 ข้อ + คัดหัวกะทิจากคลัง 9,800+ อีก 15 ข้อ (CEFR ${esc(displayCefr)})</div>
-         <p class="lh-mini u-mt-4">คัดเฉพาะข้อที่ออกบ่อยสุด (Speaking + Cloze + Reading + คำหลายความหมาย/กริยาวลี/คำเชื่อม) ทำจบสบาย ๆ ใน 2 ชม. ผ่าน ≥75% ปลดล็อกวันถัดไป</p>
+         <div class="lh-v57-meta-line"><span>🎯 สนามจริงวันที่ ${_u28}</span><span aria-hidden="true">·</span><span>ทำแล้ว ${dayCuratedDone}/30 ข้อ</span></div>
+         <div class="lh-v57-ch-t u-mt-4">ข้อสอบจริง 20 ข้อ + ศัพท์และคำเชื่อมคัดเน้น 10 ข้อ (CEFR ${esc(displayCefr)})</div>
+         <p class="lh-mini u-mt-4">บาลานซ์ครบ Speaking + Cloze + Reading + คำหลายความหมาย/กริยาวลี/คำเชื่อม ผ่าน ≥75% ปลดล็อกวันถัดไป</p>
        </div>
        <div class="lh-actions">
-         <button type="button" class="st-btn small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${_u28},&quot;mega&quot;,30]">เริ่มชุดคัด 30 ข้อ →</button>
+         <button type="button" class="st-btn small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${_u28},&quot;mega&quot;,30]">เริ่มชุด 30 ข้อ →</button>
          <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${_u28},&quot;mega&quot;,15]">รอบสั้น 15 ข้อ</button>
        </div>
      </div>
      <div class="lh-v57-node">
        <div>
-         <div class="lh-v57-meta-line"><span>🔧 ฝึกเพิ่มเฉพาะจุด (ไม่บังคับ · ทำเสริมถ้ายังมีแรง)</span>${bankStats.writtenDone?`<span aria-hidden="true">·</span><span class="lh-v57-val">แม่น ${bankStats.writtenAcc}%</span>`:''}</div>
-         <div class="lh-v57-ch-t u-mt-4">เลือกเจาะเฉพาะข้อสอบจริง หรือเฉพาะคลังคำ/Cloze ที่คัดไว้</div>
-         <p class="lh-mini u-mt-4">ถ้ายังมีเวลาเหลือหรืออยากซ่อมข้อที่เคยพลาดในวันที่ ${_u28} เลือกกดเสริมเป็นรอบสั้น ๆ ทีละ 15 ข้อได้เลย</p>
+         <div class="lh-v57-meta-line"><span>🔧 ฝึกเสริมเฉพาะจุด (เมื่ออยากย้ำเพิ่ม)</span>${bankStats.writtenDone?`<span aria-hidden="true">·</span><span class="lh-v57-val">แม่น ${bankStats.writtenAcc}%</span>`:''}</div>
+         <div class="lh-v57-ch-t u-mt-4">เจาะเฉพาะข้อสอบจริง หรือเฉพาะศัพท์และคำเชื่อมของวันนี้</div>
+         <p class="lh-mini u-mt-4">เลือกซ่อมข้อที่เคยพลาดหรือทบทวนเพิ่มเป็นรอบสั้น ๆ ทีละ 15 ข้อ</p>
        </div>
        <div class="lh-actions">
          <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${_u28},&quot;next&quot;,15]">ข้อสอบจริง 15 ข้อ</button>
-         <button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${_u28},&quot;vocab&quot;,15]">คัด Cloze/ศัพท์ 15 ข้อ</button>
+         <button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${_u28},&quot;vocab&quot;,15]">ศัพท์/คำเชื่อม 15 ข้อ</button>
          ${bankStats.writtenWrong>0?`<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${_u28},&quot;wrong&quot;,15]">ซ่อมข้อที่ผิด (${bankStats.writtenWrong})</button>`:''}
        </div>
      </div>
@@ -3182,7 +3200,7 @@ function openUnit(n,allowFreeJump,spiralOverride){
     ?W.TGAT1HubMiniGames.renderDayGameArenaHtml(_u28,{embedded:true}):'';
   const guidedRailHtml=AP_U?AP_U.renderDayGuidedRailHtml(_u28,W):'';
   const manualPartsHtml=AP_U
-    ?`<details class="lh-plan u-mt-10"><summary><b>เลือกทำเองรายส่วน (คลังโจทย์เต็ม · 3 ช่วงย่อย · เกม 14 โหมด)</b> <small>แตะเมื่ออยากเลือกข้ามขั้นเอง</small></summary><div class="u-mt-8">${chapterBankHtml}${microNodesHtml}${gameArenaHtml}</div></details>`
+    ?`<details class="lh-plan u-mt-10"><summary><b>เลือกทำเองรายส่วน (คลังโจทย์ · 3 ช่วงย่อย · เกม 18 โหมด)</b> <small>แตะเมื่ออยากเลือกข้ามขั้นเอง</small></summary><div class="u-mt-8">${chapterBankHtml}${microNodesHtml}${gameArenaHtml}</div></details>`
     :`${chapterBankHtml}${microNodesHtml}${gameArenaHtml}`;
   const dayToolboxHtml=AP_U?AP_U.renderAllInOneToolboxHtml(_u28,W):'';
 

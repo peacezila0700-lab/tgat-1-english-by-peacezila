@@ -987,8 +987,8 @@
         vocabTier: slot.vocabTier || 'A',
         dailyMinutes: 120,
         dailyBlocks: [
-          { id: 'warmup', minutes: 15 },
-          { id: 'learn', minutes: 35 },
+          { id: 'warmup', minutes: 20 },
+          { id: 'learn', minutes: 30 },
           { id: 'game', minutes: 25 },
           { id: 'prove', minutes: 45 }
         ],
@@ -1070,13 +1070,43 @@
   }
 
   function cefrSortRank(w) {
-    var c = String((w && (w.cefr || w.lv)) || 'B1').toUpperCase();
-    if (c.indexOf('A1') === 0) return 1;
-    if (c.indexOf('A2') === 0) return 2;
-    if (c.indexOf('B1') === 0) return 3;
-    if (c.indexOf('B2') === 0) return 4;
-    if (c.indexOf('C1') === 0 || c.indexOf('C2') === 0) return 5;
-    return 3;
+    if (!w) return 3;
+    var lv = String(w.level || w.lv || '').toUpperCase().trim();
+    var c = String(w.cefr || '').toUpperCase().trim();
+    if (lv === 'S' || lv === 'A1') return 1.0;
+    if (lv === 'A' || lv === 'A2') {
+      if (/^A1\b/.test(c)) return 2.0;
+      if (/^A2\b/.test(c)) return 2.15;
+      return 2.3;
+    }
+    if (lv === 'B' || lv === 'B1' || lv === 'B2') {
+      if (/^A2|^B1\b(?!.*B2)/.test(c)) return 3.0;
+      if (/^B1\s*[–-]\s*B2/.test(c)) return 3.2;
+      if (/^B2\b/.test(c)) return 3.35;
+      return 3.15;
+    }
+    if (lv === 'C' || lv === 'C1' || lv === 'C2') {
+      if (/^C[12]\b/.test(c)) return 5.25;
+      return 5.0;
+    }
+    if (c) {
+      if (/^A1\b/.test(c)) return 1.0;
+      if (/^A2\b/.test(c)) return 2.0;
+      if (/^B1\b/.test(c)) return 3.0;
+      if (/^B2\b/.test(c)) return 4.0;
+      if (/^C[12]\b/.test(c)) return 5.0;
+    }
+    return 3.0;
+  }
+
+  function hashWordKey(s) {
+    var h = 2166136261;
+    var str = String(s || '').toLowerCase();
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
   }
 
   /* Strictly collects REAL reading passages (excludes STUDIO_DATA.reading strategy glossary terms!) */
@@ -1154,14 +1184,23 @@
     };
   }
 
-  /* Allocates EVERY word in the 4,217-word corpus across all 28 chapters sorted smoothly A1 → B2+ */
+  /* Allocates EVERY word in the 4,217-word corpus across all 30 chapters sorted strictly A1 → B2+ without alphabetical stem bursts */
+  var _allocWordsCache = { len: 0, list: null };
   function getChapterAllocatedWords(chapterNo, env) {
     var E = env || W;
     var u = Math.max(1, Math.min(TOTAL_CHAPTERS, Number(chapterNo) || 1));
     var all = getStudioWords(E);
     if (!all.length) return [];
-    var graded = all.map(function (w, idx) { return { w: w, r: cefrSortRank(w), i: idx }; });
-    graded.sort(function (a, b) { return a.r - b.r || a.i - b.i; });
+    var graded;
+    if (_allocWordsCache.len === all.length && _allocWordsCache.list) {
+      graded = _allocWordsCache.list;
+    } else {
+      graded = all.map(function (w, idx) {
+        return { w: w, r: cefrSortRank(w), h: hashWordKey((w && w.w) || idx), i: idx };
+      });
+      graded.sort(function (a, b) { return Math.floor(a.r) - Math.floor(b.r) || a.h - b.h || a.i - b.i; });
+      _allocWordsCache = { len: all.length, list: graded };
+    }
     var total = graded.length;
     var start = Math.floor(((u - 1) * total) / TOTAL_CHAPTERS);
     var end = Math.floor((u * total) / TOTAL_CHAPTERS);
@@ -1178,7 +1217,7 @@
     return (pd && pd.phrases) ? Object.values(pd.phrases) : [];
   }
 
-  /* Allocates EVERY phrase across all 28 chapters with zero leftovers */
+  /* Allocates EVERY phrase across all 30 chapters with zero leftovers */
   function getChapterAllocatedPhrases(chapterNo, env) {
     var E = env || W;
     var u = Math.max(1, Math.min(TOTAL_CHAPTERS, Number(chapterNo) || 1));
@@ -1188,6 +1227,163 @@
     var start = Math.floor(((u - 1) * total) / TOTAL_CHAPTERS);
     var end = Math.floor((u * total) / TOTAL_CHAPTERS);
     return all.slice(start, end);
+  }
+
+  /* Grade-S Curated Pool (896+ items): bridgePack (317 obj) + vocabBoost (80) + confusedPairs (34) + maskable phrases (~490) */
+  var _gradeSCache = { key: '', buckets: null, summary: null };
+  function isPhraseMaskable(p) {
+    if (!p || !p.w || !p.example || String(p.example).length < 15) return false;
+    var head = String(p.w).trim().split(/\s+/)[0].replace(/[^A-Za-z]/g, '');
+    if (head.length < 2) return false;
+    var stem = head.length >= 5 ? head.slice(0, head.length - 1) : head;
+    try {
+      return new RegExp('\\b' + stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(String(p.example));
+    } catch (_) { return false; }
+  }
+  function buildGradeSPartition(env) {
+    var E = env || W;
+    var pack56 = E.TGAT1_EXAM_PACK_V56 || {};
+    var bridge = Array.isArray(pack56.bridgePack) ? pack56.bridgePack : [];
+    var vBoost = Array.isArray(pack56.vocabBoost) ? pack56.vocabBoost : [];
+    var confused = Array.isArray(pack56.confusedPairs) ? pack56.confusedPairs : [];
+    var phrases = getStudioPhrases(E);
+    var key = [bridge.length, vBoost.length, confused.length, phrases.length].join(':');
+    if (_gradeSCache.key === key && _gradeSCache.buckets) return _gradeSCache;
+
+    var buckets = {};
+    for (var d = 1; d <= TOTAL_CHAPTERS; d++) buckets[d] = [];
+    var seen = Object.create(null);
+    var counts = { bridge: 0, vocabBoost: 0, confused: 0, phrases: 0, total: 0 };
+
+    function pushG(dayNo, item) {
+      var u = Math.max(1, Math.min(TOTAL_CHAPTERS, dayNo));
+      buckets[u].push(item);
+      counts.total++;
+    }
+    function phaseOfBridge(b) {
+      var c = String((b && b.cefr) || 'A2–B1').toUpperCase();
+      var g = String((b && b.group) || 'nuance').toLowerCase();
+      if (/^B1\s*[–-]\s*B2|^B2/.test(c)) return 4;
+      if (/^A1\s*[–-]\s*A2|^A1\b|^A2\b(?!.*B2)/.test(c) && (g === 'phrasal' || g === 'nuance' || /^A1\s*[–-]\s*A2/.test(c))) return 1;
+      if (g === 'frame') return 3;
+      if ((g === 'polysemy' || g === 'nuance') && (hashWordKey(b && b.w) % 2 === 1)) return 4;
+      return 2;
+    }
+    var phaseRanges = { 1: [1, 7], 2: [8, 15], 3: [16, 22], 4: [23, 30] };
+    function spreadPhase(list, phase, countKey) {
+      var rng = phaseRanges[phase] || [8, 15];
+      var span = rng[1] - rng[0] + 1;
+      list.sort(function (a, b) { return hashWordKey(a.w) - hashWordKey(b.w); });
+      list.forEach(function (it, idx) {
+        var dayNo = rng[0] + (idx % span);
+        pushG(dayNo, it);
+        counts[countKey]++;
+      });
+    }
+
+    var brByPhase = { 1: [], 2: [], 3: [], 4: [] };
+    bridge.forEach(function (b) {
+      if (!b || !b.w) return;
+      var k = String(b.w).trim().toLowerCase();
+      if (seen[k]) return;
+      seen[k] = 1;
+      var s0 = (Array.isArray(b.senses) && b.senses[b.senses.length - 1]) || (Array.isArray(b.senses) && b.senses[0]) || null;
+      var ph = phaseOfBridge(b);
+      brByPhase[ph].push({
+        w: String(b.w).trim(),
+        pos: b.pos || (s0 && s0.pos) || 'n',
+        cefr: b.cefr || 'A2–B1',
+        group: b.group || 'bridge',
+        th: b.th || (s0 && s0.meaning) || '',
+        clarity: b.clarity || '',
+        col: Array.isArray(b.col) ? b.col : [],
+        senses: Array.isArray(b.senses) ? b.senses : [],
+        ex: (s0 && s0.example) || '',
+        exTh: (s0 && s0.translation) || '',
+        gradeKind: 'bridge'
+      });
+    });
+    [1, 2, 3, 4].forEach(function (ph) { spreadPhase(brByPhase[ph], ph, 'bridge'); });
+
+    var boostList = [];
+    vBoost.forEach(function (vb) {
+      if (!vb || !vb.w) return;
+      var k = String(vb.w).trim().toLowerCase();
+      if (seen[k]) return;
+      seen[k] = 1;
+      boostList.push({
+        w: String(vb.w).trim(),
+        pos: 'adj',
+        cefr: 'B1–B2',
+        group: 'word-family',
+        th: vb.th || '',
+        syn: Array.isArray(vb.syn) ? vb.syn : [],
+        ant: Array.isArray(vb.ant) ? vb.ant : [],
+        fam: vb.fam || null,
+        col: Array.isArray(vb.col) ? vb.col : [],
+        clarity: vb.fam ? ('ตระกูลคำ: n=' + (vb.fam.n || '-') + ', v=' + (vb.fam.v || '-') + ', adj=' + (vb.fam.adj || '-') + ', adv=' + (vb.fam.adv || '-')) : '',
+        gradeKind: 'vocabBoost'
+      });
+    });
+    spreadPhase(boostList, 3, 'vocabBoost');
+
+    var confEarly = [], confLate = [];
+    confused.forEach(function (cp, idx) {
+      if (!cp || !cp.a || !cp.b) return;
+      var item = {
+        w: String(cp.a).trim() + ' / ' + String(cp.b).trim(),
+        a: String(cp.a).trim(),
+        b: String(cp.b).trim(),
+        pos: 'pair',
+        cefr: idx < 17 ? 'A2–B1' : 'B1–B2',
+        group: 'confused',
+        th: cp.note || '',
+        note: cp.note || '',
+        clarity: cp.note || '',
+        gradeKind: 'confused'
+      };
+      if (idx < Math.ceil(confused.length / 2)) confEarly.push(item);
+      else confLate.push(item);
+    });
+    spreadPhase(confEarly, 2, 'confused');
+    spreadPhase(confLate, 4, 'confused');
+
+    var phByPhase = { 1: [], 2: [], 3: [], 4: [] };
+    phrases.forEach(function (p) {
+      if (!isPhraseMaskable(p)) return;
+      var k = String(p.w).trim().toLowerCase();
+      if (seen[k]) return;
+      seen[k] = 1;
+      var t = String(p.type || p.context || '').toLowerCase();
+      var ph = 2;
+      if (/speak|useful|daily|greeting|polite|response|request/.test(t)) ph = 1;
+      else if (/idiom|figur|adv/.test(t)) ph = 4;
+      else if (/phrasal/.test(t)) ph = /a2–b2|a2-b2/i.test(t) ? 4 : ((hashWordKey(k) % 3 === 0) ? 1 : 2);
+      else if (/reading|signal|connector|trans|link|discour/.test(t)) ph = (hashWordKey(k) % 3 === 0) ? 4 : 3;
+      else if (/colloc/.test(t)) ph = (hashWordKey(k) % 3 === 0) ? 4 : 2;
+      phByPhase[ph].push({
+        w: String(p.w).trim(),
+        pos: p.type || 'phrase',
+        cefr: ph === 1 ? 'A1–A2' : (ph === 2 ? 'A2–B1' : (ph === 3 ? 'B1–B2' : 'B2')),
+        group: /idiom/i.test(t) ? 'idiom' : (/phrasal/i.test(t) ? 'phrasal' : (/signal|connect/i.test(t) ? 'frame' : 'colloc')),
+        th: p.th || '',
+        example: p.example || '',
+        ex: p.example || '',
+        exTh: p.exTh || p.translation || '',
+        clarity: p.context ? ('หมวด: ' + p.context + (p.th ? ' · ' + p.th : '')) : (p.th || ''),
+        gradeKind: 'phrase'
+      });
+    });
+    [1, 2, 3, 4].forEach(function (ph) { spreadPhase(phByPhase[ph], ph, 'phrases'); });
+
+    _gradeSCache = { key: key, buckets: buckets, summary: counts };
+    return _gradeSCache;
+  }
+
+  function getChapterCuratedGradeS(chapterNo, env) {
+    var u = Math.max(1, Math.min(TOTAL_CHAPTERS, Number(chapterNo) || 1));
+    var part = buildGradeSPartition(env);
+    return (part.buckets && part.buckets[u]) ? part.buckets[u].slice() : [];
   }
 
   /* ------------------------------------------------------------------ 100% Full-Pool Question Partitioner (ALL ~2,542 written + ~9,600 vocab drill = 100% coverage) */
@@ -1252,7 +1448,7 @@
     var buckets = {};
     for (var ch = 1; ch <= TOTAL_CHAPTERS; ch++) buckets[ch] = [];
     var globalSeen = Object.create(null);
-    var counts = { vault: 0, structure: 0, curriculum: 0, extra: 0, passages: 0, idioms: 0, traps: 0, total: 0 };
+    var counts = { vault: 0, structure: 0, curriculum: 0, extra: 0, passages: 0, idioms: 0, traps: 0, reservedMockQuestions: 0, reservedMockSets: 0, total: 0 };
 
     function pushItem(chNo, item) {
       var u = Math.max(1, Math.min(TOTAL_CHAPTERS, chNo));
@@ -1267,13 +1463,22 @@
       return true;
     }
 
-    // 1) ALL VLT_BANK (1,200/1,200) — stratified by category & sorted easiest → hardest across Ch 1..28
+    // 1) VLT_BANK Sets 1–10 (600 Qs) inside Learning Hub; reserve Sets 11–20 (600 Qs = 10 full 60-min mocks) fresh!
     var vltByCat = { qr: [], short: [], long: [], tc: [], rc: [] };
+    var reservedSetsSeen = Object.create(null);
     bank.forEach(function (q, idx) {
       if (!q || !q.id || !Array.isArray(q.options) || q.options.length < 2) return;
+      var setNo = Number(q.set) || 0;
+      var isReservedMock = setNo > 0 ? setNo >= 11 : /^S(1[1-9]|20)-/i.test(String(q.id));
+      if (isReservedMock) {
+        counts.reservedMockQuestions++;
+        if (setNo >= 11) reservedSetsSeen[setNo] = 1;
+        return;
+      }
       var ck = normalizeVltCat(q.category);
       vltByCat[ck].push({ q: q, ck: ck, score: scoreVltDifficulty(q, ck, idx), idx: idx });
     });
+    counts.reservedMockSets = Object.keys(reservedSetsSeen).length;
     ['qr', 'short', 'long', 'tc', 'rc'].forEach(function (ck) {
       var arr = vltByCat[ck];
       arr.sort(function (a, b) { return a.score - b.score || a.idx - b.idx; });
@@ -1526,11 +1731,43 @@
       });
     }
 
-    // Sort EVERY chapter internally from Easy → Medium → Hard so rounds ramp smoothly!
+    // Ensure every day 1..30 has at least 8 speaking items (rebalance excess from same-phase days)
+    var MIN_SPK = 8;
+    var pRangesSpk = [[1, 7], [8, 15], [16, 22], [23, 30]];
+    pRangesSpk.forEach(function (rng) {
+      for (var dNeed = rng[0]; dNeed <= rng[1]; dNeed++) {
+        var spkCnt = buckets[dNeed].filter(function (x) { return x.part === 'speaking'; }).length;
+        if (spkCnt >= MIN_SPK) continue;
+        for (var guard = 0; guard < 16 && spkCnt < MIN_SPK; guard++) {
+          var donor = 0, bestCnt = MIN_SPK;
+          for (var dSrc = rng[0]; dSrc <= rng[1]; dSrc++) {
+            if (dSrc === dNeed) continue;
+            var cntS = buckets[dSrc].filter(function (x) { return x.part === 'speaking'; }).length;
+            if (cntS > bestCnt) { bestCnt = cntS; donor = dSrc; }
+          }
+          if (!donor) break;
+          var moveIdx = -1;
+          for (var mi = buckets[donor].length - 1; mi >= 0; mi--) {
+            if (buckets[donor][mi].part === 'speaking') { moveIdx = mi; break; }
+          }
+          if (moveIdx < 0) break;
+          buckets[dNeed].push(buckets[donor].splice(moveIdx, 1)[0]);
+          spkCnt++;
+        }
+      }
+    });
+
+    // Sort Days 1..22 Easy → Hard; Days 23..30 Hard → Easy (diff 3 first so advanced days challenge immediately!)
     for (var sCh = 1; sCh <= TOTAL_CHAPTERS; sCh++) {
-      buckets[sCh].sort(function (a, b) {
-        return (a.diff - b.diff) || ((a.diffRank || 0) - (b.diffRank || 0));
-      });
+      if (sCh >= 23) {
+        buckets[sCh].sort(function (a, b) {
+          return (b.diff - a.diff) || ((b.diffRank || 0) - (a.diffRank || 0));
+        });
+      } else {
+        buckets[sCh].sort(function (a, b) {
+          return (a.diff - b.diff) || ((a.diffRank || 0) - (b.diffRank || 0));
+        });
+      }
     }
 
     _partitionCache = { key: cacheKey, buckets: buckets, summary: counts };
@@ -1631,138 +1868,287 @@
     });
   }
 
-  /* Curates the highest-yield TGAT1 items from the 9,800+ Corpus for this day (Polysemy, Phrasal, Connectors, A1-B2 Bridge, multi-sense) */
+  /* Curates the highest-yield TGAT1 items for this day from Grade-S pool (Polysemy, Phrasal, Connectors, Word-Family, Confused Pairs) + CEFR core words */
   function buildChapterVocabRound(chapterNo, count, env) {
     var E = env || W;
     var u = Math.max(1, Math.min(TOTAL_CHAPTERS, Number(chapterNo) || 1));
-    var lim = Math.max(5, Math.min(30, Number(count) || 15));
+    var lim = Math.max(5, Math.min(30, Number(count) || 10));
+    var gradeS = getChapterCuratedGradeS(u, E);
     var words = getChapterAllocatedWords(u, E);
     var phrases = getChapterAllocatedPhrases(u, E);
     var allEntries = words.concat(phrases);
-    if (!allEntries.length) return [];
+    if (!allEntries.length && !gradeS.length) return [];
     var s = getState();
     var vMap = (s.bankProgress && s.bankProgress[String(u)] && s.bankProgress[String(u)].vocab) || {};
     var cd = E.TGAT1_CORPUS_DRILL;
-    var bridgeSet = Object.create(null);
-    var confusedSet = Object.create(null);
-    var pack56 = E.TGAT1_EXAM_PACK_V56;
-    if (pack56 && Array.isArray(pack56.bridgePack)) {
-      pack56.bridgePack.forEach(function (b) { if (b && b[0]) bridgeSet[String(b[0]).toLowerCase()] = String(b[3] || 'bridge'); });
+    var bridgeMap = Object.create(null);
+    var confusedMap = Object.create(null);
+    var boostMap = Object.create(null);
+    var pack56 = E.TGAT1_EXAM_PACK_V56 || {};
+    if (Array.isArray(pack56.bridgePack)) {
+      pack56.bridgePack.forEach(function (b) {
+        if (b && b.w) bridgeMap[String(b.w).toLowerCase()] = b;
+      });
     }
-    if (pack56 && Array.isArray(pack56.confusedPairs)) {
+    if (Array.isArray(pack56.confusedPairs)) {
       pack56.confusedPairs.forEach(function (cp) {
-        if (cp && cp.a) confusedSet[String(cp.a).toLowerCase()] = 1;
-        if (cp && cp.b) confusedSet[String(cp.b).toLowerCase()] = 1;
+        if (!cp || !cp.a || !cp.b) return;
+        confusedMap[String(cp.a).toLowerCase()] = cp;
+        confusedMap[String(cp.b).toLowerCase()] = cp;
       });
     }
-    var chMeta = getChapterMeta(u, E);
-    var coreWordSet = Object.create(null);
-    ((chMeta && chMeta.words) || []).forEach(function (w) { coreWordSet[String(w || '').toLowerCase()] = 1; });
-
-    function yieldScore(entry) {
-      var k = String(entry.w || '').toLowerCase();
-      var sc = 0;
-      var bKind = bridgeSet[k] || '';
-      if (bKind === 'polysemy' || bKind === 'phrasal' || bKind === 'frame') sc += 120;
-      else if (bKind) sc += 95;
-      if (confusedSet[k]) sc += 90;
-      if (/\s/.test(k) || /phr|conj|prep/i.test(String(entry.pos || ''))) sc += 75;
-      if (Array.isArray(entry.senses) && entry.senses.length >= 2) sc += 65;
-      if (entry.examPriority || entry.bridgeCore) sc += 55;
-      if (coreWordSet[k]) sc += 45;
-      return sc;
-    }
-
-    var candidates = [];
-    allEntries.forEach(function (entry, idx) {
-      if (!entry || !entry.w) return;
-      var baseKey = String(entry.w).toLowerCase().replace(/\s+/g, '_');
-      var yScore = yieldScore(entry);
-      // Prefer Cloze in context for curated daily TGAT1 drills; meaning only as secondary
-      ['cloze', 'meaning'].forEach(function (modeName, mi) {
-        var qid = 'vb-' + u + '-' + modeName + '-' + baseKey + '-' + idx;
-        var stVal = Object.prototype.hasOwnProperty.call(vMap, qid) ? vMap[qid] : -1;
-        var seenRank = stVal === -1 ? 0 : (stVal === 0 ? 1 : 2);
-        candidates.push({ entry: entry, modeName: modeName, qid: qid, seenRank: seenRank, yScore: yScore + (mi === 0 ? 15 : 0), idx: idx * 2 + mi });
+    if (Array.isArray(pack56.vocabBoost)) {
+      pack56.vocabBoost.forEach(function (vb) {
+        if (vb && vb.w) boostMap[String(vb.w).toLowerCase()] = vb;
       });
+    }
+    var lexMap = Object.create(null);
+    allEntries.forEach(function (e) { if (e && e.w) lexMap[String(e.w).toLowerCase()] = e; });
+    getStudioWords(E).forEach(function (e) {
+      if (!e || !e.w) return;
+      var k = String(e.w).toLowerCase();
+      if (!lexMap[k]) lexMap[k] = e;
     });
+
+    function tagForEntry(e) {
+      if (!e) return 'เติมบริบท Cloze';
+      var wk = String(e.w || '').toLowerCase();
+      var bObj = bridgeMap[wk];
+      var grp = (bObj && bObj.group) || e.group || '';
+      if (grp === 'polysemy') return 'คำหลายความหมาย';
+      if (grp === 'phrasal') return 'กริยาวลีออกบ่อย';
+      if (grp === 'frame') return 'คำเชื่อม Cloze';
+      if (grp === 'nuance') return 'โทน & นัยยะคำ';
+      if (grp === 'confused' || confusedMap[wk]) return 'คู่คำสับสน';
+      if (grp === 'word-family' || boostMap[wk]) return 'ตระกูลคำ (POS)';
+      if (grp === 'idiom') return 'สำนวนออกสอบ';
+      if (grp === 'colloc') return 'Collocation';
+      return 'เติมบริบท Cloze';
+    }
+
+    function enrichWhy(e, baseWhy) {
+      var wk = String((e && e.w) || '').toLowerCase();
+      var bObj = bridgeMap[wk];
+      var cObj = confusedMap[wk];
+      var vObj = boostMap[wk];
+      var extra = '';
+      if (e && e.clarity) extra = e.clarity;
+      else if (bObj && bObj.clarity) extra = bObj.clarity;
+      else if (cObj && cObj.note) extra = cObj.note;
+      else if (vObj && vObj.fam) extra = 'ตระกูลคำ: n=' + (vObj.fam.n || '-') + ', v=' + (vObj.fam.v || '-') + ', adj=' + (vObj.fam.adj || '-') + ', adv=' + (vObj.fam.adv || '-');
+      var colTxt = (bObj && Array.isArray(bObj.col) && bObj.col.length) ? (' · คำคู่: ' + bObj.col.slice(0, 2).join(', '))
+        : ((e && Array.isArray(e.col) && e.col.length) ? (' · คำคู่: ' + e.col.slice(0, 2).join(', ')) : '');
+      var main = String(baseWhy || ((e && e.w) + ' = ' + ((e && e.th) || ''))).trim();
+      if (extra && main.indexOf(extra.slice(0, 18)) < 0) return main + ' — ' + extra + colTxt;
+      return main + colTxt;
+    }
+
+    function buildConfusedItem(cp, qid) {
+      var target = cp.a;
+      var other = cp.b;
+      var wObj = lexMap[String(target).toLowerCase()];
+      var ex = (wObj && Array.isArray(wObj.senses) && wObj.senses[0] && wObj.senses[0].example) || (wObj && wObj.ex) || '';
+      var stem = '';
+      var rx = new RegExp('\\b' + target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[a-z]*\\b', 'i');
+      if (ex && rx.test(ex)) stem = ex.replace(rx, '___');
+      var distracts = [target, other];
+      for (var di = 0; di < allEntries.length && distracts.length < 4; di++) {
+        var cw = String((allEntries[di] && allEntries[di].w) || '').trim();
+        if (!cw || distracts.some(function (x) { return x.toLowerCase() === cw.toLowerCase(); })) continue;
+        if (!/\s/.test(cw)) distracts.push(cw);
+      }
+      if (distracts.length < 4) return null;
+      return {
+        id: qid,
+        source: 'vocab-drill',
+        poolType: 'vocab',
+        part: 'tc',
+        c: 'tc.vocab',
+        diff: u <= 7 ? 1 : (u <= 22 ? 2 : 3),
+        tag: 'คู่คำสับสน · วันที่ ' + u,
+        ctx: stem ? '' : ('เลือกคำให้ตรงกับความหมาย: ' + String(cp.note || '').split('·')[0].trim()),
+        stem: stem || ('คู่คำสับสน “' + cp.a + ' vs ' + cp.b + '” ข้อใดอธิบายและใช้ได้ตรงบริบทมากที่สุด?'),
+        opts: stem ? distracts.slice(0, 4) : [
+          cp.a + ' (' + String(cp.note || '').split('·')[0].replace(cp.a, '').replace(/^[=\s]+/, '').trim() + ')',
+          cp.b + ' (' + String(cp.note || '').split('·')[0].replace(cp.a, '').replace(/^[=\s]+/, '').trim() + ')',
+          'ใช้แทนกันได้ทุกกรณีในประโยคทางการ',
+          'ทั้งสองคำเป็นคำกริยาวิเศษณ์ (adverb) เหมือนกัน'
+        ],
+        ans: 0,
+        why: cp.note || (cp.a + ' vs ' + cp.b)
+      };
+    }
+
+    function buildWordFamilyItem(vb, qid) {
+      if (!vb || !vb.fam || !vb.fam.n || !vb.fam.v || !vb.fam.adj || !vb.fam.adv) return null;
+      var wObj = lexMap[String(vb.w).toLowerCase()];
+      var ex = (wObj && Array.isArray(wObj.senses) && wObj.senses[0] && wObj.senses[0].example) || (wObj && wObj.ex) || '';
+      if (!ex) return null;
+      var candidatesF = [vb.fam.adj, vb.fam.n, vb.fam.v, vb.fam.adv];
+      var masked = null, ansW = '';
+      for (var fi = 0; fi < candidatesF.length; fi++) {
+        var fw = candidatesF[fi];
+        var rxF = new RegExp('\\b' + String(fw).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+        if (rxF.test(ex)) { masked = ex.replace(rxF, '___'); ansW = fw; break; }
+      }
+      if (!masked) return null;
+      var uniq = new Set(candidatesF.map(function (x) { return String(x).toLowerCase(); }));
+      if (uniq.size < 4) return null;
+      var rest = candidatesF.filter(function (x) { return x !== ansW; });
+      return {
+        id: qid,
+        source: 'vocab-drill',
+        poolType: 'vocab',
+        part: 'tc',
+        c: 'tc.word-form',
+        diff: u <= 15 ? 2 : 3,
+        tag: 'ตระกูลคำ (POS) · วันที่ ' + u,
+        ctx: 'สังเกตคำหน้า–หลังช่องว่างเพื่อเลือกชนิดคำ (n/v/adj/adv)',
+        stem: masked,
+        opts: [ansW].concat(rest.slice(0, 3)),
+        ans: 0,
+        why: enrichWhy(vb, ansW + ' (' + (vb.th || '') + ')')
+      };
+    }
+
+    var poolWithGradeS = gradeS.concat(allEntries);
+    var candidates = [];
+    var seenCand = Object.create(null);
+
+    function addCand(entry, priority, idx) {
+      if (!entry || !entry.w) return;
+      var wk = String(entry.w).toLowerCase();
+      if (seenCand[wk]) return;
+      seenCand[wk] = 1;
+      var baseKey = wk.replace(/[^a-z0-9]+/g, '_');
+      var qid = 'vb-' + u + '-gs-' + baseKey + '-' + idx;
+      var stVal = Object.prototype.hasOwnProperty.call(vMap, qid) ? vMap[qid] : -1;
+      var seenRank = stVal === -1 ? 0 : (stVal === 0 ? 1 : 2);
+      candidates.push({ entry: entry, qid: qid, seenRank: seenRank, priority: priority, idx: idx });
+    }
+
+    gradeS.forEach(function (g, i) {
+      var pr = g.gradeKind === 'bridge' ? 140 : (g.gradeKind === 'confused' ? 135 : (g.gradeKind === 'vocabBoost' ? 130 : 120));
+      addCand(g, pr, i);
+    });
+    allEntries.forEach(function (e, i) {
+      var wk = String((e && e.w) || '').toLowerCase();
+      var pr = bridgeMap[wk] ? 115 : (confusedMap[wk] ? 110 : ((Array.isArray(e && e.senses) && e.senses.length >= 2) ? 80 : 40));
+      addCand(e, pr, gradeS.length + i);
+    });
+
     candidates.sort(function (a, b) {
-      return a.seenRank - b.seenRank || b.yScore - a.yScore || a.idx - b.idx;
+      return a.seenRank - b.seenRank || b.priority - a.priority || a.idx - b.idx;
     });
 
     var out = [];
-    var usedWords = Object.create(null);
     for (var i = 0; i < candidates.length && out.length < lim; i++) {
       var cand = candidates[i];
       var e = cand.entry;
-      var wk = String(e.w || '').toLowerCase();
-      if (usedWords[wk]) continue;
-      usedWords[wk] = 1;
-      var bTag = bridgeSet[wk] === 'polysemy' ? 'คำหลายความหมาย'
-        : (bridgeSet[wk] === 'phrasal' ? 'กริยาวลีออกบ่อย'
-        : (bridgeSet[wk] === 'frame' ? 'คำเชื่อม Cloze'
-        : (confusedSet[wk] ? 'คู่คำสับสน' : (cand.modeName === 'cloze' ? 'เติมบริบท Cloze' : 'ความหมายออกสอบ'))));
+      if (e.gradeKind === 'confused' && e.a && e.b) {
+        var ci = buildConfusedItem(e, cand.qid);
+        if (ci) { out.push(ci); continue; }
+      }
+      if (e.gradeKind === 'vocabBoost' && e.fam) {
+        var wfi = buildWordFamilyItem(e, cand.qid);
+        if (wfi) { out.push(wfi); continue; }
+      }
+      var drillItem = (e.gradeKind === 'bridge' && lexMap[String(e.w).toLowerCase()])
+        ? Object.assign({}, lexMap[String(e.w).toLowerCase()], e)
+        : e;
       if (cd && typeof cd.buildQuestionForItem === 'function') {
-        var built = cd.buildQuestionForItem(e, allEntries, cand.modeName, u * 1000 + cand.idx);
+        var built = cd.buildQuestionForItem(drillItem, poolWithGradeS, 'cloze', u * 1000 + cand.idx);
         var opts = (built && (built.options || built.opts)) || [];
         var stemTxt = String((built && (built.prompt || built.stem)) || '').trim();
-        if (opts.length >= 4 && stemTxt) {
+        if (opts.length >= 4 && stemTxt && /_+/.test(stemTxt)) {
           out.push({
             id: cand.qid,
             source: 'vocab-drill',
             poolType: 'vocab',
             part: 'tc',
             c: 'tc.vocab',
-            diff: u <= 7 ? 1 : (u <= 18 ? 2 : 3),
-            tag: 'คัดหัวกะทิวันที่ ' + u + ' · ' + bTag,
+            diff: u <= 7 ? 1 : (u <= 22 ? 2 : 3),
+            tag: tagForEntry(e) + ' · วันที่ ' + u,
             ctx: built.context || built.ctx || '',
             stem: stemTxt,
             opts: opts.slice(0, 4),
             ans: Number(built.answer != null ? built.answer : built.ans) || 0,
-            why: built.explanation || built.why || (e.w + ' = ' + (e.th || ''))
+            why: enrichWhy(e, built.explanation || built.why || (e.w + ' = ' + (e.th || '')))
           });
           continue;
         }
       }
-      var firstSense = (Array.isArray(e.senses) && e.senses[0]) || null;
-      var exSent = (firstSense && (firstSense.example || firstSense.en)) || e.ex || '';
-      var exTh = (firstSense && (firstSense.translation || firstSense.exTh)) || e.exTh || '';
+      if (e.gradeKind === 'phrase' && e.example) continue;
+      var firstSense = (Array.isArray(drillItem.senses) && drillItem.senses[0]) || null;
+      var exSent = (firstSense && (firstSense.example || firstSense.en)) || drillItem.ex || '';
+      var exTh = (firstSense && (firstSense.translation || firstSense.exTh)) || drillItem.exTh || '';
       out.push({
         id: cand.qid,
         source: 'vocab-drill',
         poolType: 'vocab',
         part: 'tc',
         c: 'tc.vocab',
-        diff: u <= 7 ? 1 : (u <= 18 ? 2 : 3),
-        tag: 'คัดหัวกะทิวันที่ ' + u + ' · ' + bTag,
+        diff: u <= 7 ? 1 : (u <= 22 ? 2 : 3),
+        tag: tagForEntry(e) + ' · วันที่ ' + u,
         ctx: exSent,
         stem: 'คำว่า “' + e.w + '” มีความหมายตรงกับข้อใด?',
-        opts: pickUniqueThaiMeanings(allEntries, e.th || e.w, cand.idx * 7 + u),
+        opts: pickUniqueThaiMeanings(poolWithGradeS, e.th || e.w, cand.idx * 7 + u),
         ans: 0,
-        why: e.w + ' = ' + (e.th || '') + (exTh ? ' · ' + exTh : '')
+        why: enrichWhy(e, e.w + ' = ' + (e.th || '') + (exTh ? ' · ' + exTh : ''))
       });
     }
     return out;
   }
 
-  /* Builds a realistic curated daily round (default 30 Qs = 15 real TGAT1 exam Qs + 15 top-yield curated Corpus Qs) */
+  /* Builds a balanced daily round (default 30 Qs = 20 balanced real exam Qs [8 Speaking + 6 TC + 6 RC] + 10 Grade-S curated Cloze/Polysemy/Phrasal/Connector Qs) */
   function buildChapterMegaRound(chapterNo, count, env) {
     var E = env || W;
     var u = Math.max(1, Math.min(TOTAL_CHAPTERS, Number(chapterNo) || 1));
     var lim = Math.max(10, Math.min(30, Number(count) || 30));
-    var wNeed = Math.ceil(lim / 2);
-    var vNeed = lim - wNeed;
-    var wList = buildChapterPracticeRound(u, 'next', wNeed, E);
+    var wNeed = Math.round(lim * (2 / 3)); // 20 of 30
+    var vNeed = lim - wNeed;               // 10 of 30
+    var fullPool = getChapterWrittenPool(u, E);
+    var s = getState();
+    var wMap = (s.bankProgress && s.bankProgress[String(u)] && s.bankProgress[String(u)].written) || {};
+    var unseen = fullPool.filter(function (it) { return !Object.prototype.hasOwnProperty.call(wMap, it.id); });
+    var missed = fullPool.filter(function (it) { return wMap[it.id] === 0; });
+    var seenOk = fullPool.filter(function (it) { return wMap[it.id] === 1; });
+    var orderedPool = unseen.concat(missed, seenOk);
+
+    var targetSpk = Math.round(wNeed * 0.4); // 8
+    var targetTc = Math.round(wNeed * 0.3);  // 6
+    var targetRc = wNeed - targetSpk - targetTc; // 6
+    var spkArr = [], tcArr = [], rcArr = [], restArr = [];
+    var pickedIds = Object.create(null);
+    orderedPool.forEach(function (it) {
+      if (it.part === 'speaking' && spkArr.length < targetSpk) { spkArr.push(it); pickedIds[it.id] = 1; }
+      else if (it.part === 'tc' && tcArr.length < targetTc) { tcArr.push(it); pickedIds[it.id] = 1; }
+      else if (it.part === 'rc' && rcArr.length < targetRc) { rcArr.push(it); pickedIds[it.id] = 1; }
+      else restArr.push(it);
+    });
+    var wList = spkArr.concat(tcArr, rcArr);
+    for (var ri = 0; ri < restArr.length && wList.length < wNeed; ri++) {
+      if (!pickedIds[restArr[ri].id]) { wList.push(restArr[ri]); pickedIds[restArr[ri].id] = 1; }
+    }
+    wList = wList.map(function (it) { return Object.assign({}, it, { opts: it.opts.slice(), poolType: 'written' }); });
+
     var vList = buildChapterVocabRound(u, vNeed, E);
     if (wList.length < wNeed) {
       vList = buildChapterVocabRound(u, lim - wList.length, E);
     } else if (vList.length < vNeed) {
-      wList = buildChapterPracticeRound(u, 'next', lim - vList.length, E);
+      for (var rj = 0; rj < restArr.length && wList.length + vList.length < lim; rj++) {
+        if (!pickedIds[restArr[rj].id]) {
+          wList.push(Object.assign({}, restArr[rj], { opts: restArr[rj].opts.slice(), poolType: 'written' }));
+          pickedIds[restArr[rj].id] = 1;
+        }
+      }
     }
+    // Interleave smoothly: 2 real written → 1 curated Grade-S vocab/cloze
     var out = [];
     var wi = 0, vi = 0;
     while (out.length < lim && (wi < wList.length || vi < vList.length)) {
       if (wi < wList.length) out.push(wList[wi++]);
+      if (out.length < lim && wi < wList.length) out.push(wList[wi++]);
       if (out.length < lim && vi < vList.length) out.push(vList[vi++]);
     }
     return out;
@@ -2575,6 +2961,19 @@
       }
     }
 
+    // Ensure Stage 4 Prove is consistently ~30 questions (45 min) on Lab/Boss days too
+    if (items.length < 30 && typeof buildChapterMegaRound === 'function') {
+      var seenLab = Object.create(null);
+      items.forEach(function (it) { if (it && it.id) seenLab[String(it.id)] = 1; });
+      var megaTop = buildChapterMegaRound(u, 30, E);
+      for (var ti = 0; ti < megaTop.length && items.length < 30; ti++) {
+        var mt = megaTop[ti];
+        if (!mt || !mt.id || seenLab[String(mt.id)]) continue;
+        seenLab[String(mt.id)] = 1;
+        items.push(Object.assign({ rung: 3 }, mt));
+      }
+    }
+
     return {
       unit: u,
       meta: meta,
@@ -2626,6 +3025,8 @@
     computeResourceInventory: computeResourceInventory,
     getChapterAllocatedWords: getChapterAllocatedWords,
     getChapterAllocatedPhrases: getChapterAllocatedPhrases,
+    getChapterCuratedGradeS: getChapterCuratedGradeS,
+    buildGradeSPartition: buildGradeSPartition,
     getChapterWrittenPool: getChapterWrittenPool,
     getChapterBankStats: getChapterBankStats,
     getGlobalCoverageSummary: getGlobalCoverageSummary,

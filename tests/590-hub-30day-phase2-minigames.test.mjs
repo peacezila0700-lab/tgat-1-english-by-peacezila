@@ -150,21 +150,26 @@ function loadPhase2Env() {
   return { ctx, MG: ctx.TGAT1HubMiniGames, H: ctx.TGAT1Hub, V: ctx.TGAT1HubV57, appEl, store };
 }
 
-test('Phase 2: 14-Game Unified Catalog & 30-Day Game Playlist cover all games with daily active vocab', () => {
+test('Phase 2: 18-Game Unified Catalog & 30-Day Game Playlist cover all games with zero consecutive repeats', () => {
   const { ctx, MG } = loadPhase2Env();
   assert.ok(MG, 'TGAT1HubMiniGames loaded');
-  assert.equal(MG.GAME_CATALOG.length, 14, 'Unified catalog contains 4 new + 10 existing = 14 games');
-  assert.equal(MG.GAME_CATALOG.filter((g) => g.isNew).length, 4, '4 new TGAT1 mini-games');
-  assert.equal(MG.GAME_CATALOG.filter((g) => !g.isNew).length, 10, '10 bound existing games');
+  assert.equal(MG.GAME_CATALOG.length, 18, 'Unified catalog contains 4 new + 14 existing = 18 games');
+  assert.equal(MG.GAME_CATALOG.filter((g) => g.isNew).length, 4, '4 built-in TGAT1 mini-games');
+  assert.equal(MG.GAME_CATALOG.filter((g) => !g.isNew).length, 14, '14 bound existing games');
 
   const seenFeatured = new Set();
+  let prev0 = '', prev1 = '';
   for (let d = 1; d <= 30; d++) {
     const plan = MG.getDayGamePlan(d, ctx);
     assert.equal(plan.minutes, 25, `Day ${d} Game Block allocates 25 minutes`);
     assert.equal(plan.featured.length, 3, `Day ${d} recommends 3 featured games`);
     assert.equal(new Set(plan.featured.map((g) => g.id)).size, 3, `Day ${d} featured games are distinct`);
+    assert.notEqual(plan.featured[0].id, prev0, `Day ${d} slot 1 does not repeat Day ${d - 1}`);
+    assert.notEqual(plan.featured[1].id, prev1, `Day ${d} slot 2 does not repeat Day ${d - 1}`);
+    prev0 = plan.featured[0].id;
+    prev1 = plan.featured[1].id;
     assert.ok(
-      plan.featured.some((g) => g.id === 'active-vocab-forge' || g.id === 'dialogue-director' || g.id === 'pos-surgeon'),
+      plan.featured.some((g) => g.id === 'active-vocab-forge' || g.id === 'dialogue-director' || g.id === 'pos-surgeon' || g.id === 'paraphrase-hunter'),
       `Day ${d} includes core active-skill game`
     );
     plan.featured.forEach((g) => seenFeatured.add(g.id));
@@ -172,7 +177,7 @@ test('Phase 2: 14-Game Unified Catalog & 30-Day Game Playlist cover all games wi
   for (const newId of ['dialogue-director', 'pos-surgeon', 'paraphrase-hunter', 'active-vocab-forge']) {
     assert.ok(seenFeatured.has(newId), `New game ${newId} is featured in the 30-day schedule`);
   }
-  assert.ok(seenFeatured.size >= 12, `Playlist rotates broadly across existing games (got ${seenFeatured.size}/14 featured)`);
+  assert.equal(seenFeatured.size, 18, `Playlist rotates across all 18 games (got ${seenFeatured.size}/18 featured)`);
 
   // Check tier ramp S -> A -> B -> C
   assert.equal(MG.getDayGamePlan(1, ctx).vocabTier, 'S');
