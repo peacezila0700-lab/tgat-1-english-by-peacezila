@@ -76,12 +76,7 @@
      #13 LANDSCAPE TABLET LEFT NAVIGATION RAIL TOGGLE
      ========================================================================= */
   function isRailOn() {
-    try {
-      var saved = localStorage.getItem(RAIL_KEY);
-      if (saved === '1') return true;
-      if (saved === '0') return false;
-      return Boolean((W.innerWidth || 0) >= 1024 && (W.innerWidth || 0) > (W.innerHeight || 0));
-    } catch (_) { return false; }
+    try { return localStorage.getItem(RAIL_KEY) === '1'; } catch (_) { return false; }
   }
   function applyRail(on) {
     if (on) H.setAttribute('data-nav-rail', '1');
