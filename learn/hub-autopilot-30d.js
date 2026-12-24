@@ -502,7 +502,7 @@
         W.TGAT1HubV57UI.startLab(d); return true;
       }
       if (W.TGAT1HubV57UI && typeof W.TGAT1HubV57UI.startChapterBank === 'function') {
-        W.TGAT1HubV57UI.startChapterBank(d, 'next', 15); return true;
+        W.TGAT1HubV57UI.startChapterBank(d, 'mega', 20); return true;
       }
     }
     return false;

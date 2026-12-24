@@ -1591,7 +1591,9 @@
       vocabRight: vRight,
       wordsCount: allocWords.length,
       phrasesCount: allocPhrases.length,
-      grandTotal: pool.length + vocabCapacity
+      grandTotal: pool.length + vocabCapacity,
+      grandDone: wDone + vDone,
+      grandLeft: Math.max(0, (pool.length + vocabCapacity) - (wDone + vDone))
     };
   }
 
@@ -1599,7 +1601,7 @@
   function buildChapterPracticeRound(chapterNo, mode, count, env) {
     var E = env || W;
     var u = Math.max(1, Math.min(TOTAL_CHAPTERS, Number(chapterNo) || 1));
-    var lim = Math.max(5, Math.min(50, Number(count) || 15));
+    var lim = Math.max(5, Math.min(60, Number(count) || 15));
     var m = String(mode || 'next');
     var pool = getChapterWrittenPool(u, E);
     if (!pool.length) return [];
@@ -1629,11 +1631,11 @@
     });
   }
 
-  /* Builds a non-repeating vocab/phrase drill round from THIS chapter's CEFR-allocated words & phrases (~340-350/ch = 9,600+ total) */
+  /* Curates the highest-yield TGAT1 items from the 9,800+ Corpus for this day (Polysemy, Phrasal, Connectors, A1-B2 Bridge, multi-sense) */
   function buildChapterVocabRound(chapterNo, count, env) {
     var E = env || W;
     var u = Math.max(1, Math.min(TOTAL_CHAPTERS, Number(chapterNo) || 1));
-    var lim = Math.max(5, Math.min(40, Number(count) || 15));
+    var lim = Math.max(5, Math.min(30, Number(count) || 15));
     var words = getChapterAllocatedWords(u, E);
     var phrases = getChapterAllocatedPhrases(u, E);
     var allEntries = words.concat(phrases);
@@ -1641,24 +1643,65 @@
     var s = getState();
     var vMap = (s.bankProgress && s.bankProgress[String(u)] && s.bankProgress[String(u)].vocab) || {};
     var cd = E.TGAT1_CORPUS_DRILL;
+    var bridgeSet = Object.create(null);
+    var confusedSet = Object.create(null);
+    var pack56 = E.TGAT1_EXAM_PACK_V56;
+    if (pack56 && Array.isArray(pack56.bridgePack)) {
+      pack56.bridgePack.forEach(function (b) { if (b && b[0]) bridgeSet[String(b[0]).toLowerCase()] = String(b[3] || 'bridge'); });
+    }
+    if (pack56 && Array.isArray(pack56.confusedPairs)) {
+      pack56.confusedPairs.forEach(function (cp) {
+        if (cp && cp.a) confusedSet[String(cp.a).toLowerCase()] = 1;
+        if (cp && cp.b) confusedSet[String(cp.b).toLowerCase()] = 1;
+      });
+    }
+    var chMeta = getChapterMeta(u, E);
+    var coreWordSet = Object.create(null);
+    ((chMeta && chMeta.words) || []).forEach(function (w) { coreWordSet[String(w || '').toLowerCase()] = 1; });
 
-    // Build candidate slots (2 modes per word/phrase: cloze + meaning = 100% capacity)
+    function yieldScore(entry) {
+      var k = String(entry.w || '').toLowerCase();
+      var sc = 0;
+      var bKind = bridgeSet[k] || '';
+      if (bKind === 'polysemy' || bKind === 'phrasal' || bKind === 'frame') sc += 120;
+      else if (bKind) sc += 95;
+      if (confusedSet[k]) sc += 90;
+      if (/\s/.test(k) || /phr|conj|prep/i.test(String(entry.pos || ''))) sc += 75;
+      if (Array.isArray(entry.senses) && entry.senses.length >= 2) sc += 65;
+      if (entry.examPriority || entry.bridgeCore) sc += 55;
+      if (coreWordSet[k]) sc += 45;
+      return sc;
+    }
+
     var candidates = [];
     allEntries.forEach(function (entry, idx) {
       if (!entry || !entry.w) return;
       var baseKey = String(entry.w).toLowerCase().replace(/\s+/g, '_');
-      ['meaning', 'cloze'].forEach(function (modeName, mi) {
+      var yScore = yieldScore(entry);
+      // Prefer Cloze in context for curated daily TGAT1 drills; meaning only as secondary
+      ['cloze', 'meaning'].forEach(function (modeName, mi) {
         var qid = 'vb-' + u + '-' + modeName + '-' + baseKey + '-' + idx;
         var stVal = Object.prototype.hasOwnProperty.call(vMap, qid) ? vMap[qid] : -1;
-        candidates.push({ entry: entry, modeName: modeName, qid: qid, seenRank: stVal === -1 ? 0 : (stVal === 0 ? 1 : 2), idx: idx * 2 + mi });
+        var seenRank = stVal === -1 ? 0 : (stVal === 0 ? 1 : 2);
+        candidates.push({ entry: entry, modeName: modeName, qid: qid, seenRank: seenRank, yScore: yScore + (mi === 0 ? 15 : 0), idx: idx * 2 + mi });
       });
     });
-    candidates.sort(function (a, b) { return a.seenRank - b.seenRank || a.idx - b.idx; });
+    candidates.sort(function (a, b) {
+      return a.seenRank - b.seenRank || b.yScore - a.yScore || a.idx - b.idx;
+    });
 
     var out = [];
+    var usedWords = Object.create(null);
     for (var i = 0; i < candidates.length && out.length < lim; i++) {
       var cand = candidates[i];
       var e = cand.entry;
+      var wk = String(e.w || '').toLowerCase();
+      if (usedWords[wk]) continue;
+      usedWords[wk] = 1;
+      var bTag = bridgeSet[wk] === 'polysemy' ? 'คำหลายความหมาย'
+        : (bridgeSet[wk] === 'phrasal' ? 'กริยาวลีออกบ่อย'
+        : (bridgeSet[wk] === 'frame' ? 'คำเชื่อม Cloze'
+        : (confusedSet[wk] ? 'คู่คำสับสน' : (cand.modeName === 'cloze' ? 'เติมบริบท Cloze' : 'ความหมายออกสอบ'))));
       if (cd && typeof cd.buildQuestionForItem === 'function') {
         var built = cd.buildQuestionForItem(e, allEntries, cand.modeName, u * 1000 + cand.idx);
         var opts = (built && (built.options || built.opts)) || [];
@@ -1671,7 +1714,7 @@
             part: 'tc',
             c: 'tc.vocab',
             diff: u <= 7 ? 1 : (u <= 18 ? 2 : 3),
-            tag: 'คลังศัพท์บทที่ ' + u + ' · ' + (e.cefr || 'TGAT1') + (cand.modeName === 'cloze' ? ' (เติมบริบท)' : ' (ความหมาย)'),
+            tag: 'คัดหัวกะทิวันที่ ' + u + ' · ' + bTag,
             ctx: built.context || built.ctx || '',
             stem: stemTxt,
             opts: opts.slice(0, 4),
@@ -1691,13 +1734,61 @@
         part: 'tc',
         c: 'tc.vocab',
         diff: u <= 7 ? 1 : (u <= 18 ? 2 : 3),
-        tag: 'คลังศัพท์บทที่ ' + u + ' · ' + (e.cefr || 'TGAT1'),
+        tag: 'คัดหัวกะทิวันที่ ' + u + ' · ' + bTag,
         ctx: exSent,
         stem: 'คำว่า “' + e.w + '” มีความหมายตรงกับข้อใด?',
         opts: pickUniqueThaiMeanings(allEntries, e.th || e.w, cand.idx * 7 + u),
         ans: 0,
         why: e.w + ' = ' + (e.th || '') + (exTh ? ' · ' + exTh : '')
       });
+    }
+    return out;
+  }
+
+  /* Builds a realistic curated daily round (default 30 Qs = 15 real TGAT1 exam Qs + 15 top-yield curated Corpus Qs) */
+  function buildChapterMegaRound(chapterNo, count, env) {
+    var E = env || W;
+    var u = Math.max(1, Math.min(TOTAL_CHAPTERS, Number(chapterNo) || 1));
+    var lim = Math.max(10, Math.min(30, Number(count) || 30));
+    var wNeed = Math.ceil(lim / 2);
+    var vNeed = lim - wNeed;
+    var wList = buildChapterPracticeRound(u, 'next', wNeed, E);
+    var vList = buildChapterVocabRound(u, vNeed, E);
+    if (wList.length < wNeed) {
+      vList = buildChapterVocabRound(u, lim - wList.length, E);
+    } else if (vList.length < vNeed) {
+      wList = buildChapterPracticeRound(u, 'next', lim - vList.length, E);
+    }
+    var out = [];
+    var wi = 0, vi = 0;
+    while (out.length < lim && (wi < wList.length || vi < vList.length)) {
+      if (wi < wList.length) out.push(wList[wi++]);
+      if (out.length < lim && vi < vList.length) out.push(vList[vi++]);
+    }
+    return out;
+  }
+
+  /* Builds a curated 20-30 Q cross-day round pulling top-yield questions across unlocked days */
+  function buildGlobalMegaRound(count, env) {
+    var E = env || W;
+    var lim = Math.max(10, Math.min(30, Number(count) || 20));
+    var perDay = 2;
+    var days = [];
+    for (var d = 1; d <= TOTAL_CHAPTERS; d++) days.push(d);
+    for (var i = days.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = days[i]; days[i] = days[j]; days[j] = tmp;
+    }
+    var out = [];
+    var seen = Object.create(null);
+    for (var k = 0; k < days.length && out.length < lim; k++) {
+      var chunk = buildChapterMegaRound(days[k], perDay, E);
+      for (var m = 0; m < chunk.length && out.length < lim; m++) {
+        var it = chunk[m];
+        if (!it || seen[it.id]) continue;
+        seen[it.id] = 1;
+        out.push(Object.assign({}, it, { dayOrigin: days[k] }));
+      }
     }
     return out;
   }
@@ -2541,6 +2632,8 @@
     recordBankAnswer: recordBankAnswer,
     buildChapterPracticeRound: buildChapterPracticeRound,
     buildChapterVocabRound: buildChapterVocabRound,
+    buildChapterMegaRound: buildChapterMegaRound,
+    buildGlobalMegaRound: buildGlobalMegaRound,
     extractPrimedVocabForChapter: extractPrimedVocabForChapter,
     getPassagesForChapter: getPassagesForChapter,
     classifyReadingGenre: classifyReadingGenre,

@@ -520,7 +520,7 @@ function ensureCorpusReady(unitNo){
         ALLW=null;ALLP=null;
         const s=st();
         if(page()==='hub'&&!s.flow&&!s.active){
-          if(unitNo&&D.querySelector('[data-chapter-corpus-box="'+unitNo+'"]'))openUnit(unitNo);
+          if(unitNo&&(D.querySelector('[data-chapter-corpus-box="'+unitNo+'"]')||D.querySelector('[data-ch-bank-u]')))openUnit(unitNo,true);
           else if(!unitNo&&D.getElementById('lhHeroTitle'))renderHub();
         }
       }).catch(()=>{CORPUS_PRELOADING=false});
@@ -2604,17 +2604,22 @@ function renderHub(){
       </div>
     </section>`:'';
 
-    const corpusDrillCardHtml=W.TGAT1_CORPUS_DRILL?`<section class="st-card lh-card" aria-labelledby="lhCorpus9kT">
-      <div class="lh-v57-meta-line"><span>คลังโจทย์คำศัพท์และวลี ${(inv&&inv.corpusDrillQuestions?inv.corpusDrillQuestions:9836).toLocaleString()}+ ข้อ</span></div>
-      <h2 id="lhCorpus9kT" class="u-mt-4">ฝึกโจทย์ศัพท์ วลี และคำเชื่อมแบบเลือกโหมดเอง</h2>
-      <p class="lh-mini">ดึงจากคลัง ${inv?inv.wordsTotal.toLocaleString():'4,217'} คำ และ ${inv?inv.phrasesTotal:701} วลี มาฝึกทั้งแปลบริบทและเติมช่องว่าง</p>
+    const covSum=(V&&typeof V.getGlobalCoverageSummary==='function')?V.getGlobalCoverageSummary(W):null;
+    const curatedTarget=30*30;
+    const doneGrandQ=covSum?covSum.grandDone:0;
+    const doneCuratedPct=Math.min(100,Math.round((doneGrandQ/curatedTarget)*100));
+    const curSpiralMeta=V&&V.getChapterByCoreUnit?V.getChapterByCoreUnit(s.unit,W):null;
+    const curSpiralN=curSpiralMeta?curSpiralMeta.n:1;
+    const megaBankCardHtml=(V&&W.TGAT1HubV57UI)?`<section class="st-card lh-card" aria-labelledby="lhMegaBankT">
+      <div class="lh-v57-meta-line"><span>🎯 ชุดข้อสอบคัดหัวกะทิประจำวัน</span><span aria-hidden="true">·</span><span class="lh-v57-val">คัดเฉพาะตัวออกบ่อยสุดจากคลัง 9,800+ ข้อ + ข้อสอบจริง</span></div>
+      <h2 id="lhMegaBankT" class="u-mt-4">เป้าฝึกโจทย์วันละ 30 ข้อคัดเน้น ๆ (พอดีเวลา 2 ชม. · ไม่ล้นไม่ท้อ)</h2>
+      <p class="lh-mini">คัดเฉพาะข้อสอบจริง 15 ข้อ + ตัวออกบ่อยจากคลัง 9,800+ (คำหลายความหมาย · กริยาวลี · คำเชื่อม Cloze · คู่คำสับสน) อีก 15 ข้อ/วัน — เก็บไปแล้ว <b>${doneGrandQ.toLocaleString()} / ${curatedTarget.toLocaleString()} ข้อคัดเน้น</b> (${doneCuratedPct}%)</p>
+      ${bar(doneCuratedPct,'ความคืบหน้าชุดคัดพิเศษ 30 วัน')}
       <div class="lh-actions u-mt-10">
-        <button type="button" class="st-btn small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startChapter" data-args="[${curUnitNo},&quot;all&quot;,15]">โจทย์ศัพท์ประจำวัน (15 ข้อ)</button>
-        <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;all&quot;,25,&quot;mixed&quot;]">สุ่มคลังรวม 25 ข้อ</button>
-        <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;bridge&quot;,15,&quot;mixed&quot;]">ศัพท์พื้นฐานปราบเซียน</button>
-        <button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;polysemy&quot;,15,&quot;mixed&quot;]">คำหลายความหมาย</button>
-        <button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;phrasal&quot;,15,&quot;cloze&quot;]">กริยาวลีและคำเชื่อม</button>
-        ${W.TGAT1ClozeSprint?'<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1ClozeSprint.start" data-args="[12]">สปรินต์เติมคำ 60 วิ</button>':''}
+        <button type="button" class="st-btn small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${curSpiralN},&quot;mega&quot;,30]">🎯 ลุยชุดคัดวันที่ ${curSpiralN} (30 ข้อ) →</button>
+        <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${curSpiralN},&quot;mega&quot;,15]">⚡ รอบสั้น 15 ข้อ</button>
+        <button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1HubV57UI.startGlobalMegaBank" data-args="[20]">🎲 คละหัวกะทิ (20 ข้อ)</button>
+        ${W.TGAT1_CORPUS_DRILL?`<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;polysemy&quot;,15,&quot;mixed&quot;]">💡 คำหลายความหมาย (15)</button><button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;phrasal&quot;,15,&quot;cloze&quot;]">🔗 กริยาวลี &amp; คำเชื่อม (15)</button>`:''}
       </div>
     </section>`:'';
 
@@ -2622,8 +2627,6 @@ function renderHub(){
     const isFullTrack=(curTrack==='full30'||curTrack==='full28');
     const curFilter=v57St.worldFilter||v57St.archetypeFilter||'all';
     const orderedChapters=V?V.getOrderedChapters(curTrack,curFilter,W):[];
-    const curSpiralMeta=V&&V.getChapterByCoreUnit?V.getChapterByCoreUnit(s.unit,W):null;
-    const curSpiralN=curSpiralMeta?curSpiralMeta.n:1;
     const renderChapterCard=(ch0)=>{
       const prog=(V&&typeof V.getDayProgress==='function')?V.getDayProgress(ch0.n,s.units):{stars:0,bestPct:0,passed:isSpiralDone(ch0)};
       const unlocked=(V&&typeof V.isDayUnlocked==='function')?V.isDayUnlocked(ch0.n,s.units):true;
@@ -2635,7 +2638,7 @@ function renderHub(){
       const actionAttr=hubAct('openSpiral',ch0.n);
       const statusTxt=isDone?'ผ่านแล้ว':(!unlocked?`🔒 ล็อก (ผ่านวันที่ ${ch0.n-1} ≥75% ก่อน)`:(isCur?'วันปัจจุบัน':'พร้อมเรียน'));
       const bpRec=v57St.bankProgress&&v57St.bankProgress[String(ch0.n)];
-      const bpDone=bpRec&&bpRec.written?Object.keys(bpRec.written).length:0;
+      const bpDone=(bpRec&&bpRec.written?Object.keys(bpRec.written).length:0)+(bpRec&&bpRec.vocab?Object.keys(bpRec.vocab).length:0);
       return `<button type="button" class="lh-v57-ch ${isDone?'is-done':(isCur?'is-now':'')} ${!unlocked?'is-locked':''} ${ch0.isBoss?'is-booster':''}" data-world="${esc(ch0.worldId||'')}" aria-disabled="${!unlocked?'true':'false'}" ${actionAttr} aria-label="วันที่ ${ch0.n}: ${esc(ch0.title)}">
         <div class="lh-v57-meta-line">
           <span>วันที่ ${ch0.n}</span><span aria-hidden="true">·</span>
@@ -2698,7 +2701,7 @@ function renderHub(){
     const todayGamesStrip=W.TGAT1HubMiniGames?W.TGAT1HubMiniGames.renderTodayQuickStripHtml(curSpiralN):'';
     const bentoHtml=(todayRadarHtml||todayGamesStrip)
       ?`<div class="lh-bento">${todayRadarHtml}${todayGamesStrip}</div>`:'';
-    tabBody=`${verifyBannerHtml}${bentoHtml}${roadmapHtml}${todayDailyDrawer}`;
+    tabBody=`${verifyBannerHtml}${bentoHtml}${megaBankCardHtml}${roadmapHtml}${todayDailyDrawer}`;
   }else if(HUB_TAB==='corpus'){
     const masteryHtml=`<section class="st-card lh-card" aria-labelledby="lhMasteryT">
       <div class="hc-kicker">ความแม่นยำคำศัพท์ 4 ระดับ</div>
@@ -3114,28 +3117,30 @@ function openUnit(n,allowFreeJump,spiralOverride){
   if(!bankReady()){
     ensureBank().then(()=>{try{if(page()==='hub'&&D.querySelector('[data-ch-bank-u="'+_u28+'"]'))openUnit(n,true,_u28)}catch(_){}}).catch(()=>{});
   }
-  const chapterBankHtml=(bankStats&&W.TGAT1HubV57UI&&typeof W.TGAT1HubV57UI.startChapterBank==='function')?`<h2 class="lh-h" data-ch-bank-u="${_u28}">คลังโจทย์เต็มประจำบทที่ ${_u28} (รวม ${bankStats.grandTotal.toLocaleString()} ข้อ · ใช้ครบ 100% ไล่ง่าย→ยาก)</h2>
+  const dayCuratedDone=Math.min(30,bankStats?(bankStats.grandDone||0):0);
+  const chapterBankHtml=(bankStats&&W.TGAT1HubV57UI&&typeof W.TGAT1HubV57UI.startChapterBank==='function')?`<h2 class="lh-h" data-ch-bank-u="${_u28}">ชุดโจทย์คัดเน้น ๆ ประจำวันที่ ${_u28} (เป้าวันนี้ 30 ข้อ · ทำจบใน ~35–40 นาที)</h2>
    <div class="lh-v57-nodes">
-     <div class="lh-v57-node ${bankStats.writtenLeft===0&&bankStats.writtenTotal>0?'is-done':''}">
+     <div class="lh-v57-node is-next ${dayCuratedDone>=30?'is-done':''}">
        <div>
-         <div class="lh-v57-meta-line"><span>คลังโจทย์ข้อสอบ & แกรมมาร์จริง</span><span aria-hidden="true">·</span><span>ทำแล้ว ${bankStats.writtenDone}/${bankStats.writtenTotal} ข้อ</span>${bankStats.writtenDone?`<span aria-hidden="true">·</span><span class="lh-v57-val">แม่น ${bankStats.writtenAcc}%</span>`:''}</div>
-         <div class="lh-v57-ch-t u-mt-4">Speaking + Text Completion + Reading + Grammar (เหลืออีก ${bankStats.writtenLeft} ข้อใหม่ไม่ซ้ำ)</div>
-         <p class="lh-mini u-mt-4">จัดลำดับง่าย→ยากประจำบทที่ ${_u28} ทำทีละ 15 หรือ 30 ข้อจนกวาดครบทุกข้อในคลัง — กดรอบใหม่ไม่เจอข้อซ้ำเดิม</p>
+         <div class="lh-v57-meta-line"><span>🎯 ชุดคัดพิเศษประจำวันที่ ${_u28}</span><span aria-hidden="true">·</span><span>ทำแล้ว ${dayCuratedDone}/30 ข้อ</span></div>
+         <div class="lh-v57-ch-t u-mt-4">ข้อสอบจริง 15 ข้อ + คัดหัวกะทิจากคลัง 9,800+ อีก 15 ข้อ (CEFR ${esc(displayCefr)})</div>
+         <p class="lh-mini u-mt-4">คัดเฉพาะข้อที่ออกบ่อยสุด (Speaking + Cloze + Reading + คำหลายความหมาย/กริยาวลี/คำเชื่อม) ทำจบสบาย ๆ ใน 2 ชม. ผ่าน ≥75% ปลดล็อกวันถัดไป</p>
        </div>
        <div class="lh-actions">
-         <button type="button" class="st-btn small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${_u28},&quot;next&quot;,15]">ลุย 15 ข้อใหม่ →</button>
-         <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${_u28},&quot;heavy&quot;,30]">ลุยหนัก 30 ข้อ</button>
-         ${bankStats.writtenWrong>0?`<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${_u28},&quot;wrong&quot;,15]">ซ่อมข้อที่ผิด (${bankStats.writtenWrong})</button>`:''}
+         <button type="button" class="st-btn small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${_u28},&quot;mega&quot;,30]">เริ่มชุดคัด 30 ข้อ →</button>
+         <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${_u28},&quot;mega&quot;,15]">รอบสั้น 15 ข้อ</button>
        </div>
      </div>
-     <div class="lh-v57-node ${bankStats.vocabLeft===0&&bankStats.vocabTotal>0?'is-done':''}">
+     <div class="lh-v57-node">
        <div>
-         <div class="lh-v57-meta-line"><span>คลังโจทย์ศัพท์ & วลี CEFR ประจำบท</span><span aria-hidden="true">·</span><span>ทำแล้ว ${bankStats.vocabDone}/${bankStats.vocabTotal} ข้อ</span></div>
-         <div class="lh-v57-ch-t u-mt-4">ฝึกจากศัพท์ ${bankStats.wordsCount} คำ + วลี ${bankStats.phrasesCount} วลี (ระดับ CEFR ${esc(displayCefr)})</div>
-         <p class="lh-mini u-mt-4">สลับทั้งแปลความหมายและเติมคำในบริบท ไม่ซ้ำข้อจนครบคลังศัพท์ของบทนี้</p>
+         <div class="lh-v57-meta-line"><span>🔧 ฝึกเพิ่มเฉพาะจุด (ไม่บังคับ · ทำเสริมถ้ายังมีแรง)</span>${bankStats.writtenDone?`<span aria-hidden="true">·</span><span class="lh-v57-val">แม่น ${bankStats.writtenAcc}%</span>`:''}</div>
+         <div class="lh-v57-ch-t u-mt-4">เลือกเจาะเฉพาะข้อสอบจริง หรือเฉพาะคลังคำ/Cloze ที่คัดไว้</div>
+         <p class="lh-mini u-mt-4">ถ้ายังมีเวลาเหลือหรืออยากซ่อมข้อที่เคยพลาดในวันที่ ${_u28} เลือกกดเสริมเป็นรอบสั้น ๆ ทีละ 15 ข้อได้เลย</p>
        </div>
        <div class="lh-actions">
-         <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${_u28},&quot;vocab&quot;,15]">ตะลุยศัพท์บทนี้ 15 ข้อ →</button>
+         <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${_u28},&quot;next&quot;,15]">ข้อสอบจริง 15 ข้อ</button>
+         <button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${_u28},&quot;vocab&quot;,15]">คัด Cloze/ศัพท์ 15 ข้อ</button>
+         ${bankStats.writtenWrong>0?`<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${_u28},&quot;wrong&quot;,15]">ซ่อมข้อที่ผิด (${bankStats.writtenWrong})</button>`:''}
        </div>
      </div>
    </div>`:'';

@@ -50,14 +50,25 @@
   }
 
   function ensureBankThen(fn) {
-    if (Array.isArray(W.VLT_BANK) && W.VLT_BANK.length > 0) return fn();
-    if (typeof W.VLT_ensureBank === 'function') {
-      var el = appEl();
-      if (el) el.innerHTML = '<div class="st-card lh-card" role="status">กำลังโหลดคลังข้อสอบ 1,200+ ข้อ…</div>';
-      W.VLT_ensureBank().then(fn).catch(fn);
-      return;
+    var needBank = !(Array.isArray(W.VLT_BANK) && W.VLT_BANK.length > 0) && typeof W.VLT_ensureBank === 'function';
+    var needVocab = !W.__vocabLoaded && !(W.STUDIO_DATA && Array.isArray(W.STUDIO_DATA.words) && W.STUDIO_DATA.words.length > 3000) && typeof W.studioEnsureVocab === 'function';
+    if (!needBank && !needVocab) {
+      if (W.TGAT1_EXAM_PACK_V56 && typeof W.TGAT1_EXAM_PACK_V56.mergeVocabBoost === 'function') {
+        try { W.TGAT1_EXAM_PACK_V56.mergeVocabBoost(); } catch (_) {}
+      }
+      return fn();
     }
-    fn();
+    var el = appEl();
+    if (el) el.innerHTML = '<div class="st-card lh-card" role="status">กำลังคัดชุดข้อสอบประจำวันให้…</div>';
+    var jobs = [];
+    if (needBank) jobs.push(Promise.resolve().then(function () { return W.VLT_ensureBank(); }).catch(function () {}));
+    if (needVocab) jobs.push(Promise.resolve().then(function () { return W.studioEnsureVocab(); }).catch(function () {}));
+    Promise.all(jobs).then(function () {
+      if (W.TGAT1_EXAM_PACK_V56 && typeof W.TGAT1_EXAM_PACK_V56.mergeVocabBoost === 'function') {
+        try { W.TGAT1_EXAM_PACK_V56.mergeVocabBoost(); } catch (_) {}
+      }
+      fn();
+    }).catch(fn);
   }
 
   function fmtTime(sec) {
@@ -172,7 +183,7 @@
     });
   }
 
-  /* ------------------------------------------------------------------ 1B) 100% Full-Pool Chapter Bank Runner (Written ~91/ch + Vocab ~344/ch) */
+  /* ------------------------------------------------------------------ 1B) 100% Full-Pool Chapter Bank Runner (Written + 9,800+ Corpus = 12,400+ total) */
   function startChapterBank(chapterNo, mode, count) {
     ensureBankThen(function () {
       var V = W.TGAT1HubV57;
@@ -180,26 +191,43 @@
       var maxCh = (V && V.TOTAL_CHAPTERS) || 30;
       var u = Math.max(1, Math.min(maxCh, Number(chapterNo) || 1));
       var m = String(mode || 'next');
-      var lim = Number(count) || (m === 'heavy' ? 30 : 15);
+      var lim = Number(count) || (m === 'heavy' || m === 'mega' || m === 'global-mega' ? 30 : 15);
       var meta = V.getChapterMeta ? V.getChapterMeta(u, W) : null;
       var isVocab = m === 'vocab';
-      var items = isVocab
-        ? (V.buildChapterVocabRound ? V.buildChapterVocabRound(u, lim, W) : [])
-        : (V.buildChapterPracticeRound ? V.buildChapterPracticeRound(u, m === 'heavy' ? 'next' : m, lim, W) : []);
+      var isMega = m === 'mega';
+      var isGlobal = m === 'global-mega';
+      var items = isGlobal
+        ? (V.buildGlobalMegaRound ? V.buildGlobalMegaRound(lim, W) : [])
+        : (isMega
+          ? (V.buildChapterMegaRound ? V.buildChapterMegaRound(u, lim, W) : [])
+          : (isVocab
+            ? (V.buildChapterVocabRound ? V.buildChapterVocabRound(u, lim, W) : [])
+            : (V.buildChapterPracticeRound ? V.buildChapterPracticeRound(u, m === 'heavy' ? 'next' : m, lim, W) : [])));
       if (!items.length) return;
-      var modeLabel = isVocab
-        ? 'ตะลุยคลังศัพท์ CEFR ประจำบท'
-        : (m === 'wrong' ? 'ซ่อมข้อที่เคยพลาด' : (m === 'heavy' ? 'ตะลุยโจทย์จริงชุดหนัก' : 'ตะลุยโจทย์จริงไม่ซ้ำเดิม'));
+      var modeLabel = isGlobal
+        ? 'ชุดคละหัวกะทิ TGAT1 (คัดจากคลัง 9,800+ & ข้อสอบจริง)'
+        : (isMega
+          ? 'ชุดคัดพิเศษประจำวัน (ข้อสอบจริง + หัวกะทิคลัง 9,800+)'
+          : (isVocab
+            ? 'คัดหัวกะทิคลัง 9,800+ ประจำวัน (Cloze · คำหลายความหมาย · กริยาวลี)'
+            : (m === 'wrong' ? 'ซ่อมข้อที่เคยพลาด' : (m === 'heavy' ? 'ชุดข้อสอบจริง 30 ข้อ' : 'ชุดข้อสอบจริง 15 ข้อ'))));
       startRun({
-        kind: isVocab ? 'ch-vocab' : 'ch-bank',
+        kind: isGlobal ? 'global-mega' : (isMega ? 'ch-mega' : (isVocab ? 'ch-vocab' : 'ch-bank')),
         mode: m,
-        unit: u,
-        title: 'วันที่ ' + u + '/' + maxCh + ' · ' + modeLabel,
-        subtitle: (meta ? meta.title + ' · CEFR ' + meta.cefr : '') + ' (' + items.length + ' ข้อ)',
+        reqCount: lim,
+        unit: isGlobal ? 0 : u,
+        title: isGlobal ? modeLabel : ('วันที่ ' + u + '/' + maxCh + ' · ' + modeLabel),
+        subtitle: isGlobal
+          ? ('คัดเฉพาะตัวออกสอบบ่อยสุด (' + items.length + ' ข้อใหม่ไม่ซ้ำ)')
+          : ((meta ? meta.title + ' · CEFR ' + meta.cefr : '') + ' (' + items.length + ' ข้อ)'),
         items: items.map(shuffleOpts),
         timedSec: 0
       });
     });
+  }
+
+  function startGlobalMegaBank(count) {
+    startChapterBank(1, 'global-mega', Number(count) || 30);
   }
 
   /* ------------------------------------------------------------------ 2) Mini-TGAT1 Checkpoint (15 Qs / 15 min) */
@@ -711,8 +739,10 @@
       if ((!ok || (RUN.conf === 'sure' && !ok)) && W.TGAT1Hub && typeof W.TGAT1Hub.recordStealthMiss === 'function') {
         W.TGAT1Hub.recordStealthMiss(it.c || it.part || 'tc.vocab', false, it.word || '');
       }
-      if ((RUN.kind === 'ch-bank' || RUN.kind === 'ch-vocab') && RUN.unit >= 1 && W.TGAT1HubV57 && typeof W.TGAT1HubV57.recordBankAnswer === 'function') {
-        W.TGAT1HubV57.recordBankAnswer(RUN.unit, it.id, ok, RUN.kind === 'ch-vocab' ? 'vocab' : 'written');
+      if ((RUN.kind === 'ch-bank' || RUN.kind === 'ch-vocab' || RUN.kind === 'ch-mega' || RUN.kind === 'global-mega') && W.TGAT1HubV57 && typeof W.TGAT1HubV57.recordBankAnswer === 'function') {
+        var targetUnit = Number(it.dayOrigin || RUN.unit) || 1;
+        var pType = (RUN.kind === 'ch-vocab' || it.poolType === 'vocab') ? 'vocab' : 'written';
+        W.TGAT1HubV57.recordBankAnswer(targetUnit, it.id, ok, pType);
       }
     } catch (_) {}
 
@@ -796,7 +826,7 @@
     var dayResult = null;
 
     if (V) {
-      if ((r.kind === 'lab' || r.kind === 'booster' || r.kind === 'ch-bank') && r.unit >= 1 && total >= 10 && typeof V.recordDayAttempt === 'function') {
+      if ((r.kind === 'lab' || r.kind === 'booster' || r.kind === 'ch-bank' || r.kind === 'ch-mega') && r.unit >= 1 && total >= 10 && typeof V.recordDayAttempt === 'function') {
         dayResult = V.recordDayAttempt(r.unit, pct);
       }
       if ((r.kind === 'lab' || r.kind === 'booster') && r.unit >= 1) {
@@ -813,15 +843,24 @@
         summaryNote = ver.verified
           ? 'แม่นเลย! วันที่ ' + r.unit + ' จำได้ข้ามวันแล้ว'
           : 'ยังมีบางจุดที่เลือนนิดหน่อย เก็บไว้ให้เจอรอบหน้าอีกทีนะ';
-      } else if ((r.kind === 'ch-bank' || r.kind === 'ch-vocab') && r.unit >= 1 && typeof V.getChapterBankStats === 'function') {
+      } else if (r.kind === 'global-mega' && typeof V.getGlobalCoverageSummary === 'function') {
+        var gCov = V.getGlobalCoverageSummary(W);
+        summaryNote = 'เก็บชุดคัดพิเศษสะสมไปแล้ว ' + gCov.grandDone.toLocaleString() + ' / 900 ข้อ (เป้า 30 วัน × วันละ 30 ข้อ)';
+      } else if ((r.kind === 'ch-bank' || r.kind === 'ch-vocab' || r.kind === 'ch-mega') && r.unit >= 1 && typeof V.getChapterBankStats === 'function') {
         var bSt = V.getChapterBankStats(r.unit, W);
+        var dayDoneCap = Math.min(30, bSt.grandDone || 0);
         if (r.kind === 'ch-vocab') {
-          summaryNote = 'เก็บคลังโจทย์ศัพท์วันที่ ' + r.unit + ' ไปแล้ว ' + bSt.vocabDone + ' / ' + bSt.vocabTotal + ' ข้อ (เหลืออีก ' + bSt.vocabLeft + ' ข้อใหม่)';
+          summaryNote = 'ฝึกชุดคัด Cloze/ศัพท์จากคลัง 9,800+ วันที่ ' + r.unit + ' เสร็จแล้ว (เก็บสะสมวันนี้ ' + dayDoneCap + '/30 ข้อ)';
+        } else if (r.kind === 'ch-mega') {
+          var starSuffixM = dayResult && dayResult.passed
+            ? ' · ปลดล็อกวันที่ ' + (dayResult.unlockedNext || r.unit) + ' ' + (dayResult.stars === 3 ? '★★★' : dayResult.stars === 2 ? '★★☆' : '★☆☆')
+            : '';
+          summaryNote = 'เก็บชุดคัดพิเศษวันที่ ' + r.unit + ' ไปแล้ว ' + dayDoneCap + '/30 ข้อ' + (bSt.grandDone >= 30 ? ' (ครบเป้าวันนี้แล้ว!)' : '') + starSuffixM;
         } else {
           var starSuffix = dayResult && dayResult.passed
             ? ' · ปลดล็อกวันที่ ' + (dayResult.unlockedNext || r.unit) + ' ' + (dayResult.stars === 3 ? '★★★' : dayResult.stars === 2 ? '★★☆' : '★☆☆')
             : '';
-          summaryNote = 'เก็บคลังโจทย์จริงวันที่ ' + r.unit + ' ไปแล้ว ' + bSt.writtenDone + ' / ' + bSt.writtenTotal + ' ข้อ (แม่น ' + bSt.writtenAcc + '% · เหลืออีก ' + bSt.writtenLeft + ' ข้อใหม่)' + starSuffix;
+          summaryNote = 'เก็บข้อสอบจริงวันที่ ' + r.unit + ' ไปแล้ว ' + bSt.writtenDone + ' ข้อ (แม่น ' + bSt.writtenAcc + '%)' + starSuffix;
           if (bSt.writtenDone >= Math.min(30, bSt.writtenTotal) && bSt.writtenAcc >= 75) {
             V.markChapterDone(r.unit, bSt.writtenRight, bSt.writtenDone);
           }
@@ -833,7 +872,7 @@
       if (r.kind === 'ch-vocab') {
         W.TGAT1HubAutopilot.markStageDone(r.unit, 'warmup', pct);
       } else if (
-        (r.kind === 'lab' || r.kind === 'booster' || r.kind === 'ch-bank') &&
+        (r.kind === 'lab' || r.kind === 'booster' || r.kind === 'ch-bank' || r.kind === 'ch-mega') &&
         ((dayResult && dayResult.passed) || pct >= 75)
       ) {
         W.TGAT1HubAutopilot.markStageDone(r.unit, 'prove', pct);
@@ -842,13 +881,21 @@
 
     var nextUnlocked = Boolean(V && typeof V.isDayUnlocked === 'function' ? (r.unit < maxCh && V.isDayUnlocked(r.unit + 1)) : (r.unit < maxCh));
     var bankNextHtml = '';
-    if ((r.kind === 'ch-bank' || r.kind === 'ch-vocab') && r.unit >= 1 && V && typeof V.getChapterBankStats === 'function') {
+    var nextCnt = Math.min(30, Number(r.reqCount) || 15);
+    if (r.kind === 'global-mega') {
+      bankNextHtml = '<button type="button" class="st-btn" ' + callAct('startGlobalMegaBank', [20]) + '>ทำชุดคละหัวกะทิอีก 20 ข้อ →</button>';
+    } else if ((r.kind === 'ch-bank' || r.kind === 'ch-vocab' || r.kind === 'ch-mega') && r.unit >= 1 && V && typeof V.getChapterBankStats === 'function') {
       var stNow = V.getChapterBankStats(r.unit, W);
-      if (r.kind === 'ch-vocab') {
-        bankNextHtml = '<button type="button" class="st-btn" ' + callAct('startChapterBank', [r.unit, 'vocab', 15]) + '>ลุยศัพท์วันที่ ' + r.unit + ' ต่ออีก 15 ข้อ →</button>';
+      if (r.kind === 'ch-mega') {
+        bankNextHtml += '<button type="button" class="st-btn secondary" ' + callAct('startChapterBank', [r.unit, 'mega', 15]) + '>ฝึกเพิ่มอีก 15 ข้อ (ไม่บังคับ) →</button>';
+        if (stNow.writtenWrong > 0) {
+          bankNextHtml += '<button type="button" class="st-btn secondary" ' + callAct('startChapterBank', [r.unit, 'wrong', 15]) + '>🔧 ซ่อมจุดที่พลาด (' + stNow.writtenWrong + ' ข้อ)</button>';
+        }
+      } else if (r.kind === 'ch-vocab') {
+        bankNextHtml = '<button type="button" class="st-btn secondary" ' + callAct('startChapterBank', [r.unit, 'vocab', 15]) + '>ฝึก Cloze/ศัพท์เพิ่มอีก 15 ข้อ →</button>';
       } else {
         if (stNow.writtenLeft > 0) {
-          bankNextHtml += '<button type="button" class="st-btn" ' + callAct('startChapterBank', [r.unit, 'next', 15]) + '>ลุยชุดถัดไป 15 ข้อใหม่ (เหลือ ' + stNow.writtenLeft + ' ข้อ) →</button>';
+          bankNextHtml += '<button type="button" class="st-btn secondary" ' + callAct('startChapterBank', [r.unit, 'next', nextCnt]) + '>ฝึกข้อสอบจริงเพิ่มอีก ' + nextCnt + ' ข้อ →</button>';
         }
         if (stNow.writtenWrong > 0) {
           bankNextHtml += '<button type="button" class="st-btn secondary" ' + callAct('startChapterBank', [r.unit, 'wrong', 15]) + '>🔧 ซ่อมจุดที่พลาด (' + stNow.writtenWrong + ' ข้อ)</button>';
@@ -909,6 +956,7 @@
     openLab: openLab,
     startLab: startLab,
     startChapterBank: startChapterBank,
+    startGlobalMegaBank: startGlobalMegaBank,
     openBooster: openLab,
     startBooster: startLab,
     startMiniCheckpoint: startMiniCheckpoint,
