@@ -1,9 +1,9 @@
-/* TGAT1 English Studio v58.1.0 offline service worker.
+/* TGAT1 English Studio v58.1.1 offline service worker.
    หลักการ: (1) ไฟล์แกน (CORE) ต้องแคชครบ ไม่งั้นไม่ติดตั้ง — กันแอปขึ้นไปแล้วออฟไลน์ใช้ไม่ได้
            (2) ไฟล์ประกอบ (ไอคอน, chunk เสริม) แคชแบบ best-effort ไม่ล้มทั้งการติดตั้ง
            (3) เปิดหน้าเว็บ: ใช้เน็ตก่อน แต่ถ้าเน็ตช้าเกิน NAV_TIMEOUT หรือล่ม ให้ใช้แคชทันที */
 'use strict';
-const APP_VERSION = 'v58.1.0';   /* ที่เดียวที่กำหนดเวอร์ชัน — ตรวจความตรงกันทุกไฟล์ผ่าน tests/000-static-contract.mjs */
+const APP_VERSION = 'v58.1.1';   /* ที่เดียวที่กำหนดเวอร์ชัน — ตรวจความตรงกันทุกไฟล์ผ่าน tests/000-static-contract.mjs */
 const CACHE_NAME = 'tgat1-studio-' + APP_VERSION;
 const APP_SHELL = [
   './', './index.html', './bundle.css', './shell/boot-hooks.js', './shell/delegate.js', './shell/render-bus.js', './shell/core-platform.js',

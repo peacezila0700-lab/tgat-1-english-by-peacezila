@@ -407,9 +407,11 @@ span.lh-vocab-word {cursor:default
 :root[data-theme="dark"] .lh-xr-verb {background:rgba(74,222,128,.22);color:#86efac}
 :root[data-theme="dark"] .lh-xr-mod {background:rgba(251,191,36,.18);color:#fde68a}
 :root[data-theme="dark"] .lh-ev-hit {background:rgba(250,204,21,.30)}
-.askai-messenger {max-height:min(620px,82vh)}
 .askai-mtitle {white-space:nowrap}
-.askai-agent-bar {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:7px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+.askai-tools-panel[hidden]{display:none}
+.askai-util-row{display:flex;flex-wrap:wrap;gap:5px;padding:6px 10px}
+.askai-iconbtn.is-active{background:var(--acc);color:#fff}
+.askai-agent-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:7px 10px}
 .askai-abtn {min-height:30px;padding:5px 6px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:12px;font-weight:700;cursor:pointer;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .askai-abtn:hover {border-color:var(--acc);color:var(--acc)}
 .askai-actions-box {margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
@@ -418,7 +420,8 @@ span.lh-vocab-word {cursor:default
 .askai-actbtn {min-height:32px;padding:6px 10px;border-radius:10px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));color:var(--acc,#2563eb);font-size:12.5px;font-weight:700;cursor:pointer;text-align:left}
 .askai-actbtn:hover {background:var(--acc);color:#fff}
 .askai-actbtn.is-done {border-color:#16a34a;background:#e8f8ef;color:#14532d}
-.askai-prompt-panel {max-height:155px;overflow:auto;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+.askai-tools-panel,.askai-prompt-panel {max-height:210px;overflow:auto;flex-shrink:0;border-bottom:1px solid var(--line);background:var(--bg)}
+.askai-prompt-panel {padding:8px 10px}
 .askai-prompt-head {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:5px}
 .askai-prompt-pre {margin:0;white-space:pre-wrap;word-break:break-word;font-size:11px;line-height:1.45;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 :root[data-theme="dark"] .askai-agent-bar,:root[data-theme="dark"] .askai-prompt-panel {background:#162238;border-color:#30415c}

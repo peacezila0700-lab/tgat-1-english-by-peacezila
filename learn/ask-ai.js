@@ -988,7 +988,7 @@
   var fab = null, selBar = null, drawer = null, lastSelected = '';
   var askSeq = 0; /* กันผลลัพธ์ของคำถามเก่ามาทับของใหม่ */
   var chatLog = loadSessionChat(); /* #45 จำแชทระหว่างรอบใน sessionStorage ไม่หายเมื่อรีเฟรช */
-  var showPromptPanel = false, showSavedPanel = false, showNotesPanel = false;
+  var showPromptPanel = false, showSavedPanel = false, showNotesPanel = false, showToolsPanel = false;
   var savedSearch = '', savedTag = 'ทั้งหมด', notesSearch = '';
   var pendingImg = null; /* รูปชีท/โจทย์ที่รอส่งแนบ ({ mimeType, data, dataUrl }) */
   var cropRect = null; /* พิกัดกรอบลากเลือก { x1, y1, x2, y2 } แบบอัตราส่วน 0..1 */
@@ -1454,6 +1454,17 @@
     if (qt) qt.textContent = formatModelQuotaLabel(getModel());
   }
 
+  function syncToolsPanel(open) {
+    if (typeof open === 'boolean') showToolsPanel = open;
+    var tp = D.getElementById('askAiToolsPanel');
+    var tb = D.getElementById('askAiToolsBtn');
+    if (tp) tp.hidden = !showToolsPanel;
+    if (tb) {
+      tb.setAttribute('aria-expanded', showToolsPanel ? 'true' : 'false');
+      tb.classList.toggle('is-active', showToolsPanel);
+    }
+  }
+
   function openDrawer(prefillPrompt, autoSend) {
     ensureUI();
     if (!drawer) {
@@ -1472,35 +1483,41 @@
             '<span id="askAiSub" class="askai-msub">ถามคำศัพท์ แกรมม่า หรือให้ช่วยจัดแผนฝึกได้เลย</span>' +
           '</div>' +
           '<div class="askai-mhead-acts">' +
+            '<button type="button" id="askAiToolsBtn" class="askai-iconbtn" data-askai-tools="1" aria-expanded="false" title="เปิดเมนูโมเดลและคำสั่งด่วน">เมนู</button>' +
             '<button type="button" class="askai-iconbtn" data-askai-dock="1" title="ปักแชทข้างจอ / ลอยอิสระ" aria-label="ปักแชทข้างจอ">◫</button>' +
-            '<button type="button" class="askai-iconbtn" data-askai-save-chat="1" title="เก็บแชทนี้ไว้ดูภายหลัง" aria-label="เก็บแชทนี้">💾</button>' +
-            '<button type="button" class="askai-iconbtn" data-askai-saved-panel="1" title="เปิดแชทที่เคยเก็บไว้" aria-label="แชทที่เก็บไว้">📂</button>' +
-            '<button type="button" class="askai-iconbtn" data-askai-notes-panel="1" title="เปิดสมุดโน้ตพี่ติว" aria-label="สมุดโน้ตพี่ติว">📔</button>' +
-            '<button type="button" class="askai-iconbtn" data-askai-font="1" title="ปรับขนาดตัวอักษรในแชท" aria-label="ขนาดอักษร">A+</button>' +
-            '<button type="button" class="askai-iconbtn" data-askai-wide="1" title="ขยายหรือย่อหน้าต่างแชท" aria-label="ขยายแชท">⤢</button>' +
-            '<button type="button" class="askai-iconbtn" data-askai-reset-fab="1" title="รีเซ็ตตำแหน่งปุ่มพี่ติวกลับกึ่งกลาง" aria-label="รีเซ็ตปุ่ม">↺</button>' +
             '<button type="button" class="askai-iconbtn" data-askai-clear="1" title="ล้างแชท" aria-label="ล้างแชท">ล้าง</button>' +
-            '<button type="button" class="askai-iconbtn" data-askai-settings="1" title="ตั้งค่าคีย์และโมเดล" aria-label="ตั้งค่า">⚙</button>' +
             '<button type="button" class="askai-iconbtn" data-askai-close="1" title="พับแชท" aria-label="ปิดแชท">✕</button>' +
           '</div>' +
         '</div>' +
-        '<div class="askai-speed-bar" role="toolbar" aria-label="เลือกโมเดลความเร็วและค้นข้อมูลเว็บ">' +
-          '<select id="askAiModelSel" class="askai-msel" data-askai-model-sel="1" aria-label="เลือกโมเดลฟรี">' +
-            MODELS.map(function (m) {
-              return '<option value="' + esc(m.id) + '"' + (m.id === curM ? ' selected' : '') + '>' + esc(m.short || m.id) + '</option>';
-            }).join('') +
-          '</select>' +
-          '<button type="button" id="askAiWebBtn" class="askai-webbtn' + (webOn ? ' is-active' : '') + '" data-askai-web-toggle="1" aria-pressed="' + webOn + '">' + (webOn ? '🌐 เว็บ: เปิด' : '🌐 เว็บ: ปิด') + '</button>' +
-          '<button type="button" id="askAiDepthBtn" class="askai-webbtn' + (detOn ? ' is-active' : '') + '" data-askai-depth-toggle="1" title="สลับความละเอียดคำตอบ">' + (detOn ? '📖 ละเอียด A–D' : '⚡ ตอบสั้น') + '</button>' +
-          '<span id="askAiQuota" class="askai-quota" title="โควตาโมเดลที่ใช้วันนี้">' + esc(formatModelQuotaLabel(curM)) + '</span>' +
-        '</div>' +
-        '<div class="askai-agent-bar" role="toolbar" aria-label="คำสั่งด่วนพี่ติว">' +
-          '<button type="button" class="askai-abtn" data-askai-quick="ขอคำใบ้ข้อบนหน้าจอทีละขั้นแบบยังไม่เฉลยคำตอบตรงๆ">💡 ใบ้ก่อน</button>' +
-          '<button type="button" class="askai-abtn" data-askai-quick="ช่วยตรวจประโยคที่ฉันพิมพ์บนหน้าจอนี้ตามรูบริก 4 ด้าน: 1) แกรมม่า (เต็ม 5) 2) การเลือกใช้คำศัพท์ (เต็ม 5) 3) ความเป็นธรรมชาติแบบเจ้าของภาษา (เต็ม 5) 4) ประโยคตัวอย่างที่อัปเกรดระดับข้อสอบ TGAT1">📝 ตรวจรูบริก 4 ด้าน</button>' +
-          '<button type="button" class="askai-abtn" data-askai-quick="ช่วยแปลบทความหรือบทสนทนาบนหน้าจอนี้เป็นภาษาไทยอ่านง่ายพร้อมสรุปใจความหลัก">🌐 แปลหน้านี้</button>' +
-          '<button type="button" class="askai-abtn" data-askai-preset="audit">เช็กจุดอ่อน</button>' +
-          '<button type="button" class="askai-abtn" data-askai-preset="todayPlan">จัดฝึกวันนี้</button>' +
-          '<button type="button" class="askai-abtn" data-askai-prompt-view="1">ดูบริบท</button>' +
+        '<div id="askAiToolsPanel" class="askai-tools-panel" hidden>' +
+          '<div class="askai-speed-bar" role="toolbar" aria-label="เลือกโมเดลความเร็วและค้นข้อมูลเว็บ">' +
+            '<select id="askAiModelSel" class="askai-msel" data-askai-model-sel="1" aria-label="เลือกโมเดลฟรี">' +
+              MODELS.map(function (m) {
+                return '<option value="' + esc(m.id) + '"' + (m.id === curM ? ' selected' : '') + '>' + esc(m.short || m.id) + '</option>';
+              }).join('') +
+            '</select>' +
+            '<button type="button" id="askAiWebBtn" class="askai-webbtn' + (webOn ? ' is-active' : '') + '" data-askai-web-toggle="1" aria-pressed="' + webOn + '">' + (webOn ? '🌐 เว็บ: เปิด' : '🌐 เว็บ: ปิด') + '</button>' +
+            '<button type="button" id="askAiDepthBtn" class="askai-webbtn' + (detOn ? ' is-active' : '') + '" data-askai-depth-toggle="1" title="สลับความละเอียดคำตอบ">' + (detOn ? '📖 ละเอียด A–D' : '⚡ ตอบสั้น') + '</button>' +
+            '<span id="askAiQuota" class="askai-quota" title="โควตาโมเดลที่ใช้วันนี้">' + esc(formatModelQuotaLabel(curM)) + '</span>' +
+          '</div>' +
+          '<div class="askai-agent-bar" role="toolbar" aria-label="คำสั่งด่วนพี่ติว">' +
+            '<button type="button" class="askai-abtn" data-askai-quick="ขอคำใบ้ข้อบนหน้าจอทีละขั้นแบบยังไม่เฉลยคำตอบตรงๆ">💡 ใบ้ก่อน</button>' +
+            '<button type="button" class="askai-abtn" data-askai-quick="ช่วยตรวจประโยคที่ฉันพิมพ์บนหน้าจอนี้ตามรูบริก 4 ด้าน: 1) แกรมม่า (เต็ม 5) 2) การเลือกใช้คำศัพท์ (เต็ม 5) 3) ความเป็นธรรมชาติแบบเจ้าของภาษา (เต็ม 5) 4) ประโยคตัวอย่างที่อัปเกรดระดับข้อสอบ TGAT1">📝 ตรวจรูบริก 4 ด้าน</button>' +
+            '<button type="button" class="askai-abtn" data-askai-quick="ช่วยแปลบทความหรือบทสนทนาบนหน้าจอนี้เป็นภาษาไทยอ่านง่ายพร้อมสรุปใจความหลัก">🌐 แปลหน้านี้</button>' +
+            '<button type="button" class="askai-abtn" data-askai-preset="audit">เช็กจุดอ่อน</button>' +
+            '<button type="button" class="askai-abtn" data-askai-preset="todayPlan">จัดฝึกวันนี้</button>' +
+            '<button type="button" class="askai-abtn" data-askai-prompt-view="1">ดูบริบท</button>' +
+          '</div>' +
+          '<div class="askai-util-row" role="toolbar" aria-label="เครื่องมือเพิ่มเติม">' +
+            '<button type="button" class="askai-iconbtn" data-askai-save-chat="1" title="เก็บแชทนี้ไว้ดูภายหลัง" aria-label="เก็บแชทนี้">💾 เก็บแชท</button>' +
+            '<button type="button" class="askai-iconbtn" data-askai-saved-panel="1" title="เปิดแชทที่เคยเก็บไว้" aria-label="แชทที่เก็บไว้">📂 แชทเก็บ</button>' +
+            '<button type="button" class="askai-iconbtn" data-askai-notes-panel="1" title="เปิดสมุดโน้ตพี่ติว" aria-label="สมุดโน้ตพี่ติว">📔 โน้ต</button>' +
+            '<button type="button" class="askai-iconbtn" data-askai-font="1" title="ปรับขนาดตัวอักษรในแชท" aria-label="ขนาดอักษร">A+ อักษร</button>' +
+            '<button type="button" class="askai-iconbtn" data-askai-wide="1" title="ขยายหรือย่อหน้าต่างแชท" aria-label="ขยายแชท">⤢ ขยาย</button>' +
+            '<button type="button" id="askAiMicLang" class="askai-iconbtn" data-askai-mic-lang="1" title="สลับภาษาไมค์ ไทย / อังกฤษ">' + (micLang === 'en-US' ? 'ไมค์: EN' : 'ไมค์: TH') + '</button>' +
+            '<button type="button" class="askai-iconbtn" data-askai-settings="1" title="ตั้งค่าคีย์และโมเดล" aria-label="ตั้งค่า">⚙ ตั้งค่า</button>' +
+            '<button type="button" class="askai-iconbtn" data-askai-reset-fab="1" title="รีเซ็ตตำแหน่งปุ่มพี่ติวกลับกึ่งกลาง" aria-label="รีเซ็ตปุ่ม">↺ รีเซ็ต</button>' +
+          '</div>' +
         '</div>' +
         '<div id="askAiSavedPanel" class="askai-prompt-panel" hidden></div>' +
         '<div id="askAiNotesPanel" class="askai-prompt-panel" hidden></div>' +
@@ -1518,8 +1535,7 @@
           '<input type="file" id="askAiImgFile" accept="image/*" hidden/>' +
           '<button type="button" class="askai-toolbtn" data-askai-img="1" title="แนบรูปโจทย์หรือวางภาพ Ctrl+V" aria-label="แนบรูปโจทย์">📷</button>' +
           '<button type="button" id="askAiMicBtn" class="askai-toolbtn" data-askai-mic="1" title="พูดถามพี่ติวด้วยเสียง" aria-label="พูดถามด้วยเสียง">🎙️</button>' +
-          '<button type="button" id="askAiMicLang" class="askai-langbtn" data-askai-mic-lang="1" title="สลับภาษาไมค์ ไทย / อังกฤษ">TH</button>' +
-          '<textarea id="askAiInput" class="askai-ta" rows="1" placeholder="พิมพ์ พูด หรือ Ctrl+V วางรูปโจทย์…"></textarea>' +
+          '<textarea id="askAiInput" class="askai-ta" rows="1" placeholder="พิมพ์ถามพี่ติว หรือวางรูป…"></textarea>' +
           '<button type="button" id="askAiSendBtn" class="askai-sendbtn" data-askai-send="1" aria-label="ส่งคำถาม">ส่ง</button>' +
         '</div>';
       D.body.appendChild(drawer);
@@ -1803,6 +1819,11 @@
       }
       return;
     }
+    if (t.closest('[data-askai-tools]')) {
+      e.preventDefault();
+      syncToolsPanel(!showToolsPanel);
+      return;
+    }
     if (t.closest('[data-askai-settings]')) {
       e.preventDefault();
       goToAiSettings();
@@ -1811,6 +1832,7 @@
     if (t.closest('[data-askai-prompt-view]')) {
       e.preventDefault();
       showPromptPanel = !showPromptPanel;
+      if (showPromptPanel) { showSavedPanel = false; showNotesPanel = false; syncToolsPanel(false); }
       renderMessages();
       return;
     }
@@ -1828,6 +1850,7 @@
     var presetBtn = t.closest('[data-askai-preset]');
     if (presetBtn) {
       e.preventDefault();
+      syncToolsPanel(false);
       runPreset(presetBtn.getAttribute('data-askai-preset') || 'audit');
       return;
     }
@@ -1855,6 +1878,7 @@
     var quickBtn = t.closest('[data-askai-quick]');
     if (quickBtn) {
       e.preventDefault();
+      syncToolsPanel(false);
       runAsk(quickBtn.getAttribute('data-askai-quick') || '');
       return;
     }
@@ -1931,14 +1955,14 @@
     if (t.closest('[data-askai-saved-panel]')) {
       e.preventDefault();
       showSavedPanel = !showSavedPanel;
-      if (showSavedPanel) { showPromptPanel = false; showNotesPanel = false; }
+      if (showSavedPanel) { showPromptPanel = false; showNotesPanel = false; syncToolsPanel(false); }
       renderMessages();
       return;
     }
     if (t.closest('[data-askai-notes-panel]')) {
       e.preventDefault();
       showNotesPanel = !showNotesPanel;
-      if (showNotesPanel) { showPromptPanel = false; showSavedPanel = false; }
+      if (showNotesPanel) { showPromptPanel = false; showSavedPanel = false; syncToolsPanel(false); }
       renderMessages();
       return;
     }
@@ -1990,7 +2014,7 @@
       e.preventDefault();
       micLang = micLang === 'th-TH' ? 'en-US' : 'th-TH';
       var ml = D.getElementById('askAiMicLang');
-      if (ml) ml.textContent = micLang === 'en-US' ? 'EN' : 'TH';
+      if (ml) ml.textContent = micLang === 'en-US' ? 'ไมค์: EN' : 'ไมค์: TH';
       return;
     }
     var cpBtn = t.closest('[data-askai-copy]');
