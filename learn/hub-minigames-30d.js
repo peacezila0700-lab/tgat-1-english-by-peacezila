@@ -396,8 +396,8 @@
     return {
       playsToday: plays,
       gamesDoneCount: gamesDoneCount,
-      targetGames: 2,
-      completed: gamesDoneCount >= 2 || plays >= 2,
+      targetGames: 3,
+      completed: gamesDoneCount >= 3 || plays >= 3,
       bestPct: bestPct,
       games: (rec && rec.games) || {}
     };
@@ -1139,6 +1139,30 @@
       }
     });
 
+    /* 1.2) Silently weave up to 2 due SRS words from Hub memory (strictly CEFR-gated) */
+    try {
+      var hSt = (E.TGAT1Hub && typeof E.TGAT1Hub.state === 'function') ? E.TGAT1Hub.state() : null;
+      var wMem = (hSt && hSt.words && typeof hSt.words === 'object') ? hSt.words : null;
+      if (wMem && items.length < Math.max(4, count - 4)) {
+        var nowMs = Date.now();
+        var dueKeys = Object.keys(wMem).filter(function (wk) {
+          var r = wMem[wk];
+          return r && r.due && Number(r.due) <= nowMs && !usedWords[String(wk).toLowerCase()];
+        }).sort(function (a, b) { return Number(wMem[a].due) - Number(wMem[b].due); });
+        var srsAdded = 0;
+        for (var si = 0; si < dueKeys.length && srsAdded < 2 && items.length < count - 3; si++) {
+          var rawW = enrich({ w: dueKeys[si] });
+          if (!rawW || !wordAllowed(rawW)) continue;
+          var srsCard = makeMcqFromWord(rawW, '');
+          if (srsCard) {
+            usedWords[String(rawW.w).toLowerCase()] = 1;
+            items.push(srsCard);
+            srsAdded++;
+          }
+        }
+      }
+    } catch (_) {}
+
     /* 1.5) Blend up to 2 tier-matched Active Collocations from TGAT1Speaking30D */
     if (E.TGAT1Speaking30D && typeof E.TGAT1Speaking30D.getItemsUpToTier === 'function') {
       var colPool = shuffle(E.TGAT1Speaking30D.getItemsUpToTier(cfg.tier, 'colloc') || [], rnd);
@@ -1317,7 +1341,7 @@
   function buildMiniGameItems(gameId, dayNo, count, env, opts) {
     var E = env || W;
     var cfg = getTierConfig(dayNo, E);
-    var lim = Math.max(4, Math.min(15, Number(count) || (gameId === 'paraphrase-hunter' ? 8 : 10)));
+    var lim = Math.max(4, Math.min(15, Number(count) || (gameId === 'paraphrase-hunter' ? 10 : 12)));
     var seed = (opts && opts.seed != null) ? Number(opts.seed) : hashSeed('mg30:' + gameId + ':' + cfg.dayNo + ':' + Date.now());
     var rnd = rngFrom(seed);
     var kind = gameId === 'active-vocab-forge' ? 'words' : 'items';
@@ -1380,7 +1404,7 @@
     if (!g || !g.isNew) return launchForDay((opts && opts.dayNo) || 1, gameId);
     var cfg = getTierConfig((opts && opts.dayNo) || 1, W);
     var go = function () {
-      var lim = gameId === 'paraphrase-hunter' ? 8 : 10;
+      var lim = gameId === 'paraphrase-hunter' ? 10 : 12;
       var items = buildMiniGameItems(gameId, cfg.dayNo, lim, W, opts);
       if (!items.length) {
         if (W.VLT_toast) W.VLT_toast('กำลังเตรียมโจทย์ ลองกดอีกครั้ง');
@@ -1635,11 +1659,12 @@
 
     var plan = getDayGamePlan(r.dayNo, W);
     var nextGame = plan.featured.find(function (g) { return !prog.games[g.id]; }) || plan.featured.find(function (g) { return g.id !== r.gameId; }) || plan.primary;
-    var needSecondGame = !prog.completed;
+    var needNextGame = !prog.completed;
+    var nextIdx = Math.min(prog.targetGames, (prog.playsToday || 0) + 1);
     var apNextBtn = (r.fromHub && W.TGAT1HubAutopilot)
-      ? '<button type="button" class="st-btn' + (needSecondGame ? ' secondary' : '') + '" data-act="call" data-fn="TGAT1HubAutopilot.startNext" data-args="[' + r.dayNo + ']">' + (needSecondGame ? ('ข้ามไปขั้นถัดไปของวันที่ ' + r.dayNo) : ('🚀 ไปขั้นที่ 4: ลงสนามจริงวันที่ ' + r.dayNo + ' →')) + '</button>'
+      ? '<button type="button" class="st-btn' + (needNextGame ? ' secondary' : '') + '" data-act="call" data-fn="TGAT1HubAutopilot.startNext" data-args="[' + r.dayNo + ']">' + (needNextGame ? ('ข้ามไปขั้นถัดไปของวันที่ ' + r.dayNo) : ('🚀 ไปขั้นที่ 4: ลงสนามจริงวันที่ ' + r.dayNo + ' →')) + '</button>'
       : '';
-    var nextGameBtn = '<button type="button" class="st-btn' + ((!needSecondGame && apNextBtn) ? ' secondary' : '') + '" ' + callAttr('launchForDay', [r.dayNo, nextGame.id]) + '>' + (needSecondGame ? ('🎮 เล่นเกมที่ 2/2 ของวันนี้: ' + esc(nextGame.short) + ' →') : ('เล่นต่อ: ' + esc(nextGame.short) + ' →')) + '</button>';
+    var nextGameBtn = '<button type="button" class="st-btn' + ((!needNextGame && apNextBtn) ? ' secondary' : '') + '" ' + callAttr('launchForDay', [r.dayNo, nextGame.id]) + '>' + (needNextGame ? ('🎮 เล่นเกมที่ ' + nextIdx + '/' + prog.targetGames + ' ของวันนี้: ' + esc(nextGame.short) + ' →') : ('เล่นต่อ: ' + esc(nextGame.short) + ' →')) + '</button>';
     var misses = [];
     for (var i = 0; i < r.items.length; i++) {
       if (r.answers[i] && !r.answers[i].ok) misses.push({ item: r.items[i], ans: r.answers[i] });
@@ -1663,7 +1688,7 @@
           '<p><b>' + prog.playsToday + '/' + prog.targetGames + '</b><span>' + (prog.completed ? 'ครบช่วงเกมวันนี้แล้ว' : 'รอบเกมวันที่ ' + r.dayNo) + '</span></p>' +
         '</div>' +
         '<div class="rr-actions">' +
-          (needSecondGame ? (nextGameBtn + apNextBtn) : (apNextBtn + nextGameBtn)) +
+          (needNextGame ? (nextGameBtn + apNextBtn) : (apNextBtn + nextGameBtn)) +
           '<button type="button" class="st-btn secondary" ' + callAttr('startGame', [r.gameId, { dayNo: r.dayNo, fromHub: r.fromHub }]) + '>เล่นอีกรอบ</button>' +
           '<button type="button" class="st-btn ghost" ' + (r.fromHub ? ('data-act="hub" data-fn="openSpiral" data-args="[' + r.dayNo + ']"') : 'data-act="nav" data-arg="game"') + '>' + (r.fromHub ? ('← กลับวันที่ ' + r.dayNo) : 'กลับ Game Center') + '</button>' +
         '</div>' +
@@ -1756,8 +1781,8 @@
     var p = plan.progress;
     var badgeTxt = p.completed
       ? ('✓ เล่นครบช่วงเกมวันนี้แล้ว (' + p.playsToday + ' รอบ)')
-      : ('เล่น 2 เกมสลับกัน · ทำแล้ว ' + p.playsToday + '/' + p.targetGames);
-    var roleLabels = ['เกม 1 · คำศัพท์/โครงสร้าง', 'เกม 2 · สนทนา/อ่าน/บริบท', 'เกมสำรองสลับบรรยากาศ'];
+      : ('เล่น 3 เกมสลับกัน · ทำแล้ว ' + p.playsToday + '/' + p.targetGames);
+    var roleLabels = ['เกม 1 · คำศัพท์/โครงสร้าง', 'เกม 2 · สนทนา/อ่าน/บริบท', 'เกม 3 · ปิดรอบสลับแนว'];
     var featuredIds = Object.create(null);
     plan.featured.forEach(function (g) { featuredIds[g.id] = 1; });
     var restGames = plan.allGames.filter(function (g) { return !featuredIds[g.id]; });
@@ -1797,7 +1822,7 @@
     return '<section class="st-card lh-card lh-games-card" data-mg30-strip="' + plan.dayNo + '" aria-label="ช่วงเกมประจำวัน">' +
       '<div>' +
         '<div class="hc-kicker">ช่วงเกม 25 นาที · วันที่ ' + plan.dayNo + '/30 · ศัพท์ ' + esc(plan.vocabTier) + '</div>' +
-        '<p class="lh-mini">' + (p.completed ? 'เล่นครบช่วงเกมวันนี้แล้ว ไปขั้นต่อไปได้เลย' : 'พักสมองด้วย 2 มินิเกมสลับแนวตรงบท (ทำแล้ว ' + p.playsToday + '/' + p.targetGames + ' รอบ)') + '</p>' +
+        '<p class="lh-mini">' + (p.completed ? 'เล่นครบช่วงเกมวันนี้แล้ว ไปขั้นต่อไปได้เลย' : 'พักสมองด้วย 3 มินิเกมสลับแนวตรงบท (ทำแล้ว ' + p.playsToday + '/' + p.targetGames + ' รอบ)') + '</p>' +
       '</div>' +
       '<div class="lh-game-chips">' +
         plan.featured.map(function (g) {

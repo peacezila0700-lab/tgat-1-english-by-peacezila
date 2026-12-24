@@ -305,47 +305,48 @@
     var hubSt = (E.TGAT1Hub && typeof E.TGAT1Hub.state === 'function' && E.TGAT1Hub.state()) || {};
     var units = hubSt.units || {};
     var unitSt = units[coreUnit] || units[String(coreUnit)] || { done: {} };
-    var nodeDone = (V && typeof V.getNodeDone === 'function') ? (V.getNodeDone(coreUnit) || {}) : {};
+    var nodeDone = (V && typeof V.getNodeDone === 'function') ? (V.getNodeDone(d) || {}) : {};
     var bankStats = (V && typeof V.getChapterBankStats === 'function') ? V.getChapterBankStats(d, E) : null;
     var dayProg = (V && typeof V.getDayProgress === 'function') ? V.getDayProgress(d, units) : { stars: 0, bestPct: 0, passed: false };
     var gamePlan = (E.TGAT1HubMiniGames && typeof E.TGAT1HubMiniGames.getDayGamePlan === 'function')
       ? E.TGAT1HubMiniGames.getDayGamePlan(d, E)
-      : { featured: [], progress: { completed: false, playsToday: 0, targetGames: 2 }, primary: null };
+      : { featured: [], progress: { completed: false, playsToday: 0, targetGames: 3 }, primary: null };
     var apSt = readStore();
     var rec = (apSt.days && apSt.days[String(d)]) || {};
     var visualAid = getVisualAidForDay(d, E);
 
     var wDone = Boolean((rec.warmup && rec.warmup.done) || (nodeDone.A && nodeDone.A.ok) || (bankStats && bankStats.vocabDone >= 10));
-    var lDone = Boolean((rec.learn && rec.learn.done) || (nodeDone.B && nodeDone.B.ok) || (unitSt.done && unitSt.done.lesson));
+    var lDone = Boolean((rec.learn && rec.learn.done) || (nodeDone.B && nodeDone.B.ok) || (unitSt.done && unitSt.done.lesson && coreUnit === d));
     var gDone = Boolean((rec.game && rec.game.done) || (gamePlan.progress && gamePlan.progress.completed));
     var pDone = Boolean(dayProg.passed || (rec.prove && rec.prove.done));
+    var targetG = (gamePlan.progress && gamePlan.progress.targetGames) || 3;
 
     var stages = [
       {
         id: 'warmup', num: 1, minutes: 20, done: wDone,
-        short: 'อุ่นเครื่อง 12 คำ + ทวนเนียน',
-        title: 'ขั้นที่ 1 · อุ่นเครื่องศัพท์คัดเน้น 12 คำ & ทวนจุดพลาดแบบเนียนๆ',
-        desc: 'ปูศัพท์ประจำวันพร้อมบริบทจริงและแอบทวนคำที่เคยพลาดในวันก่อนๆ ให้หัวพร้อมเรียน'
+        short: 'อุ่นเครื่อง 14 คำ + ทวน SRS',
+        title: 'ขั้นที่ 1 · ทวนศัพท์เก่า SRS + ปูศัพท์คัดเน้น 14 คำ',
+        desc: 'ทวนคำเดิมที่ใกล้ลืมตามรอบความจำ แล้วปูศัพท์ใหม่และสำนวน Grade-S ประจำวัน'
       },
       {
         id: 'learn', num: 2, minutes: 30, done: lDone,
-        short: 'เรียนหลัก + เช็ก 8 ข้อ',
-        title: 'ขั้นที่ 2 · เรียนหลักให้เข้าใจ + เช็กความแม่น 8 ข้อ & จับไต๋ตัวลวง',
+        short: 'เรียนหลัก + เช็ก 10 ข้อ',
+        title: 'ขั้นที่ 2 · เรียนหลักให้เข้าใจ + เช็กความแม่น 10 ข้อ & จับไต๋ตัวลวง',
         desc: 'จับแกนสำคัญพร้อมภาพช่วยจำ: ' + visualAid.label + ' — ไม่ต้องท่องจำลอยๆ'
       },
       {
         id: 'game', num: 3, minutes: 25, done: gDone,
-        short: 'สลับเล่น 2 มินิเกม',
-        title: 'ขั้นที่ 3 · สลับเล่น 2 มินิเกมแก้เบื่อ (คำศัพท์/โครงสร้าง + สนทนา/อ่าน)',
-        desc: 'เปลี่ยนจังหวะด้วยมินิเกมสลับแนวจากคลัง 18 โหมด (ทำแล้ว ' + ((gamePlan.progress && gamePlan.progress.playsToday) || 0) + '/2 เกม)'
+        short: 'สลับเล่น 3 มินิเกม',
+        title: 'ขั้นที่ 3 · สลับเล่น 3 มินิเกมแก้เบื่อ (คำศัพท์ + สนทนา/อ่าน + สลับบรรยากาศ)',
+        desc: 'เปลี่ยนจังหวะด้วยมินิเกมสลับแนวจากคลัง 18 โหมด (ทำแล้ว ' + ((gamePlan.progress && gamePlan.progress.playsToday) || 0) + '/' + targetG + ' เกม)'
       },
       {
         id: 'prove', num: 4, minutes: 45, done: pDone,
-        short: 'ลงสนามจริง 30 ข้อ',
-        title: 'ขั้นที่ 4 · ลงสนามจริง 30 ข้อ & วัดผ่าน (≥ 75% ปลดล็อกวันถัดไป)',
+        short: d >= 16 ? 'ลงสนามจริง 30 ข้อ (35น.)' : 'ลงสนามจริง 30 ข้อ',
+        title: d >= 16 ? 'ขั้นที่ 4 · ลงสนามจริง 30 ข้อ (จับเวลา 35 นาที · ≥ 75%)' : 'ขั้นที่ 4 · ลงสนามจริง 30 ข้อ & วัดผ่าน (≥ 75% ปลดล็อกวันถัดไป)',
         desc: dayProg.passed
           ? ('ผ่านแล้ว! สูงสุด ' + dayProg.bestPct + '% (' + '★'.repeat(dayProg.stars || 1) + ')')
-          : 'ทำโจทย์จริง 20 ข้อ + ศัพท์และคำเชื่อมคัดเน้น 10 ข้อ ให้ได้ ≥ 75% เพื่อปลดล็อกวันที่ ' + Math.min(30, d + 1)
+          : 'ครบทั้ง Reading บทความเต็ม + Long Conv (ถ้ามี) + ข้อสอบจริง + Grade-S ผ่าน ≥ 75%'
       }
     ];
 
@@ -466,7 +467,7 @@
     var d = clampDay(dayNo);
     var plan = getDayPlan(d, W);
     var V = W.TGAT1HubV57;
-    var nodeDone = (V && typeof V.getNodeDone === 'function') ? (V.getNodeDone(plan.coreUnit) || {}) : {};
+    var nodeDone = (V && typeof V.getNodeDone === 'function') ? (V.getNodeDone(d) || {}) : {};
     var meta = (V && typeof V.getChapterMeta === 'function') ? V.getChapterMeta(d, W) : null;
 
     if (stageId === 'warmup') {
@@ -550,6 +551,13 @@
     var objs = (meta && Array.isArray(meta.obj)) ? meta.obj : [];
     var units = (W.TGAT1Hub && typeof W.TGAT1Hub.state === 'function' && W.TGAT1Hub.state()) ? (W.TGAT1Hub.state().units || {}) : {};
     var nextUnlocked = Boolean(d < 30 && V && typeof V.isDayUnlocked === 'function' && V.isDayUnlocked(d + 1, units));
+    var bossExamBtn = '';
+    if (d === 7 || d === 15 || d === 22) {
+      var cpNo = d === 7 ? 2 : (d === 15 ? 4 : 6);
+      bossExamBtn = '<button type="button" class="st-btn small" data-act="call" data-fn="TGAT1HubV57UI.startMiniCheckpoint" data-args="[' + cpNo + ']">⏱️ ซ้อม Mini-TGAT1 จับเวลา 15 นาที</button>';
+    } else if (d >= 30) {
+      bossExamBtn = '<button type="button" class="st-btn small" data-act="call" data-fn="VLT_startMock" data-args="[11]">🏆 สอบจำลองเต็ม 60 นาที (ชุดที่ 11 สดใหม่)</button>';
+    }
 
     el.innerHTML = '<div class="lh-top"><button type="button" class="st-btn ghost small" data-act="hub" data-fn="open">← กลับหน้า Learning Hub</button></div>' +
       '<section class="st-card lh-card lh-cert-box" data-day-takeaway="' + d + '" role="status">' +
@@ -564,6 +572,7 @@
         '</div>' +
         (nextMeta ? '<p class="lh-mini u-mt-10"><b>พรุ่งนี้ (วันที่ ' + (d + 1) + '):</b> ' + esc(nextMeta.title) + ' (CEFR ' + esc(nextMeta.cefr) + ')</p>' : '<p class="lh-mini u-mt-10">ครบทั้ง 30 วันแล้ว พร้อมรับใบรับรองและลงสนามสอบจริง!</p>') +
         '<div class="lh-actions u-mt-12">' +
+          bossExamBtn +
           '<button type="button" class="st-btn secondary small" ' + callAttr('launchTool', [d, 'bedtime-flash']) + '>🌙 ทวนก่อนนอน 3 นาที</button>' +
           (nextUnlocked
             ? '<button type="button" class="st-btn small" ' + callAttr('startNext', [d + 1]) + '>ลุยต่อวันที่ ' + (d + 1) + ' →</button>'

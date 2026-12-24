@@ -99,7 +99,8 @@ let HS=null,READONLY=false,NOTICE='';
  * LAYER 1: STATE, PERSISTENCE & SCHEDULE ENGINE
  * ============================================================================ */
 function fresh(){return {schema:SCHEMA,createdAt:now(),updatedAt:now(),pos:0,unit:1,units:{},mocks:{},reviews:{},active:null,pending:null,returnTo:false,returnDay:0,
-  concepts:{},errors:{},seen:{},words:{},weave:{},history:[],assessments:[],stats:{answered:0,correct:0},flow:null,plan:{start:'',exam:'',minutes:120,card:false},lastResult:null,tailDone:[]}}
+  concepts:{},errors:{},seen:{},words:{},weave:{},nodeBSeen:{},history:[],assessments:[],
+  stats:{answered:0,correct:0},flow:null,plan:{start:'',exam:'',minutes:120,card:false},lastResult:null,tailDone:[]}}
 const MIGRATIONS={
   0:function(s){const o={...s};o.schema=1;return o},
   1:function(s){const o={...s};o.schema=2;return o},
@@ -256,7 +257,7 @@ function normalize(s){
     o.flow={...s.flow,i:clamp(s.flow.i,0,s.flow.cards.length-1),ans:isObj(s.flow.ans)?s.flow.ans:{}};
   o.returnTo=!!s.returnTo;
   o.returnDay=Number.isInteger(s.returnDay)&&s.returnDay>=1&&s.returnDay<=30?s.returnDay:0;
-  ['concepts','errors','seen','words','weave'].forEach(f=>{if(isObj(s[f]))o[f]=s[f]});
+  ['concepts','errors','seen','words','weave','nodeBSeen'].forEach(f=>{if(isObj(s[f]))o[f]=s[f]});
   if(Array.isArray(s.assessments))o.assessments=s.assessments.filter(isObj).slice(-300);
   if(isObj(s.stats))o.stats={answered:Number(s.stats.answered)||0,correct:Number(s.stats.correct)||0,...(isObj(s.stats.pred)?{pred:s.stats.pred}:{}),...(isObj(s.stats.qtype)?{qtype:s.stats.qtype}:{})};
   if(isObj(s.lastResult))o.lastResult=s.lastResult;
@@ -703,7 +704,29 @@ function weaveWordsFor(n){
 }
 
 /* ------------------------------------------------------------------ words and mini-games */
-function wordObj(w){const p=PD();if(p&&p.words&&p.words[w])return p.words[w];return null}
+let EXTRA_WM=null,EXTRA_WK='';
+function extraWordMap(){
+  const pk=W.TGAT1_EXAM_PACK_V56||{},br=Array.isArray(pk.bridgePack)?pk.bridgePack:[];
+  const st0=W.STUDIO_DATA||{},sw=Array.isArray(st0.words)?st0.words:[],sp=Array.isArray(st0.phrases)?st0.phrases:[];
+  const key=br.length+':'+sw.length+':'+sp.length;
+  if(EXTRA_WM&&EXTRA_WK===key)return EXTRA_WM;
+  const m=Object.create(null);
+  const put=(raw,obj)=>{if(!raw||!obj||!obj.th)return;const k=String(raw).trim().toLowerCase();if(k&&!m[k])m[k]=obj};
+  br.forEach(b=>{if(!b||!b.w)return;const s0=(Array.isArray(b.senses)&&b.senses[b.senses.length-1])||null;
+    put(b.w,{w:String(b.w).trim(),th:b.th||(s0&&s0.meaning)||'',pos:b.pos||(s0&&s0.pos)||'n',
+      ex:(s0&&s0.example)||'',exTh:(s0&&s0.translation)||'',cefr:b.cefr||'',lv:b.cefr||''})});
+  sw.forEach(x=>{if(!x||!x.w)return;const s0=(Array.isArray(x.senses)&&x.senses[0])||null;
+    put(x.w,{w:String(x.w).trim(),th:x.th||(s0&&s0.meaning)||'',pos:x.pos||(s0&&s0.pos)||'n',
+      ex:x.ex||(s0&&s0.example)||'',exTh:x.exTh||(s0&&s0.translation)||'',cefr:x.cefr||'',lv:x.lv||x.level||''})});
+  sp.forEach(x=>{const t=x&&(x.phrase||x.w);if(!t)return;
+    put(t,{w:String(t).trim(),th:x.th||x.meaning||'',pos:'phr',
+      ex:x.ex||x.example||'',exTh:x.exTh||x.translation||'',cefr:x.cefr||'',lv:x.lv||x.level||''})});
+  EXTRA_WM=m;EXTRA_WK=key;return m;
+}
+function wordObj(w){const p=PD();if(p&&p.words&&p.words[w])return p.words[w];
+  const k=String(w||'').trim().toLowerCase();if(!k)return null;
+  if(p&&p.words){const hit=Object.keys(p.words).find(x=>x.toLowerCase()===k);if(hit)return p.words[hit]}
+  return extraWordMap()[k]||null}
 function phraseObj(w){const p=PD();return p&&p.phrases?p.phrases[w]||null:null}
 let ALLW=null;function allWords(){if(!ALLW)ALLW=Object.values((PD()&&PD().words)||{});return ALLW}
 let ALLP=null;function allPhrases(){if(!ALLP)ALLP=Object.values((PD()&&PD().phrases)||{});return ALLP}
@@ -1031,18 +1054,36 @@ function buildLesson(n,opt){
   return addMini(cards);
 }
 const SPEAKING_DAY_UNITS={1:[31],5:[33],6:[32],11:[34,37],14:[35,36,39],20:[39,40],27:[38,40],29:[40]};
-function pushLearnUnit(cards,uid,role,part){
+const DAY_EXTRA_LEARN_UNITS={4:[18],6:[32],7:[59],19:[45],25:[64,43],26:[64,41],29:[68]};
+function pushLearnUnit(cards,uid,role,part,seen){
+  if(seen&&seen.has(uid))return;
   const u=libUnit(uid);if(!u||!u.learn)return;
+  if(seen)seen.add(uid);
   cards.push({t:'learn',u:uid,p:0,role,part});
   const L=u.learn;if((L.rules&&L.rules.length)||(L.ex&&L.ex.length)||(L.traps&&L.traps.length))cards.push({t:'learn',u:uid,p:1,role,part});
 }
 function addNodeQ(cards,r,part){cards.push({...qCard(r),part})}
+function srsReviewWordsForDay(dayNo,limit){
+  if(dayNo<2||limit<=0)return [];
+  const out=[],seen=new Set();
+  const push=w=>{const k=String(w||'').trim().toLowerCase();if(!k||seen.has(k)||out.length>=limit||!wordObj(w))return;seen.add(k);out.push(w)};
+  dueWords(limit).forEach(push);
+  if(out.length<limit){
+    const ws=st().words||{};
+    Object.entries(ws).filter(([,r])=>isObj(r)).sort((a,b)=>(Number(a[1].last)||0)-(Number(b[1].last)||0)).forEach(([w])=>push(w));
+  }
+  return out;
+}
 function buildNodeACards(ch,n,chMeta,V,cards,dayNoOverride){
   const dayNo=Number(dayNoOverride)||curSpiralDay(n),seen=new Set(),picks=[];
-  const addW=w=>{const k=String(w||'').trim().toLowerCase();if(!k||picks.length>=12||seen.has(k)||!wordObj(w))return;seen.add(k);picks.push(w)};
+  const rev=srsReviewWordsForDay(dayNo,6);
+  const revSet=new Set(rev.map(w=>String(w).trim().toLowerCase()));
+  const revKinds=['gap','reverse','meaning','trans'];
+  rev.forEach((w,i)=>{const o=wordObj(w),g=o&&gameCard(revKinds[i%revKinds.length],o);if(g)cards.push({...g,part:'v',rv:1})});
+  const addW=w=>{const k=String(w||'').trim().toLowerCase();if(!k||picks.length>=14||seen.has(k)||revSet.has(k)||!wordObj(w))return;seen.add(k);picks.push(w)};
   weaveWordsFor(dayNo).slice(0,2).forEach(wo=>addW(wo&&wo.w));
   const gs=(V&&V.getChapterCuratedGradeS)?V.getChapterCuratedGradeS(dayNo,W):[];
-  gs.forEach(it=>{if(picks.length<8&&it&&it.w&&it.gradeKind!=='confused')addW(it.w)});
+  gs.forEach(it=>{if(picks.length<9&&it&&it.w&&it.gradeKind!=='confused')addW(it.w)});
   const primed=V?V.extractPrimedVocabForChapter(dayNo,W):[];
   primed.forEach(x=>addW(x&&x.w));
   (ch.words||[]).forEach(addW);
@@ -1055,38 +1096,41 @@ function buildNodeACards(ch,n,chMeta,V,cards,dayNoOverride){
     const g1=gameCard(gPlan[i%gPlan.length],o);if(g1)cards.push({...g1,part:'v',encounter:i<3?'2/3 · ฝึกใช้จริง':undefined});
     if(i<2){const g2=gameCard('trans',o);if(g2)cards.push({...g2,part:'v',encounter:'3/3 · ตีความในบริบท'})}
   });
-  const m1=matchCard(picks.slice(0,4));if(m1)cards.push({...m1,part:'v'});
-  const m2=matchCard(picks.slice(4,8));if(m2)cards.push({...m2,part:'v'});
+  [0,4,8].forEach(st0=>{const m=matchCard(picks.slice(st0,st0+4));if(m)cards.push({...m,part:'v'})});
   if(V&&V.EXAM_CHOICE_CLUSTERS.length){const cl=V.EXAM_CHOICE_CLUSTERS[(dayNo-1)%V.EXAM_CHOICE_CLUSTERS.length];cards.push({t:'cluster',cluster:cl,opts:cl.opts.slice(),ans:cl.ans,part:'v'})}
 }
 function pickNodeBQRefs(ch,n,dayNo,arch,V){
-  const primary=arch==='speaking'?(ch.practice.s||[]).slice(0,8):(arch==='reading'?(ch.practice.r||[]).concat(grammarRefs(ch,n)).slice(0,8):grammarRefs(ch,n).slice(0,8));
+  const cap=10;
+  const primary=arch==='speaking'?(ch.practice.s||[]).slice(0,cap):(arch==='reading'?(ch.practice.r||[]).concat(grammarRefs(ch,n)).slice(0,cap):grammarRefs(ch,n).slice(0,cap));
   const refs=primary.slice(),seen=new Set(refs.map(r=>String(r&&r.id||'')));
-  const need=8-refs.length;
+  const need=cap-refs.length;
   if(need>0&&V&&V.getChapterWrittenPool){
     const wp=V.getChapterWrittenPool(dayNo,W);
     const wantPart=arch==='speaking'?'speaking':(arch==='reading'?'rc':'tc');
     wp.filter(x=>x.part===wantPart).concat(wp).forEach(x=>{
-      if(refs.length>=8||!x||seen.has(String(x.id)))return;
+      if(refs.length>=cap||!x||seen.has(String(x.id)))return;
       if(x.source==='vault'&&bankReady()){seen.add(String(x.id));refs.push({id:x.id,src:'bank',c:x.c})}
       else if(x.source==='structure'&&sxAll()){seen.add(String(x.id));refs.push({id:x.id,src:'sx',c:x.c})}
     });
   }
-  return refs.slice(0,8);
+  return refs.slice(0,cap);
 }
 function buildNodeBCards(ch,n,chMeta,V,cards,dayNoOverride){
   const dayNo=Number(dayNoOverride)||curSpiralDay(n),arch=(chMeta&&chMeta.archetype)||'cloze';
+  const seenU=new Set();
+  const trackCards=fn=>{const st0=cards.length;fn();for(let i=st0;i<cards.length;i++)if(cards[i].t==='learn'&&cards[i].u!=null)seenU.add(cards[i].u)};
   if(arch==='speaking'){
-    (SPEAKING_DAY_UNITS[dayNo]||[39]).forEach(uid=>pushLearnUnit(cards,uid,'s','s'));
-    learnCards(ch,'s',cards);
+    (SPEAKING_DAY_UNITS[dayNo]||[39]).forEach(uid=>pushLearnUnit(cards,uid,'s','s',seenU));
+    trackCards(()=>learnCards(ch,'s',cards));
   }else if(arch==='reading'){
     if(V&&chMeta&&chMeta.clozeFormula)cards.push({t:'cloze5',formula:chMeta.clozeFormula,part:'r'});
-    learnCards(ch,'r',cards);learnCards(ch,'g',cards);appendMergedLearn(chMeta,cards);
+    trackCards(()=>{learnCards(ch,'r',cards);learnCards(ch,'g',cards);appendMergedLearn(chMeta,cards)});
   }else{
     if(V&&chMeta&&chMeta.clozeFormula)cards.push({t:'cloze5',formula:chMeta.clozeFormula,part:'g'});
-    learnCards(ch,'g',cards);appendMergedLearn(chMeta,cards);
+    trackCards(()=>{learnCards(ch,'g',cards);appendMergedLearn(chMeta,cards)});
   }
   const qPart=arch==='speaking'?'s':(arch==='reading'?'r':'g');
+  (DAY_EXTRA_LEARN_UNITS[dayNo]||[]).forEach(uid=>pushLearnUnit(cards,uid,qPart,qPart,seenU));
   const refs=pickNodeBQRefs(ch,n,dayNo,arch,V);
   refs.forEach(r=>addNodeQ(cards,r,qPart));
   if(V){refs.slice(0,2).forEach(r=>{const it0=getItem(r);if(it0){const re=V.buildReverseEngineeringCard(it0);if(re)cards.push({...re,part:qPart})}})}
@@ -1117,15 +1161,22 @@ function startNodeLesson(n,nodeId,dayNoOverride){
   if(READONLY){toast(NOTICE);return}
   const s=st();if(s.flow){showFlow();return}if(s.active){showRun();return}
   const uNo=Number(n)||s.unit||1;
-  if(locked(uNo)){toast('ต้องจบบทที่ '+s.unit+' ก่อน จึงจะเรียนบทถัดไปได้');return}
+  const dOv=Number(dayNoOverride)||0;
+  const V=W.TGAT1HubV57||null;
+  const unlocked=(dOv&&V&&typeof V.isDayUnlocked==='function')?V.isDayUnlocked(dOv,s.units):!locked(uNo);
+  if(!unlocked){toast('ต้องจบบทที่ '+s.unit+' ก่อน จึงจะเรียนบทถัดไปได้');return}
   const u=unitDef(uNo);if(!u)return;
   const nk=String(nodeId||'A').toUpperCase();
-  const dOv=Number(dayNoOverride)||0;
+  const dayNo=dOv||curSpiralDay(uNo);
   ensureCorpusReady(uNo);
   withBank(()=>{
     const cards=buildNodeLesson(uNo,nk,dOv);
+    if(nk==='B'){
+      if(!isObj(s.nodeBSeen))s.nodeBSeen={};
+      s.nodeBSeen[String(dayNo)]=cards.filter(c=>c&&c.t==='q'&&c.id).map(c=>String(c.id));
+    }
     const us=unitState(uNo);if(!us.started)us.started=now();
-    s.flow={unit:uNo,dayNo:dOv||curSpiralDay(uNo),node:nk,cards,n0:cards.length,i:0,ans:{},k:0,t:0,rq:0,remed:false,started:now(),cardAt:now()};
+    s.flow={unit:uNo,dayNo,node:nk,cards,n0:cards.length,i:0,ans:{},k:0,t:0,rq:0,remed:false,started:now(),cardAt:now()};
     save();showFlow();
   });
 }
@@ -1379,7 +1430,7 @@ function finishLesson(){
   const s=st(),f=s.flow;if(!f)return;flushVocab(true);
   if(f.node){
     const n=f.unit,nk=f.node;
-    if(W.TGAT1HubV57)W.TGAT1HubV57.markNodeDone(n,nk,f.k,f.t);
+    if(W.TGAT1HubV57)W.TGAT1HubV57.markNodeDone(f.dayNo||curSpiralDay(n),nk,f.k,f.t);
     if(W.TGAT1HubAutopilot){
       const np=f.t?Math.round(f.k/f.t*100):100;
       const sk=nk==='A'?'warmup':'learn';
@@ -1387,12 +1438,13 @@ function finishLesson(){
     }
     log({k:'node',u:n,node:nk,score:f.k,total:f.t});
     s.flow=null;save();
+    const dNo=f.dayNo||curSpiralDay(n);
     const nxNode=nk==='A'?'B':(nk==='B'?'C':'');
-    const el=app();if(!el)return;chrome('จบ Node '+nk+' · บทที่ '+n);
-    el.innerHTML=`<section class="st-card lh-card" role="status"><div class="lh-v57-meta-line"><span>บทที่ ${n}</span><span aria-hidden="true">·</span><span>Micro-Node ${esc(nk)} เสร็จแล้ว</span></div>
-      <h1 class="st-title u-mt-6">ทำ Node ${esc(nk)} ครบแล้ว (${f.k}/${f.t})</h1>
-      <p class="lh-p">${nxNode?'จบด่านย่อยนี้แบบไม่ล้าสมองแล้ว พร้อมไปต่อที่ Node '+nxNode+' หรือพักก่อนก็ได้ครับ':'ครบทั้ง 3 Micro-Nodes ของบทที่ '+n+' แล้ว! ลุยแบบทดสอบท้ายบทเพื่อปลดล็อกบทถัดไปได้เลย'}</p>
-      <div class="lh-actions">${nxNode?`<button type="button" class="st-btn" ${hubAct('startNode',n,nxNode)}>ลุย Node ${nxNode} ต่อเลย →</button>`:`<button type="button" class="st-btn" ${hubAct('step',n,'lesson')}>บันทึกและจบบทที่ ${n}</button>`}<button type="button" class="st-btn ghost" ${hubAct('openUnit',n)}>กลับหน้าบทที่ ${n}</button><button type="button" class="st-btn ghost" data-act="hub" data-fn="open">กลับ Learning Hub</button></div></section>`;
+    const el=app();if(!el)return;chrome('จบช่วงที่ '+nk+' · วันที่ '+dNo);
+    el.innerHTML=`<section class="st-card lh-card" role="status"><div class="lh-v57-meta-line"><span>วันที่ ${dNo}/30</span><span aria-hidden="true">·</span><span>ช่วงที่ ${esc(nk)} เสร็จแล้ว</span></div>
+      <h1 class="st-title u-mt-6">ทำช่วงที่ ${esc(nk)} ครบแล้ว (${f.k}/${f.t})</h1>
+      <p class="lh-p">${nxNode?'จบช่วงย่อยนี้แบบไม่ล้าสมองแล้ว พร้อมไปต่อช่วงที่ '+nxNode+' หรือพักก่อนก็ได้ครับ':'ครบทุกช่วงของวันที่ '+dNo+' แล้ว! ลุยขั้นต่อไปเพื่อปลดล็อกวันถัดไปได้เลย'}</p>
+      <div class="lh-actions">${nxNode?`<button type="button" class="st-btn" ${hubAct('startNode',n,nxNode,dNo)}>ลุยช่วงที่ ${nxNode} ต่อเลย →</button>`:`<button type="button" class="st-btn" ${hubAct('step',n,'lesson')}>บันทึกและจบบทที่ ${dNo}</button>`}<button type="button" class="st-btn ghost" ${hubAct('openSpiral',dNo)}>กลับหน้าวันที่ ${dNo}</button><button type="button" class="st-btn ghost" data-act="hub" data-fn="open">กลับ Learning Hub</button></div></section>`;
     scrollTop();return;
   }
   if(f.micro){
@@ -2651,7 +2703,7 @@ function renderHub(){
       const isDone=Boolean(prog.passed);
       const isCur=unlocked&&ch0.n===curSpiralN;
       const starStr=prog.stars>0?('★'.repeat(prog.stars)+'☆'.repeat(3-prog.stars)):'';
-      const nDone=ch0.coreUnit?(v57St.nodeDone[String(ch0.coreUnit)]||{}):{};
+      const nDone=v57St.nodeDone[String(ch0.n)]||{};
       const nCnt=['A','B','C'].filter(k=>nDone[k]&&nDone[k].ok).length;
       const actionAttr=hubAct('openSpiral',ch0.n);
       const statusTxt=isDone?'ผ่านแล้ว':(!unlocked?`🔒 ล็อก (ผ่านวันที่ ${ch0.n-1} ≥75% ก่อน)`:(isCur?'วันปัจจุบัน':'พร้อมเรียน'));
@@ -3086,7 +3138,7 @@ function openUnit(n,allowFreeJump,spiralOverride){
   const V=W.TGAT1HubV57||null;
   const _u28=_uDisp;
   const vMeta=V?V.getChapterMeta(_u28,W):null;
-  const nodeDone=V?V.getNodeDone(n):{};
+  const nodeDone=V?V.getNodeDone(_u28):{};
   const morph=V?V.computeAdaptiveMorph(st()):null;
   const primedWords=V?V.extractPrimedVocabForChapter(_u28,W):[];
   const allocWords=V?V.getChapterAllocatedWords(_u28,W):[];
@@ -3437,6 +3489,7 @@ W.TGAT1Hub=Object.freeze({
       return true;
     }catch(_){return false}
   },
+  getNodeBIds(dayNo){const d=String(Number(dayNo)||curSpiralDay(st().unit));const m=st().nodeBSeen;return (isObj(m)&&Array.isArray(m[d]))?m[d].slice():[]},
   armReturnBanner(dayNo){
     const s=st();
     const d=clamp(Number(dayNo)||curSpiralDay(s.unit),1,30);

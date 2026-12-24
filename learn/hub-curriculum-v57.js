@@ -2100,58 +2100,176 @@
     return out;
   }
 
-  /* Builds a balanced daily round (default 30 Qs = 20 balanced real exam Qs [8 Speaking + 6 TC + 6 RC] + 10 Grade-S curated Cloze/Polysemy/Phrasal/Connector Qs) */
+  function getExcludedNodeBIds(chapterNo, env) {
+    var map = Object.create(null);
+    var E = env || W;
+    try {
+      if (E.TGAT1Hub && typeof E.TGAT1Hub.getNodeBIds === 'function') {
+        var ids = E.TGAT1Hub.getNodeBIds(chapterNo);
+        if (Array.isArray(ids)) ids.forEach(function (id) { if (id) map[String(id)] = 1; });
+      }
+    } catch (_) {}
+    return map;
+  }
+
+  /* Required contiguous Stage-4 anchors for Day u:
+   * - Assigned Long Conversation (5 blanks from TGAT1Speaking30D, 12/12 dialogues = 60/60 blanks across 30 days)
+   * - Assigned Reading passage(s) (1 on normal days, 2 on Boss Days 15 & 30 = 32/32 unique passages) */
+  function getDayRequiredAnchors(chapterNo, env) {
+    var E = env || W;
+    var u = Math.max(1, Math.min(TOTAL_CHAPTERS, Number(chapterNo) || 1));
+    var out = [];
+    var seen = Object.create(null);
+
+    function pushAnchor(it) {
+      if (!it || !it.id || seen[String(it.id)] || !Array.isArray(it.opts) || it.opts.length < 3) return;
+      seen[String(it.id)] = 1;
+      out.push(Object.assign({}, it, { opts: it.opts.slice(), poolType: 'written' }));
+    }
+
+    var spkMod = E.TGAT1Speaking30D;
+    if (spkMod && typeof spkMod.getItemsForDay === 'function') {
+      var dayItems = spkMod.getItemsForDay(u) || [];
+      dayItems.forEach(function (it) {
+        if (it && it.category === 'long') {
+          pushAnchor({
+            id: it.id,
+            source: 'speaking30d',
+            part: 'speaking',
+            category: 'long',
+            c: it.c || 'conv.long',
+            tag: it.tag || 'Speaking · Long Conv 5 ช่อง',
+            dialogueId: it.dialogueId || '',
+            dialogueTitle: it.dialogueTitle || '',
+            setting: it.setting || '',
+            ctx: it.ctx || '',
+            stem: it.stem || '',
+            opts: it.opts || [],
+            ans: Number(it.ans) || 0,
+            hint: it.afterClue || it.hint || '',
+            why: it.why || '',
+            rung: 2
+          });
+        }
+      });
+    } else if (spkMod && Array.isArray(spkMod.LONG_DIALOGUES)) {
+      spkMod.LONG_DIALOGUES.forEach(function (dlg) {
+        if (!dlg || Number(dlg.dayTarget) !== u) return;
+        (dlg.blanks || []).forEach(function (bl) {
+          pushAnchor({
+            id: bl.id,
+            source: 'speaking30d',
+            part: 'speaking',
+            category: 'long',
+            c: 'conv.long',
+            tag: 'Speaking · Long Conv 5 ช่อง',
+            dialogueId: dlg.id,
+            dialogueTitle: dlg.title,
+            setting: dlg.setting,
+            ctx: dlg.script,
+            stem: bl.prompt,
+            opts: bl.opts || [],
+            ans: Number(bl.ans) || 0,
+            hint: bl.afterClue || bl.hint || '',
+            why: bl.why || '',
+            rung: 2
+          });
+        });
+      });
+    }
+
+    var passages = getPassagesForChapter(u, E);
+    passages.forEach(function (p) {
+      if (!p || !Array.isArray(p.items)) return;
+      p.items.forEach(function (it, idx) {
+        if (!it || !Array.isArray(it.options) || it.options.length < 3) return;
+        pushAnchor({
+          id: it.id || ('rc-anchor-' + u + '-' + (p.id || 'p') + '-' + idx),
+          source: 'passages',
+          part: 'rc',
+          c: it.type || 'rc.detail',
+          tag: 'Reading · ' + (p.genre || p.format || 'TGAT1 Passage'),
+          passageId: p.id,
+          ctx: (p.title ? p.title + '\n\n' : '') + (p.text || ''),
+          stem: it.prompt || '',
+          opts: it.options,
+          ans: Number(it.answer) || 0,
+          why: it.why || it.hint || '',
+          rung: 3
+        });
+      });
+    });
+
+    return out;
+  }
+
+  /* Builds a balanced daily round (default 30 Qs = contiguous Long Conv/Reading anchors + balanced real exam Qs + curated Grade-S Cloze/Polysemy/Phrasal/Connector Qs) */
   function buildChapterMegaRound(chapterNo, count, env) {
     var E = env || W;
     var u = Math.max(1, Math.min(TOTAL_CHAPTERS, Number(chapterNo) || 1));
     var lim = Math.max(10, Math.min(30, Number(count) || 30));
-    var wNeed = Math.round(lim * (2 / 3)); // 20 of 30
-    var vNeed = lim - wNeed;               // 10 of 30
+    var excl = getExcludedNodeBIds(u, E);
+    var anchors = lim >= 15 ? getDayRequiredAnchors(u, E) : [];
+    var pickedIds = Object.create(null);
+    anchors.forEach(function (a) { if (a && a.id) pickedIds[String(a.id)] = 1; });
+    var anchorSpk = 0, anchorRc = 0;
+    anchors.forEach(function (a) {
+      if (a.part === 'speaking') anchorSpk++;
+      else if (a.part === 'rc') anchorRc++;
+    });
+
+    var remLim = Math.max(0, lim - anchors.length);
+    var wNeed = Math.round(remLim * (2 / 3));
+    var vNeed = remLim - wNeed;
     var fullPool = getChapterWrittenPool(u, E);
+    var filteredPool = fullPool.filter(function (it) { return it && !excl[String(it.id)] && !pickedIds[String(it.id)]; });
+    var activePool = filteredPool.length ? filteredPool : fullPool.filter(function (it) { return it && !pickedIds[String(it.id)]; });
     var s = getState();
     var wMap = (s.bankProgress && s.bankProgress[String(u)] && s.bankProgress[String(u)].written) || {};
-    var unseen = fullPool.filter(function (it) { return !Object.prototype.hasOwnProperty.call(wMap, it.id); });
-    var missed = fullPool.filter(function (it) { return wMap[it.id] === 0; });
-    var seenOk = fullPool.filter(function (it) { return wMap[it.id] === 1; });
+    var unseen = activePool.filter(function (it) { return !Object.prototype.hasOwnProperty.call(wMap, it.id); });
+    var missed = activePool.filter(function (it) { return wMap[it.id] === 0; });
+    var seenOk = activePool.filter(function (it) { return wMap[it.id] === 1; });
     var orderedPool = unseen.concat(missed, seenOk);
 
-    var targetSpk = Math.round(wNeed * 0.4); // 8
-    var targetTc = Math.round(wNeed * 0.3);  // 6
-    var targetRc = wNeed - targetSpk - targetTc; // 6
+    var totalTargetSpk = Math.round(lim * (2 / 3) * 0.4);
+    var totalTargetRc = Math.round(lim * (2 / 3)) - totalTargetSpk - Math.round(lim * (2 / 3) * 0.3);
+    var targetSpk = Math.max(0, Math.min(wNeed, totalTargetSpk - anchorSpk));
+    var targetRc = Math.max(0, Math.min(wNeed - targetSpk, totalTargetRc - anchorRc));
+    var targetTc = Math.max(0, wNeed - targetSpk - targetRc);
     var spkArr = [], tcArr = [], rcArr = [], restArr = [];
-    var pickedIds = Object.create(null);
     orderedPool.forEach(function (it) {
-      if (it.part === 'speaking' && spkArr.length < targetSpk) { spkArr.push(it); pickedIds[it.id] = 1; }
-      else if (it.part === 'tc' && tcArr.length < targetTc) { tcArr.push(it); pickedIds[it.id] = 1; }
-      else if (it.part === 'rc' && rcArr.length < targetRc) { rcArr.push(it); pickedIds[it.id] = 1; }
+      if (it.part === 'speaking' && spkArr.length < targetSpk) { spkArr.push(it); pickedIds[String(it.id)] = 1; }
+      else if (it.part === 'tc' && tcArr.length < targetTc) { tcArr.push(it); pickedIds[String(it.id)] = 1; }
+      else if (it.part === 'rc' && rcArr.length < targetRc) { rcArr.push(it); pickedIds[String(it.id)] = 1; }
       else restArr.push(it);
     });
     var wList = spkArr.concat(tcArr, rcArr);
     for (var ri = 0; ri < restArr.length && wList.length < wNeed; ri++) {
-      if (!pickedIds[restArr[ri].id]) { wList.push(restArr[ri]); pickedIds[restArr[ri].id] = 1; }
+      if (!pickedIds[String(restArr[ri].id)]) { wList.push(restArr[ri]); pickedIds[String(restArr[ri].id)] = 1; }
     }
     wList = wList.map(function (it) { return Object.assign({}, it, { opts: it.opts.slice(), poolType: 'written' }); });
 
-    var vList = buildChapterVocabRound(u, vNeed, E);
+    var vList = vNeed > 0 ? buildChapterVocabRound(u, vNeed, E).filter(function (it) { return it && !excl[String(it.id)] && !pickedIds[String(it.id)]; }) : [];
     if (wList.length < wNeed) {
-      vList = buildChapterVocabRound(u, lim - wList.length, E);
+      var extraV = buildChapterVocabRound(u, Math.max(0, remLim - wList.length), E).filter(function (it) { return it && !excl[String(it.id)] && !pickedIds[String(it.id)]; });
+      vList = extraV;
     } else if (vList.length < vNeed) {
-      for (var rj = 0; rj < restArr.length && wList.length + vList.length < lim; rj++) {
-        if (!pickedIds[restArr[rj].id]) {
+      for (var rj = 0; rj < restArr.length && wList.length + vList.length < remLim; rj++) {
+        if (!pickedIds[String(restArr[rj].id)]) {
           wList.push(Object.assign({}, restArr[rj], { opts: restArr[rj].opts.slice(), poolType: 'written' }));
-          pickedIds[restArr[rj].id] = 1;
+          pickedIds[String(restArr[rj].id)] = 1;
         }
       }
     }
-    // Interleave smoothly: 2 real written → 1 curated Grade-S vocab/cloze
+    // Interleave non-anchor items smoothly: 2 real written -> 1 curated Grade-S vocab/cloze, then append contiguous anchors
     var out = [];
     var wi = 0, vi = 0;
-    while (out.length < lim && (wi < wList.length || vi < vList.length)) {
+    while (out.length < remLim && (wi < wList.length || vi < vList.length)) {
       if (wi < wList.length) out.push(wList[wi++]);
-      if (out.length < lim && wi < wList.length) out.push(wList[wi++]);
-      if (out.length < lim && vi < vList.length) out.push(vList[vi++]);
+      if (out.length < remLim && wi < wList.length) out.push(wList[wi++]);
+      if (out.length < remLim && vi < vList.length) out.push(vList[vi++]);
     }
-    return out;
+    return anchors.length ? out.concat(anchors.slice(0, Math.max(anchors.length, lim - out.length))) : out;
   }
 
   /* Builds a curated 20-30 Q cross-day round pulling top-yield questions across unlocked days */
@@ -2778,6 +2896,7 @@
     var primed = extractPrimedVocabForChapter(u, E);
     var allocWords = getChapterAllocatedWords(u, E);
     var lid = meta.labId || '';
+    var excl = getExcludedNodeBIds(u, E);
 
     if (lid === 'showdown-2choice') {
       // Dedicated 2-Choice Showdown Lab (10 curated 50/50 showdowns + 1 Reverse Engineering)
@@ -2826,7 +2945,7 @@
       THAI_L1_TRAPS.forEach(function (tr) {
         items.push(Object.assign({ rung: 1 }, tr, { opts: tr.opts.slice() }));
       });
-      var l1Pool = sxItems.filter(function (x) { return x && (x.f === 'tc.used-to' || x.f === 'tc.preposition' || x.f === 'tc.gerund-inf'); });
+      var l1Pool = sxItems.filter(function (x) { return x && !excl[String(x.i || '')] && (x.f === 'tc.used-to' || x.f === 'tc.preposition' || x.f === 'tc.gerund-inf'); });
       l1Pool.slice(0, 2).forEach(function (sx, idx) {
         var opts = sx.options || sx.o || [];
         var stemTxt = String(sx.prompt || sx.p || sx.s || '').trim();
@@ -2855,7 +2974,7 @@
           ans: 0, why: idm.idiom + ' (' + idm.th + ') → ' + (idm.respTh || '')
         });
       });
-      var bSpeak = bank.filter(function (q) { return q && String(q.prompt || '').trim().length >= 6 && (q.category === 'qr' || q.category === 'short' || q.category === 'long'); });
+      var bSpeak = bank.filter(function (q) { return q && !excl[String(q.id || '')] && String(q.prompt || '').trim().length >= 6 && (q.category === 'qr' || q.category === 'short' || q.category === 'long'); });
       var speakSpan = Math.max(1, bSpeak.length - 4);
       var speakOffset = ((Math.max(1, u) - 1) * 6) % speakSpan;
       bSpeak.slice(speakOffset, speakOffset + 4).forEach(function (q) {
@@ -2866,9 +2985,9 @@
         });
       });
       if (E.TGAT1Speaking30D && typeof E.TGAT1Speaking30D.getItemsForDay === 'function') {
-        var s30 = E.TGAT1Speaking30D.getItemsForDay(u);
+        var s30 = (E.TGAT1Speaking30D.getItemsForDay(u) || []).filter(function (sp) { return sp && sp.category !== 'long' && !excl[String(sp.id || '')]; });
         if (s30.length < 2 && typeof E.TGAT1Speaking30D.getItemsUpToTier === 'function') {
-          var tierPool = E.TGAT1Speaking30D.getItemsUpToTier(meta.vocabTier || 'B');
+          var tierPool = (E.TGAT1Speaking30D.getItemsUpToTier(meta.vocabTier || 'B') || []).filter(function (sp) { return sp && sp.category !== 'long' && !excl[String(sp.id || '')]; });
           var tOff = ((u - 1) * 4) % Math.max(1, tierPool.length);
           s30 = tierPool.slice(tOff, tOff + 4);
         }
@@ -2915,7 +3034,7 @@
       }
     } else if (meta.archetype === 'cloze') {
       var fams = meta.structFams || [];
-      var pool = sxItems.concat(extraG).filter(function (x) { return x && (!fams.length || fams.indexOf(x.f) >= 0); });
+      var pool = sxItems.concat(extraG).filter(function (x) { return x && !excl[String(x.i || x.id || '')] && (!fams.length || fams.indexOf(x.f) >= 0); });
       pool.slice(0, 8).forEach(function (sx, idx) {
         var opts = sx.options || sx.o || [];
         var stemTxt = String(sx.prompt || sx.p || sx.s || '').trim();
@@ -2944,15 +3063,6 @@
           ans: 0, why: pw.w + ' = ' + (pw.th || '') + (pw.ex ? ' · ' + pw.ex : '')
         });
       });
-      passages.slice(0, 2).forEach(function (p) {
-        (p.items || []).slice(0, 4).forEach(function (it, idx) {
-          items.push({
-            id: it.id || ('lab-' + u + '-rc-' + idx), rung: 3, tag: 'Rung 3 · ' + (p.genre || p.format || 'TGAT1 Passage'),
-            c: it.type || 'rc.detail', ctx: p.title + '\n\n' + p.text, stem: it.prompt || '',
-            opts: (it.options || []).slice(), ans: Number(it.answer) || 0, why: it.why || it.hint || ''
-          });
-        });
-      });
       if (items.length >= 2) {
         var sdRc = buildTwoChoiceShowdown(items[0]);
         if (sdRc) items.push(Object.assign(sdRc, { rung: 3, tag: '⚡ 2-Choice Showdown · ดวล 2 ช้อยส์สุดท้าย' }));
@@ -2961,14 +3071,22 @@
       }
     }
 
-    // Ensure Stage 4 Prove is consistently ~30 questions (45 min) on Lab/Boss days too
+    // Guarantee full contiguous Reading Passage(s) & Long Conversation anchors on every Lab/Boss day (32/32 passages, 12/12 dialogues)
+    var seenLab = Object.create(null);
+    items.forEach(function (it) { if (it && it.id) seenLab[String(it.id)] = 1; });
+    var dayAnchors = getDayRequiredAnchors(u, E);
+    dayAnchors.forEach(function (a) {
+      if (!a || !a.id || seenLab[String(a.id)]) return;
+      seenLab[String(a.id)] = 1;
+      items.push(Object.assign({ rung: a.rung || 3 }, a));
+    });
+
+    // Ensure Stage 4 Prove is consistently ~30 questions (45 min) on Lab/Boss days too, with 0 same-day Node B overlap
     if (items.length < 30 && typeof buildChapterMegaRound === 'function') {
-      var seenLab = Object.create(null);
-      items.forEach(function (it) { if (it && it.id) seenLab[String(it.id)] = 1; });
       var megaTop = buildChapterMegaRound(u, 30, E);
       for (var ti = 0; ti < megaTop.length && items.length < 30; ti++) {
         var mt = megaTop[ti];
-        if (!mt || !mt.id || seenLab[String(mt.id)]) continue;
+        if (!mt || !mt.id || seenLab[String(mt.id)] || excl[String(mt.id)]) continue;
         seenLab[String(mt.id)] = 1;
         items.push(Object.assign({ rung: 3 }, mt));
       }

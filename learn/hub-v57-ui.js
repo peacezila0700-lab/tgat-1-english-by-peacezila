@@ -176,9 +176,9 @@
         kind: 'lab',
         unit: u,
         title: 'วันที่ ' + u + '/' + maxCh + ' · ' + session.meta.title,
-        subtitle: (session.meta.worldShort || session.meta.archetypeMeta.label) + ' · มูลค่า ' + session.meta.scoreValue.label,
+        subtitle: (session.meta.worldShort || session.meta.archetypeMeta.label) + ' · มูลค่า ' + session.meta.scoreValue.label + (u >= 16 ? ' · ⏱️ จับเวลา 35 นาที' : ''),
         items: session.items.map(function (it) { return it.t === 'showdown' || it.t === 'reveng' ? it : shuffleOpts(it); }),
-        timedSec: 0
+        timedSec: u >= 16 ? 35 * 60 : 0
       });
     });
   }
@@ -219,9 +219,9 @@
         title: isGlobal ? modeLabel : ('วันที่ ' + u + '/' + maxCh + ' · ' + modeLabel),
         subtitle: isGlobal
           ? ('คัดเฉพาะตัวออกสอบบ่อยสุด (' + items.length + ' ข้อใหม่ไม่ซ้ำ)')
-          : ((meta ? meta.title + ' · CEFR ' + meta.cefr : '') + ' (' + items.length + ' ข้อ)'),
+          : ((meta ? meta.title + ' · CEFR ' + meta.cefr : '') + ' (' + items.length + ' ข้อ)' + ((isMega && u >= 16) ? ' · ⏱️ จับเวลา 35 นาที' : '')),
         items: items.map(shuffleOpts),
-        timedSec: 0
+        timedSec: (isMega && u >= 16) ? 35 * 60 : 0
       });
     });
   }
