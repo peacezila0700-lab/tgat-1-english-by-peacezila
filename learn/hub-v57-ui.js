@@ -88,14 +88,15 @@
       var V = W.TGAT1HubV57;
       var el = appEl();
       if (!V || !el) return;
-      var u = Math.max(1, Math.min(28, Number(chapterNo) || 1));
+      var maxCh = (V && V.TOTAL_CHAPTERS) || 30;
+      var u = Math.max(1, Math.min(maxCh, Number(chapterNo) || 1));
       var session = V.buildLabSession(u, W);
       if (!session) return;
       var meta = session.meta;
       var st = V.getState();
       var doneRec = (st.chapterDone && st.chapterDone[String(u)]) || (st.labDone && st.labDone[String(u)]) || null;
       var formula = meta.clozeFormula || V.getClozeFormulaForConcepts(meta.concepts);
-      setChrome('บทที่ ' + u + ' · ' + (meta.worldShort || meta.archetypeMeta.short));
+      setChrome('วันที่ ' + u + '/' + maxCh + ' · ' + (meta.worldShort || meta.archetypeMeta.short));
 
       var primedHtml = session.primedWords.length
         ? '<div class="lh-vocab-words u-mt-8">' + session.primedWords.slice(0, 10).map(function (w) {
@@ -120,7 +121,7 @@
         '<div class="lh-top"><button type="button" class="st-btn ghost small" data-act="hub" data-fn="open">← กลับหน้าเรียน</button></div>' +
         '<section class="st-card lh-card" data-world="' + esc(meta.worldId || 'w1') + '">' +
           '<div class="lh-v57-meta-line">' +
-            '<span>บทที่ ' + u + '/28</span><span aria-hidden="true">·</span>' +
+            '<span>วันที่ ' + u + '/' + maxCh + '</span><span aria-hidden="true">·</span>' +
             '<span>' + esc(meta.worldShort || meta.archetypeMeta.label) + '</span><span aria-hidden="true">·</span>' +
             '<span class="lh-v57-val">' + esc(meta.scoreValue.label) + '</span>' +
           '</div>' +
@@ -135,6 +136,8 @@
             '<button type="button" class="hc-link-row" ' + callAct('startShowdownArena', [8]) + '><span><b>วัดใจ 2 ช้อยส์สุดท้าย</b><small>ตัด 2 ข้อผิดชัดให้ก่อน เหลือเฉพาะคู่ที่ใกล้กัน</small></span><span aria-hidden="true">›</span></button>' +
             '<button type="button" class="hc-link-row" ' + callAct('startReverseEngArena', [6]) + '><span><b>เช็กจุดผิดช้อยส์หลอก</b><small>ฝึกดูให้ออกว่าตัวลวงพลาดตรงจุดไหน</small></span><span aria-hidden="true">›</span></button>' +
           '</div>' +
+          (W.TGAT1HubMiniGames ? W.TGAT1HubMiniGames.renderDayGameArenaHtml(u, { embedded: true }) : '') +
+          (W.TGAT1Speaking30D ? W.TGAT1Speaking30D.renderDecoderDrawerHtml(u) : '') +
           '<h2 class="lh-h">สิ่งที่ได้จากบทนี้</h2>' +
           '<ul class="lh-obj">' + (meta.obj || []).map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul>' +
           '<div class="lh-v57-formula u-mt-10">' +
@@ -154,13 +157,14 @@
     ensureBankThen(function () {
       var V = W.TGAT1HubV57;
       if (!V) return;
-      var u = Math.max(1, Math.min(28, Number(chapterNo) || 1));
+      var maxCh = (V && V.TOTAL_CHAPTERS) || 30;
+      var u = Math.max(1, Math.min(maxCh, Number(chapterNo) || 1));
       var session = V.buildLabSession(u, W);
       if (!session || !session.items.length) return;
       startRun({
         kind: 'lab',
         unit: u,
-        title: 'บทที่ ' + u + ' · ' + session.meta.title,
+        title: 'วันที่ ' + u + '/' + maxCh + ' · ' + session.meta.title,
         subtitle: (session.meta.worldShort || session.meta.archetypeMeta.label) + ' · มูลค่า ' + session.meta.scoreValue.label,
         items: session.items.map(function (it) { return it.t === 'showdown' || it.t === 'reveng' ? it : shuffleOpts(it); }),
         timedSec: 0
@@ -173,7 +177,8 @@
     ensureBankThen(function () {
       var V = W.TGAT1HubV57;
       if (!V) return;
-      var u = Math.max(1, Math.min(28, Number(chapterNo) || 1));
+      var maxCh = (V && V.TOTAL_CHAPTERS) || 30;
+      var u = Math.max(1, Math.min(maxCh, Number(chapterNo) || 1));
       var m = String(mode || 'next');
       var lim = Number(count) || (m === 'heavy' ? 30 : 15);
       var meta = V.getChapterMeta ? V.getChapterMeta(u, W) : null;
@@ -189,7 +194,7 @@
         kind: isVocab ? 'ch-vocab' : 'ch-bank',
         mode: m,
         unit: u,
-        title: 'บทที่ ' + u + '/28 · ' + modeLabel,
+        title: 'วันที่ ' + u + '/' + maxCh + ' · ' + modeLabel,
         subtitle: (meta ? meta.title + ' · CEFR ' + meta.cefr : '') + ' (' + items.length + ' ข้อ)',
         items: items.map(shuffleOpts),
         timedSec: 0
@@ -325,7 +330,8 @@
     ensureBankThen(function () {
       var V = W.TGAT1HubV57;
       if (!V) return;
-      var u = Math.max(1, Math.min(28, Number(unitNo) || 1));
+      var maxCh = (V && V.TOTAL_CHAPTERS) || 30;
+      var u = Math.max(1, Math.min(maxCh, Number(unitNo) || 1));
       var items = [];
       var bank = Array.isArray(W.VLT_BANK) ? W.VLT_BANK : [];
       var sx = (W.TGAT1_STRUCTURE_EXTRA && Array.isArray(W.TGAT1_STRUCTURE_EXTRA.items)) ? W.TGAT1_STRUCTURE_EXTRA.items : [];
@@ -423,6 +429,11 @@
       leftSec: Number(cfg.timedSec) || 0,
       onBreak: false,
       breaksTaken: [],
+      elimMode: false,
+      elim: {},
+      showXRay: false,
+      conf: '',
+      toolsOpen: false,
       itemAt: Date.now()
     };
     if (RUN.timedSec > 0) {
@@ -562,17 +573,43 @@
     var ctxHtml = formatContextHtml(it);
 
     var optsHtml = (it.opts || []).map(function (o, idx) {
+      var isElim = !done && RUN.elim && RUN.elim[idx];
       var cls = '';
       if (done) {
         if (idx === it.ans) cls = 'ok';
         else if (idx === a.sel) cls = 'bad';
+      } else if (isElim) {
+        cls = 'lh-opt-elim';
       }
-      return '<button type="button" class="lh-opt ' + cls + '" ' + (done ? 'disabled' : '') + ' ' + callAct('pick', [idx]) + '>' +
+      var fn = (!done && RUN.elimMode) ? callAct('toggleElim', [idx]) : callAct('pick', [idx]);
+      return '<button type="button" class="lh-opt ' + cls + '" ' + (done ? 'disabled' : '') + ' ' + fn + '>' +
         '<span class="lh-L">' + String.fromCharCode(65 + idx) + '</span>' +
         '<span class="lh-o"' + (/[ก-๙]/.test(o) ? '' : ' lang="en"') + '>' + esc(o) + '</span>' +
-        (done && idx === it.ans ? '<span class="lh-mark">ถูก</span>' : '') +
+        (done && idx === it.ans ? '<span class="lh-mark">ถูก</span>' : (isElim ? '<span class="lh-mark">ตัดออก</span>' : '')) +
         '</button>';
     }).join('');
+
+    var toolsDrawerHtml = !done
+      ? '<details class="hc-tools lh-tools-fold u-mt-10"' + (RUN.toolsOpen ? ' open' : '') + '>' +
+          '<summary>ตัวช่วยทำข้อสอบ (ตัดช้อยส์ · โครงสร้างประโยค · ความมั่นใจ)</summary>' +
+          '<div class="hc-tools-body">' +
+            '<div class="st-inline">' +
+              '<span class="hc-muted">มั่นใจแค่ไหน:</span>' +
+              [['sure', 'ชัวร์'], ['unsure', 'ลังเล'], ['guess', 'เดา']].map(function (c) {
+                return '<button type="button" class="st-btn ' + (RUN.conf === c[0] ? '' : 'ghost') + ' small" ' + callAct('setConf', [c[0]]) + '>' + c[1] + '</button>';
+              }).join('') +
+            '</div>' +
+            '<div class="st-inline u-mt-8">' +
+              '<button type="button" class="st-btn ' + (RUN.elimMode ? 'secondary' : 'ghost') + ' small" ' + callAct('toggleElimMode') + '>' + (RUN.elimMode ? '✓ ปิดโหมดตัดช้อยส์' : '✕ ตัดช้อยส์') + '</button>' +
+              '<button type="button" class="st-btn ' + (RUN.showXRay ? 'secondary' : 'ghost') + ' small" ' + callAct('toggleXRay') + '>' + (RUN.showXRay ? '✓ ปิด X-Ray' : '🔍 X-Ray โครงสร้าง') + '</button>' +
+            '</div>' +
+          '</div>' +
+        '</details>'
+      : '';
+
+    var stemHtml = (RUN.showXRay && W.TGAT1HubLabs && typeof W.TGAT1HubLabs.renderXRayHtml === 'function')
+      ? W.TGAT1HubLabs.renderXRayHtml(it.stem || '')
+      : esc(it.stem || '');
 
     var fbHeadline = done
       ? ((W.TGAT1HumanCraft && typeof W.TGAT1HumanCraft.pickHumanFeedback === 'function')
@@ -599,8 +636,9 @@
           (RUN.subtitle ? '<span aria-hidden="true">·</span><span>' + esc(RUN.subtitle) + '</span>' : '') +
         '</div>' +
         ctxHtml +
-        '<h2 class="lh-stem"' + (/[ก-๙]/.test(it.stem || '') ? '' : ' lang="en"') + '>' + esc(it.stem || '') + '</h2>' +
+        '<h2 class="lh-stem"' + (/[ก-๙]/.test(it.stem || '') ? '' : ' lang="en"') + '>' + stemHtml + '</h2>' +
         specialBox +
+        toolsDrawerHtml +
         '<div class="lh-opts">' + optsHtml + '</div>' +
         fbHtml +
       '</section>' +
@@ -635,12 +673,13 @@
     var autoCause = null;
     // Silent Autopilot & Learning Hub sync
     try {
+      var usedConf = RUN.conf || 'unsure';
       if (W.TGAT1HubScience && typeof W.TGAT1HubScience.observeQuestionOutcome === 'function') {
         var obs = W.TGAT1HubScience.observeQuestionOutcome({
           ok: ok,
           cat: it.c || 'tc.vocab',
           elapsedSec: elapsedSec,
-          conf: 'unsure',
+          conf: usedConf,
           stem: it.stem || '',
           selectedText: (it.opts && it.opts[sel]) || '',
           answerText: (it.opts && it.opts[it.ans]) || '',
@@ -659,12 +698,45 @@
           why: it.why || ''
         });
       }
+      if ((!ok || (RUN.conf === 'sure' && !ok)) && W.TGAT1Hub && typeof W.TGAT1Hub.recordStealthMiss === 'function') {
+        W.TGAT1Hub.recordStealthMiss(it.c || it.part || 'tc.vocab', false, it.word || '');
+      }
       if ((RUN.kind === 'ch-bank' || RUN.kind === 'ch-vocab') && RUN.unit >= 1 && W.TGAT1HubV57 && typeof W.TGAT1HubV57.recordBankAnswer === 'function') {
         W.TGAT1HubV57.recordBankAnswer(RUN.unit, it.id, ok, RUN.kind === 'ch-vocab' ? 'vocab' : 'written');
       }
     } catch (_) {}
 
     RUN.ans[RUN.i] = { sel: sel, ok: ok, done: true, autoCause: autoCause, elapsedSec: elapsedSec };
+    renderRun();
+  }
+
+  function toggleElimMode() {
+    if (!RUN || (RUN.ans[RUN.i] && RUN.ans[RUN.i].done)) return;
+    RUN.toolsOpen = true;
+    RUN.elimMode = !RUN.elimMode;
+    renderRun();
+  }
+
+  function toggleElim(idx) {
+    if (!RUN || (RUN.ans[RUN.i] && RUN.ans[RUN.i].done)) return;
+    RUN.toolsOpen = true;
+    RUN.elim = RUN.elim || {};
+    var k = Number(idx);
+    RUN.elim[k] = !RUN.elim[k];
+    renderRun();
+  }
+
+  function toggleXRay() {
+    if (!RUN) return;
+    RUN.toolsOpen = true;
+    RUN.showXRay = !RUN.showXRay;
+    renderRun();
+  }
+
+  function setConf(c) {
+    if (!RUN || (RUN.ans[RUN.i] && RUN.ans[RUN.i].done)) return;
+    RUN.toolsOpen = true;
+    RUN.conf = (c === 'sure' || c === 'unsure' || c === 'guess') ? c : 'unsure';
     renderRun();
   }
 
@@ -680,11 +752,17 @@
         RUN.breaksTaken.push(nextIdx);
         RUN.i = nextIdx;
         RUN.onBreak = true;
+        RUN.elimMode = false;
+        RUN.elim = {};
+        RUN.conf = '';
         renderRun();
         scrollTop();
         return;
       }
       RUN.i = nextIdx;
+      RUN.elimMode = false;
+      RUN.elim = {};
+      RUN.conf = '';
       RUN.itemAt = Date.now();
       renderRun();
       scrollTop();
@@ -701,51 +779,84 @@
     var el = appEl();
     if (!el) return;
     var V = W.TGAT1HubV57;
+    var maxCh = (V && V.TOTAL_CHAPTERS) || 30;
     var total = Math.max(1, r.items.length);
     var pct = Math.round((r.score / total) * 100);
     var summaryNote = '';
+    var dayResult = null;
 
     if (V) {
+      if ((r.kind === 'lab' || r.kind === 'booster' || r.kind === 'ch-bank') && r.unit >= 1 && total >= 10 && typeof V.recordDayAttempt === 'function') {
+        dayResult = V.recordDayAttempt(r.unit, pct);
+      }
       if ((r.kind === 'lab' || r.kind === 'booster') && r.unit >= 1) {
         V.markLabDone(r.unit, r.score, total);
-        summaryNote = 'จบบทที่ ' + r.unit + '/28 แล้ว เดี๋ยวอีก 2 วันค่อยมาลองทวนสั้นๆ อีกทีนะ';
+        var starsTxt = dayResult ? (dayResult.stars === 3 ? '★★★' : dayResult.stars === 2 ? '★★☆' : dayResult.stars === 1 ? '★☆☆' : '') : '';
+        summaryNote = dayResult && dayResult.passed
+          ? 'ผ่านวันที่ ' + r.unit + '/' + maxCh + ' ' + starsTxt + (dayResult.unlockedNext ? ' · ปลดล็อกวันที่ ' + dayResult.unlockedNext + ' แล้ว!' : ' · พิชิตครบ 30 วันแล้ว!')
+          : 'ได้ ' + pct + '% (เกณฑ์ปลดล็อกวันที่ถัดไปคือ ≥ 75%) — กดซ่อมจุดที่พลาดแล้วลองอีกรอบได้เลย';
       } else if (r.kind === 'checkpoint' && r.cp >= 1) {
         V.saveMiniCheckpointResult(r.cp, r.score, total, r.partStats);
         summaryNote = 'เทียบสเกล TGAT1 เต็ม 100 ของชุด ' + r.cp + ' ประมาณ ' + pct + '/100 คะแนน';
       } else if (r.kind === 'verify48' && r.unit >= 1) {
         var ver = V.completeVerification(r.unit, r.score, total);
         summaryNote = ver.verified
-          ? 'แม่นเลย! บทที่ ' + r.unit + ' จำได้ข้ามวันแล้ว'
+          ? 'แม่นเลย! วันที่ ' + r.unit + ' จำได้ข้ามวันแล้ว'
           : 'ยังมีบางจุดที่เลือนนิดหน่อย เก็บไว้ให้เจอรอบหน้าอีกทีนะ';
       } else if ((r.kind === 'ch-bank' || r.kind === 'ch-vocab') && r.unit >= 1 && typeof V.getChapterBankStats === 'function') {
         var bSt = V.getChapterBankStats(r.unit, W);
         if (r.kind === 'ch-vocab') {
-          summaryNote = 'เก็บคลังโจทย์ศัพท์บทที่ ' + r.unit + ' ไปแล้ว ' + bSt.vocabDone + ' / ' + bSt.vocabTotal + ' ข้อ (เหลืออีก ' + bSt.vocabLeft + ' ข้อใหม่)';
+          summaryNote = 'เก็บคลังโจทย์ศัพท์วันที่ ' + r.unit + ' ไปแล้ว ' + bSt.vocabDone + ' / ' + bSt.vocabTotal + ' ข้อ (เหลืออีก ' + bSt.vocabLeft + ' ข้อใหม่)';
         } else {
-          summaryNote = 'เก็บคลังโจทย์จริงบทที่ ' + r.unit + ' ไปแล้ว ' + bSt.writtenDone + ' / ' + bSt.writtenTotal + ' ข้อ (แม่น ' + bSt.writtenAcc + '% · เหลืออีก ' + bSt.writtenLeft + ' ข้อใหม่)';
-          if (bSt.writtenDone >= Math.min(30, bSt.writtenTotal) && bSt.writtenAcc >= 70) {
+          var starSuffix = dayResult && dayResult.passed
+            ? ' · ปลดล็อกวันที่ ' + (dayResult.unlockedNext || r.unit) + ' ' + (dayResult.stars === 3 ? '★★★' : dayResult.stars === 2 ? '★★☆' : '★☆☆')
+            : '';
+          summaryNote = 'เก็บคลังโจทย์จริงวันที่ ' + r.unit + ' ไปแล้ว ' + bSt.writtenDone + ' / ' + bSt.writtenTotal + ' ข้อ (แม่น ' + bSt.writtenAcc + '% · เหลืออีก ' + bSt.writtenLeft + ' ข้อใหม่)' + starSuffix;
+          if (bSt.writtenDone >= Math.min(30, bSt.writtenTotal) && bSt.writtenAcc >= 75) {
             V.markChapterDone(r.unit, bSt.writtenRight, bSt.writtenDone);
           }
         }
       }
     }
 
+    if (W.TGAT1HubAutopilot && r.unit >= 1) {
+      if (r.kind === 'ch-vocab') {
+        W.TGAT1HubAutopilot.markStageDone(r.unit, 'warmup', pct);
+      } else if (
+        (r.kind === 'lab' || r.kind === 'booster' || r.kind === 'ch-bank') &&
+        ((dayResult && dayResult.passed) || pct >= 75)
+      ) {
+        W.TGAT1HubAutopilot.markStageDone(r.unit, 'prove', pct);
+      }
+    }
+
+    var nextUnlocked = Boolean(V && typeof V.isDayUnlocked === 'function' ? (r.unit < maxCh && V.isDayUnlocked(r.unit + 1)) : (r.unit < maxCh));
     var bankNextHtml = '';
     if ((r.kind === 'ch-bank' || r.kind === 'ch-vocab') && r.unit >= 1 && V && typeof V.getChapterBankStats === 'function') {
       var stNow = V.getChapterBankStats(r.unit, W);
       if (r.kind === 'ch-vocab') {
-        bankNextHtml = '<button type="button" class="st-btn" ' + callAct('startChapterBank', [r.unit, 'vocab', 15]) + '>ลุยศัพท์บทที่ ' + r.unit + ' ต่ออีก 15 ข้อ →</button>';
+        bankNextHtml = '<button type="button" class="st-btn" ' + callAct('startChapterBank', [r.unit, 'vocab', 15]) + '>ลุยศัพท์วันที่ ' + r.unit + ' ต่ออีก 15 ข้อ →</button>';
       } else {
         if (stNow.writtenLeft > 0) {
           bankNextHtml += '<button type="button" class="st-btn" ' + callAct('startChapterBank', [r.unit, 'next', 15]) + '>ลุยชุดถัดไป 15 ข้อใหม่ (เหลือ ' + stNow.writtenLeft + ' ข้อ) →</button>';
         }
         if (stNow.writtenWrong > 0) {
-          bankNextHtml += '<button type="button" class="st-btn secondary" ' + callAct('startChapterBank', [r.unit, 'wrong', 15]) + '>ซ่อมข้อที่ผิด (' + stNow.writtenWrong + ' ข้อ)</button>';
+          bankNextHtml += '<button type="button" class="st-btn secondary" ' + callAct('startChapterBank', [r.unit, 'wrong', 15]) + '>🔧 ซ่อมจุดที่พลาด (' + stNow.writtenWrong + ' ข้อ)</button>';
         }
       }
-      bankNextHtml += '<button type="button" class="st-btn ghost" data-act="hub" data-fn="openSpiral" data-args="[' + r.unit + ']">กลับหน้าบทที่ ' + r.unit + '</button>';
-      if (r.unit < 28) {
-        bankNextHtml += '<button type="button" class="st-btn secondary" data-act="hub" data-fn="openSpiral" data-args="[' + (r.unit + 1) + ']">ลุยต่อบทที่ ' + (r.unit + 1) + ' 🚀</button>';
+      bankNextHtml += '<button type="button" class="st-btn ghost" data-act="hub" data-fn="openSpiral" data-args="[' + r.unit + ']">กลับหน้าวันที่ ' + r.unit + '</button>';
+      if (r.unit < maxCh && nextUnlocked) {
+        bankNextHtml += '<button type="button" class="st-btn secondary" data-act="hub" data-fn="openSpiral" data-args="[' + (r.unit + 1) + ']">ลุยต่อวันที่ ' + (r.unit + 1) + ' 🚀</button>';
+      }
+    }
+
+    var apBtnHtml = '';
+    if (W.TGAT1HubAutopilot && r.unit >= 1) {
+      var apPlan = W.TGAT1HubAutopilot.getDayPlan(r.unit, W);
+      if (apPlan.nextStep) {
+        apBtnHtml = '<button type="button" class="st-btn" data-act="call" data-fn="TGAT1HubAutopilot.startNext" data-args="[' + r.unit + ']">🚀 ไปขั้นถัดไปของวันที่ ' + r.unit + ' →</button>';
+      } else if (!apPlan.takeawaySeen) {
+        apBtnHtml = '<button type="button" class="st-btn" data-act="call" data-fn="TGAT1HubAutopilot.openDayTakeaway" data-args="[' + r.unit + ']">🌙 สรุป 1 นาทีก่อนปิดวัน</button>';
       }
     }
 
@@ -761,13 +872,15 @@
     el.innerHTML =
       '<section class="st-card lh-card" role="status">' +
         '<div class="lh-v57-meta-line"><span>' + esc(r.title) + '</span><span aria-hidden="true">·</span><span>เสร็จสิ้น</span></div>' +
-        '<h1 class="st-title u-mt-6">ตอบถูก ' + r.score + ' / ' + total + ' ข้อ (' + pct + '%)</h1>' +
+        '<h1 class="st-title u-mt-6">ตอบถูก ' + r.score + ' / ' + total + ' ข้อ (' + pct + '%)' + (dayResult && dayResult.stars ? ' <span class="lh-day-stars">' + ('★'.repeat(dayResult.stars) + '☆'.repeat(3 - dayResult.stars)) + '</span>' : '') + '</h1>' +
         (summaryNote ? '<p class="lh-p">' + esc(summaryNote) + '</p>' : '') +
         breakdownHtml +
         '<div class="lh-actions u-mt-12">' +
+          apBtnHtml +
           bankNextHtml +
-          '<button type="button" class="st-btn ' + (bankNextHtml ? 'ghost' : '') + '" ' + callAct('exit') + '>กลับ Learning Hub</button>' +
-          ((r.kind === 'lab' || r.kind === 'booster') && r.unit < 28 ? '<button type="button" class="st-btn secondary" data-act="hub" data-fn="openSpiral" data-args="[' + (r.unit + 1) + ']">ไปบทที่ ' + (r.unit + 1) + ' →</button>' : '') +
+          '<button type="button" class="st-btn ' + (bankNextHtml || apBtnHtml ? 'ghost' : '') + '" ' + callAct('exit') + '>กลับ Learning Hub</button>' +
+          ((r.kind === 'lab' || r.kind === 'booster') && r.unit < maxCh && nextUnlocked ? '<button type="button" class="st-btn secondary" data-act="hub" data-fn="openSpiral" data-args="[' + (r.unit + 1) + ']">ไปวันที่ ' + (r.unit + 1) + ' →</button>' : '') +
+          ((r.kind === 'lab' || r.kind === 'booster') && !nextUnlocked && r.unit < maxCh ? '<button type="button" class="st-btn secondary" ' + callAct('startChapterBank', [r.unit, 'wrong', 15]) + '>🔧 ซ่อมจุดที่พลาดเพื่อปลดล็อกวันที่ ' + (r.unit + 1) + '</button>' : '') +
           (r.kind === 'checkpoint' && r.cp < 7 ? '<button type="button" class="st-btn secondary" ' + callAct('startMiniCheckpoint', [r.cp + 1]) + '>ลุย Checkpoint ' + (r.cp + 1) + ' →</button>' : '') +
         '</div>' +
       '</section>';
@@ -795,6 +908,10 @@
     startVerification: startVerification,
     startGenreReading: startGenreReading,
     pick: pick,
+    toggleElimMode: toggleElimMode,
+    toggleElim: toggleElim,
+    toggleXRay: toggleXRay,
+    setConf: setConf,
     next: next,
     resumeFromBreak: resumeFromBreak,
     exit: exit,

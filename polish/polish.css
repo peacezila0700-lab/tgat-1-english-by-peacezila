@@ -30,7 +30,7 @@ html:not([data-skin="101"]) #app .module-hero p,
 html:not([data-skin="101"]) #app .pf-hero .pf-meta{color:var(--ui-muted,#4a5466);font-size:15px;line-height:1.6;max-width:62ch;margin:0}
 html:not([data-skin="101"]) #app .module-chips{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
 html:not([data-skin="101"]) #app .module-chips span,
-html:not([data-skin="101"]) #app .pf-chip{background:var(--ui-surface,#fff);border:1px solid var(--ui-line,#e2e5eb);color:var(--ui-muted,#4a5466);box-shadow:none;font-size:13px;letter-spacing:0;text-transform:none;border-radius:999px;padding:5px 12px}
+html:not([data-skin="101"]) #app .pf-chip{background:var(--ui-surface,#fff);border:1px solid var(--ui-line,#e2e5eb);color:var(--ui-muted,#4a5466);box-shadow:none;font-size:13px;letter-spacing:0;text-transform:none;border-radius:99px;padding:5px 12px}
 html:not([data-skin="101"]) #app .pf-chip b{color:var(--ui-text,#121a2b)}
 html:not([data-skin="101"]) #app .module-hero-actions{margin-top:16px}
 html:not([data-skin="101"]) #app .module-hero-action{background:var(--ui-accent,#22305a);color:#fff;box-shadow:none;border:0;border-radius:10px;min-height:44px;padding:0 18px;font-size:15px;font-weight:600}
@@ -63,7 +63,7 @@ html:not([data-skin="101"]) #app .module-hero-action{margin:0}
 /* bug (from 103 v48.40 premium.css): the word-list cards share the class of the big flashcard word,
    so each card was set at ~38px/900 and English words broke mid-word ("photogr-aph") */
 #app .lh-vocab-words .lh-vocab-word{font-size:15px;font-family:inherit;font-weight:400;letter-spacing:0;color:inherit;line-height:1.4}
-#app .lh-vocab-words .lh-vocab-word b{font-size:17px;font-weight:700;color:var(--acc,#22305a);overflow-wrap:normal;word-break:keep-all}
+#app .lh-vocab-words .lh-vocab-word b{font-size:17px;font-weight:700;color:var(--acc);overflow-wrap:normal;word-break:keep-all}
 #app .lh-vocab-words .lh-vocab-word small{font-size:14px}
 
 /* "แต่งประโยคเอง" box on word cards (learn/generate.js) — quiet, optional, same tokens as the card */
@@ -73,9 +73,9 @@ html:not([data-skin="101"]) #app .module-hero-action{margin:0}
 #app .gen-p{margin:0;font-size:15px;line-height:1.6;opacity:.85}
 #app .gen-row{display:flex;gap:8px;align-items:stretch}
 #app .gen-in{flex:1;min-width:0;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:transparent;color:inherit;font:inherit;font-size:17px}
-#app .gen-in:focus-visible{outline:3px solid var(--acc,#22305a);outline-offset:1px}
+#app .gen-in:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 #app .gen-fb{margin:0;font-size:14px;line-height:1.5;min-height:1.5em}
-#app .gen-fb.is-ok{color:var(--ok,#1f7a4d)}
+#app .gen-fb.is-ok{color:var(--ok)}
 #app .gen-list{margin:0;padding-left:20px;font-size:15px;line-height:1.6;opacity:.9}
 #app .gen-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
@@ -100,26 +100,26 @@ html:not([data-skin="101"]) #app :is(.st-btn,.lh-opt,.vault-option,.opt,button.s
 #app :is(.st-tag,.st-badge,.st-kpi-label,.st-eyebrow,.vault-pill,.v382-reading-meta span,.v382-strategy-tags span,.v16-time,.p-ui-label,.tg-ai-tag,.pf-saved){font-size:12.5px}
 #app .st-subtitle{line-height:1.6}
 /* 2 the old navy gradient banners become the same floating white cards as every other page */
-html:not([data-skin="101"]) #app .vault-head{background:var(--card,#fff)!important;color:var(--ink,#14213d);border:0;box-shadow:0 0 0 1px rgb(15 23 42/.06),0 10px 28px -10px rgb(15 23 42/.16);border-radius:24px}
+html:not([data-skin="101"]) #app .vault-head{background:var(--card)!important;color:var(--ink);border:0;box-shadow:0 0 0 1px rgb(15 23 42/.06),0 10px 28px -10px rgb(15 23 42/.16);border-radius:24px}
 html:not([data-skin="101"]) #app .vault-head :is(h1,p,span,small,b){color:inherit}
-html:not([data-skin="101"]) #app .vault-head .st-btn{background:var(--surface-2,#f1f5f9);color:var(--ink,#14213d);border:1px solid var(--line,#d5deee)}
+html:not([data-skin="101"]) #app .vault-head .st-btn{background:var(--surface-2,#f1f5f9);color:var(--ink);border:1px solid var(--line)}
 html:not([data-skin="101"])[data-theme="dark"] #app .vault-head{background:#141b2d!important;color:#e2e8f0}
-html:not([data-skin="101"]) #app .st-hero{background:var(--card,#fff)!important;color:var(--ink,#14213d);box-shadow:0 0 0 1px rgb(15 23 42/.06),0 10px 28px -10px rgb(15 23 42/.16);border-radius:24px;text-align:left}
+html:not([data-skin="101"]) #app .st-hero{background:var(--card)!important;color:var(--ink);box-shadow:0 0 0 1px rgb(15 23 42/.06),0 10px 28px -10px rgb(15 23 42/.16);border-radius:24px;text-align:left}
 html:not([data-skin="101"]) #app .st-hero :is(h2,p,.st-title,.st-subtitle){color:inherit;text-align:left}
 html:not([data-skin="101"])[data-theme="dark"] #app .st-hero{background:#141b2d!important;color:#e2e8f0}
 /* 3 page titles line up on the left on every page */
 #app .st-section-head,#app .st-section-head > div,#app .st-section-head .st-title{text-align:left}
 #app .st-section-head .st-inline,#app .st-section-head > .st-btn{justify-content:flex-start}
 /* 4 lesson start: one big start button instead of a small one in the corner */
-#app .lh-actions #lhNext{min-height:52px;padding:0 28px;font-size:16px;border-radius:999px}
+#app .lh-actions #lhNext{min-height:52px;padding:0 28px;font-size:16px;border-radius:99px}
 /* 5 hub "continue": the button no longer floats in a half-empty box */
 #app .lh-next{background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}
 #app .lh-next .lh-cta{min-height:56px;padding:12px 26px;border-radius:18px;font-size:16px}
 /* 8 the verdict already sits under the sentence; do not repeat it as the first line of the explanation */
 #app :is(.lh-card,.lh-q):has(.ax-row) .lh-fb > b:first-child{display:none}
 /* 11 Warm Paper: flashcard face in paper colours instead of Studio blue */
-html[data-skin="101"] #app .st-flash{background:var(--surface,#fffaf0)!important;border-color:var(--line,#e6d8c1)}
-html[data-skin="101"] #app :is(.st-flash-word,.st-flash-th){color:var(--ink,#2b2318)}
+html[data-skin="101"] #app .st-flash{background:var(--surface,#fffaf0)!important;border-color:var(--line)}
+html[data-skin="101"] #app :is(.st-flash-word,.st-flash-th){color:var(--ink)}
 html[data-skin="101"][data-theme="dark"] #app .st-flash{background:#2a231b!important}
 html[data-skin="101"][data-theme="dark"] #app :is(.st-flash-word,.st-flash-th){color:#f3e9d8}
 /* 12 exam centre: the two cards share one height so no hole opens on the left */
@@ -131,7 +131,7 @@ html[data-skin="101"][data-theme="dark"] #app :is(.st-flash-word,.st-flash-th){c
 #app .st-grid.four:has(> .pl-dup){grid-template-columns:repeat(2,minmax(0,1fr))}
 #app .st-section-head{align-items:flex-start;justify-content:flex-start;text-align:left}
 #app .st-section-head > *{margin-left:0;margin-right:auto}
-html:not([data-skin="101"]) #app .module-hero-game{background:transparent!important;box-shadow:none;border:0;color:var(--ink,#14213d);text-align:left;padding-left:0;padding-right:0;min-height:0}
+html:not([data-skin="101"]) #app .module-hero-game{background:transparent!important;box-shadow:none;border:0;color:var(--ink);text-align:left;padding-left:0;padding-right:0;min-height:0}
 html:not([data-skin="101"]) #app .module-hero-game :is(h1,p,.module-hero-copy){color:inherit;text-align:left}
 html:not([data-skin="101"]) #app .module-hero-game::before,html:not([data-skin="101"]) #app .module-hero-game::after{display:none}
 html:not([data-skin="101"])[data-theme="dark"] #app .module-hero-game{color:#e2e8f0}

@@ -131,16 +131,14 @@ function questionSlide(root){
 
 /* ---------- 5. sliding glass pill on segmented tabs (#12) ---------- */
 function syncGliders(root){
-  root.querySelectorAll('.ios-seg,.gm-subtabs,.gen-cat-tabs').forEach(function(bar){
+  root.querySelectorAll('.ios-seg,.gen-cat-tabs').forEach(function(bar){
     var act=bar.querySelector('.is-active,[aria-selected="true"]');if(!act)return;
     bar.classList.add('mo-seg-host');
     var gl=bar.querySelector(':scope > .mo-seg-glider');
     if(!gl){gl=D.createElement('span');gl.className='mo-seg-glider';gl.setAttribute('aria-hidden','true');bar.insertBefore(gl,bar.firstChild)}
-    var br=bar.getBoundingClientRect(),ar=act.getBoundingClientRect();
-    if(!ar.width||!br.width)return;
-    var x=ar.left-br.left+bar.scrollLeft,y=ar.top-br.top+bar.scrollTop;
-    gl.style.width=ar.width+'px';gl.style.height=ar.height+'px';
-    gl.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0)';
+    if(!act.offsetWidth||!bar.offsetWidth)return;
+    gl.style.width=act.offsetWidth+'px';gl.style.height=act.offsetHeight+'px';
+    gl.style.transform='translate3d('+act.offsetLeft+'px,'+act.offsetTop+'px,0)';
   });
 }
 
@@ -177,7 +175,8 @@ function startWave(btn){
 var pill=null,io=null,watched=null;
 function titleWatch(){
   var app=D.getElementById('app');if(!app||!W.IntersectionObserver)return;
-  var h=app.querySelector(':scope > :not(.hm) h1, :scope > h1');if(H.hasAttribute('data-hm-home'))h=null;
+  var h=app.querySelector(':scope > :not(.hm) h1, :scope > h1');
+  if(H.hasAttribute('data-hm-home')||pg()==='hub')h=null;
   if(h===watched)return;watched=h;if(io)io.disconnect();hidePill();
   if(!h||!(h.textContent||'').trim())return;
   io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.boundingClientRect.bottom<0&&!en.isIntersecting)showPill(h);else hidePill()})},{threshold:0});

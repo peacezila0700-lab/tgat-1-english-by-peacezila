@@ -1,11 +1,11 @@
-/* TGAT1 Learning Hub — Unified 4-Phase × 7-Chapter (28-Chapter) Spiral Mastery Curriculum
- * Out-of-the-box unified architecture (NO core-vs-lab split, NO 50/36/14 fragmentation):
- *  - Phase 1 (Ch 1–7):   ปูฐานโครงสร้าง & สื่อสารพื้นฐาน (CEFR A1–A2 · Boss Ch 7)
- *  - Phase 2 (Ch 8–14):  ไวยากรณ์ทำแต้ม & Speaking 50% (CEFR A2+–B1 · Boss Ch 14)
- *  - Phase 3 (Ch 15–21): คำเชื่อม ศัพท์ปราบเซียน & อ่านบทความจริง (CEFR B1+–B2 · Boss Ch 21)
- *  - Phase 4 (Ch 22–28): ปราบกับดักแยกคะแนน 75→90+ & สนามจริง (CEFR B2+ · Final Boss Ch 28)
+/* TGAT1 Learning Hub — Unified 30-Day TGAT1 Blueprint Spiral Mastery Curriculum
+ * Balanced to real TGAT1 weights (Speaking 50% / Text Completion 25% / Reading 25% · ~2 hrs/day):
+ *  - Phase 1 (Day 1–7):   ปูฐานโครงสร้าง & Question–Response พื้นฐาน (CEFR A1–A2 · Boss Day 7)
+ *  - Phase 2 (Day 8–15):  พิชิต Speaking 50% & ไวยากรณ์ทำแต้ม Cloze (CEFR A2+–B1 · Boss Day 15)
+ *  - Phase 3 (Day 16–22): คำเชื่อม ศัพท์ใช้จริง & อ่านบทความจริง 6 แนว (CEFR B1+–B2 · Boss Day 22)
+ *  - Phase 4 (Day 23–30): ปราบกับดักแยกคะแนน 75→90+ ซ่อมจุดอ่อน & ไฟนอลบอส (CEFR B2+ · Final Boss Day 30)
  * Absorbs 100% of all 36 underlying TGAT1_PATH_DATA units + all 14 Exam Mastery Labs +
- * all 32 authentic reading passages (24×1 + 4 Boss×2 = 32/32 exact) + all 4,217 CEFR-graded words
+ * all 32 authentic reading passages (28×1 + 2 Boss×2 = 32/32 exact) + all 4,217 CEFR-graded words
  * + 7 Mini-TGAT1 Checkpoints (15 Qs each = 105 unique exam items).
  */
 (function (root) {
@@ -13,7 +13,8 @@
   var W = root || (typeof window !== 'undefined' ? window : globalThis);
   var STATE_KEY = 'tgat1_hub_v57_state_v1';
   var HOUR = 3600000;
-  var TOTAL_CHAPTERS = 28;
+  var TOTAL_CHAPTERS = 30;
+  var PASS_DAY_PCT = 75;
 
   /* ------------------------------------------------------------------ Storage */
   function readStore(fallback) {
@@ -39,7 +40,7 @@
   function normalizeTrack(t) {
     if (t === 'pareto') return 'pareto';
     if (t === 'fast14' || t === 'fast20' || t === 'fast16') return 'fast14';
-    return 'full28';
+    return 'full30';
   }
   function normalizeFilter(f) {
     var valid = ['all', 'w1', 'w2', 'w3', 'w4', 'vocab', 'speaking', 'cloze', 'reading'];
@@ -51,6 +52,9 @@
     var boosterDone = (s.boosterDone && typeof s.boosterDone === 'object') ? s.boosterDone : {};
     var chapterDone = (s.chapterDone && typeof s.chapterDone === 'object') ? s.chapterDone : {};
     var mergedLabs = Object.assign({}, boosterDone, labDone);
+    var dayStars = (s.dayStars && typeof s.dayStars === 'object') ? s.dayStars : {};
+    var freezeUsedDays = (s.freezeUsedDays && typeof s.freezeUsedDays === 'object') ? s.freezeUsedDays : {};
+    var streakFreezes = (typeof s.streakFreezes === 'number' && isFinite(s.streakFreezes)) ? Math.max(0, Math.min(2, Math.floor(s.streakFreezes))) : 2;
     return {
       track: normalizeTrack(s.track),
       worldFilter: normalizeFilter(s.worldFilter || s.archetypeFilter || 'all'),
@@ -59,6 +63,9 @@
       chapterDone: chapterDone,
       labDone: mergedLabs,
       boosterDone: mergedLabs,
+      dayStars: dayStars,
+      streakFreezes: streakFreezes,
+      freezeUsedDays: freezeUsedDays,
       checkpoints: (s.checkpoints && typeof s.checkpoints === 'object') ? s.checkpoints : {},
       verifications: (s.verifications && typeof s.verifications === 'object') ? s.verifications : {},
       fastForwards: (s.fastForwards && typeof s.fastForwards === 'object') ? s.fastForwards : {},
@@ -67,6 +74,98 @@
   }
   function saveState(next) {
     return writeStore(next);
+  }
+  function computeStarsForPct(pct) {
+    var p = Number(pct) || 0;
+    if (p >= 95) return 3;
+    if (p >= 85) return 2;
+    if (p >= PASS_DAY_PCT) return 1;
+    return 0;
+  }
+  function recordDayAttempt(dayNo, pct) {
+    var d = Math.max(1, Math.min(TOTAL_CHAPTERS, Math.floor(Number(dayNo) || 1)));
+    var p = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+    var stars = computeStarsForPct(p);
+    var passed = p >= PASS_DAY_PCT;
+    var s = getState();
+    var k = String(d);
+    var prev = s.dayStars[k] || { stars: 0, bestPct: 0, passedAt: 0 };
+    var nextRec = {
+      stars: Math.max(Number(prev.stars) || 0, stars),
+      bestPct: Math.max(Number(prev.bestPct) || 0, p),
+      lastPct: p,
+      passedAt: passed ? (prev.passedAt || Date.now()) : (prev.passedAt || 0),
+      updatedAt: Date.now()
+    };
+    s.dayStars[k] = nextRec;
+    if (passed) {
+      var prevDone = s.chapterDone[k] || { bestPct: 0, attempts: 0 };
+      var doneRec = {
+        done: true,
+        bestPct: Math.max(Number(prevDone.bestPct) || 0, p),
+        lastPct: p,
+        stars: nextRec.stars,
+        attempts: (Number(prevDone.attempts) || 0) + 1,
+        at: Date.now()
+      };
+      s.chapterDone[k] = doneRec;
+      s.labDone[k] = doneRec;
+      s.boosterDone[k] = doneRec;
+    }
+    saveState(s);
+    if (passed) scheduleVerification(d, Date.now());
+    return {
+      dayNo: d,
+      passed: passed,
+      stars: nextRec.stars,
+      bestPct: nextRec.bestPct,
+      unlockedNext: (passed && d < TOTAL_CHAPTERS) ? (d + 1) : null
+    };
+  }
+  function getDayProgress(dayNo, hubUnitsState) {
+    var d = Math.max(1, Math.min(TOTAL_CHAPTERS, Math.floor(Number(dayNo) || 1)));
+    var k = String(d);
+    var s = getState();
+    var starRec = s.dayStars[k] || null;
+    var chDoneRec = s.chapterDone[k] || s.labDone[k] || null;
+    var legacyPassed = false;
+    if (hubUnitsState && typeof hubUnitsState === 'object') {
+      var slot = null;
+      if (typeof CURRICULUM_30 !== 'undefined' && Array.isArray(CURRICULUM_30)) {
+        for (var i = 0; i < CURRICULUM_30.length; i++) {
+          if (CURRICULUM_30[i].n === d) { slot = CURRICULUM_30[i]; break; }
+        }
+      }
+      if (slot && slot.coreUnit && hubUnitsState[String(slot.coreUnit)] && hubUnitsState[String(slot.coreUnit)].st === 'done') {
+        legacyPassed = true;
+      }
+    }
+    var passed = Boolean((starRec && starRec.stars >= 1) || (chDoneRec && chDoneRec.done && (Number(chDoneRec.bestPct) || 0) >= PASS_DAY_PCT) || (chDoneRec && chDoneRec.done && chDoneRec.stars >= 1) || legacyPassed);
+    var bestPct = Math.max(starRec ? Number(starRec.bestPct) || 0 : 0, chDoneRec ? Number(chDoneRec.bestPct) || 0 : 0);
+    var stars = starRec ? Number(starRec.stars) || 0 : computeStarsForPct(bestPct);
+    if (passed && stars < 1) stars = 1;
+    return { dayNo: d, stars: stars, bestPct: bestPct, passed: passed };
+  }
+  function isDayUnlocked(dayNo, hubUnitsState) {
+    var d = Math.max(1, Math.min(TOTAL_CHAPTERS, Math.floor(Number(dayNo) || 1)));
+    if (d <= 1) return true;
+    if (getDayProgress(d, hubUnitsState).passed) return true;
+    return getDayProgress(d - 1, hubUnitsState).passed;
+  }
+  function getStreakFreezeInfo() {
+    var s = getState();
+    return { left: s.streakFreezes, max: 2, usedDays: Object.assign({}, s.freezeUsedDays) };
+  }
+  function consumeStreakFreeze(ymdKey) {
+    var k = String(ymdKey || '');
+    if (!k) return false;
+    var s = getState();
+    if (s.freezeUsedDays[k]) return true;
+    if (s.streakFreezes <= 0) return false;
+    s.streakFreezes -= 1;
+    s.freezeUsedDays[k] = Date.now();
+    saveState(s);
+    return true;
   }
   function setTrack(track) {
     var s = getState();
@@ -104,11 +203,13 @@
     var sc = Number(score) || 0;
     var tt = Math.max(1, Number(total) || 1);
     var pct = Math.round((sc / tt) * 100);
+    var stars = computeStarsForPct(pct);
     var prev = s.chapterDone[u] || { bestPct: 0, attempts: 0 };
     var rec = {
       done: true,
       bestPct: Math.max(Number(prev.bestPct) || 0, pct),
       lastPct: pct,
+      stars: Math.max(Number(prev.stars) || 0, stars),
       score: sc,
       total: tt,
       attempts: (Number(prev.attempts) || 0) + 1,
@@ -117,6 +218,16 @@
     s.chapterDone[u] = rec;
     s.labDone[u] = rec;
     s.boosterDone[u] = rec;
+    if (stars >= 1) {
+      var prevStar = s.dayStars[u] || { stars: 0, bestPct: 0, passedAt: 0 };
+      s.dayStars[u] = {
+        stars: Math.max(Number(prevStar.stars) || 0, stars),
+        bestPct: Math.max(Number(prevStar.bestPct) || 0, pct),
+        lastPct: pct,
+        passedAt: prevStar.passedAt || Date.now(),
+        updatedAt: Date.now()
+      };
+    }
     saveState(s);
     scheduleVerification(Number(u), Date.now());
     return rec;
@@ -125,51 +236,51 @@
     return markChapterDone(chapterNo, score, total);
   }
 
-  /* ------------------------------------------------------------------ 4 Spiral Phases (7 Chapters Each = 28) */
+  /* ------------------------------------------------------------------ 4 Spiral Phases (30 Days Total) */
   var WORLDS = Object.freeze([
     {
       id: 'w1',
       num: 1,
       from: 1,
       to: 7,
-      short: 'เฟส 1 · ปูฐาน (A1–A2)',
-      title: 'เฟส 1 · ปูฐานโครงสร้าง & สื่อสารพื้นฐาน (บท 1–7)',
-      en: 'Foundation & Daily Communication',
+      short: 'เฟส 1 · ปูฐาน & Speaking ไว (วันที่ 1–7 · A1–A2)',
+      title: 'เฟส 1 · ปูฐานโครงสร้าง & Question–Response พื้นฐาน (วันที่ 1–7)',
+      en: 'Foundation & Daily Question–Response',
       cefr: 'A1–A2',
-      outcome: 'อ่านโครงประโยคออก เลือกชนิดคำและ Tense พื้นฐานแม่น คุยสถานการณ์ทั่วไปและสแกนประกาศสั้นได้'
+      outcome: 'อ่านโครงประโยคออก เลือกชนิดคำและ Tense พื้นฐานแม่น ตอบ Question–Response ฉับไวและสแกนประกาศสั้นได้'
     },
     {
       id: 'w2',
       num: 2,
       from: 8,
-      to: 14,
-      short: 'เฟส 2 · ไวยากรณ์ & พูด (A2+–B1)',
-      title: 'เฟส 2 · ไวยากรณ์ทำแต้ม & Speaking 50% (บท 8–14)',
-      en: 'High-ROI Grammar & Speaking Sprint',
+      to: 15,
+      short: 'เฟส 2 · Speaking 50% & Cloze ทำแต้ม (วันที่ 8–15 · A2+–B1)',
+      title: 'เฟส 2 · พิชิต Speaking 50% & ไวยากรณ์ทำแต้ม Cloze (วันที่ 8–15)',
+      en: 'Speaking 50% & High-ROI Cloze Grammar',
       cefr: 'A2+–B1',
-      outcome: 'เก็บคะแนน Text Completion ชุดโครงสร้างซับซ้อน พร้อมลุย Speaking 30 ข้อแรกอย่างมั่นใจ'
+      outcome: 'เก็บคะแนน Speaking บทสนทนาสั้น–ยาว ควบคู่ Text Completion โครงสร้างซับซ้อนได้แม่นยำ'
     },
     {
       id: 'w3',
       num: 3,
-      from: 15,
-      to: 21,
-      short: 'เฟส 3 · ศัพท์ คำเชื่อม & อ่าน (B1+–B2)',
-      title: 'เฟส 3 · คำเชื่อม ศัพท์ปราบเซียน & อ่านบทความจริง (บท 15–21)',
-      en: 'Connectors, Polysemy & Genre Reading',
+      from: 16,
+      to: 22,
+      short: 'เฟส 3 · ศัพท์ใช้จริง คำเชื่อม & Reading (วันที่ 16–22 · B1+–B2)',
+      title: 'เฟส 3 · คำเชื่อม ศัพท์ปราบเซียน & อ่านบทความจริง 6 แนว (วันที่ 16–22)',
+      en: 'Connectors, Active Vocab & Genre Reading',
       cefr: 'B1+–B2',
-      outcome: 'คุมคำเชื่อมพลิกเกม ศัพท์ความหมายรอง คู่คำสับสน และแกะบทความจริงครบทุกแนวข้อสอบ'
+      outcome: 'คุมคำเชื่อมพลิกเกม ศัพท์ความหมายรอง Phrasal Verbs และแกะบทความจริงครบ 6 แนวคำถามยอดฮิต'
     },
     {
       id: 'w4',
       num: 4,
-      from: 22,
-      to: 28,
-      short: 'เฟส 4 · ปราบกับดัก & สนามจริง (B2+)',
-      title: 'เฟส 4 · ปราบกับดักแยกคะแนน 75→90+ & สนามจริง (บท 22–28)',
-      en: 'Distractor Autopsy, Inference & Full Mock',
+      from: 23,
+      to: 30,
+      short: 'เฟส 4 · ปราบกับดัก 75→90+ & สนามจริง (วันที่ 23–30 · B2+)',
+      title: 'เฟส 4 · ปราบกับดักแยกคะแนน 75→90+ ซ่อมจุดอ่อน & ไฟนอลบอส (วันที่ 23–30)',
+      en: 'Distractor Autopsy, Personal Repair & Full Mock',
       cefr: 'B2+',
-      outcome: 'ปราบข้อสอบแยกคะแนนสูง (Paraphrase, Tone/Inference, 2-Choice Showdown) และคุมเวลา 60 ข้อ/60 นาที'
+      outcome: 'ปราบข้อสอบแยกคะแนนสูง (Paraphrase, Tone/Inference, 2-Choice Showdown) ซ่อมจุดอ่อน และคุมเวลา 60 ข้อ/60 นาที'
     }
   ]);
 
@@ -657,104 +768,112 @@
     }
   });
 
-  /* ------------------------------------------------------------------ Unified 28-Chapter Spiral Blueprint
-   * 4 Phases × 7 Chapters = 28 unified chapters (ZERO core-vs-lab split).
-   * Maps 100% of all 36 underlying TGAT1_PATH_DATA units AND all 14 LAB_SPECS cleanly. */
-  var CURRICULUM_28 = Object.freeze([
-    /* Phase 1 (Ch 1–7): A1–A2 · ปูฐานโครงสร้าง & สื่อสารพื้นฐาน */
-    { n: 1,  worldId: 'w1', cefr: 'A1',     coreUnit: 1,  coreUnits: [1, 2],       labIds: [],                                archetype: 'cloze',    readingGenre: 'functional',  fastTrack: true,  paretoRank: 11,
-      title: 'แกนประโยค (S+V+O/C) · Speaking ทักทาย & ประกาศสั้น', en: 'Core Sentence Engine, Daily Greetings & Short Notices',
-      obj: ['จับประธาน กริยาแท้ กรรม และส่วนเติมเต็มในประโยคได้แม่นยำ', 'ตอบคำถามทักทายและถาม-ตอบพื้นฐานในพาร์ท Speaking ได้ทันที', 'สแกนวันเวลาและเงื่อนไขจากประกาศสั้นระดับ A1–A2'] },
-    { n: 2,  worldId: 'w1', cefr: 'A1–A2',  coreUnit: 3,  coreUnits: [3, 4],       labIds: [],                                archetype: 'vocab',    readingGenre: 'functional',  fastTrack: true,  paretoRank: 6,
-      title: 'ชนิดคำจากตำแหน่ง & Suffix (POS/Word Forms) · เดาคำง่าย', en: 'Parts of Speech, Suffixes & Basic Context Clues',
+  /* ------------------------------------------------------------------ Unified 30-Day TGAT1 Blueprint
+   * 4 Phases totaling 30 Days (w1: 1–7, w2: 8–15, w3: 16–22, w4: 23–30).
+   * Maps 100% of all 36 underlying TGAT1_PATH_DATA units AND all 14 LAB_SPECS cleanly.
+   * Exact 14 fastTrack chapters, 4 Boss days (7, 15, 22, 30), vocabTier S→A→B→C. */
+  var CURRICULUM_30 = Object.freeze([
+    /* Phase 1 (Day 1–7): A1–A2 · ปูฐานโครงสร้าง & Question–Response พื้นฐาน (ศัพท์ S→A) */
+    { n: 1,  worldId: 'w1', cefr: 'A1',     vocabTier: 'S', coreUnit: 1,  coreUnits: [1, 2],       labIds: [],                                archetype: 'speaking', readingGenre: 'functional',  fastTrack: true,  paretoRank: 11,
+      title: 'วัดระดับ + แกนประโยค (S+V+O/C) & Question–Response ทักทาย/Wh-', en: 'Placement, Core Sentence Engine & Question–Response Basics',
+      obj: ['จับประธาน กริยาแท้ กรรม และส่วนเติมเต็มในประโยคง่ายได้แม่น', 'แยกคำถาม Wh- กับ Yes/No เพื่อเลือกคำตอบ Question–Response ได้ทันที', 'สแกนวันเวลาและเงื่อนไขจากประกาศสั้นระดับ A1–A2'] },
+    { n: 2,  worldId: 'w1', cefr: 'A1–A2',  vocabTier: 'S', coreUnit: 3,  coreUnits: [3, 4],       labIds: [],                                archetype: 'vocab',    readingGenre: 'functional',  fastTrack: true,  paretoRank: 6,
+      title: 'ชนิดคำจากตำแหน่ง & Suffix (Word Forms) · Speaking ขออนุญาต/ขอความช่วยเหลือ', en: 'Parts of Speech, Suffixes & Polite Requests',
       obj: ['มอง 2 คำหน้า–หลังช่องว่างแล้วเลือก n / v / adj / adv ได้ใน 5 วินาที', 'จำหางคำ Suffix (-tion, -ment, -ive, -ous, -ly) เพื่อตัดช้อยส์ไว'] },
-    { n: 3,  worldId: 'w1', cefr: 'A1–A2',  coreUnit: 5,  coreUnits: [5, 6],       labIds: [],                                archetype: 'cloze',    readingGenre: 'health',      fastTrack: false, paretoRank: 20,
-      title: 'นามวลี (Article / นับได้–ไม่ได้) & คำขยาย (-ed / -ing)', en: 'Noun Phrases, Articles, Countability & Modifiers',
-      obj: ['แยกนามนับได้/นับไม่ได้ที่ข้อสอบชอบหลอก (information, advice, equipment)', 'แยกความต่าง -ed (คนรู้สึก) กับ -ing (สิ่งนั้นน่า...) ไม่สับสน'] },
-    { n: 4,  worldId: 'w1', cefr: 'A2',     coreUnit: 7,  coreUnits: [7],          labIds: ['thai-l1-detox'],                 archetype: 'cloze',    readingGenre: 'functional',  fastTrack: false, paretoRank: 18,
-      title: 'บุพบทเวลา–สถานที่ & ล้างกับดักแปลไทยชุดพื้นฐาน', en: 'Prepositions & Essential Thai-L1 Trap Detox',
+    { n: 3,  worldId: 'w1', cefr: 'A1–A2',  vocabTier: 'S', coreUnit: 5,  coreUnits: [5, 6],       labIds: [],                                archetype: 'cloze',    readingGenre: 'health',      fastTrack: false, paretoRank: 20,
+      title: 'นามวลี (Article / นับได้–ไม่ได้) & คำขยาย (-ed / -ing) · Speaking ร้านอาหาร/บริการ', en: 'Noun Phrases, Articles, Modifiers & Service Speaking',
+      obj: ['แยกนามนับได้/นับไม่ได้ที่ออกสอบบ่อย (information, advice, equipment)', 'แยกความต่าง -ed (คนรู้สึก) กับ -ing (สิ่งนั้นน่า...) ไม่สับสน'] },
+    { n: 4,  worldId: 'w1', cefr: 'A2',     vocabTier: 'A', coreUnit: 7,  coreUnits: [7],          labIds: ['thai-l1-detox'],                 archetype: 'cloze',    readingGenre: 'functional',  fastTrack: false, paretoRank: 18,
+      title: 'บุพบทเวลา–สถานที่ & ล้างกับดักแปลไทยพื้นฐาน · Speaking นัดหมาย', en: 'Prepositions, Basic Thai-L1 Detox & Scheduling',
       obj: ['ใช้ in / on / at กับเวลาและสถานที่ได้แม่นไม่แปลตรงตัวจากไทย', 'เลิกพลาดกับดัก discuss about, marry with, borrow vs lend'] },
-    { n: 5,  worldId: 'w1', cefr: 'A2',     coreUnit: 10, coreUnits: [10, 11],     labIds: [],                                archetype: 'speaking', readingGenre: 'psychology',  fastTrack: false, paretoRank: 19,
+    { n: 5,  worldId: 'w1', cefr: 'A2',     vocabTier: 'A', coreUnit: 10, coreUnits: [10, 11],     labIds: [],                                archetype: 'speaking', readingGenre: 'psychology',  fastTrack: false, paretoRank: 19,
       title: 'Tense ปัจจุบัน–อดีต (Present/Past & used to) · Speaking ชีวิตประจำวัน', en: 'Present & Past Tenses, Past Habits & Everyday Speaking',
       obj: ['เลือก Present/Past Simple–Continuous ตามคำบอกเวลาได้ถูกแกน', 'แยก used to + V.1 (เคยทำ) กับ be/get used to + V-ing (ชินแล้ว)'] },
-    { n: 6,  worldId: 'w1', cefr: 'A2',     coreUnit: 14, coreUnits: [14, 15],     labIds: [],                                archetype: 'speaking', readingGenre: 'tech_biz',    fastTrack: true,  paretoRank: 9,
-      title: 'ประธานคู่กริยา (SVA) & Modal Verbs ขอความช่วยเหลือสุภาพ', en: 'Subject–Verb Agreement & Polite Modal Requests',
-      obj: ['ตัดส่วนขยายหลัง of/with เพื่อจับคู่ประธานกับกริยาให้ตรงพจน์', 'ใช้ Modal Verbs (would, could, should, must) ทั้งใน Cloze และ Speaking สุภาพ'] },
-    { n: 7,  worldId: 'w1', cefr: 'A2',     coreUnit: 9,  coreUnits: [9],          labIds: ['read-functional'],               archetype: 'reading',  readingGenre: 'functional',  fastTrack: true,  paretoRank: 4, isBoss: true,
-      title: 'บอสเฟส 1: วิเคราะห์ประโยค + สแกนประกาศ/อีเมล (2 เรื่อง)', en: 'Phase 1 Boss: Sentence Analysis & Functional Speed-Reading',
-      obj: ['ผ่าโครงสร้างประโยครวมทุกเรื่องในเฟส 1 ได้ครบในพริบตา', 'เก็บคะแนนเต็ม Functional Reading (ประกาศ อีเมล โฆษณา) ภายใน 4 นาที'] },
+    { n: 6,  worldId: 'w1', cefr: 'A2',     vocabTier: 'A', coreUnit: 14, coreUnits: [14, 15],     labIds: [],                                archetype: 'speaking', readingGenre: 'tech_biz',    fastTrack: true,  paretoRank: 9,
+      title: 'ประธานคู่กริยา (SVA 8 กฎ) & Modal Verbs สุภาพ (Would you mind...)', en: 'Subject–Verb Agreement & Polite Modal Responses',
+      obj: ['ตัดส่วนขยายหลัง of/with เพื่อจับคู่ประธานกับกริยาให้ตรงพจน์', 'ตอบคำถาม Would you mind...? และเลือก Modal Verbs สุภาพได้แม่นยำ'] },
+    { n: 7,  worldId: 'w1', cefr: 'A2',     vocabTier: 'A', coreUnit: 9,  coreUnits: [9],          labIds: ['read-functional'],               archetype: 'reading',  readingGenre: 'functional',  fastTrack: true,  paretoRank: 4, isBoss: true,
+      title: 'บอสเฟส 1: วิเคราะห์ประโยค + Speaking พื้นฐาน + สแกนประกาศ/อีเมล', en: 'Phase 1 Boss: Sentence Analysis, Basic Speaking & Functional Reading',
+      obj: ['ผ่าโครงสร้างประโยคและตอบ Question–Response พื้นฐานครบทุกเรื่องในเฟส 1', 'สแกนประกาศ อีเมล โฆษณา เก็บคะแนนเต็มภายใน 4 นาที'] },
 
-    /* Phase 2 (Ch 8–14): A2+–B1 · ไวยากรณ์ทำแต้ม & Speaking 50% */
-    { n: 8,  worldId: 'w2', cefr: 'A2+',    coreUnit: 12, coreUnits: [12, 13],     labIds: [],                                archetype: 'cloze',    readingGenre: 'environment', fastTrack: false, paretoRank: 22,
-      title: 'Tense สมบูรณ์ & อนาคต (Perfect, Future & Time Clauses)', en: 'Perfect Tenses, Future Forms & Time Clauses',
+    /* Phase 2 (Day 8–15): A2+–B1 · Speaking 50% & ไวยากรณ์ทำแต้ม Cloze (ศัพท์ A→B) */
+    { n: 8,  worldId: 'w2', cefr: 'A2+',    vocabTier: 'A', coreUnit: 12, coreUnits: [12, 13],     labIds: [],                                archetype: 'cloze',    readingGenre: 'environment', fastTrack: false, paretoRank: 22,
+      title: 'Tense สมบูรณ์ & อนาคต (Perfect, Future & Time Clauses) · แก้ปัญหาเฉพาะหน้า', en: 'Perfect Tenses, Future Forms & Time Clauses',
       obj: ['จับจุด since/for/by 2030 เพื่อใช้ Present/Future Perfect ได้แม่น', 'จำกฎเหล็กหลัง when/until/as soon as ห้ามใส่ will ซ้ำ'] },
-    { n: 9,  worldId: 'w2', cefr: 'A2+–B1', coreUnit: 16, coreUnits: [16],         labIds: [],                                archetype: 'cloze',    readingGenre: 'tech_biz',    fastTrack: true,  paretoRank: 10,
+    { n: 9,  worldId: 'w2', cefr: 'A2+–B1', vocabTier: 'A', coreUnit: 16, coreUnits: [16],         labIds: [],                                archetype: 'cloze',    readingGenre: 'tech_biz',    fastTrack: true,  paretoRank: 10,
       title: 'Passive Voice & Causative (have/get done) ใน 5 วิ', en: 'Passive Voice & Causative Structures',
       obj: ['เช็กประธานสิ่งของ/รายงานแล้วเลือก be + V.3 ได้ทันทีใน 5 วินาที', 'ใช้ have/get something done ในบริบทการจ้าง/ให้ผู้อื่นทำให้'] },
-    { n: 10, worldId: 'w2', cefr: 'A2+–B1', coreUnit: 17, coreUnits: [17, 18],     labIds: [],                                archetype: 'cloze',    readingGenre: 'health',      fastTrack: false, paretoRank: 21,
-      title: 'การเปรียบเทียบ & Gerund / Infinitive (รวมกับดัก to + V-ing)', en: 'Comparatives, Superlatives, Gerunds & Infinitives',
-      obj: ['ใช้ขั้นกว่า/ขั้นสุด และ The more..., the more... ไม่ซ้อนคำผิดรูป', 'จำกลุ่มกริยาตามด้วย V-ing vs to V.1 และกับดัก look forward to + V-ing'] },
-    { n: 11, worldId: 'w2', cefr: 'B1',     coreUnit: 8,  coreUnits: [8, 29],      labIds: [],                                archetype: 'reading',  readingGenre: 'psychology',  fastTrack: false, paretoRank: 23,
+    { n: 10, worldId: 'w2', cefr: 'A2+–B1', vocabTier: 'A', coreUnit: 17, coreUnits: [17, 18],     labIds: [],                                archetype: 'cloze',    readingGenre: 'health',      fastTrack: false, paretoRank: 21,
+      title: 'การเปรียบเทียบ & Gerund / Infinitive (กับดัก look forward to + V-ing)', en: 'Comparatives, Superlatives, Gerunds & Infinitives',
+      obj: ['ใช้ขั้นกว่า/ขั้นสุด และ The more..., the more... ไม่ซ้อนคำผิดรูป', 'จำกลุ่มกริยาตามด้วย V-ing vs to V.1 และคู่ stop/remember/try'] },
+    { n: 11, worldId: 'w2', cefr: 'B1',     vocabTier: 'B', coreUnit: 15, coreUnits: [15],         labIds: ['speak-workplace'],               archetype: 'speaking', readingGenre: 'functional',  fastTrack: true,  paretoRank: 1,
+      title: 'Speaking: ที่ทำงาน บริการ นัดหมาย & ปฏิเสธสุภาพ (Short Conv เต็มบท)', en: 'Workplace, Service, Appointments & Polite Refusals',
+      obj: ['จับโฟลว์ Short Conversation 3–4 ช่องว่างได้ต่อเนื่องไม่สะดุด', 'เลือกคำปฏิเสธอ้อม คำขอโทษ และคำเสนอช่วยที่ถูกระดับความสุภาพ'] },
+    { n: 12, worldId: 'w2', cefr: 'B1',     vocabTier: 'B', coreUnit: 8,  coreUnits: [8, 29],      labIds: [],                                archetype: 'reading',  readingGenre: 'psychology',  fastTrack: false, paretoRank: 23,
       title: 'อนุประโยคหลัก–รอง (Noun Clause) & การอ้างถึง (it/they/this/such)', en: 'Subordinate / Noun Clauses & Pronoun Reference',
       obj: ['แยก Noun Clause (what/that/whether + S + V) ทำหน้าที่ประธานและกรรม', 'แก้ข้อ Pronoun Reference ในบทความอ่านได้แม่นยำ 100%'] },
-    { n: 12, worldId: 'w2', cefr: 'B1',     coreUnit: 27, coreUnits: [27, 31],     labIds: [],                                archetype: 'cloze',    readingGenre: 'environment', fastTrack: true,  paretoRank: 12,
-      title: 'Relative Clauses & Participle Clauses แกะประโยคยาว', en: 'Relative Clauses, Reduced Participles & Long Sentences',
+    { n: 13, worldId: 'w2', cefr: 'B1',     vocabTier: 'B', coreUnit: 27, coreUnits: [27, 31],     labIds: [],                                archetype: 'cloze',    readingGenre: 'environment', fastTrack: true,  paretoRank: 12,
+      title: 'Relative Clauses & Participle Clauses แกะประโยคยาวใน Text Completion', en: 'Relative Clauses, Reduced Participles & Long Sentences',
       obj: ['ใช้ who/which/whose/where และกฎห้ามใช้ that หลังจุลภาคได้แม่น', 'ย่อและแกะประโยคยาวที่มี V-ing / V.3 นำหน้าคอมม่าได้คล่อง'] },
-    { n: 13, worldId: 'w2', cefr: 'B1',     coreUnit: 15, coreUnits: [15],         labIds: ['speak-workplace', 'speak-campus'], archetype: 'speaking', readingGenre: 'functional', fastTrack: true, paretoRank: 1,
-      title: 'Speaking Sprint: ที่ทำงาน บริการ นัดหมาย มหาวิทยาลัย & แก้ปัญหา', en: 'Workplace, Service, Campus & Everyday Crisis Speaking',
-      obj: ['เก็บคะแนนพาร์ท Speaking 30 ข้อแรก ทั้ง Short และ Long Conversation', 'แก้กับดัก Would you mind, การปฏิเสธอ้อม และการปลอบใจอย่างเป็นธรรมชาติ'] },
-    { n: 14, worldId: 'w2', cefr: 'B1',     coreUnit: 16, coreUnits: [16, 14],     labIds: ['cloze-surgery'],                 archetype: 'cloze',    readingGenre: 'tech_biz',    fastTrack: true,  paretoRank: 5, isBoss: true,
-      title: 'บอสเฟส 2: ผ่าช่องว่าง 5 วิ (Cloze Surgery) + สอบครึ่งทาง (2 เรื่อง)', en: 'Phase 2 Boss: 5-Sec Cloze Surgery & Midpoint Arena',
-      obj: ['ผ่าช่องว่าง Text Completion ด้วยสูตร POS → SVA/Tense → Passive ใน 5 วิ', 'ทดสอบรวมครึ่งทางทั้ง Speaking, Cloze และบทความอ่าน 2 เรื่อง'] },
+    { n: 14, worldId: 'w2', cefr: 'B1',     vocabTier: 'B', coreUnit: 15, coreUnits: [15, 14],     labIds: ['speak-campus'],                  archetype: 'speaking', readingGenre: 'functional',  fastTrack: true,  paretoRank: 2,
+      title: 'Speaking Sprint: มหาวิทยาลัย การเดินทาง แสดงความเห็น & โทนพูด', en: 'Campus, Travel, Opinions & Register Sprint',
+      obj: ['เก็บแต้ม Speaking 30 ข้อแรกทั้ง Question–Response และบทสนทนา', 'แยกน้ำเสียงเห็นด้วย ไม่เห็นด้วย และเสนอทางออกอย่างเป็นธรรมชาติ'] },
+    { n: 15, worldId: 'w2', cefr: 'B1',     vocabTier: 'B', coreUnit: 16, coreUnits: [16, 14],     labIds: ['cloze-surgery'],                 archetype: 'cloze',    readingGenre: 'tech_biz',    fastTrack: true,  paretoRank: 5, isBoss: true,
+      title: 'บอสเฟส 2 (สอบครึ่งทาง): ผ่าช่องว่าง 5 วิ (Cloze Surgery) + Reading 2 เรื่อง', en: 'Phase 2 Boss: 5-Sec Cloze Surgery & Midpoint Exam',
+      obj: ['ผ่าช่องว่าง Text Completion ด้วยสูตร POS → SVA/Tense → Passive ใน 5 วิ', 'สอบรวมครึ่งทาง Speaking + Cloze + บทความอ่านจริง 2 เรื่อง'] },
 
-    /* Phase 3 (Ch 15–21): B1+–B2 · คำเชื่อม ศัพท์ปราบเซียน & อ่านบทความจริง */
-    { n: 15, worldId: 'w3', cefr: 'B1+',    coreUnit: 22, coreUnits: [22, 23, 25, 28], labIds: [],                            archetype: 'cloze',    readingGenre: 'opinion',     fastTrack: false, paretoRank: 16, discourseSpine: true,
-      title: 'คำเชื่อมเหตุ–ผล–เงื่อนไข (Cause/Result, Conditionals & Wish)', en: 'Coordination, Cause–Effect, Conditionals & Wish',
+    /* Phase 3 (Day 16–22): B1+–B2 · คำเชื่อม ศัพท์ใช้จริง & Reading 6 แนว (ศัพท์ B) */
+    { n: 16, worldId: 'w3', cefr: 'B1+',    vocabTier: 'B', coreUnit: 22, coreUnits: [22, 23, 25, 28], labIds: [],                            archetype: 'cloze',    readingGenre: 'opinion',     fastTrack: false, paretoRank: 16, discourseSpine: true,
+      title: 'คำเชื่อมเหตุ–ผล–เงื่อนไข (Cause/Result, If-Clause & Wish)', en: 'Coordination, Cause–Effect, Conditionals & Wish',
       obj: ['ใช้คู่เชื่อม both/either/neither, so/such...that และ unless ได้ไม่พลาด', 'จับคู่ If-Clause ทั้ง 3 แบบ + Mixed และ wish/if only ได้เป๊ะ'] },
-    { n: 16, worldId: 'w3', cefr: 'B1+',    coreUnit: 24, coreUnits: [24, 26, 32], labIds: ['discourse-spine'],               archetype: 'cloze',    readingGenre: 'opinion',     fastTrack: true,  paretoRank: 2, discourseSpine: true,
-      title: 'คำเชื่อมขัดแย้งระดับสูง & ลำดับความ (Although/Despite + Discourse Spine)', en: 'Contrast, Advanced Connectors & 3-Part Discourse Spine',
+    { n: 17, worldId: 'w3', cefr: 'B1+',    vocabTier: 'B', coreUnit: 24, coreUnits: [24, 26, 32], labIds: ['discourse-spine'],               archetype: 'cloze',    readingGenre: 'opinion',     fastTrack: true,  paretoRank: 3, discourseSpine: true,
+      title: 'คำเชื่อมขัดแย้งระดับสูง (Although/Despite) & ลำดับความ 3 พาร์ท', en: 'Contrast, Advanced Connectors & 3-Part Discourse Spine',
       obj: ['แยกโครงสร้าง + S+V (although/whereas) vs + N/V-ing (despite) ใน 3 วิ', 'ใช้คำเชื่อมตัวเดียวปลดล็อกคะแนนทั้ง Speaking, Cloze และ Reading'] },
-    { n: 17, worldId: 'w3', cefr: 'B1+',    coreUnit: 19, coreUnits: [19, 20],     labIds: [],                                archetype: 'vocab',    readingGenre: 'health',      fastTrack: false, paretoRank: 17,
-      title: 'เดาศัพท์จากบริบทระดับสูง & Collocations ออกสอบบ่อย', en: 'Advanced Context Clues & High-Frequency Collocations',
-      obj: ['ใช้คำเชื่อมและบริบทรอบข้างเดาความหมายคำศัพท์ที่ไม่เคยเห็นมาก่อน', 'จำ Collocation ออกสอบจริง (make a decision, take measures, heavy rain)'] },
-    { n: 18, worldId: 'w3', cefr: 'B1+–B2', coreUnit: 21, coreUnits: [21],         labIds: ['choice-cluster'],                archetype: 'vocab',    readingGenre: 'tech_biz',    fastTrack: true,  paretoRank: 7,
+    { n: 18, worldId: 'w3', cefr: 'B1+',    vocabTier: 'B', coreUnit: 19, coreUnits: [19, 20],     labIds: [],                                archetype: 'vocab',    readingGenre: 'health',      fastTrack: false, paretoRank: 17,
+      title: 'Active Vocab Power: เดาศัพท์ด้วย Prefix/บริบท, Word Family & Collocations', en: 'Prefixes, Context Clues, Word Families & Collocations',
+      obj: ['ใช้ Prefix/Suffix และบริบทรอบข้างเดาความหมายคำที่ไม่เคยเห็นมาก่อน', 'ฝึกใช้ Collocation ออกสอบจริง (make a decision, take measures, rely on)'] },
+    { n: 19, worldId: 'w3', cefr: 'B1+–B2', vocabTier: 'B', coreUnit: 21, coreUnits: [21],         labIds: ['choice-cluster'],                archetype: 'vocab',    readingGenre: 'tech_biz',    fastTrack: true,  paretoRank: 7,
       title: 'Phrasal Verbs, คู่คำสับสน & Choice-Cluster ตัดช้อยส์ใน 3 วิ', en: 'Phrasal Verbs, Confusable Twins & Exam Choice-Clusters',
-      obj: ['แยกคำสับสนออกบ่อย (adapt/adopt, affect/effect, economic/economical)', 'ตัดช้อยส์ตามขั้วความหมายบวก/ลบในชุดคำคู่ปรับภายใน 3 วินาที'] },
-    { n: 19, worldId: 'w3', cefr: 'B1+–B2', coreUnit: 21, coreUnits: [21],         labIds: ['polysemy', 'speak-idioms'],      archetype: 'vocab',    readingGenre: 'opinion',     fastTrack: true,  paretoRank: 3,
+      obj: ['จำ Phrasal Verbs กลุ่ม get/take/make/do/look และแยก adapt/adopt, affect/effect', 'ตัดช้อยส์ตามขั้วความหมายบวก/ลบในชุดคำคู่ปรับภายใน 3 วินาที'] },
+    { n: 20, worldId: 'w3', cefr: 'B1+–B2', vocabTier: 'B', coreUnit: 21, coreUnits: [21],         labIds: ['polysemy', 'speak-idioms'],      archetype: 'speaking', readingGenre: 'opinion',     fastTrack: true,  paretoRank: 8,
       title: 'Polysemy (ศัพท์คุ้นตาความหมายรอง) & สำนวน Speaking 2–4 คำ', en: 'Academic Polysemy & Short Idiomatic Speaking Reactions',
       obj: ['รู้ทันความหมายรองที่ออกสอบจริง (address, measure, account for, conduct)', 'จำขาดสำนวนตอบกลับสั้น (Tell me about it, Beats me) และน้ำเสียงประชด'] },
-    { n: 20, worldId: 'w3', cefr: 'B2',     coreUnit: 30, coreUnits: [30],         labIds: ['read-env-health'],               archetype: 'reading',  readingGenre: 'environment', fastTrack: false, paretoRank: 15,
-      title: 'Reading แนววิทย์–สิ่งแวดล้อม–สุขภาพ & เรียงประโยค (Rearrangement)', en: 'Science & Environment Reading + Paragraph Rearrangement',
-      obj: ['แกะบทความวิทย์/สิ่งแวดล้อมด้วยสูตร ปัญหา → สาเหตุ → ผลกระทบ → ทางแก้', 'เรียงประโยคเป็นย่อหน้าจากตัวเปิด ตัวเชื่อม และคำอ้างอิงได้แม่นยำ'] },
-    { n: 21, worldId: 'w3', cefr: 'B2',     coreUnit: 31, coreUnits: [31],         labIds: ['read-psych-tech', 'thai-l1-detox'], archetype: 'reading', readingGenre: 'psychology', fastTrack: false, paretoRank: 14, isBoss: true,
-      title: 'บอสเฟส 3: Reading จิตวิทยา–เทคฯ (2 เรื่อง) + Thai-L1 Detox เต็มชุด', en: 'Phase 3 Boss: Psych/Tech Reading & Full Thai-L1 Detox',
-      obj: ['แกะบทความวิจัยจิตวิทยา–เทคโนโลยี 2 เรื่องเต็มภายใต้เกณฑ์เวลาจริง', 'ล้างกับดักแปลไทย-อังกฤษครบ 8 อันดับที่เด็กไทยพลาดซ้ำทุกปี'] },
+    { n: 21, worldId: 'w3', cefr: 'B2',     vocabTier: 'B', coreUnit: 30, coreUnits: [30],         labIds: ['read-env-health'],               archetype: 'reading',  readingGenre: 'environment', fastTrack: false, paretoRank: 15,
+      title: 'Reading 6 คำถามยอดฮิต แนววิทย์–สิ่งแวดล้อม–สุขภาพ & เรียงประโยค', en: '6 Core Reading Question Types, Science/Env & Rearrangement',
+      obj: ['แม่น 6 ประเภทคำถามหลัก: Main Idea, Title, Detail, Vocab, Reference, True/False', 'แกะบทความวิทย์/สิ่งแวดล้อมด้วยสูตร ปัญหา → สาเหตุ → ผลกระทบ → ทางแก้'] },
+    { n: 22, worldId: 'w3', cefr: 'B2',     vocabTier: 'B', coreUnit: 31, coreUnits: [31],         labIds: ['read-psych-tech', 'thai-l1-detox'], archetype: 'reading', readingGenre: 'psychology', fastTrack: false, paretoRank: 14, isBoss: true,
+      title: 'บอสเฟส 3: Reading จิตวิทยา–เทคฯ + Long Conversation & Thai-L1 Detox', en: 'Phase 3 Boss: Psych/Tech Reading & Full Thai-L1 Detox',
+      obj: ['แกะบทความวิจัยจิตวิทยา–เทคโนโลยีภายใต้เกณฑ์เวลาจริง', 'ล้างกับดักแปลไทย-อังกฤษครบ 8 อันดับที่เด็กไทยพลาดซ้ำทุกปี'] },
 
-    /* Phase 4 (Ch 22–28): B2+ · ปราบกับดักแยกคะแนน 75→90+ & สนามจริง */
-    { n: 22, worldId: 'w4', cefr: 'B2',     coreUnit: 33, coreUnits: [33],         labIds: [],                                archetype: 'reading',  readingGenre: 'opinion',     fastTrack: false, paretoRank: 24,
-      title: 'Paraphrase Mastery — จับคำถอดความ 100% ระหว่างโจทย์กับเรื่อง', en: 'Recognising Exam Paraphrase & Semantic Equivalence',
-      obj: ['มองออกทันทีเมื่อข้อสอบเปลี่ยนรูปคำ (Paraphrase) จากข้อความเดิมในบทความ', 'ไม่ติดกับดักช้อยส์ที่ลอกคำเดิมมาแปะแต่ความหมายผิดบริบท'] },
-    { n: 23, worldId: 'w4', cefr: 'B2',     coreUnit: 33, coreUnits: [33],         labIds: ['read-tone-infer'],               archetype: 'reading',  readingGenre: 'opinion',     fastTrack: true,  paretoRank: 8,
-      title: 'Higher-Order Reading — น้ำเสียง (Tone), ทัศนคติ & อนุมาน (Inference)', en: 'Tone, Attitude, Author Purpose & Inference Mastery',
-      obj: ['พิชิตข้อแยกคะแนนสูง 75→90+: Inference, Author’s Tone และ Purpose', 'แยกคำคุณศัพท์บอกอารมณ์ผู้เขียน (cautious, skeptical, concerned, supportive)'] },
-    { n: 24, worldId: 'w4', cefr: 'B2',     coreUnit: 34, coreUnits: [34],         labIds: ['reverse-autopsy'],               archetype: 'reading',  readingGenre: 'psychology',  fastTrack: true,  paretoRank: 13,
+    /* Phase 4 (Day 23–30): B2+ · ปราบกับดักแยกคะแนน 75→90+, ซ่อมจุดอ่อน & สนามจริง (ศัพท์ B→C) */
+    { n: 23, worldId: 'w4', cefr: 'B2',     vocabTier: 'B', coreUnit: 33, coreUnits: [33],         labIds: [],                                archetype: 'reading',  readingGenre: 'opinion',     fastTrack: false, paretoRank: 24,
+      title: 'Paraphrase Mastery — จับคำถอดความ 100% ระหว่างโจทย์กับบทความ', en: 'Recognising Exam Paraphrase & Semantic Equivalence',
+      obj: ['จับคู่ประโยคถอดความระหว่างตัวเลือกกับหลักฐานในบทความได้ไม่หลงคำเหมือน', 'แยกช้อยส์ที่ลอกคำเดิมมาหลอกออกจากช้อยส์ที่เปลี่ยนรูปคำแต่ความหมายตรง'] },
+    { n: 24, worldId: 'w4', cefr: 'B2',     vocabTier: 'B', coreUnit: 32, coreUnits: [32, 33],     labIds: ['read-tone-infer'],               archetype: 'reading',  readingGenre: 'opinion',     fastTrack: true,  paretoRank: 13,
+      title: 'Higher-Order Reading — น้ำเสียง (Tone), ทัศนคติ & อนุมาน (Inference)', en: 'Higher-Order Reading: Tone, Attitude & Inference',
+      obj: ['แยกอารมณ์ผู้เขียน (optimistic, skeptical, cautious, frustrated, grateful)', 'อนุมานอย่างมีหลักฐานรองรับ ตัดช้อยส์ที่เดาเกินจริง (extreme words)'] },
+    { n: 25, worldId: 'w4', cefr: 'B2+',    vocabTier: 'C', coreUnit: 34, coreUnits: [34],         labIds: ['reverse-autopsy'],               archetype: 'cloze',    readingGenre: 'psychology',  fastTrack: false, paretoRank: 25,
       title: 'Wrong-Choice Autopsy — ผ่าศพช้อยส์หลอกด้วยสายตาคนออกข้อสอบ', en: 'Reverse-Engineering Exam Distractors',
       obj: ['วินิจฉัยจุดผิดของตัวลวง (ผิด POS / ผิดกริยา / ผิดโทน / ข้อมูลสุดโต่ง)', 'ตัดช้อยส์หลอกทิ้งได้เร็วขึ้นเกือบเท่าตัวในทุกพาร์ท'] },
-    { n: 25, worldId: 'w4', cefr: 'B2+',    coreUnit: 34, coreUnits: [34],         labIds: ['showdown-2choice'],              archetype: 'cloze',    readingGenre: 'opinion',     fastTrack: true,  paretoRank: 10,
+    { n: 26, worldId: 'w4', cefr: 'B2+',    vocabTier: 'C', coreUnit: 34, coreUnits: [34],         labIds: ['showdown-2choice'],              archetype: 'cloze',    readingGenre: 'opinion',     fastTrack: true,  paretoRank: 10,
       title: '2-Choice Showdown — ดวล 2 ช้อยส์สุดท้าย แก้ลังเล 50/50', en: 'Final 2-Choice Decision Arena',
       obj: ['ฝึกตัดสินใจเฉียบขาดเมื่อเหลือ 2 ช้อยส์ใกล้เคียงที่สุดโดยอิงหลักฐานจริง', 'ลดอาการลังเลแล้วเปลี่ยนคำตอบจากถูกเป็นผิดในห้องสอบ'] },
-    { n: 26, worldId: 'w4', cefr: 'B2+',    coreUnit: 35, coreUnits: [35],         labIds: ['speak-idioms', 'speak-campus'],  archetype: 'speaking', readingGenre: 'functional',  fastTrack: false, paretoRank: 25,
-      title: 'Speaking ระดับโหด — Long Conversation ซับซ้อน & สำนวนแฝง', en: 'Advanced Long Conversations, Nuance & Register',
+    { n: 27, worldId: 'w4', cefr: 'B2+',    vocabTier: 'C', coreUnit: 35, coreUnits: [35],         labIds: ['speak-idioms', 'speak-workplace'], archetype: 'speaking', readingGenre: 'functional', fastTrack: false, paretoRank: 26,
+      title: 'Speaking ระดับโหด — Long Conversation 5 ช่องว่าง & สำนวนแฝง', en: 'Advanced Long Conversations, Nuance & Register',
       obj: ['เก็บคะแนนเต็มบทสนทนายาว 5 ช่องว่างที่ซับซ้อนและพลิกอารมณ์', 'จับน้ำเสียงแฝง ประชด และระดับความสุภาพ Formal vs Informal แม่นยำ'] },
-    { n: 27, worldId: 'w4', cefr: 'B2+',    coreUnit: 35, coreUnits: [35, 36],     labIds: [],                                archetype: 'reading',  readingGenre: 'tech_biz',    fastTrack: false, paretoRank: 26,
+    { n: 28, worldId: 'w4', cefr: 'B2+',    vocabTier: 'C', coreUnit: 35, coreUnits: [35, 36],     labIds: [],                                archetype: 'reading',  readingGenre: 'tech_biz',    fastTrack: false, paretoRank: 27,
       title: 'คุมเวลา 60 ข้อ/60 นาที & ผ่าจุดผิดซ้ำส่วนตัว (Error-Pattern Surgery)', en: '60-Min Exam Time Control & Personal Error-Pattern Surgery',
       obj: ['วางแผนเวลา 22 นาที Speaking + 35 นาที Cloze/Reading + 3 นาทีตรวจทาน', 'สรุปและปิดรูปแบบข้อผิดซ้ำส่วนตัวก่อนลงสนามสอบจริง'] },
-    { n: 28, worldId: 'w4', cefr: 'B2+',    coreUnit: 36, coreUnits: [36],         labIds: ['showdown-2choice', 'reverse-autopsy'], archetype: 'reading', readingGenre: 'opinion', fastTrack: false, paretoRank: 27, isBoss: true,
-      title: 'ไฟนอลบอส: สอบจำลอง TGAT1 เต็มชุด 60 นาที (สุ่มชุดสำรองจาก 20 ชุด)', en: 'Final Boss: Full 60-Min TGAT1 Simulation & Pre-Exam Taper',
-      obj: ['ลงสนามจำลองเต็มรูปแบบ 60 ข้อ/60 นาที พร้อมคลังสำรอง 20 ชุดไม่ซ้ำเดิม', 'สรุปคะแนนประเมินรายพาร์ทและแผนทวน 3 วันสุดท้ายก่อนสอบจริง'] }
+    { n: 29, worldId: 'w4', cefr: 'B2+',    vocabTier: 'C', coreUnit: 35, coreUnits: [35, 36],     labIds: ['choice-cluster', 'thai-l1-detox'], archetype: 'speaking', readingGenre: 'psychology', fastTrack: false, paretoRank: 28, isRepairDay: true,
+      title: 'วันซ่อมจุดอ่อนส่วนตัวเต็มระบบ (Personal Repair & Active Vocab Consolidation)', en: 'Personal Repair Day: Mistake Box, FSRS & Stealth Weave Flush',
+      obj: ['เคลียร์ทุกคำศัพท์และแนวข้อสอบที่ยังติดค้างใน Mistake Box และคิวทวน', 'ย้ำจุดที่เคยมั่นใจแต่ตอบผิดให้เปลี่ยนเป็นคะแนนชัวร์ก่อนวันไฟนอลบอส'] },
+    { n: 30, worldId: 'w4', cefr: 'B2+',    vocabTier: 'C', coreUnit: 36, coreUnits: [36],         labIds: ['showdown-2choice', 'reverse-autopsy'], archetype: 'reading', readingGenre: 'opinion', fastTrack: false, paretoRank: 29, isBoss: true,
+      title: 'ไฟนอลบอส: สอบจำลอง TGAT1 เต็มชุด 60 นาที + ใบรับรองจบคอร์ส 30 วัน', en: 'Final Boss: Full 60-Min TGAT1 Simulation & 30-Day Certificate',
+      obj: ['ลงสนามจำลองเต็มรูปแบบ 60 ข้อ/60 นาที พร้อมคลังสำรอง 20 ชุดไม่ซ้ำเดิม', 'รับใบสรุปคะแนนรายพาร์ทและใบรับรองพิชิตคอร์ส TGAT1 30 วัน'] }
   ]);
-  /* Backward-compatible alias */
-  var CURRICULUM_50 = CURRICULUM_28;
+  /* Backward-compatible aliases */
+  var CURRICULUM_28 = CURRICULUM_30;
+  var CURRICULUM_50 = CURRICULUM_30;
 
   /* ------------------------------------------------------------------ Chapter Builders */
   function computeScoreValue(ch, archetype) {
@@ -776,15 +895,15 @@
         code: 'ช่วงที่ 1',
         title: 'ปูศัพท์ & สำนวนประจำบท',
         th: 'ศัพท์คัดระดับ + วลี/สำนวน Speaking',
-        minutes: 25,
-        desc: 'เก็บคำศัพท์และสำนวนที่ต้องใช้จริงในบทนี้ก่อนลงสนามโจทย์'
+        minutes: 30,
+        desc: 'เก็บคำศัพท์และสำนวนที่ต้องใช้จริงในวันนี้ก่อนลงสนามโจทย์'
       },
       {
         id: 'B',
         code: 'ช่วงที่ 2',
         title: archetype === 'speaking' ? 'จับโทน & สำนวน Speaking' : 'แกนหลัก & สูตรมองช่องว่าง 5 วิ',
         th: archetype === 'speaking' ? 'สูตรจับโทน + สำนวน Speaking' : 'แกนไวยากรณ์ + สูตรมองช่องว่าง 5 วิ',
-        minutes: 35,
+        minutes: 45,
         desc: 'ฝึกมองหน้า–หลังช่องว่าง ตัดช้อยส์หลอก และแยกจุดที่คนไทยพลาดบ่อย'
       },
       {
@@ -792,8 +911,8 @@
         code: 'ช่วงที่ 3',
         title: 'ลงสนาม Speaking + Reading + วัดใจ',
         th: 'บทสนทนา + บทความจริง + วัดใจ 2 ช้อยส์',
-        minutes: 40,
-        desc: 'ไล่จากประโยคสั้นไปสู่บทสนทนา บทความจริง และโจทย์ทวนข้ามบท (Interleaving)'
+        minutes: 45,
+        desc: 'ไล่จากประโยคสั้นไปสู่บทสนทนา บทความจริง และโจทย์ทวนข้ามวัน (Interleaving)'
       }
     ];
   }
@@ -826,7 +945,7 @@
     var coreByN = Object.create(null);
     coreList.forEach(function (c) { if (c && c.n) coreByN[c.n] = c; });
 
-    return CURRICULUM_28.map(function (slot) {
+    return CURRICULUM_30.map(function (slot) {
       var world = WORLD_BY_ID[slot.worldId] || WORLDS[0];
       var merged = mergeCoreUnitsData(slot.coreUnits, coreByN, slot);
       var archC = slot.archetype || 'cloze';
@@ -846,6 +965,7 @@
         labIds: labIds,
         labId: labIds[0] || null,
         isBoss: Boolean(slot.isBoss),
+        isRepairDay: Boolean(slot.isRepairDay),
         isLab: false,
         isBooster: false,
         worldId: world.id,
@@ -853,6 +973,14 @@
         worldShort: world.short,
         worldTitle: world.title,
         cefr: slot.cefr || world.cefr,
+        vocabTier: slot.vocabTier || 'A',
+        dailyMinutes: 120,
+        dailyBlocks: [
+          { id: 'warmup', minutes: 15 },
+          { id: 'learn', minutes: 35 },
+          { id: 'game', minutes: 25 },
+          { id: 'prove', minutes: 45 }
+        ],
         archetype: archC,
         archetypeMeta: ARCHETYPES[archC],
         scoreValue: scoreValue,
@@ -980,13 +1108,14 @@
     var passageItems = passages.reduce(function (acc, p) { return acc + (Array.isArray(p.items) ? p.items.length : 0); }, 0);
     var idiomsLen = (E.TGAT1_IDIOMS && Array.isArray(E.TGAT1_IDIOMS.entries)) ? E.TGAT1_IDIOMS.entries.length : 0;
     var sightLen = (E.TGAT1_SIGHT_CONTEXT && Array.isArray(E.TGAT1_SIGHT_CONTEXT.sentences)) ? E.TGAT1_SIGHT_CONTEXT.sentences.length : 0;
+    var spk30Len = (E.TGAT1Speaking30D && Array.isArray(E.TGAT1Speaking30D.allItems)) ? E.TGAT1Speaking30D.allItems.length : 0;
     var wordsTotal = Math.max(words.length, pd.words ? Object.keys(pd.words).length : 0);
     var drillStats = (E.TGAT1_CORPUS_DRILL && typeof E.TGAT1_CORPUS_DRILL.stats === 'function') ? E.TGAT1_CORPUS_DRILL.stats() : null;
     var corpusDrillQuestions = Math.max(
       Number(drillStats && drillStats.totalQuestionsCapacity) || 0,
       wordsTotal * 2 + phrasesCount * 2
     );
-    var totalQuestions = bankLen + sxLen + exGramLen + curLen + passageItems + THAI_L1_TRAPS.length;
+    var totalQuestions = bankLen + sxLen + exGramLen + curLen + passageItems + THAI_L1_TRAPS.length + spk30Len;
     var totalAllQuestions = totalQuestions + corpusDrillQuestions;
     return {
       worldsTotal: WORLDS.length,
@@ -1005,6 +1134,7 @@
       passagesTotal: passages.length,
       passageQuestions: passageItems,
       idiomsTotal: idiomsLen,
+      speaking30dItems: spk30Len,
       sightSentences: sightLen,
       totalQuestions: totalQuestions,
       corpusDrillQuestions: corpusDrillQuestions,
@@ -1073,22 +1203,22 @@
 
   function structureFamilyPhaseRange(fam) {
     var f = String(fam || '').toLowerCase();
-    // Phase 1 (Ch 1–7): Core S+V, Articles/Quantifiers, Prepositions, Comparisons, Simple Speaking
+    // Phase 1 (Day 1–7): Core S+V, Articles/Quantifiers, Prepositions, Comparisons, Simple Speaking
     if (/agreement|article|quant|prep|compare|qr\.suggest/.test(f)) return [1, 7];
-    // Phase 2 (Ch 8–14): Tenses, Passive, Modals, Gerund/Inf, Used-to, Perfect/Future, Speaking Opinion
-    if (/tense|passive|modal|gerund|used-to|perfect|future|qr\.opinion/.test(f)) return [8, 14];
-    // Phase 3 (Ch 15–21): Connectors, Conditionals, Relative, Word-Form, Correlative, Result, Reading Ref
-    if (/connector|conditional|relative|word-form|correlative|result|rc\.reference/.test(f)) return [15, 21];
-    // Phase 4 (Ch 22–28): Participle, Causative, Wish, Noun-Clause, Structure Traps, Inference/Paraphrase
-    return [22, 28];
+    // Phase 2 (Day 8–15): Tenses, Passive, Modals, Gerund/Inf, Used-to, Perfect/Future, Speaking Opinion
+    if (/tense|passive|modal|gerund|used-to|perfect|future|qr\.opinion/.test(f)) return [8, 15];
+    // Phase 3 (Day 16–22): Connectors, Conditionals, Relative, Word-Form, Correlative, Result, Reading Ref
+    if (/connector|conditional|relative|word-form|correlative|result|rc\.reference/.test(f)) return [16, 22];
+    // Phase 4 (Day 23–30): Participle, Causative, Wish, Noun-Clause, Structure Traps, Inference/Paraphrase
+    return [23, 30];
   }
 
   function conceptPhaseRange(concept) {
     var c = String(concept || '').toLowerCase();
     if (/sv|be|pron|art|prep|quant|comp|basic|wh|time|offer|polite|adv|adj/.test(c)) return [1, 7];
-    if (/tense|past|fut|perf|pass|mod|ger|inf|used|speak|conv|tone|agree|suggest/.test(c)) return [8, 14];
-    if (/conn|cond|rel|word|form|vocab|colloc|poly|syn|ant|ref|main|detail/.test(c)) return [15, 21];
-    return [22, 28];
+    if (/tense|past|fut|perf|pass|mod|ger|inf|used|speak|conv|tone|agree|suggest/.test(c)) return [8, 15];
+    if (/conn|cond|rel|word|form|vocab|colloc|poly|syn|ant|ref|main|detail/.test(c)) return [16, 22];
+    return [23, 30];
   }
 
   function buildFullWrittenPartition(env) {
@@ -1101,8 +1231,9 @@
     var pdExtraKeys = Object.keys(pdExtraObj);
     var passages = getAllPassages(E);
     var idioms = (E.TGAT1_IDIOMS && Array.isArray(E.TGAT1_IDIOMS.entries)) ? E.TGAT1_IDIOMS.entries : [];
+    var spk30 = (E.TGAT1Speaking30D && Array.isArray(E.TGAT1Speaking30D.allItems)) ? E.TGAT1Speaking30D.allItems : [];
 
-    var cacheKey = [bank.length, sxItems.length, extraG.length, hubCurItems.length, pdExtraKeys.length, passages.length, idioms.length].join(':');
+    var cacheKey = [bank.length, sxItems.length, extraG.length, hubCurItems.length, pdExtraKeys.length, passages.length, idioms.length, spk30.length].join(':');
     if (_partitionCache.key === cacheKey && _partitionCache.buckets) {
       return _partitionCache;
     }
@@ -1181,11 +1312,11 @@
       var dVal = Number(sx.d || sx.difficulty) || 2;
       sxDedup.push({ sx: sx, id: sid, opts: opts, stem: stemTxt, d: dVal, range: structureFamilyPhaseRange(sx.f), idx: idx });
     });
-    // Partition each phase bucket evenly across its 7 chapters sorted Easy → Hard
-    var sxPhaseGroups = { '1-7': [], '8-14': [], '15-21': [], '22-28': [] };
+    // Partition each phase bucket evenly across its days sorted Easy → Hard
+    var sxPhaseGroups = { '1-7': [], '8-15': [], '16-22': [], '23-30': [] };
     sxDedup.forEach(function (x) {
       var rk = x.range[0] + '-' + x.range[1];
-      (sxPhaseGroups[rk] || sxPhaseGroups['15-21']).push(x);
+      (sxPhaseGroups[rk] || sxPhaseGroups['16-22']).push(x);
     });
     Object.keys(sxPhaseGroups).forEach(function (rk) {
       var arr = sxPhaseGroups[rk];
@@ -1213,7 +1344,7 @@
     });
 
     // 3) ALL TGAT1_HUB_CURRICULUM.items (364/364) — sorted by difficulty (1..3) and concept phase
-    var curPhaseGroups = { '1-7': [], '8-14': [], '15-21': [], '22-28': [] };
+    var curPhaseGroups = { '1-7': [], '8-15': [], '16-22': [], '23-30': [] };
     hubCurItems.forEach(function (row, idx) {
       if (!Array.isArray(row) || row.length < 7) return;
       var cid = 'cur-' + String(row[0] || idx);
@@ -1227,10 +1358,10 @@
       if (!stem || opts.length < 2) return;
       var range = conceptPhaseRange(concept);
       // Respect explicit difficulty: diff 1 leans earlier, diff 3 leans later
-      if (diff === 1 && range[0] >= 15) range = [8, 14];
-      if (diff === 3 && range[1] <= 7) range = [8, 14];
+      if (diff === 1 && range[0] >= 16) range = [8, 15];
+      if (diff === 3 && range[1] <= 7) range = [8, 15];
       var rk = range[0] + '-' + range[1];
-      (curPhaseGroups[rk] || curPhaseGroups['8-14']).push({ id: cid, concept: concept, diff: diff, stem: stem, ctx: ctxTxt, opts: opts, ans: ans, why: why, idx: idx });
+      (curPhaseGroups[rk] || curPhaseGroups['8-15']).push({ id: cid, concept: concept, diff: diff, stem: stem, ctx: ctxTxt, opts: opts, ans: ans, why: why, idx: idx });
     });
     Object.keys(curPhaseGroups).forEach(function (rk) {
       var arr = curPhaseGroups[rk];
@@ -1326,7 +1457,7 @@
     });
 
     THAI_L1_TRAPS.forEach(function (tr, idx) {
-      var targetCh = 22 + (idx % 7); // Phase 4 Trap Detox
+      var targetCh = 23 + (idx % 8); // Phase 4 Trap Detox
       if (pushItem(targetCh, {
         id: 'tr-' + tr.id,
         source: 'trap',
@@ -1344,14 +1475,14 @@
     });
 
     EXAM_CHOICE_CLUSTERS.forEach(function (cl, idx) {
-      var targetCh = 15 + (idx % 14); // Phase 3–4 Choice Clusters
+      var targetCh = 16 + (idx % 15); // Phase 3–4 Choice Clusters
       if (pushItem(targetCh, {
         id: 'cl-full-' + cl.id,
         source: 'trap',
         part: 'tc',
         c: 'tc.vocab',
-        diff: targetCh <= 21 ? 2 : 3,
-        diffRank: targetCh <= 21 ? 2.4 : 3.2,
+        diff: targetCh <= 22 ? 2 : 3,
+        diffRank: targetCh <= 22 ? 2.4 : 3.2,
         tag: 'Choice-Cluster · ' + cl.title,
         ctx: 'คู่ปรับในช้อยส์: ' + cl.words.map(function (w) { return w.w + ' (' + w.th + ')'; }).join(' · '),
         stem: cl.stem,
@@ -1360,6 +1491,29 @@
         why: cl.why
       })) counts.traps++;
     });
+
+    if (spk30.length > 0) {
+      counts.speaking30d = 0;
+      spk30.forEach(function (sp) {
+        if (!sp || !sp.id || !Array.isArray(sp.opts) || sp.opts.length !== 4) return;
+        var targetCh = Math.max(1, Math.min(TOTAL_CHAPTERS, Number(sp.dayTarget) || 1));
+        var dVal = Number(sp.diff) || 2;
+        if (pushItem(targetCh, {
+          id: String(sp.id),
+          source: 'speaking30d',
+          part: 'speaking',
+          c: sp.c || sp.category || 'qr.social',
+          diff: dVal,
+          diffRank: dVal + 0.15,
+          tag: sp.tag || 'Speaking 30D',
+          ctx: sp.ctx || '',
+          stem: sp.stem || '',
+          opts: sp.opts.slice(),
+          ans: Number(sp.ans) || 0,
+          why: sp.why || ''
+        })) counts.speaking30d++;
+      });
+    }
 
     // Sort EVERY chapter internally from Easy → Medium → Hard so rounds ramp smoothly!
     for (var sCh = 1; sCh <= TOTAL_CHAPTERS; sCh++) {
@@ -1631,8 +1785,8 @@
     return primed;
   }
 
-  /* Exact 32/32 passage partition across 28 chapters:
-   * 24 regular chapters get 1 unique passage each; 4 Boss chapters (7, 14, 21, 28) get 2 unique passages each = 32/32 exact! */
+  /* Exact 32/32 passage partition across 30 days:
+   * 28 days get 1 unique passage each; Midpoint Boss (Day 15) & Final Boss (Day 30) get 2 unique passages each = 32/32 exact! */
   function getPassagesForChapter(chapterNo, env) {
     var E = env || W;
     var u = Math.max(1, Math.min(TOTAL_CHAPTERS, Number(chapterNo) || 1));
@@ -1646,8 +1800,7 @@
 
     var cursor = 0;
     for (var chIdx = 1; chIdx <= TOTAL_CHAPTERS; chIdx++) {
-      var isBoss = (chIdx % 7 === 0);
-      var count = isBoss ? 2 : 1;
+      var count = (chIdx === 15 || chIdx === 30) ? 2 : 1;
       if (chIdx === u) {
         var slice = [];
         for (var k = 0; k < count; k++) {
@@ -2224,6 +2377,22 @@
           why: q.explanation || ''
         });
       });
+      if (E.TGAT1Speaking30D && typeof E.TGAT1Speaking30D.getItemsForDay === 'function') {
+        var s30 = E.TGAT1Speaking30D.getItemsForDay(u);
+        if (s30.length < 2 && typeof E.TGAT1Speaking30D.getItemsUpToTier === 'function') {
+          var tierPool = E.TGAT1Speaking30D.getItemsUpToTier(meta.vocabTier || 'B');
+          var tOff = ((u - 1) * 4) % Math.max(1, tierPool.length);
+          s30 = tierPool.slice(tOff, tOff + 4);
+        }
+        s30.slice(0, 4).forEach(function (sp) {
+          if (!sp || !Array.isArray(sp.opts) || sp.opts.length !== 4) return;
+          items.push({
+            id: sp.id, rung: 2, source: 'speaking30d', tag: sp.tag || 'Speaking 30D', c: sp.c || 'qr.social',
+            ctx: sp.ctx || '', stem: sp.stem || '', opts: sp.opts.slice(), ans: Number(sp.ans) || 0,
+            why: sp.why || ''
+          });
+        });
+      }
       if (items.length >= 2) {
         var sdSp = buildTwoChoiceShowdown(items[0]);
         if (sdSp) items.push(Object.assign(sdSp, { rung: 3, tag: '⚡ 2-Choice Showdown · ดวล 2 ช้อยส์สุดท้าย' }));
@@ -2318,12 +2487,14 @@
   var API = Object.freeze({
     VERSION: '58.0.0',
     TOTAL_CHAPTERS: TOTAL_CHAPTERS,
+    PASS_DAY_PCT: PASS_DAY_PCT,
     WORLDS: WORLDS,
     ARCHETYPES: ARCHETYPES,
     READING_GENRES: READING_GENRES,
     CLOZE_FORMULAS: CLOZE_FORMULAS,
     EXAM_CHOICE_CLUSTERS: EXAM_CHOICE_CLUSTERS,
     THAI_L1_TRAPS: THAI_L1_TRAPS,
+    CURRICULUM_30: CURRICULUM_30,
     CURRICULUM_28: CURRICULUM_28,
     CURRICULUM_50: CURRICULUM_50,
     LAB_SPECS: LAB_SPECS,
@@ -2333,6 +2504,12 @@
     setTrack: setTrack,
     setWorldFilter: setWorldFilter,
     setArchetypeFilter: setArchetypeFilter,
+    computeStarsForPct: computeStarsForPct,
+    recordDayAttempt: recordDayAttempt,
+    getDayProgress: getDayProgress,
+    isDayUnlocked: isDayUnlocked,
+    getStreakFreezeInfo: getStreakFreezeInfo,
+    consumeStreakFreeze: consumeStreakFreeze,
     markNodeDone: markNodeDone,
     getNodeDone: getNodeDone,
     markChapterDone: markChapterDone,

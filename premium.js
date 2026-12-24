@@ -263,7 +263,7 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',wrapNav);else 
     return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
   }
   function enhanceTimers(root) {
-    var nodes = (root || D).querySelectorAll('.v17-clock-urgent, .lh-countdown, [id*="timer" i], [class*="timer" i], [id*="clock" i]');
+    var nodes = (root || D).querySelectorAll('.v17-clock-urgent, [id*="timer" i], [class*="timer" i], [id*="clock" i]');
     var foundActive = false;
     nodes.forEach(function(el) {
       if (el.classList.contains('p-timer-wrap') || el.classList.contains('p-timer-fill')) return;

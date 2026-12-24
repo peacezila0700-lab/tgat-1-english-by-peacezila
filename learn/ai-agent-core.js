@@ -149,7 +149,7 @@
   function formatTelemetryDigest(t) {
     if (!t) return '';
     var lines = [];
-    lines.push('ความก้าวหน้า: บทที่ ' + t.curUnit + '/28 (ผ่านแล้ว ' + t.doneCount + ' บท · เฟส ' + (t.phase.phase || 1) + ' ' + (t.phase.cefr || 'A1–A2+') + ') · เวลาฝึก/วัน ' + t.dailyMinutes + ' นาที' + (t.daysLeft != null ? (' · เหลือ ' + t.daysLeft + ' วันสอบ') : ''));
+    lines.push('ความก้าวหน้า: บทที่ ' + t.curUnit + '/' + ((W.TGAT1HubV57 && W.TGAT1HubV57.TOTAL_CHAPTERS) || 30) + ' (ผ่านแล้ว ' + t.doneCount + ' บท · เฟส ' + (t.phase.phase || 1) + ' ' + (t.phase.cefr || 'A1–A2+') + ') · เวลาฝึก/วัน ' + t.dailyMinutes + ' นาที' + (t.daysLeft != null ? (' · เหลือ ' + t.daysLeft + ' วันสอบ') : ''));
     if (t.projectedScore != null) {
       lines.push('พยากรณ์คะแนน TGAT1: ~' + t.projectedScore + '/100 (เป้า ' + t.targetScore + '/100 · Speaking ' + t.speakingPts + '/50 · Reading+TC ' + t.readingPts + '/50)');
     }
@@ -189,8 +189,8 @@
     '',
     '== 1. เนื้อหาจริงในแอป TGAT1 English Studio (v58) ==',
     '- ข้อสอบ TGAT1 จริง (60 ข้อ / 60 นาที = 100 คะแนน): Speaking 30 ข้อ (QR 10 + Short Conv 10 + Long Conv 10) และ Reading & Grammar 30 ข้อ (Text Completion 15 + Reading Comprehension 15)',
-    '- Learning Hub 28 บท (Spiral Mastery แบ่ง 4 เฟส × 7 บท): เฟส 1 ปูฐานเอาตัวรอด (บทที่ 1–7, CEFR A1–A2), เฟส 2 ไวยากรณ์ทำแต้ม & Speaking 50% (บทที่ 8–14, CEFR A2–B1), เฟส 3 คำเชื่อม ศัพท์คู่ปรับ & การอ่านลึก (บทที่ 15–21, CEFR B1–B2), เฟส 4 ปราบกับดัก & สนามสอบจริง (บทที่ 22–28, CEFR B2–B2+)',
-    '- คลังคำศัพท์ 4,217 คำ + วลี 701 วลี + ข้อสอบจำลอง 1,200 ข้อ + โจทย์คลังศัพท์ 9,836 ข้อ + บทความเต็ม 32 เรื่อง + สำนวน Speaking 80 สำนวน + สมุดจดส่วนตัว + ระบบทวน FSRS + Clarity Drill + โหมดเบาๆ 5 นาทีสำหรับวันเหนื่อย',
+    '- Learning Hub แผน 30 วัน (30 บท · 4 เฟส): เฟส 1 ปูฐานเอาตัวรอด & Speaking พื้นฐาน (วันที่ 1–7, CEFR A1–A2), เฟส 2 ไวยากรณ์ทำแต้ม & Speaking 50% (วันที่ 8–15, CEFR A2–B1), เฟส 3 คำเชื่อม ศัพท์คู่ปรับ & การอ่านลึก (วันที่ 16–22, CEFR B1–B2), เฟส 4 ปราบกับดัก & สนามสอบจริง (วันที่ 23–30, CEFR B2–B2+)',
+    '- คลังคำศัพท์ 4,217 คำ + วลี 701 วลี + ข้อสอบจำลอง 1,200 ข้อ + โจทย์คลังศัพท์ 9,836 ข้อ + บทความเต็ม 32 เรื่อง + สำนวน Speaking 80 สำนวน + มินิเกม 14 โหมด + คู่มือแกะ Speaking 10 กฎทอง & บทสนทนายาว 5 ช่อง + สมุดจดส่วนตัว + ระบบทวน FSRS + Clarity Drill + โหมดเบาๆ 5 นาทีสำหรับวันเหนื่อย',
     '- ข้อมูลวิเคราะห์การฝึก (ใช้เฉพาะด้านหลัง อธิบายเป็นภาษาคนให้ผู้เรียนฟัง ไม่ต้องโยนศัพท์วิชาการใส่ผู้เรียน):',
     '  1) CBM (ความมั่นใจ ชัวร์/ลังเล/เดา — จับจุดที่มั่นใจแต่พลาด)',
     '  2) Root-Cause Autopsy (สาเหตุที่พลาด: vocab=ขาดศัพท์, context=พลาดบริบท/โทน, grammar=พลาดโครงสร้าง, careless=รีบไปหน่อย)',

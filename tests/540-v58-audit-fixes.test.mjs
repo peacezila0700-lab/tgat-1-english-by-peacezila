@@ -284,7 +284,7 @@ test('v58 Learning Hub integrates 9,500+ Corpus Drill in inventory, validates al
   assert.ok(V, 'TGAT1HubV57 loaded');
 
   const inv = V.computeResourceInventory(ctx);
-  assert.equal(inv.chaptersTotal, 28, 'Inventory reports 28 unified chapters');
+  assert.equal(inv.chaptersTotal, 30, 'Inventory reports 30 unified daily chapters');
   assert.ok(inv.corpusDrillQuestions >= 8400, `Corpus Drill >= 8,400 questions (got ${inv.corpusDrillQuestions})`);
   assert.ok(inv.totalAllQuestions >= 10500, `Total All Questions >= 10,500 (got ${inv.totalAllQuestions})`);
   assert.equal(inv.passagesTotal, 32, `Inventory passagesTotal === 32 real passages (got ${inv.passagesTotal})`);
@@ -341,14 +341,14 @@ test('TGAT1ClozeSprint pure pool builder and 5-second speed-bonus scoring work d
   assert.deepEqual({ ...S.scoreSprintAnswer(false, 2, 4) }, { points: 0, streak: 0, speedBonus: false });
 });
 
-test('100% Full-Pool 28-Chapter Partition covers ALL 2,542 written + 9,600+ vocab drill questions with smooth Easy→Hard progression and zero-repeat rounds', () => {
+test('100% Full-Pool 30-Day Partition covers ALL 2,542 written + 9,600+ vocab drill questions with smooth Easy→Hard progression and zero-repeat rounds', () => {
   const ctx = loadRealV58Env();
   const V = ctx.TGAT1HubV57;
   assert.ok(V && typeof V.getGlobalCoverageSummary === 'function', 'Full-pool coverage API available');
 
   const cov = V.getGlobalCoverageSummary(ctx);
-  assert.equal(cov.chapters, 28);
-  assert.equal(cov.breakdown.vault, 1200, '100% of 1,200 VLT_BANK exam questions allocated across 28 chapters');
+  assert.equal(cov.chapters, 30);
+  assert.equal(cov.breakdown.vault, 1200, '100% of 1,200 VLT_BANK exam questions allocated across 30 days');
   assert.equal(cov.breakdown.structure, 652, '100% of 652 Structure Extra + Extra Grammar questions allocated');
   assert.equal(cov.breakdown.curriculum, 364, '100% of 364 Curriculum items allocated');
   assert.equal(cov.breakdown.extra, 80, '100% of 80 Grammar Clinic extra items allocated');
@@ -360,24 +360,24 @@ test('100% Full-Pool 28-Chapter Partition covers ALL 2,542 written + 9,600+ voca
   assert.equal(cov.vocabTotal, expectedVocabDrill, `100% of all words + phrases allocated into vocab drill (got ${cov.vocabTotal}, expected ${expectedVocabDrill})`);
   assert.ok(cov.vocabTotal >= 9590, `Vocab+phrase drill capacity >= 9,590 (got ${cov.vocabTotal})`);
   assert.equal(cov.grandTotal, cov.writtenTotal + cov.vocabTotal, 'Grand total equals exact written + vocab drill total');
-  assert.ok(cov.grandTotal >= 12100, `Grand total playable in 28 chapters >= 12,100 (got ${cov.grandTotal})`);
+  assert.ok(cov.grandTotal >= 12100, `Grand total playable in 30 days >= 12,100 (got ${cov.grandTotal})`);
 
-  // Verify 0 global duplicates across all 28 chapters & smooth Phase 1 -> Phase 4 difficulty ramp
+  // Verify 0 global duplicates across all 30 days & smooth Phase 1 -> Phase 4 difficulty ramp
   const globalIds = new Set();
   const phaseDiffs = [0, 0, 0, 0];
   const phaseCounts = [0, 0, 0, 0];
-  for (let u = 1; u <= 28; u++) {
+  for (let u = 1; u <= 30; u++) {
     const pool = V.getChapterWrittenPool(u, ctx);
-    assert.ok(pool.length >= 60, `Chapter ${u} has >=60 unique written questions (got ${pool.length})`);
-    const phIdx = Math.floor((u - 1) / 7);
+    assert.ok(pool.length >= 60, `Day ${u} has >=60 unique written questions (got ${pool.length})`);
+    const phIdx = u <= 7 ? 0 : (u <= 15 ? 1 : (u <= 22 ? 2 : 3));
     pool.forEach((it) => {
-      assert.ok(!globalIds.has(it.id), `Written item ${it.id} is globally unique across all 28 chapters`);
+      assert.ok(!globalIds.has(it.id), `Written item ${it.id} is globally unique across all 30 days`);
       globalIds.add(it.id);
       phaseDiffs[phIdx] += Number(it.diff) || 2;
       phaseCounts[phIdx]++;
     });
   }
-  assert.equal(globalIds.size, cov.writtenTotal, 'Zero duplicate written IDs across 28 chapters');
+  assert.equal(globalIds.size, cov.writtenTotal, 'Zero duplicate written IDs across 30 days');
   const avgP1 = phaseDiffs[0] / phaseCounts[0];
   const avgP2 = phaseDiffs[1] / phaseCounts[1];
   const avgP3 = phaseDiffs[2] / phaseCounts[2];
@@ -530,23 +530,28 @@ test('UX Simplification: no option/X-Ray/confidence/don\'t-know clutter and inst
   assert.equal(v60Src.includes('span class="v60-elim-x"'), false, 'v60-core-fixes no longer injects .v60-elim-x into .vault-option');
   assert.ok(v60Src.includes('.lh-next-dock button:not(:disabled)'), 'v60-core-fixes Enter shortcut targets .lh-next-dock');
 
-  // 3) hub-v57-ui renders .lh-next-dock immediately after pick(0) without duplicate inline #lhV57Next
+  // 3) hub-v57-ui folds helper tools inside closed <details class="hc-tools lh-tools-fold"> and renders single .lh-next-dock after pick(0)
   ctx.TGAT1HubV57UI.startChapterBank(1, 'next', 15);
+  assert.ok(appEl.innerHTML.includes('hc-tools lh-tools-fold'), 'hub-v57-ui includes unified collapsible helper drawer');
+  assert.equal(/<details[^>]*lh-tools-fold[^>]*\bopen\b/.test(appEl.innerHTML), false, 'hub-v57-ui helper drawer is closed by default');
   assert.equal(appEl.innerHTML.includes('lh-next-dock'), false, 'No Next dock shown before answering');
   ctx.TGAT1HubV57UI.pick(0);
+  assert.equal(/<details[^>]*lh-tools-fold[^>]*\bopen\b/.test(appEl.innerHTML), false, 'hub-v57-ui helper drawer stays closed on answer unless opened');
   assert.ok(appEl.innerHTML.includes('lh-next-dock'), 'hub-v57-ui renders .lh-next-dock immediately after picking option');
   assert.equal((appEl.innerHTML.match(/data-act="call" data-fn="TGAT1HubV57UI\.next"/g) || []).length, 1, 'hub-v57-ui renders exactly 1 Next button when .lh-next-dock is shown');
 
-  // 4) hub-labs renders clean options (no X-Ray/CBM/Elim clutter) and shows single Next button in .lh-next-dock
+  // 4) hub-labs folds X-Ray/Elim/CBM inside closed <details class="hc-tools lh-tools-fold"> and shows single Next button in .lh-next-dock
   ctx.TGAT1HubLabs.startWordFormLab();
-  assert.equal(/toggleXRay|toggleElimMode|cbmBar/.test(appEl.innerHTML), false, 'hub-labs omits X-Ray/Elim/CBM tool clutter');
+  assert.ok(appEl.innerHTML.includes('hc-tools lh-tools-fold'), 'hub-labs includes unified collapsible helper drawer');
+  assert.equal(/<details[^>]*lh-tools-fold[^>]*\bopen\b/.test(appEl.innerHTML), false, 'hub-labs helper drawer is closed by default');
   ctx.TGAT1HubLabs.answer(0);
   assert.ok(appEl.innerHTML.includes('lh-next-dock'), 'hub-labs renders .lh-next-dock after answering');
   assert.equal((appEl.innerHTML.match(/TGAT1HubLabs\.next/g) || []).length, 1, 'hub-labs renders only 1 Next button inside .lh-next-dock');
 
-  // 5) exam-pack-v56 Corpus Drill omits <details class="hc-tools"> and shows single Next button in .lh-next-dock
+  // 5) exam-pack-v56 Corpus Drill folds helper tools inside closed <details class="hc-tools lh-tools-fold"> and shows single Next button in .lh-next-dock
   ctx.TGAT1_CORPUS_DRILL.startTopic('Connectors & Sentence Structure', 10);
-  assert.equal(/hc-tools|ตัดช้อยส์ · โครงสร้างประโยค/.test(appEl.innerHTML), false, 'Corpus drill omits collapsible hc-tools clutter');
+  assert.ok(appEl.innerHTML.includes('hc-tools lh-tools-fold'), 'Corpus drill includes unified collapsible helper drawer');
+  assert.equal(/<details[^>]*lh-tools-fold[^>]*\bopen\b/.test(appEl.innerHTML), false, 'Corpus drill helper drawer is closed by default');
   ctx.TGAT1_CORPUS_DRILL.answer(0);
   assert.ok(appEl.innerHTML.includes('lh-next-dock'), 'Corpus drill renders .lh-next-dock after answering');
   assert.equal((appEl.innerHTML.match(/TGAT1_CORPUS_DRILL\.next/g) || []).length, 1, 'Corpus drill renders only 1 Next button inside .lh-next-dock');
@@ -554,7 +559,8 @@ test('UX Simplification: no option/X-Ray/confidence/don\'t-know clutter and inst
   // 6) learning-hub.js, app.js, grammar-reading-engine.js, and grammar-extra.js wire clean single Next dock
   const lhSrc = fs.readFileSync(path.join(ROOT, 'learning-hub.js'), 'utf8');
   assert.equal(/if\s*\(\s*needConf\(r\)|!\s*needConf\(r\)/.test(lhSrc), false, 'learning-hub.js nextQ/renderRun no longer block on needConf confidence rating');
-  assert.equal(/data-fn="flowToggleXRay"|data-fn="flowToggleElimMode"|hubAct\('flowSetConf'/.test(lhSrc), false, 'learning-hub.js renderFlow omits X-Ray, Choice Elim, and confidence buttons');
+  assert.ok(lhSrc.includes('hc-tools lh-tools-fold'), 'learning-hub.js folds helper tools inside .hc-tools.lh-tools-fold');
+  assert.ok(/flowToggleXRay|flowToggleElimMode|flowSetConf/.test(lhSrc), 'learning-hub.js keeps helper actions inside the collapsible drawer');
   assert.equal(/data-fn="flowDK"|data-fn="dk"/.test(lhSrc), false, 'learning-hub.js omits flowDK and dk buttons from active questions');
   assert.ok(lhSrc.includes('class="lh-next-dock"'), 'learning-hub.js renders .lh-next-dock');
   assert.ok(lhSrc.includes('next&&!dockMsg'), 'learning-hub.js suppresses duplicate inline #lhNext when .lh-next-dock is shown');

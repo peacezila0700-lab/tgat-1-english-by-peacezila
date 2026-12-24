@@ -11,7 +11,7 @@ var D=document,W=window;if(W.TGAT1Polish)return;
 var CAPS=/^[A-Z0-9][A-Z0-9 ·&\-–:/'.,()+%→]*$/,WORD3=/[A-Z]{3}/;
 var LABEL_CLS=/(^|\s)(st-eyebrow|ex-eyebrow|module-eyebrow|dash-feature-label|dash-feature-index|dash-gauge-kicker|v16-eyebrow)(\s|$)/;
 var CHIP_CLS=/(eyebrow|kicker|label|tag|chip|pill|badge|mark|meta|module-chips|lvl|level)/i;
-var KEEP=/^(TGAT1?|XP|SRS|CEFR|AI|OK|Q–R|Q-R|A2|B1|B2|C1|S \+ V|O \/ C)$/;
+var KEEP=/^(TGAT1?|XP|SRS|CEFR|AI|OK|Q–R|Q-R|A1|A2|B1|B2|C1|C2|S \+ V|O \/ C)$/;
 var SKIP='.vault-context,.vault-question,.vault-options,.lh-ctx,.lh-q,.lh-opt,.opt,.qtext,.rd-passage,.v382-passage,.st-table,input,textarea,code,kbd,.hm';
 var TR=[[/^(\d+)\s*QUESTIONS?$/,'$1 ข้อ'],[/^(\d+)\s*CORE TOPICS$/,'$1 หัวข้อหลัก'],[/^(\d+)\s*TOPICS$/,'$1 หัวข้อ'],[/^(\d+)\s*ANSWERED$/,'ตอบแล้ว $1 ข้อ'],
   [/^LEVEL\s*(\d+)$/,'เลเวล $1'],[/^LV\.?\s*(\d+)$/,'เลเวล $1'],[/^(\d+)\/(\d+)\s*MOCK SETS$/,'ชุดจำลอง $1/$2'],[/^(\d+)\s*REVIEW ITEMS$/,'รอทวน $1 ข้อ'],
@@ -23,7 +23,7 @@ var LEAD=/^\s*(?:[\u{1F000}-\u{1FAFF}☀-➿⬀-⯿■-◿✀-➿←-⇿]️?\s*
 var TRAIL=/\s*[→↗➜›»]\s*$/;
 function iconable(e){try{var t=String(e).trim();return typeof W.TGX==='function'&&W.TGX(t)!==t}catch(_){return false}}
 function textOf(el){var t='';for(var n=el.firstChild;n;n=n.nextSibling)if(n.nodeType===3)t+=n.nodeValue;return t.trim()}
-function sentence(s){return s.toLowerCase().replace(/^./,function(c){return c.toUpperCase()}).replace(/\b(tgat1?|xp|srs|cefr|ai|q–r|toeic|ielts)\b/gi,function(w){return w.toUpperCase()})}
+function sentence(s){return s.toLowerCase().replace(/^./,function(c){return c.toUpperCase()}).replace(/\b(tgat1?|xp|srs|cefr|ai|q–r|toeic|ielts|a[12]\+?|b[12]\+?|c[12]\+?)\b/gi,function(w){return w.toUpperCase()})}
 function fixLabel(el){
   if(el.__pl)return;el.__pl=1;
   if(el.closest(SKIP))return;

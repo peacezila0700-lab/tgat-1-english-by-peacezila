@@ -426,6 +426,7 @@
 
   function toggleTimedXRay() {
     if (!RUN) return;
+    RUN.toolsOpen = true;
     RUN.showXRay = !RUN.showXRay;
     if (RUN.mode === 'timed-reading') renderTimedReading();
     else renderLab();
@@ -480,13 +481,30 @@
     var activeQ = RUN.phase === 'quiz' ? p.questions[RUN.index] : null;
     var activeEvidence = (activeQ && RUN.answered) ? (activeQ.evidence || sc.extractEvidenceSentence(p.text, activeQ.stem, activeQ.options[activeQ.ans])) : '';
 
+    var toolsDrawerHtml = (RUN.phase === 'quiz' && activeQ && !RUN.answered)
+      ? '<details class="hc-tools lh-tools-fold u-mt-10"' + (RUN.toolsOpen ? ' open' : '') + '>' +
+          '<summary>ตัวช่วยทำข้อสอบ (ตัดช้อยส์ · โครงสร้างประโยค · ความมั่นใจ)</summary>' +
+          '<div class="hc-tools-body">' +
+            '<div class="st-inline">' +
+              '<span class="hc-muted">มั่นใจแค่ไหน:</span>' +
+              [['sure', 'ชัวร์'], ['unsure', 'ลังเล'], ['guess', 'เดา']].map(function (c) {
+                return '<button type="button" class="st-btn ' + (RUN.conf === c[0] ? '' : 'ghost') + ' small" data-act="call" data-fn="TGAT1HubLabs.setConf" data-args="[&quot;' + c[0] + '&quot;]">' + c[1] + '</button>';
+              }).join('') +
+            '</div>' +
+            '<div class="st-inline u-mt-8">' +
+              '<button type="button" class="st-btn ' + (RUN.elimMode ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1HubLabs.toggleElimMode">' + (RUN.elimMode ? '✓ ปิดโหมดตัดช้อยส์' : '✕ ตัดช้อยส์') + '</button>' +
+              '<button type="button" class="st-btn ' + (RUN.showXRay ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1HubLabs.toggleXRay">' + (RUN.showXRay ? '✓ ปิด X-Ray' : '🔍 X-Ray โครงสร้าง') + '</button>' +
+            '</div>' +
+          '</div>' +
+        '</details>'
+      : '';
+
     var passageBox =
       '<div class="st-card lh-card">' +
         '<div class="st-inline u-between">' +
           '<span class="st-tag blue lh-cefr-tag">CEFR ' + esc(p.cefr) + ' · ' + RUN.wordCount + ' คำ</span>' +
           '<div class="st-inline">' +
             (RUN.phase === 'read' ? '<span id="labReadClock" class="lh-pace-pill is-ok">กำลังจับเวลา WPM...</span>' : '<span class="lh-pace-pill is-ok">ความเร็วรอบนี้: ' + RUN.wpm + ' WPM</span>') +
-            '<button type="button" class="st-btn ' + (RUN.showXRay ? '' : 'ghost') + ' small" data-act="call" data-fn="TGAT1HubLabs.toggleXRay">' + (RUN.showXRay ? '✓ X-Ray โครงสร้างเปิดอยู่' : '🔍 X-Ray โครงสร้าง S–V') + '</button>' +
           '</div>' +
         '</div>' +
         '<h2 class="u-mt-10" lang="en">' + esc(p.title) + '</h2>' +
@@ -537,12 +555,10 @@
         '<section class="st-card lh-card">' +
           '<div class="st-inline u-between">' +
             '<span class="st-tag">' + esc(activeQ.qtype) + ' · ข้อ ' + (RUN.index + 1) + '/' + p.questions.length + '</span>' +
-            '<div class="st-inline">' +
-              '<span id="labPaceClock" class="lh-pace-pill is-ok">เป้า 65 วิ/ข้อ</span>' +
-              (!RUN.answered ? '<button type="button" class="st-btn ' + (RUN.elimMode ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1HubLabs.toggleElimMode">' + (RUN.elimMode ? '✕ โหมดตัดช้อยส์เปิดอยู่' : '✕ ตัดช้อยส์ผิดก่อนตอบ') + '</button>' : '') +
-            '</div>' +
+            '<span id="labPaceClock" class="lh-pace-pill is-ok">เป้า 65 วิ/ข้อ</span>' +
           '</div>' +
           '<h3 class="u-mt-10" lang="en">' + esc(activeQ.stem) + '</h3>' +
+          toolsDrawerHtml +
           '<div class="st-grid two u-mt-12">' + optsHtml + '</div>' +
           fbHtml +
         '</section>';
@@ -602,12 +618,15 @@
      ========================================================================== */
   function setConf(c) {
     if (!RUN || RUN.answered) return;
+    RUN.toolsOpen = true;
     RUN.conf = (c === 'sure' || c === 'unsure' || c === 'guess') ? c : 'unsure';
-    renderLab();
+    if (RUN.mode === 'timed-reading') renderTimedReading();
+    else renderLab();
   }
 
   function toggleElimMode() {
     if (!RUN || RUN.answered) return;
+    RUN.toolsOpen = true;
     RUN.elimMode = !RUN.elimMode;
     if (RUN.mode === 'timed-reading') renderTimedReading();
     else renderLab();
@@ -615,6 +634,7 @@
 
   function toggleElim(idx) {
     if (!RUN || RUN.answered) return;
+    RUN.toolsOpen = true;
     var k = Number(idx);
     RUN.eliminated[k] = !RUN.eliminated[k];
     if (RUN.mode === 'timed-reading') renderTimedReading();
@@ -736,20 +756,45 @@
 
     var stemHtml = q.isRichStem
       ? renderBoldTarget(q.stem)
-      : esc(q.stem);
+      : (RUN.showXRay ? renderXRayHtml(q.stem) : esc(q.stem));
 
     var choicesHtml = q.options.map(function (opt, idx) {
+      var isElim = !!(RUN.eliminated && RUN.eliminated[idx]);
       var cls = 'st-btn secondary cd-choice';
       var mark = '';
       if (RUN.answered) {
         if (idx === q.ans) { cls = 'st-btn cd-choice cd-opt-ok'; mark = '<span aria-hidden="true">✓</span>'; }
         else if (idx === RUN.selected) { cls = 'st-btn cd-choice cd-opt-bad'; mark = '<span aria-hidden="true">✗</span>'; }
         else cls = 'st-btn ghost cd-choice';
+      } else if (isElim) {
+        cls = 'st-btn ghost cd-choice lh-opt-elim';
+        mark = '<small>ตัดทิ้งแล้ว</small>';
       }
-      return '<button type="button" class="' + cls + '" ' + (RUN.answered ? 'disabled' : '') + ' data-act="call" data-fn="TGAT1HubLabs.answer" data-args="[' + idx + ']">' +
+      var fn = (!RUN.answered && RUN.elimMode) ? 'TGAT1HubLabs.toggleElim' : 'TGAT1HubLabs.answer';
+      return '<button type="button" class="' + cls + '" ' + (RUN.answered ? 'disabled' : '') + ' data-act="call" data-fn="' + fn + '" data-args="[' + idx + ']">' +
         '<span class="cd-choice-l"><b>' + String.fromCharCode(65 + idx) + '.</b> ' + esc(opt) + '</span>' + mark +
       '</button>';
     }).join('');
+
+    var toolsDrawerHtml = !RUN.answered
+      ? '<details class="hc-tools lh-tools-fold u-mt-10"' + (RUN.toolsOpen ? ' open' : '') + '>' +
+          '<summary>ตัวช่วยทำข้อสอบ (ตัดช้อยส์ · โครงสร้างประโยค · ความมั่นใจ)</summary>' +
+          '<div class="hc-tools-body">' +
+            (RUN.enableCbm ? (
+              '<div class="st-inline">' +
+                '<span class="hc-muted">มั่นใจแค่ไหน:</span>' +
+                [['sure', 'ชัวร์'], ['unsure', 'ลังเล'], ['guess', 'เดา']].map(function (c) {
+                  return '<button type="button" class="st-btn ' + (RUN.conf === c[0] ? '' : 'ghost') + ' small" data-act="call" data-fn="TGAT1HubLabs.setConf" data-args="[&quot;' + c[0] + '&quot;]">' + c[1] + '</button>';
+                }).join('') +
+              '</div>'
+            ) : '') +
+            '<div class="st-inline u-mt-8">' +
+              (RUN.enableElim ? '<button type="button" class="st-btn ' + (RUN.elimMode ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1HubLabs.toggleElimMode">' + (RUN.elimMode ? '✓ ปิดโหมดตัดช้อยส์' : '✕ ตัดช้อยส์') + '</button>' : '') +
+              (RUN.enableXRay ? '<button type="button" class="st-btn ' + (RUN.showXRay ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1HubLabs.toggleXRay">' + (RUN.showXRay ? '✓ ปิด X-Ray' : '🔍 X-Ray โครงสร้าง') + '</button>' : '') +
+            '</div>' +
+          '</div>' +
+        '</details>'
+      : '';
 
     var fbHtml = '';
     var nextDockHtml = '';
@@ -790,7 +835,9 @@
         '<div class="lh-bar u-mt-10"><i style="width:' + pct + '%"></i></div>' +
         '<div class="st-inline u-between u-mt-12"><span class="st-tag blue">' + esc(q.badge || 'TGAT1') + '</span></div>' +
         (q.clue ? '<p class="lh-mini u-mt-8"><b>แนวคิด:</b> ' + esc(q.clue) + '</p>' : '') +
+        (RUN.showXRay ? '<p class="lh-mini u-mt-4"><mark class="lh-xr-subj">ประธาน [S]</mark> · <mark class="lh-xr-verb">กริยาแท้ [V]</mark> · <span class="lh-xr-mod">(ส่วนขยาย)</span></p>' : '') +
         '<div class="st-clarity-box u-mt-10"><p class="lh-p-read" lang="en">' + stemHtml + '</p></div>' +
+        toolsDrawerHtml +
         '<div class="st-grid two u-mt-12">' + choicesHtml + '</div>' +
         fbHtml +
       '</section>' +

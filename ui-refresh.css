@@ -80,7 +80,7 @@ body,.st-subtitle,p,small,button,input,select,textarea,td,th,label {font-size:14
 }
 .studio-top-nav::-webkit-scrollbar {height:6px
 }
-.studio-top-nav::-webkit-scrollbar-thumb {background:#d1d5db;border-radius:999px
+.studio-top-nav::-webkit-scrollbar-thumb {background:#d1d5db;border-radius:99px
 }
 .nav-item {
   border:1px solid transparent;
@@ -105,7 +105,7 @@ body,.st-subtitle,p,small,button,input,select,textarea,td,th,label {font-size:14
 .top-metric {
   display:flex;align-items:center;gap:8px;
   border:1px solid var(--ui-line);
-  border-radius:999px;
+  border-radius:99px;
   padding:0 12px;
   min-height:36px;
   background:#fff

@@ -160,5 +160,5 @@ html[data-cz-fx="off"] .hm *{transition:none!important}
 .hm .mb-row{align-items:center}
 .hm .mb-ic{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;background:var(--hm-acc-soft,#eef2ff);color:var(--hm-acc,#1e2b4f)}
 .hm .mb-ic svg{width:22px;height:22px}
-.hm .mb-n{margin-left:auto;min-width:32px;height:32px;padding:0 10px;border-radius:999px;display:grid;place-items:center;background:var(--hm-acc,#1e2b4f);color:var(--hm-acc-ink,#fff);font-weight:700;font-variant-numeric:tabular-nums}
+.hm .mb-n{margin-left:auto;min-width:32px;height:32px;padding:0 10px;border-radius:99px;display:grid;place-items:center;background:var(--hm-acc,#1e2b4f);color:var(--hm-acc-ink,#fff);font-weight:700;font-variant-numeric:tabular-nums}
 .hm .mb-row .mb-go{flex:1}

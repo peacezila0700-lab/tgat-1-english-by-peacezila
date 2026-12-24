@@ -80,26 +80,26 @@ function loadBrowserEnv() {
   return { ctx, V: ctx.TGAT1HubV57, store };
 }
 
-test('Unified 4-Phase × 7-Chapter (28-Chapter Spiral) maps all 36 core units + all 14 Mastery Lab banks + all 32 unique passages', () => {
+test('Unified 4-Phase (30-Day Spiral) maps all 36 core units + all 14 Mastery Lab banks + all 32 unique passages', () => {
   const { ctx, V } = loadBrowserEnv();
   assert.ok(V, 'TGAT1HubV57 loaded');
   assert.equal(ctx.TGAT1_PATH_DATA.chapters.length, 36, 'Core TGAT1_PATH_DATA remains 36 for static contract compatibility');
   assert.equal(V.WORLDS.length, 4, 'Exactly 4 Spiral Phases');
 
   const all = V.getAllChapters(ctx);
-  assert.equal(all.length, 28, 'Total Learning Hub chapters = 28 (4 Phases × 7 chapters)');
+  assert.equal(all.length, 30, 'Total Learning Hub chapters = 30 (4 Phases: 7+8+7+8)');
 
-  // Every Phase has exactly 7 chapters (including 1 Boss chapter)
+  const expectedPhaseCounts = { w1: 7, w2: 8, w3: 7, w4: 8 };
   V.WORLDS.forEach((w) => {
     const inWorld = all.filter((c) => c.worldId === w.id);
-    assert.equal(inWorld.length, 7, `Phase ${w.id} has exactly 7 chapters`);
+    assert.equal(inWorld.length, expectedPhaseCounts[w.id], `Phase ${w.id} has exactly ${expectedPhaseCounts[w.id]} days`);
     assert.equal(inWorld.filter((c) => c.isBoss).length, 1, `Phase ${w.id} has 1 Boss chapter`);
   });
 
   // Zero separate core/lab split — every chapter is unified (isLab === false)
-  assert.ok(all.every((c) => !c.isLab && !c.isBooster), 'All 28 chapters are unified (no separate Lab/Booster chapters)');
+  assert.ok(all.every((c) => !c.isLab && !c.isBooster), 'All 30 chapters are unified (no separate Lab/Booster chapters)');
 
-  // All 36 underlying coreUnits are 100% covered across the 28 unified chapters
+  // All 36 underlying coreUnits are 100% covered across the 30 unified chapters
   const coreUnitSet = new Set();
   all.forEach((c) => {
     assert.ok(Array.isArray(c.coreUnits) && c.coreUnits.length >= 1, `Ch ${c.n} maps >=1 coreUnits`);
@@ -107,25 +107,26 @@ test('Unified 4-Phase × 7-Chapter (28-Chapter Spiral) maps all 36 core units + 
   });
   assert.equal(coreUnitSet.size, 36, 'All 36 underlying coreUnits are 100% mapped');
   for (let cu = 1; cu <= 36; cu++) {
-    assert.ok(coreUnitSet.has(cu), `coreUnit ${cu} is mapped into the 28-chapter curriculum`);
+    assert.ok(coreUnitSet.has(cu), `coreUnit ${cu} is mapped into the 30-day curriculum`);
   }
 
-  // All 14 LAB_SPECS are integrated across the 28 chapters
+  // All 14 LAB_SPECS are integrated across the 30 chapters
   const integratedLabIds = new Set();
   all.forEach((c) => (c.labIds || []).forEach((id) => integratedLabIds.add(id)));
-  assert.equal(integratedLabIds.size, Object.keys(V.LAB_SPECS).length, 'All 14 Lab banks are integrated into the 28 chapters');
+  assert.equal(integratedLabIds.size, Object.keys(V.LAB_SPECS).length, 'All 14 Lab banks are integrated into the 30 chapters');
 
-  // All 32 authentic reading passages are partitioned with zero overlap (24x1 + 4x2 = 32)
+  // All 32 authentic reading passages are partitioned with zero overlap (28x1 + 2x2 = 32)
   const seenPassages = new Set();
   all.forEach((c) => {
     const pList = V.getPassagesForChapter(c.n, ctx);
-    assert.equal(pList.length, c.isBoss ? 2 : 1, `Ch ${c.n} gets ${c.isBoss ? 2 : 1} authentic passage(s)`);
+    const expectedPassages = (c.n === 15 || c.n === 30) ? 2 : 1;
+    assert.equal(pList.length, expectedPassages, `Day ${c.n} gets ${expectedPassages} authentic passage(s)`);
     pList.forEach((p) => {
       assert.ok(!seenPassages.has(p.id), `Passage ${p.id} appears uniquely without overlap`);
       seenPassages.add(p.id);
     });
   });
-  assert.equal(seenPassages.size, 32, 'All 32 authentic reading passages are uniquely covered across 28 chapters');
+  assert.equal(seenPassages.size, 32, 'All 32 authentic reading passages are uniquely covered across 30 days');
 
   const archSet = new Set(all.map((c) => c.archetype));
   assert.deepEqual([...archSet].sort(), ['cloze', 'reading', 'speaking', 'vocab']);
@@ -141,19 +142,20 @@ test('Unified 4-Phase × 7-Chapter (28-Chapter Spiral) maps all 36 core units + 
 
 test('Pareto 80/20 ordering, Fast-Track 14 track, Phase filters (w1–w4) and Archetype filters work deterministically', () => {
   const { ctx, V } = loadBrowserEnv();
-  const full = V.getOrderedChapters('full28', 'all', ctx);
-  assert.equal(full.length, 28);
+  const full = V.getOrderedChapters('full30', 'all', ctx);
+  assert.equal(full.length, 30);
   assert.equal(full[0].n, 1);
-  assert.equal(full[27].n, 28);
+  assert.equal(full[29].n, 30);
 
   // Backward-compatible track aliases
-  assert.equal(V.getOrderedChapters('full50', 'all', ctx).length, 28);
-  assert.equal(V.getOrderedChapters('full48', 'all', ctx).length, 28);
+  assert.equal(V.getOrderedChapters('full28', 'all', ctx).length, 30);
+  assert.equal(V.getOrderedChapters('full50', 'all', ctx).length, 30);
+  assert.equal(V.getOrderedChapters('full48', 'all', ctx).length, 30);
   assert.equal(V.getOrderedChapters('fast16', 'all', ctx).length, 14);
   assert.equal(V.getOrderedChapters('fast20', 'all', ctx).length, 14);
 
   const pareto = V.getOrderedChapters('pareto', 'all', ctx);
-  assert.equal(pareto.length, 28);
+  assert.equal(pareto.length, 30);
   assert.ok(pareto[0].paretoRank <= pareto[10].paretoRank, 'Pareto track sorts highest ROI chapters first');
 
   const fast14 = V.getOrderedChapters('fast14', 'all', ctx);
@@ -161,22 +163,23 @@ test('Pareto 80/20 ordering, Fast-Track 14 track, Phase filters (w1–w4) and Ar
   assert.ok(fast14.every((c) => c.fastTrack));
 
   // Phase filters w1..w4
+  const expectedPhaseCounts = { w1: 7, w2: 8, w3: 7, w4: 8 };
   ['w1', 'w2', 'w3', 'w4'].forEach((wid) => {
-    const wList = V.getOrderedChapters('full28', wid, ctx);
-    assert.equal(wList.length, 7, `Phase filter ${wid} returns 7 chapters`);
+    const wList = V.getOrderedChapters('full30', wid, ctx);
+    assert.equal(wList.length, expectedPhaseCounts[wid], `Phase filter ${wid} returns ${expectedPhaseCounts[wid]} days`);
     assert.ok(wList.every((c) => c.worldId === wid));
   });
 
   // Archetype filter still supported
-  const speakingOnly = V.getOrderedChapters('full28', 'speaking', ctx);
+  const speakingOnly = V.getOrderedChapters('full30', 'speaking', ctx);
   assert.ok(speakingOnly.length >= 4);
   assert.ok(speakingOnly.every((c) => c.archetype === 'speaking'));
 });
 
-test('100% Resource Utilization Allocator distributes every CEFR-sorted corpus word across 28 chapters and reports honest inventory', () => {
+test('100% Resource Utilization Allocator distributes every CEFR-sorted corpus word across 30 days and reports honest inventory', () => {
   const { ctx, V } = loadBrowserEnv();
   const inv = V.computeResourceInventory(ctx);
-  assert.equal(inv.chaptersTotal, 28);
+  assert.equal(inv.chaptersTotal, 30);
   assert.equal(inv.worldsTotal, 4);
   assert.equal(inv.bossChapters, 4);
   assert.ok(inv.wordsTotal >= 4017, `Expected >=4017 words, got ${inv.wordsTotal}`);
@@ -186,20 +189,20 @@ test('100% Resource Utilization Allocator distributes every CEFR-sorted corpus w
   assert.ok(inv.totalQuestions >= 1900, `Expected >=1900 total questions, got ${inv.totalQuestions}`);
 
   let allocatedTotal = 0;
-  for (let u = 1; u <= 28; u++) {
+  for (let u = 1; u <= 30; u++) {
     const slice = V.getChapterAllocatedWords(u, ctx);
-    assert.ok(slice.length > 0, `Chapter ${u} receives allocated corpus words`);
+    assert.ok(slice.length > 0, `Day ${u} receives allocated corpus words`);
     allocatedTotal += slice.length;
   }
-  assert.equal(allocatedTotal, ctx.STUDIO_DATA.words.length, 'Every single word in the 4,017+ corpus is allocated across the 28 chapters');
+  assert.equal(allocatedTotal, ctx.STUDIO_DATA.words.length, 'Every single word in the 4,017+ corpus is allocated across the 30 days');
 });
 
 test('Pre-Passage Lexical Priming extracts real vocabulary from chapter texts', () => {
   const { ctx, V } = loadBrowserEnv();
   const primed1 = V.extractPrimedVocabForChapter(1, ctx);
-  assert.ok(primed1.length >= 6, 'Extracts at least 6 primed vocabulary words for Ch 1');
-  const primed28 = V.extractPrimedVocabForChapter(28, ctx);
-  assert.ok(primed28.length >= 6, 'Extracts primed vocabulary words for Phase 4 Boss Ch 28');
+  assert.ok(primed1.length >= 6, 'Extracts at least 6 primed vocabulary words for Day 1');
+  const primed30 = V.extractPrimedVocabForChapter(30, ctx);
+  assert.ok(primed30.length >= 6, 'Extracts primed vocabulary words for Phase 4 Boss Day 30');
 });
 
 test('Adaptive Chapter Morphing adapts weights to Silent Autopilot error profile', () => {

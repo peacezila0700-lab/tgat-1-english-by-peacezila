@@ -13,7 +13,9 @@
     { id: 'short', label: 'Short Conversation', sub: 'บทสนทนาสั้น · 3 บทครบชุด', desc: 'ฝึกบทสนทนาสั้นต่อเนื่องทั้งบท (3–4 ช่องว่าง) ไม่ตัดแยกประโยค' },
     { id: 'long', label: 'Long Conversation', sub: 'บทสนทนายาว · 2 บทครบชุด', desc: 'ฝึกบทสนทนายาว 5 ช่องว่างต่อบท ฝึกจับโทน น้ำเสียง และการต่อบทต่อเนื่อง' },
     { id: 'idioms', label: 'Idioms & Polite Tone', sub: 'สำนวน & มารยาท · 12 ข้อ', desc: 'ฝึกเลือกสำนวนภาษาพูดที่ออกสอบ TGAT1 บ่อย พร้อมความหมายและปุ่มฟังเสียง' },
-    { id: 'phrasal', label: 'Phrasal Verbs & Frames', sub: 'กริยาวลี & โครงสร้างพูด · 12 ข้อ', desc: 'ฝึกกริยาวลีและโครงสร้างประโยคพูด A1–B2 ที่ออกสอบพาร์ตสนทนา TGAT1 บ่อยที่สุด' }
+    { id: 'phrasal', label: 'Phrasal Verbs & Frames', sub: 'กริยาวลี & โครงสร้างพูด · 12 ข้อ', desc: 'ฝึกกริยาวลีและโครงสร้างประโยคพูด A1–B2 ที่ออกสอบพาร์ตสนทนา TGAT1 บ่อยที่สุด' },
+    { id: 'situational', label: 'Situational & Traps', sub: 'สถานการณ์ & กับดักโทน · 12 ข้อ', desc: 'ฝึกสถานการณ์จำลอง ปฏิเสธอ้อม Would you mind คำถามเชิงลบ และน้ำเสียงประชด' },
+    { id: 'long30', label: 'Long Conv 5-Blank Coach', sub: 'บทสนทนายาวชี้คำใบ้ · 2 บท 10 ข้อ', desc: 'ฝึกบทสนทนายาว 5 ช่องว่างพร้อมชี้ประโยคถัดไปที่เป็นตัวเฉลยคำตอบ' }
   ];
 
   var RUN = null;
@@ -162,7 +164,23 @@
   }
 
   function buildConvPool(bank, cat, countGroups) {
-    var groups = shuffle(groupDialogues(bank, cat));
+    var groups = groupDialogues(bank, cat);
+    if (cat === 'long' && W.TGAT1Speaking30D && Array.isArray(W.TGAT1Speaking30D.LONG_DIALOGUES)) {
+      W.TGAT1Speaking30D.LONG_DIALOGUES.forEach(function (dlg) {
+        if (!dlg || !dlg.script || !Array.isArray(dlg.blanks) || dlg.blanks.length < 2) return;
+        groups.push({
+          ctx: dlg.script,
+          qs: dlg.blanks.map(function (bl) {
+            return {
+              id: bl.id, category: 'long', topic: dlg.title, register: dlg.register,
+              prompt: bl.prompt, options: bl.opts, answer: bl.ans,
+              explanation: bl.why || '', hint: bl.afterClue || bl.hint || ''
+            };
+          })
+        });
+      });
+    }
+    groups = shuffle(groups);
     var picked = [];
     for (var i = 0; i < groups.length && picked.length < countGroups; i++) {
       if (groups[i].qs.length >= 2) picked.push(groups[i]);
@@ -173,10 +191,67 @@
         out.push(shuffleOpts({
           id: q.id, category: cat,
           topic: (cat === 'short' ? 'Short Conversation #' : 'Long Conversation #') + (gi + 1) + (q.topic ? ' · ' + q.topic : ''),
+          register: q.register || '',
           context: g.ctx, prompt: q.prompt || 'เลือกข้อความที่เหมาะกับช่องว่างที่สุด',
           options: q.options, answer: q.answer,
           explanation: q.explanation || '', hint: q.hint || '',
           speakText: g.ctx.replace(/\(\d+\)\s*_+/g, 'blank')
+        }));
+      });
+    });
+    return out;
+  }
+
+  function buildSituationalPool(maxTier) {
+    var P = W.TGAT1Speaking30D;
+    if (!P || typeof P.getItemsUpToTier !== 'function') return [];
+    var sits = P.getItemsUpToTier(maxTier || 'C', 'situational') || [];
+    var cols = P.getItemsUpToTier(maxTier || 'C', 'colloc') || [];
+    var combined = shuffle(sits).slice(0, 8).concat(shuffle(cols).slice(0, 4));
+    if (combined.length < 12) {
+      var seen = {};
+      combined.forEach(function (x) { seen[x.id] = 1; });
+      shuffle(sits.concat(cols)).forEach(function (x) {
+        if (combined.length < 12 && x && !seen[x.id]) { seen[x.id] = 1; combined.push(x); }
+      });
+    }
+    return shuffle(combined).slice(0, 12).map(function (it) {
+      return shuffleOpts({
+        id: it.id, category: 'qr', c: it.c || 'qr.social',
+        topic: it.tag || 'Situational & Traps',
+        register: it.register || '',
+        targetWord: it.targetWord || '',
+        diff: Number(it.diff) || 1,
+        context: it.ctx || '',
+        prompt: it.stem || '',
+        options: (it.opts || []).slice(),
+        answer: Number(it.ans) || 0,
+        explanation: it.why || '',
+        hint: it.hint || '',
+        speakText: it.stem || ''
+      });
+    });
+  }
+
+  function buildLong30Pool(maxTier) {
+    var P = W.TGAT1Speaking30D;
+    if (!P || typeof P.getDialoguesUpToTier !== 'function') return [];
+    var dlgs = shuffle(P.getDialoguesUpToTier(maxTier || 'C') || []).slice(0, 2);
+    var out = [];
+    dlgs.forEach(function (dlg, di) {
+      (dlg.blanks || []).forEach(function (bl) {
+        out.push(shuffleOpts({
+          id: bl.id, category: 'long', c: 'conv.long',
+          topic: 'Long Conv #' + (di + 1) + ' · ' + dlg.title,
+          register: dlg.register || '',
+          diff: Number(dlg.diff) || 1,
+          context: dlg.script,
+          prompt: bl.prompt,
+          options: (bl.opts || []).slice(),
+          answer: Number(bl.ans) || 0,
+          explanation: (bl.afterClue ? bl.afterClue + ' — ' : '') + (bl.why || ''),
+          hint: bl.afterClue || bl.hint || '',
+          speakText: dlg.script.replace(/\(\d+\)\s*_+/g, 'blank')
         }));
       });
     });
@@ -325,7 +400,8 @@
             '<button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1SpeakingTrainer.start" data-args="[&quot;' + m.id + '&quot;]">เริ่มฝึก →</button>' +
           '</article>';
         }).join('') +
-      '</div>';
+      '</div>' +
+      (W.TGAT1Speaking30D ? W.TGAT1Speaking30D.renderDecoderDrawerHtml(0) : '');
   }
 
   function renderRun() {
@@ -339,7 +415,7 @@
     var userAns = RUN.answers[RUN.index];
     var canSpeak = typeof W.say === 'function' && q.speakText;
 
-    var hideDialogue = Boolean(q.context && RUN.audioOnly && !RUN.audioRevealed && !RUN.locked && (RUN.mode === 'qr' || RUN.mode === 'short' || RUN.mode === 'long'));
+    var hideDialogue = Boolean(q.context && RUN.audioOnly && !RUN.audioRevealed && !RUN.locked && (RUN.mode === 'qr' || RUN.mode === 'short' || RUN.mode === 'long' || RUN.mode === 'long30'));
     var contextBlock = q.context
       ? (hideDialogue
           ? '<div class="vault-context st-audio-blind">' +
@@ -352,10 +428,10 @@
             '</div>'
           : '<div class="vault-context" lang="en">' + formatDialogue(q.context, q.prompt, q.category) + '</div>')
       : '';
-    var blindToggleBtn = (q.context && (RUN.mode === 'qr' || RUN.mode === 'short' || RUN.mode === 'long'))
+    var blindToggleBtn = (q.context && (RUN.mode === 'qr' || RUN.mode === 'short' || RUN.mode === 'long' || RUN.mode === 'long30'))
       ? '<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1SpeakingTrainer.toggleAudioOnly">' + (RUN.audioOnly ? '👁 แสดงบทพูดปกติ' : '🎧 โหมดฟังอย่างเดียว') + '</button>'
       : '';
-    var shadowBtn = (q.context && (RUN.mode === 'short' || RUN.mode === 'long'))
+    var shadowBtn = (q.context && (RUN.mode === 'short' || RUN.mode === 'long' || RUN.mode === 'long30'))
       ? '<button type="button" id="spkShadowBtn" class="st-btn ghost small" data-act="call" data-fn="TGAT1SpeakingTrainer.toggleShadowing">🗣️ ฝึกพูดตาม (Shadowing)</button>'
       : '';
     var speedBar = canSpeak
@@ -371,16 +447,28 @@
       : '<div class="st-alert u-mt-14"><b>' + (userAns === q.answer ? '✓ ถูกต้อง' : '✕ ยังไม่ถูก') + '</b><br>' +
           esc(q.explanation || q.hint || 'คำตอบที่ถูกคือข้อ ' + String.fromCharCode(65 + q.answer)) +
         '</div>';
+    var elimList = Array.isArray(RUN.elim) ? RUN.elim : [];
+    var toolsFold = !RUN.locked
+      ? '<details class="hc-tools lh-tools-fold u-mt-10"' + (RUN.toolsOpen ? ' open' : '') + '>' +
+          '<summary>ตัวช่วยทำข้อสอบ (ตัดช้อยส์ · ดูคำใบ้ / ประโยคถัดไป)</summary>' +
+          '<div class="hc-tools-body"><div class="st-inline">' +
+            '<button type="button" class="st-btn ' + (RUN.elimMode ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1SpeakingTrainer.toggleElimMode">' + (RUN.elimMode ? '✓ ปิดโหมดตัดช้อยส์' : '✕ ตัดช้อยส์') + '</button>' +
+            (q.hint ? '<button type="button" class="st-btn ' + (RUN.showHint ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1SpeakingTrainer.toggleHint">' + (RUN.showHint ? 'ซ่อนคำใบ้' : '💡 ดูคำใบ้ / ประโยคถัดไป') + '</button>' : '') +
+          '</div></div></details>'
+      : '';
+    var exitBtn = RUN.fromDay > 0
+      ? '<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1Hub.returnFromGame">← กลับวันที่ ' + RUN.fromDay + '</button>'
+      : '<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1SpeakingTrainer.open">ออก</button>';
 
     app.innerHTML =
       '<div class="st-section-head u-mt-0">' +
-        '<div><div class="st-eyebrow">' + esc(modeMeta.label) + ' · ข้อ ' + (RUN.index + 1) + '/' + RUN.qs.length + '</div>' +
+        '<div><div class="st-eyebrow">' + esc(modeMeta.label) + (RUN.fromDay > 0 ? (' · วันที่ ' + RUN.fromDay + '/30') : '') + ' · ข้อ ' + (RUN.index + 1) + '/' + RUN.qs.length + '</div>' +
         '<h1 class="st-title">' + esc(q.topic || modeMeta.label) + '</h1></div>' +
         '<div class="st-inline">' +
           regBadge +
           '<span class="st-tag blue">ถูก ' + RUN.score + '/' + (RUN.index + (RUN.locked ? 1 : 0)) + '</span>' +
           (RUN.combo >= 2 ? '<span class="st-tag gold">🔥 คอมโบ ' + RUN.combo + '</span>' : '') +
-          '<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1SpeakingTrainer.open">ออก</button>' +
+          exitBtn +
         '</div>' +
       '</div>' +
       '<div class="st-progress"><i style="width:' + Math.max(4, pct) + '%"></i></div>' +
@@ -391,13 +479,13 @@
           speedBar +
           shadowBtn +
           blindToggleBtn +
-          (!RUN.locked && q.hint ? '<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1SpeakingTrainer.toggleHint">' + (RUN.showHint ? 'ซ่อนคำใบ้' : '💡 ดูคำใบ้') + '</button>' : '') +
         '</div>' +
         (RUN.showHint && !RUN.locked && q.hint ? '<div class="st-alert u-mt-10">' + esc(q.hint) + '</div>' : '') +
         '<h2 class="u-h-sm-tight u-mt-12" lang="en">' + esc(q.prompt) + '</h2>' +
         '<div class="u-mt-12">' +
           q.options.map(function (opt, idx) {
             var cls = 'st-action-card st-opt-btn';
+            if (!RUN.locked && elimList.indexOf(idx) >= 0) cls += ' lh-opt-elim';
             if (RUN.locked) {
               if (idx === q.answer) cls += ' st-opt-ok';
               else if (idx === userAns) cls += ' st-opt-bad';
@@ -407,15 +495,13 @@
               '<b>' + String.fromCharCode(65 + idx) + '. <span lang="en">' + esc(opt) + '</span></b></button>';
           }).join('') +
         '</div>' +
-        (RUN.locked
-          ? '<div class="u-mt-14">' + deepExplain + '</div>' +
-            '<div class="st-inline u-mt-14">' +
-              '<button type="button" class="st-btn" data-act="call" data-fn="TGAT1SpeakingTrainer.next">' +
-                (RUN.index === RUN.qs.length - 1 ? 'สรุปผล' : 'ข้อต่อไป') + ' →' +
-              '</button>' +
-            '</div>'
-          : '') +
-      '</div>';
+        toolsFold +
+        (RUN.locked ? '<div class="u-mt-14">' + deepExplain + '</div>' : '') +
+      '</div>' +
+      (RUN.locked
+        ? '<div class="lh-next-dock"><button type="button" class="st-btn" data-act="call" data-fn="TGAT1SpeakingTrainer.next">' +
+            (RUN.index === RUN.qs.length - 1 ? 'สรุปผล' : 'ข้อต่อไป') + ' →</button></div>'
+        : '');
   }
 
   function renderSummary() {
@@ -425,10 +511,12 @@
     var total = RUN.qs.length || 1;
     var pct = Math.round((RUN.score / total) * 100);
     var modeId = RUN.mode;
+    var fromDay = RUN.fromDay || 0;
     var missed = RUN.qs.filter(function (q, i) { return RUN.answers[i] !== q.answer; });
     var msg = pct >= 85 ? 'เฉียบมาก! จับโทนและมารยาทการสื่อสารได้แม่นยำ' : pct >= 60 ? 'กำลังดีเลย ลองทวนข้อที่พลาดด้านล่างเพื่อเก็บคะแนนเต็ม' : 'เก็บข้อที่พลาดไว้ทบทวน แล้วลองซ้อมอีกสักรอบนะ';
     var actions =
-      '<button type="button" class="st-btn" data-act="call" data-fn="TGAT1SpeakingTrainer.start" data-args="[&quot;' + modeId + '&quot;]">ฝึกโหมดนี้รอบใหม่</button>' +
+      (fromDay > 0 ? '<button type="button" class="st-btn" data-act="call" data-fn="TGAT1Hub.returnFromGame">← กลับวันที่ ' + fromDay + '</button>' : '') +
+      '<button type="button" class="st-btn' + (fromDay > 0 ? ' secondary' : '') + '" data-act="call" data-fn="TGAT1SpeakingTrainer.start" data-args="[&quot;' + modeId + '&quot;]">ฝึกโหมดนี้รอบใหม่</button>' +
       '<button type="button" class="st-btn secondary" data-act="call" data-fn="TGAT1SpeakingTrainer.open">เปลี่ยนโหมด Speaking</button>' +
       '<button type="button" class="st-btn ghost" data-act="nav" data-arg="exam">กลับศูนย์สอบ</button>';
 
@@ -448,17 +536,23 @@
     app.innerHTML = headHtml + reviewHtml;
   }
 
-  function start(mode) {
+  function start(mode, opts) {
     bindKeys();
     ACTIVE_TAB = mode || 'qr';
-    if (ACTIVE_TAB === 'idioms' || ACTIVE_TAB === 'phrasal') {
-      var qs = ACTIVE_TAB === 'idioms' ? buildIdiomPool() : buildPhrasalFramePool();
+    var fromDay = (opts && Number(opts.fromDay)) || 0;
+    var maxTier = (opts && opts.maxTier) || 'C';
+    if (ACTIVE_TAB === 'idioms' || ACTIVE_TAB === 'phrasal' || ACTIVE_TAB === 'situational' || ACTIVE_TAB === 'long30') {
+      var qs = ACTIVE_TAB === 'idioms' ? buildIdiomPool()
+        : ACTIVE_TAB === 'phrasal' ? buildPhrasalFramePool()
+        : ACTIVE_TAB === 'situational' ? buildSituationalPool(maxTier)
+        : buildLong30Pool(maxTier);
       if (!qs.length) {
-        if (typeof W.studioToast === 'function') W.studioToast('ไม่พบคลังสำนวน/กริยาวลี Speaking');
+        if (typeof W.studioToast === 'function') W.studioToast('ไม่พบคลังโจทย์ Speaking ในโหมดนี้');
         return;
       }
-      RUN = { mode: ACTIVE_TAB, qs: qs, index: 0, answers: [], score: 0, combo: 0, locked: false, showHint: false };
-      setPageChrome('SPEAKING DRILL', ACTIVE_TAB === 'idioms' ? 'Idioms & Polite Tone' : 'Phrasal Verbs & Conversational Frames');
+      var modeMeta = MODES.find(function (m) { return m.id === ACTIVE_TAB; }) || MODES[0];
+      RUN = { mode: ACTIVE_TAB, qs: qs, index: 0, answers: [], score: 0, combo: 0, locked: false, showHint: false, elimMode: false, elim: [], toolsOpen: false, fromDay: fromDay, audioOnly: false, audioRevealed: false };
+      setPageChrome('SPEAKING DRILL', modeMeta.label);
       renderRun();
       return;
     }
@@ -472,16 +566,36 @@
         if (typeof W.studioToast === 'function') W.studioToast('ยังไม่มีโจทย์ในโหมดนี้');
         return;
       }
-      RUN = { mode: ACTIVE_TAB, qs: qs, index: 0, answers: [], score: 0, combo: 0, locked: false, showHint: false, audioOnly: false, audioRevealed: false };
+      RUN = { mode: ACTIVE_TAB, qs: qs, index: 0, answers: [], score: 0, combo: 0, locked: false, showHint: false, elimMode: false, elim: [], toolsOpen: false, fromDay: fromDay, audioOnly: false, audioRevealed: false };
       setPageChrome('SPEAKING DRILL', (MODES.find(function (m) { return m.id === ACTIVE_TAB; }) || MODES[0]).label);
       renderRun();
     });
+  }
+
+  function startForDay(dayNo, mode) {
+    var d = Math.max(1, Math.min(30, Number(dayNo) || 1));
+    var V = W.TGAT1HubV57;
+    var meta = (V && typeof V.getChapterMeta === 'function') ? V.getChapterMeta(d, W) : null;
+    var tier = (meta && meta.vocabTier) || (d <= 5 ? 'S' : (d <= 10 ? 'A' : (d <= 24 ? 'B' : 'C')));
+    try {
+      if (W.TGAT1Hub && typeof W.TGAT1Hub.armReturnBanner === 'function') W.TGAT1Hub.armReturnBanner(d);
+    } catch (_) {}
+    start(mode || 'situational', { fromDay: d, maxTier: tier });
   }
 
   function answer(idx) {
     if (!RUN || RUN.locked) return;
     var q = RUN.qs[RUN.index];
     if (!q) return;
+    if (RUN.elimMode) {
+      if (!Array.isArray(RUN.elim)) RUN.elim = [];
+      var pos = RUN.elim.indexOf(idx);
+      if (pos >= 0) RUN.elim.splice(pos, 1);
+      else RUN.elim.push(idx);
+      RUN.toolsOpen = true;
+      renderRun();
+      return;
+    }
     var ok = idx === q.answer;
     RUN.answers[RUN.index] = idx;
     RUN.locked = true;
@@ -492,6 +606,20 @@
       }
       if (typeof W.VLT_record === 'function' && /^S\d+-Q\d+/.test(String(q.id || ''))) {
         W.VLT_record(q, ok, true);
+      }
+      if (W.TGAT1Hub && typeof W.TGAT1Hub.syncExternalResult === 'function') {
+        W.TGAT1Hub.syncExternalResult({
+          word: q.targetWord || '',
+          ok: ok,
+          category: q.c || q.category || 'qr.social',
+          selected: (q.options && q.options[idx]) || '',
+          answer: (q.options && q.options[q.answer]) || '',
+          why: q.explanation || '',
+          source: 'speaking-trainer:' + RUN.mode
+        });
+      }
+      if (!ok && W.TGAT1Hub && typeof W.TGAT1Hub.recordStealthMiss === 'function') {
+        W.TGAT1Hub.recordStealthMiss(q.c || q.category || 'qr.social', false, q.targetWord || '');
       }
     } catch (_) {}
     renderRun();
@@ -504,6 +632,9 @@
       RUN.index++;
       RUN.locked = false;
       RUN.showHint = false;
+      RUN.elimMode = false;
+      RUN.elim = [];
+      RUN.toolsOpen = false;
       RUN.audioRevealed = false;
       renderRun();
     } else {
@@ -572,6 +703,14 @@
   function toggleHint() {
     if (!RUN || RUN.locked) return;
     RUN.showHint = !RUN.showHint;
+    RUN.toolsOpen = true;
+    renderRun();
+  }
+
+  function toggleElimMode() {
+    if (!RUN || RUN.locked) return;
+    RUN.elimMode = !RUN.elimMode;
+    RUN.toolsOpen = true;
     renderRun();
   }
 
@@ -678,18 +817,22 @@
     open: function (tab) { stopShadowing(); renderHub(tab); },
     selectTab: function (tab) { stopShadowing(); renderHub(tab); },
     start: start,
+    startForDay: startForDay,
     answer: answer,
     next: next,
     speakCurrent: speakCurrent,
     setSpeed: setSpeed,
     toggleShadowing: toggleShadowing,
     toggleHint: toggleHint,
+    toggleElimMode: toggleElimMode,
     toggleAudioOnly: toggleAudioOnly,
     revealDialogue: revealDialogue,
     startStaminaMock: startStaminaMock,
     buildStaminaMockQuestions: buildStaminaMockQuestions,
     buildIdiomPool: buildIdiomPool,
     buildPhrasalFramePool: buildPhrasalFramePool,
+    buildSituationalPool: buildSituationalPool,
+    buildLong30Pool: buildLong30Pool,
     modes: MODES
   });
 })(typeof window !== 'undefined' ? window : this, typeof document !== 'undefined' ? document : null);

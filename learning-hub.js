@@ -37,7 +37,7 @@ let DAYS=CORE.slice();
 // End-of-chapter test: >= 85 % passes at once, < 65 % does not pass; in between (the uncertain band of a ~20-item
 // test, SE about ±9 points) 8 more items on the missed skills are added and the decision uses all items:
 // >= 80 % pass, 65-79 % pass with a quiet review weave, < 65 % re-study and retake (sequential mastery testing).
-const PASS_PCT=80,COND_PCT=65,SURE_PCT=85,EXT_N=8,DK=-1,TEST_MIN=18,WEAVE_MAX_ITEMS=4,WEAVE_MAX_WORDS=4,WARM_MAX=25,SRS_DEFAULT=20;
+const PASS_PCT=75,COND_PCT=65,SURE_PCT=85,EXT_N=8,DK=-1,TEST_MIN=18,WEAVE_MAX_ITEMS=5,WEAVE_MAX_WORDS=4,WARM_MAX=25,SRS_DEFAULT=20;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function hubAct(fn,...args){return `data-act="hub" data-fn="${esc(fn)}"`+(args.length?` data-args="${esc(JSON.stringify(args))}"`:'')}
 // W.__LH_SHIFT (ms) lets automated tests move the clock forward day by day; it is never set by the app.
@@ -71,7 +71,22 @@ const LEDGER={
     while(ks.length>120)delete L[ks.shift()];
     localStorage.setItem(LKEY,JSON.stringify(L))}catch(_){(W.TGAT1_ERR||Object)(_,'learning-hub')}},
   day(d){const L=LEDGER.read();return isObj(L[d||today()])?L[d||today()]:{}},
-  streak(){const L=LEDGER.read();let n=0;let d=today();if(!L[d])d=addDays(d,-1);while(L[d]&&Object.values(L[d]).some(v=>v>0)){n++;d=addDays(d,-1)}return n},
+  streak(){
+    const L=LEDGER.read();
+    const hasAct=k=>!!(L[k]&&Object.values(L[k]).some(v=>v>0));
+    const V=W.TGAT1HubV57||null;
+    let n=0,d=today();
+    if(!hasAct(d))d=addDays(d,-1);
+    while(d){
+      if(hasAct(d)){n++;d=addDays(d,-1);continue}
+      const prev=addDays(d,-1);
+      if(n>0&&hasAct(prev)&&V&&typeof V.consumeStreakFreeze==='function'&&V.consumeStreakFreeze(d)){
+        n++;d=prev;continue;
+      }
+      break;
+    }
+    return n;
+  },
   // cumulative study days (shown instead of a streak that can be "lost": no loss aversion, no guilt)
   studied(){const L=LEDGER.read();return Object.values(L).filter(v=>isObj(v)&&Object.values(v).some(x=>x>0)).length}
 };
@@ -83,7 +98,7 @@ let HS=null,READONLY=false,NOTICE='';
 /* ============================================================================
  * LAYER 1: STATE, PERSISTENCE & SCHEDULE ENGINE
  * ============================================================================ */
-function fresh(){return {schema:SCHEMA,createdAt:now(),updatedAt:now(),pos:0,unit:1,units:{},mocks:{},reviews:{},active:null,pending:null,returnTo:false,
+function fresh(){return {schema:SCHEMA,createdAt:now(),updatedAt:now(),pos:0,unit:1,units:{},mocks:{},reviews:{},active:null,pending:null,returnTo:false,returnDay:0,
   concepts:{},errors:{},seen:{},words:{},weave:{},history:[],assessments:[],stats:{answered:0,correct:0},flow:null,plan:{start:'',exam:'',minutes:120,card:false},lastResult:null,tailDone:[]}}
 const MIGRATIONS={
   0:function(s){const o={...s};o.schema=1;return o},
@@ -240,13 +255,14 @@ function normalize(s){
   if(isObj(s.flow)&&Array.isArray(s.flow.cards)&&s.flow.cards.length&&Number.isInteger(s.flow.i)&&(s.flow.day||(Number(s.flow.unit)>=1&&Number(s.flow.unit)<=o.unit)))
     o.flow={...s.flow,i:clamp(s.flow.i,0,s.flow.cards.length-1),ans:isObj(s.flow.ans)?s.flow.ans:{}};
   o.returnTo=!!s.returnTo;
+  o.returnDay=Number.isInteger(s.returnDay)&&s.returnDay>=1&&s.returnDay<=30?s.returnDay:0;
   ['concepts','errors','seen','words','weave'].forEach(f=>{if(isObj(s[f]))o[f]=s[f]});
   if(Array.isArray(s.assessments))o.assessments=s.assessments.filter(isObj).slice(-300);
   if(isObj(s.stats))o.stats={answered:Number(s.stats.answered)||0,correct:Number(s.stats.correct)||0,...(isObj(s.stats.pred)?{pred:s.stats.pred}:{}),...(isObj(s.stats.qtype)?{qtype:s.stats.qtype}:{})};
   if(isObj(s.lastResult))o.lastResult=s.lastResult;
   const errs=Object.entries(o.errors);if(errs.length>1500){errs.sort((a,b)=>(b[1].last||0)-(a[1].last||0));o.errors=Object.fromEntries(errs.slice(0,1500))}
   const seen=Object.entries(o.seen);if(seen.length>4000){seen.sort((a,b)=>(b[1].t||0)-(a[1].t||0));o.seen=Object.fromEntries(seen.slice(0,4000))}
-  const wv=Object.entries(o.weave);if(wv.length>12){wv.sort((a,b)=>(b[1].at||0)-(a[1].at||0));o.weave=Object.fromEntries(wv.slice(0,12))}
+  const wv=Object.entries(o.weave);if(wv.length>24){wv.sort((a,b)=>(b[1].at||0)-(a[1].at||0));o.weave=Object.fromEntries(wv.slice(0,24))}
   return o;
 }
 /* v48.29.0 — เดิมสำเนาสำรองเขียนไม่สำเร็จเงียบ ๆ (วัดจริง: ไม่มี key ถูกสร้าง)
@@ -485,6 +501,9 @@ function wordResult(w,ok){
     const known=r.k>=2&&r.days.length>=2&&ok;
     STUDIO_VSTATE.items[w]={...old,status:known?'known':(old.status==='known'&&ok?'known':'learning'),reps:(Number(old.reps)||0)+1,interval:r.iv,due:r.due,last:t,source:'learning-hub'};
     VDIRTY=true}}catch(_){(W.TGAT1_ERR||Object)(_,'learning-hub')}
+  const wk='w:'+String(w).trim().toLowerCase();
+  if(!ok)weaveAdd(wk,curSpiralDay(s.unit),true);
+  else weaveSettle(wk,true);
 }
 let HUB_TAB='today',PRECHECK_OPEN_UNIT=0,PRECHECK_DRAFT={},CORPUS_PRELOADING=false;
 function ensureCorpusReady(unitNo){
@@ -622,30 +641,63 @@ function wordRotation(ch,cycle){
   return {core,expo,cycled,quizzed:core.concat(cycled),cyclesToCover:expo.length?Math.ceil(expo.length/k):0};
 }
 
-/* ------------------------------------------------------------------ the quiet review weave */
-// After a near-pass (and after misses in practice) the missed *types* are stored. Each type comes back as one or two
-// fresh, similar items (never the same item) mixed into the normal parts with no label, on an expanding schedule:
-// about 2 chapters later and again about 6-7 chapters later (spacing ≈ 10-30 % of the time left to the exam), and
-// once more on a final-phase review day. Caps: ≤ 4 woven items per chapter, ≤ 1 type per part, a type never two
-// chapters in a row. Two correct echoes in a row retire it; a wrong echo sends the type to the review days instead
-// of adding more echoes, so it never snowballs and the learner never sees a "debt" counter.
-function weaveAdd(cat,n,w){const s=st();if(!cat)return;const old=isObj(s.weave[cat])?s.weave[cat]:null;
-  const e=old||(s.weave[cat]={due:[],ok:0,at:0,w:!!w,b:1,last:0});
-  const d2=n+2,d6=n+6+(hash(cat+'|'+n)%2);e.due=[...new Set((Array.isArray(e.due)?e.due:[]).concat(d2,d6))].filter(x=>x<=UNITS).sort((x,y)=>x-y).slice(0,3);
-  e.at=now();e.ok=0;e.b=1;
-  const all=Object.entries(s.weave);if(all.length>12){all.sort((x,y)=>(WEIGHT(x[0])-WEIGHT(y[0]))||((x[1].at||0)-(y[1].at||0)));delete s.weave[all[0][0]]}}
-function weaveSettle(cat,ok){const s=st(),e=s.weave[cat];if(!e)return;if(ok){e.ok++;if(e.ok>=2)delete s.weave[cat]}else{e.ok=0;e.due=[];e.b=1}}
+/* ------------------------------------------------------------------ Stealth Spiral Weaving v2 */
+// Missed/fuzzy concepts AND words (`w:<word>`) seamlessly reappear in Day D+1 and D+2 as parallel fresh items
+// or normal vocab mini-game cards — zero remediation badges, zero 2-day blocker when advancing to a new day.
+// Answering correctly twice across days silently graduates the item; missing again schedules [D+1, D+2].
+function curSpiralDay(coreUnitNo){
+  const V=W.TGAT1HubV57||null;
+  const u=Number(coreUnitNo)||Number(st().unit)||1;
+  if(V&&typeof V.getChapterByCoreUnit==='function'){
+    const m=V.getChapterByCoreUnit(u,W);
+    if(m&&m.n)return Number(m.n);
+  }
+  return u;
+}
+function weaveAdd(cat,n,w){
+  const s=st();if(!cat)return;
+  const dayNo=Math.max(1,Number(n)||curSpiralDay(s.unit));
+  const old=isObj(s.weave[cat])?s.weave[cat]:null;
+  const e=old||(s.weave[cat]={due:[],ok:0,at:0,addedUnit:dayNo,w:!!w,b:1,last:0});
+  const d1=dayNo+1,d2=dayNo+2;
+  e.due=[...new Set((Array.isArray(e.due)?e.due:[]).concat(d1,d2))].filter(x=>x<=Math.max(UNITS,30)).sort((x,y)=>x-y).slice(0,4);
+  e.addedUnit=dayNo;e.at=now();e.ok=0;e.b=1;if(w)e.w=true;
+  const all=Object.entries(s.weave);
+  if(all.length>24){all.sort((x,y)=>(WEIGHT(x[0])-WEIGHT(y[0]))||((x[1].at||0)-(y[1].at||0)));delete s.weave[all[0][0]]}
+}
+function weaveSettle(cat,ok){
+  const s=st(),e=s.weave[cat];if(!e)return;
+  if(ok){e.ok=(Number(e.ok)||0)+1;if(e.ok>=2)delete s.weave[cat]}
+  else{const curD=curSpiralDay(s.unit);e.ok=0;e.addedUnit=curD;e.due=[curD+1,curD+2];e.b=1;e.at=now()}
+}
 function weaveFor(n){
   const s=st(),out={g:[],s:[],r:[],v:[]};let items=0;const used=new Set(),partUsed=new Set();
-  // spacing in days as well as chapters: an echo never comes back within 2 days (learners who do 2 chapters a day)
-  const ents=Object.entries(s.weave).filter(([c,e])=>Array.isArray(e.due)&&e.due.some(d=>d<=n)&&(e.last||0)!==n-1&&now()-(e.lastT||e.at||0)>=2*DAY)
-    .sort((a,b)=>Math.min(...a[1].due)-Math.min(...b[1].due)||WEIGHT(b[0])-WEIGHT(a[0]));
+  const ents=Object.entries(s.weave).filter(([c,e])=>!c.startsWith('w:')&&isObj(e)&&(
+    (Array.isArray(e.due)&&e.due.some(d=>d<=n)&&(e.last||0)!==n&&(e.addedUnit||0)<n)||
+    (now()-(e.lastT||e.at||0)>=DAY&&(e.last||0)!==n)
+  )).sort((a,b)=>(b[1].w?1:0)-(a[1].w?1:0)||Math.min(...(a[1].due&&a[1].due.length?a[1].due:[99]))-Math.min(...(b[1].due&&b[1].due.length?b[1].due:[99]))||WEIGHT(b[0])-WEIGHT(a[0]));
   for(const [c,e] of ents){
-    const take=()=>{e.due=e.due.filter(d=>d>n);e.last=n;e.lastT=now()};
-    if(c.startsWith('w:'))continue; // missed words come back through spaced repetition (wordResult), not the weave
-    const part=roleOfCat(c)==='v'?'g':roleOfCat(c);if(partUsed.has(part)||items>=WEAVE_MAX_ITEMS)continue;
+    const take=()=>{e.due=(Array.isArray(e.due)?e.due:[]).filter(d=>d>n);e.last=n;e.lastT=now()};
+    const role=roleOfCat(c);const part=role==='v'?'g':role;
+    if(partUsed.has(part)||items>=WEAVE_MAX_ITEMS)continue;
     const k=Math.min(2,WEAVE_MAX_ITEMS-items);const rs=freshFor(c,n,k,{exclude:used});if(!rs.length)continue;
-    rs.forEach(r=>{used.add(r.id);items++;out[part].push({...r,c,wv:c})});partUsed.add(part);take();
+    rs.forEach(r=>{used.add(r.id);items++;out[part].push({...r,c,wv:c,stealth:true})});partUsed.add(part);take();
+  }
+  return out;
+}
+function weaveWordsFor(n){
+  const s=st(),out=[];
+  const ents=Object.entries(s.weave).filter(([c,e])=>c.startsWith('w:')&&isObj(e)&&(
+    (Array.isArray(e.due)&&e.due.some(d=>d<=n)&&(e.last||0)!==n&&(e.addedUnit||0)<n)||
+    (now()-(e.lastT||e.at||0)>=DAY&&(e.last||0)!==n)
+  )).sort((a,b)=>(b[1].w?1:0)-(a[1].w?1:0)||((a[1].at||0)-(b[1].at||0)));
+  for(const [c,e] of ents){
+    if(out.length>=WEAVE_MAX_WORDS)break;
+    const raw=c.slice(2);
+    const obj=wordObj(raw)||allWords().find(x=>x&&String(x.w).toLowerCase()===raw)||null;
+    if(!obj)continue;
+    e.due=(Array.isArray(e.due)?e.due:[]).filter(d=>d>n);e.last=n;e.lastT=now();
+    out.push(obj);
   }
   return out;
 }
@@ -907,6 +959,8 @@ function buildLesson(n,opt){
   }
   if(expo.length)cards.push({t:'wlist',ws:expo,part:'v'});
   wv.v.forEach((w,i)=>{const g=gameCard(['gap','reverse','meaning','typed'][i%4],wordObj(w));if(g)cards.push({...g,part:'v',wvw:w})});
+  const stealthWs=weaveWordsFor(curSpiralDay(n));
+  stealthWs.forEach((wo,i)=>{const g=gameCard(['gap','reverse','build','trans'][i%4],wo);if(g)cards.push({...g,part:'v',wvw:wo.w,stealth:true})});
   (ch.phrases||[]).forEach(p=>{if(phraseObj(p)){cards.push({t:'phrase',w:p,part:'v'});cards.push({...phraseGame(p),part:'v'})}});
   // v57: Exam Choice-Cluster card woven into Part 2
   if(V&&Array.isArray(V.EXAM_CHOICE_CLUSTERS)&&V.EXAM_CHOICE_CLUSTERS.length){
@@ -1146,6 +1200,7 @@ function flowPick(k){
     if(c.g!=='phrase')wordResult(c.w,a.ok);if(c.wvw)weaveSettle('w:'+c.wvw,a.ok);
     if(c.g!=='trans'&&c.g!=='phrase')sayIt(c.w);save();renderFlow(true);return}
   if(c.t!=='q')return;const it=getItem(c);if(!it||a.ph==='fb')return;const orig=c.o[k];
+  if(a.elimMode&&a.ph==='q'){flowToggleElim(orig);return}
   if(a.ph==='hint'){if(orig===a.s1)return;
     a.s2=orig;
     a.ok2=orig===it.ans;
@@ -1157,10 +1212,10 @@ function flowPick(k){
     return}
   a.s1=orig;flowJudge(c,it,a);
 }
-function flowSetConf(v){const x=fcur();if(!x||x.a.ph==='fb')return;x.a.cbm=(v==='sure'||v==='unsure'||v==='guess')?v:'unsure';save();renderFlow()}
-function flowToggleElimMode(){const x=fcur();if(!x||x.a.ph==='fb')return;x.a.elimMode=!x.a.elimMode;renderFlow()}
-function flowToggleElim(k){const x=fcur();if(!x||x.a.ph==='fb')return;x.a.elims=x.a.elims||{};x.a.elims[k]=!x.a.elims[k];renderFlow()}
-function flowToggleXRay(){const x=fcur();if(!x)return;x.a.xray=!x.a.xray;renderFlow()}
+function flowSetConf(v){const x=fcur();if(!x||x.a.ph==='fb')return;x.a.toolsOpen=true;x.a.cbm=(v==='sure'||v==='unsure'||v==='guess')?v:'unsure';save();renderFlow()}
+function flowToggleElimMode(){const x=fcur();if(!x||x.a.ph==='fb')return;x.a.toolsOpen=true;x.a.elimMode=!x.a.elimMode;renderFlow()}
+function flowToggleElim(k){const x=fcur();if(!x||x.a.ph==='fb')return;x.a.toolsOpen=true;x.a.elims=x.a.elims||{};x.a.elims[k]=!x.a.elims[k];renderFlow()}
+function flowToggleXRay(){const x=fcur();if(!x)return;x.a.toolsOpen=true;x.a.xray=!x.a.xray;renderFlow()}
 function flowRevealBlink(){const x=fcur();if(!x)return;x.a.blinkOpen=true;renderFlow()}
 function flowPickAutopsy(reasonId){const x=fcur();if(!x||x.a.autopsy)return;x.a.autopsy=String(reasonId||'vocab');
   if(W.TGAT1HubScience)W.TGAT1HubScience.recordAutopsy(x.a.autopsy,{cat:x.c.c||'',word:x.c.w||''});
@@ -1203,6 +1258,7 @@ function flowJudge(c,it,a){
     if(!(ok&&a.cbm==='guess'))wordResult(c.w,ok);
     if((a.dk||!ok)&&W.TGAT1HubOpt)W.TGAT1HubOpt.markFuzzy(c.w,a.dk?'กด “ไม่รู้ข้อนี้” ในบทเรียน':'Autopilot ดึงคำที่พลาดเข้าคิวซ่อมอัตโนมัติ');
   }
+  if(!ok&&a.cbm==='sure'&&cat&&cat!=='vocab')weaveAdd(cat,curSpiralDay(f.unit||st().unit),true);
   if(c.wv)weaveSettle(c.wv,ok);
   if(ok){a.ph='fb'}
   else if(a.dk||!it.hint||c.src==='bank'){a.ph='fb';flowMiss(c,it)}
@@ -1210,9 +1266,9 @@ function flowJudge(c,it,a){
   save();renderFlow(true);
 }
 // a final miss: one fresh question of the same type near the end of this part (max 3 per lesson), and the type
-// is remembered for the quiet weave in later chapters.
+// is remembered for Stealth Spiral Weaving v2 in Day D+1 and D+2.
 function flowMiss(c,it){
-  const f=st().flow;const cat=c.c||it.c;if(!f.day&&cat&&cat!=='vocab'&&taughtBy(c,f.unit||st().unit))weaveAdd(cat,f.unit||st().unit);
+  const f=st().flow;const cat=c.c||it.c;if(!f.day&&cat&&cat!=='vocab'&&taughtBy(c,f.unit||st().unit))weaveAdd(cat,curSpiralDay(f.unit||st().unit),true);
   if(f.rq>=3||c.rq)return;
   const ex=new Set(f.cards.filter(x=>x.t==='q').map(x=>x.id));const nx=freshFor(cat,(f.unit||st().unit)+1,1,{exclude:ex,minAgeDays:2})[0];
   if(!nx)return;let at=f.i+1;while(at<f.cards.length&&f.cards[at].part===c.part&&f.cards[at].t!=='part')at++;
@@ -1283,6 +1339,11 @@ function finishLesson(){
   if(f.node){
     const n=f.unit,nk=f.node;
     if(W.TGAT1HubV57)W.TGAT1HubV57.markNodeDone(n,nk,f.k,f.t);
+    if(W.TGAT1HubAutopilot){
+      const np=f.t?Math.round(f.k/f.t*100):100;
+      const sk=nk==='A'?'warmup':'learn';
+      W.TGAT1HubAutopilot.markStageDone(curSpiralDay(n),sk,np);
+    }
     log({k:'node',u:n,node:nk,score:f.k,total:f.t});
     s.flow=null;save();
     const nxNode=nk==='A'?'B':(nk==='B'?'C':'');
@@ -1315,6 +1376,9 @@ function finishLesson(){
   const n=f.unit,us=unitState(n);const pct=f.t?Math.round(f.k/f.t*100):100;
   if(f.remed){if(us.remed){us.remed.required=false;us.remed.doneAt=now()}log({k:'remed',u:n,score:f.k,total:f.t})}
   else{const first=!us.done.lesson;us.done.lesson=true;us.res.lesson={score:f.k,total:f.t,pct,at:now()};log({k:'lesson',u:n,score:f.k,total:f.t});
+    if(W.TGAT1HubAutopilot){
+      W.TGAT1HubAutopilot.markStageDone(curSpiralDay(n),'learn',pct);
+    }
     try{const vs=W.VLT_STATE;
       if(vs&&first){vs.xp=(Number(vs.xp)||0)+20;
         if(typeof W.VLT_save==='function')W.VLT_save()}}catch(_){(W.TGAT1_ERR||Object)(_,'learning-hub')}}
@@ -1370,6 +1434,9 @@ function testRefs(n,retake){
         rv++}}
     // TGAT format from the chapter's own dialogue/passage, up to 6
     fmt.slice(0,6).forEach(r=>refs.push(r));
+    // Stealth Spiral Weave v2: blend up to 2 parallel items silently from missed concepts of previous days
+    const swv=weaveFor(curSpiralDay(n));
+    [].concat(swv.g,swv.s,swv.r).slice(0,2).forEach(r=>{if(r&&!taken().has(r.id))refs.push({...r,stealth:true})});
   }
   const words=shuffle(wordRotation(ch,chapterCycle(n)).quizzed.filter(w=>wordObj(w)));let wi=0;
   const want=Math.min(refs.length<10?8:6,Math.max(3,TEST_MIN-refs.length));
@@ -1476,8 +1543,12 @@ function finishRun(){
     else log({k:'assess',u:n,pct,pass:false,skip:true});
     s.active=null;s.lastResult={mode:'assess',u:n,rec};save();return renderAssessResult(rec)}
   us.att.push(rec);s.assessments.push({t:rec.t,u:n,k:score,n:total,pct,pass:ok});LEDGER.add('tests',1);
+  try{if(W.TGAT1HubV57&&typeof W.TGAT1HubV57.recordDayAttempt==='function')W.TGAT1HubV57.recordDayAttempt(curSpiralDay(n),pct)}catch(_){}
   if(ok){us.done.assess=true;us.res.assess={score,total,pct,at:now()};us.remed=null;
-    weak.forEach(c=>{if(c!=='vocab')weaveAdd(c,n)});
+    if(W.TGAT1HubAutopilot){
+      W.TGAT1HubAutopilot.markStageDone(curSpiralDay(n),'prove',pct);
+    }
+    weak.forEach(c=>{if(c!=='vocab')weaveAdd(c,curSpiralDay(n))});
     log({k:'assess',u:n,pct,pass:true,cond});completeUnit(n);
   }else{us.remed={required:true,cats:weak.slice(0,3),words:missedWords,at:now()};us.done.assess=false;log({k:'assess',u:n,pct,pass:false})}
   s.active=null;s.lastResult={mode:'assess',u:n,rec};save();renderAssessResult(rec);try{if(rec.pass&&!rec.cond&&W.TGAT1FX)W.TGAT1FX.confetti()}catch(_){}
@@ -1636,13 +1707,16 @@ function planInfo(){
   const tail=DAYS.filter(e=>e.final&&!e.past);const tailMocks=tail.filter(e=>e.k==='mock').length,tailReviews=tail.filter(e=>e.k==='review').length;
   const behind=behindBy(s),compress=behind>=3&&coreLeft>0;const minutes=goalMinutes(s);
   const e=curDay();const chMin=e&&e.k==='chapter'?(unitDef(e.n)||{}).minutes||120:e&&e.k==='mock'?75:60;
+  const Vp=W.TGAT1HubV57,totD=(Vp&&Vp.TOTAL_CHAPTERS)||30;
+  const doneD=Vp?Vp.getAllChapters(W).filter(c=>Vp.getDayProgress(c.n,s.units).passed).length:Object.values(s.units).filter(x=>x.st==='done').length;
+  const leftD=Math.max(0,totD-doneD);
   let status;
   if(daysLeft<=0)status='ถึงวันสอบแล้ว ขอให้โชคดี';
-  else if(coreLeft&&coreEnd&&diffDays(coreEnd,exam)<=1)status=`บทเรียนหลักยังเหลือ ${remainCh} บท แต่เหลือเวลาไม่พอวันละบท · ลองทำวันละ 2 บทในบางวัน หรือเลื่อนวันสอบในแผนถ้าวันสอบจริงไม่ใช่วันนี้`;
-  else if(compress)status=`ช้ากว่าแผน ${behind} วัน · ระบบย่อกิจกรรมรองให้อัตโนมัติ (ศัพท์ใหม่ 15 คำ ตัดเกมพิมพ์และส่วนแต่งประโยค) และเก็บแบบทดสอบท้ายบทไว้ครบ`;
+  else if(leftD>0&&daysLeft<leftD)status=`แผน 30 วันยังเหลืออีก ${leftD} วัน (เหลือเวลาสอบ ${daysLeft} วัน) · แนะนำทำวันละ 2 ช่วง หรือปรับวันสอบในแผน`;
+  else if(compress)status=`ช้ากว่าแผน ${behind} วัน · ระบบย่อกิจกรรมรองให้อัตโนมัติและเก็บแบบทดสอบท้ายบทไว้ครบ`;
   else if(behind>0)status=`ช้ากว่าแผน ${behind} วัน · วันเผื่อจะถูกใช้ให้อัตโนมัติ ไม่ต้องกังวล`;
-  else if(coreLeft)status=`ตามแผน · บทเรียนหลักจบประมาณ ${thDate(coreEnd)} แล้วต่อด้วยสอบจำลอง ${tailMocks} ครั้งและวันทบทวน ${tailReviews} วัน`;
-  else status=`ช่วงท้าย: สอบจำลองที่เหลือ ${tailMocks} ครั้ง · วันทบทวน ${tailReviews} วัน`;
+  else if(leftD>0)status=`ตามแผน 30 วัน · เหลืออีก ${leftD} วัน สบายๆ วันละ ~2 ชม.`;
+  else status=`จบแผน 30 วันแล้ว · ทบทวนสอบจำลองที่เหลือ ${tailMocks} ครั้งก่อนลงสนาม`;
   return {today:t,exam,examTime:(PD()&&PD().examTime)||'13:00',daysLeft,remain:DAYS.length-s.pos,remainCh,coreLeft,coreEnd,tailDays:tail.length,tailMocks,tailReviews,behind,compress,
     slack:-behind,pace:behind>=3?2:1,minutes,chMin,split:minutes<chMin-10,start:s.plan.start||'',pos:s.pos,total:DAYS.length,status,studied:LEDGER.studied(),doneToday:doneToday()};
 }
@@ -2030,7 +2104,7 @@ function renderFlow(focusFb){
   if(c.t==='open'){const pi=planInfo();
     const _v50m=(W.TGAT1HubV57&&W.TGAT1HubV57.getChapterByCoreUnit)?W.TGAT1HubV57.getChapterByCoreUnit(n,W):null;
     const _dispN=_v50m?_v50m.n:n;
-    body=`<div class="st-eyebrow">บทที่ ${_dispN} จาก ${W.TGAT1HubV57?28:UNITS}${_v50m?' · '+esc(_v50m.worldShort):''} · เป้าวันละ ${pi.minutes} นาที</div><h1 class="st-title">${esc(ch.title||'')}</h1>${ch.en?`<p class="st-subtitle">${esc(ch.en)}</p>`:''}
+    body=`<div class="st-eyebrow">วันที่ ${_dispN} จาก ${W.TGAT1HubV57?(W.TGAT1HubV57.TOTAL_CHAPTERS||30):UNITS}${_v50m?' · '+esc(_v50m.worldShort):''} · เป้าวันละ ${pi.minutes} นาที</div><h1 class="st-title">${esc(ch.title||'')}</h1>${ch.en?`<p class="st-subtitle">${esc(ch.en)}</p>`:''}
       <h2 class="lh-h">แผนครบเครื่องในวันนี้ (เรียนครั้งเดียวเข้าใจลึก)</h2><ol class="lh-reason"><li><b>ภาษาและไวยากรณ์ (3 ขั้น):</b> ${esc(ch.parts.g)} — เทียบง่าย vs จุดหลอก TGAT1 + สูตรตัดตัวเลือก + เช็กด่วน</li><li><b>คำศัพท์เชิงลึก:</b> ศัพท์ใหม่ ${f.compress?15:(ch.srs||SRS_DEFAULT)} คำ + คำผ่านตา ${Math.max(0,ch.words.length-(f.compress?15:(ch.srs||SRS_DEFAULT)))} คำ + วลี ${ch.phrases.length} วลี (พร้อมคำสับสนและตระกูลคำ)</li><li><b>บทสนทนา (Speaking):</b> ${esc(ch.parts.s)} + สำนวนออกสอบจริง</li><li><b>การอ่าน (Reading):</b> ${esc(ch.parts.r)} (แตะไฮไลต์ประโยคหลักฐานได้)</li><li><b>สรุปแผ่นเดียว + แบบทดสอบท้ายบท</b> ~20 ข้อ + ชุดฝึก Text Completion เชื่อมบท</li></ol>
       <p class="lh-mini">กด “พักไว้ก่อน” ได้ทุกเมื่อ ระบบจำการ์ดที่ค้างไว้ · มีพักสั้น 2 ช่วงในบท${pi.split?' · วันนี้ตั้งเวลาไว้ '+pi.minutes+' นาที ทำครึ่งบทแล้วพรุ่งนี้ทำต่อได้':''}${f.compress?' · <b>โหมดเร่ง:</b> ช้ากว่าแผนหลายวัน ระบบตัดกิจกรรมรอง (ศัพท์ใหม่ 15 คำ ไม่มีเกมพิมพ์/แต่งประโยค) แต่แบบทดสอบท้ายบทครบเหมือนเดิม':''}</p>
       ${!f.remed&&!f.again&&!ch.dyn&&unitState(n).st!=='done'&&n===st().unit?`<p class="lh-mini">รู้เรื่องในบทนี้ดีอยู่แล้ว? <button type="button" class="lh-link" ${hubAct('testOut',n)}>ทดสอบข้ามบท</button> (ได้ 85% ขึ้นไปนับว่าจบบท ไม่ผ่านก็ไม่เสียอะไร)</p>`:''}
@@ -2156,8 +2230,10 @@ function renderFlow(focusFb){
       next=false;
     }else{
     const optsHtml=c.o.map((orig,k)=>{let cls='',dis=false,mark='';
+      const isElim=ph==='q'&&a.elims&&a.elims[orig];
       if(ph==='fb'){dis=true;if(orig===ans){cls='ok';mark='ถูก'}else if(orig===a.s1||orig===a.s2){cls='bad';mark='ผิด'}}
       else if(ph==='hint'&&orig===a.s1){cls='bad crossed';dis=true;mark='ตัดออก'}
+      else if(isElim){cls='lh-opt-elim';mark='ตัดออก'}
       const actStr=dis?'':hubAct('flowPick',k);
       return `<button type="button" class="lh-opt ${cls}" ${dis?'disabled':''} ${actStr}><span class="lh-L">${String.fromCharCode(65+k)}</span><span class="lh-o" ${/[฀-๿]/.test(it.opts[orig])?'':'lang="en"'}>${esc(it.opts[orig])}</span>${mark?`<span class="lh-mark">${mark}</span>`:''}</button>`}).join('');
     let fb='';if(ph==='hint')fb=`<div class="lh-hint" role="status"><b>ยังไม่ใช่ ลองคิดอีกครั้ง</b><p>${esc(it.hint||'')}</p></div>`;
@@ -2177,9 +2253,12 @@ function renderFlow(focusFb){
     const same=f.cards[f.i-1]&&f.cards[f.i-1].t==='q'&&getItem(f.cards[f.i-1])&&getItem(f.cards[f.i-1]).ctx===it.ctx&&it.ctx;
     const notYet=!f.day&&!c.pre&&!taughtBy(c,n)&&!MINI[refFam(c)];
     const speakTag=(sc&&c.part==='s')?sc.classifySpeakingRegister(it.stem):null;
+    const stemHtml=(a.xray&&W.TGAT1HubLabs&&typeof W.TGAT1HubLabs.renderXRayHtml==='function')?W.TGAT1HubLabs.renderXRayHtml(it.stem):esc(it.stem);
+    const toolsFold=ph==='q'?`<details class="hc-tools lh-tools-fold u-mt-10"${a.toolsOpen?' open':''}><summary>ตัวช่วยทำข้อสอบ (ตัดช้อยส์ · โครงสร้างประโยค · ความมั่นใจ)</summary><div class="hc-tools-body"><div class="st-inline"><span class="hc-muted">มั่นใจแค่ไหน:</span>${[['sure','ชัวร์'],['unsure','ลังเล'],['guess','เดา']].map(([v,lbl])=>`<button type="button" class="st-btn ${a.cbm===v?'':'ghost'} small" ${hubAct('flowSetConf',v)}>${lbl}</button>`).join('')}</div><div class="st-inline u-mt-8"><button type="button" class="st-btn ${a.elimMode?'secondary':'ghost'} small" data-act="hub" data-fn="flowToggleElimMode">${a.elimMode?'✓ ปิดโหมดตัดช้อยส์':'✕ ตัดช้อยส์'}</button><button type="button" class="st-btn ${a.xray?'secondary':'ghost'} small" data-act="hub" data-fn="flowToggleXRay">${a.xray?'✓ ปิด X-Ray':'🔍 X-Ray โครงสร้าง'}</button></div></div></details>`:'';
     const qMain=`${speakTag?`<div class="u-mt-6"><span class="st-tag blue">💬 ${esc(speakTag.tag)}</span> <small class="lh-mini">${esc(speakTag.tip)}</small></div>`:''}
-      <h2 class="lh-stem" ${/[฀-๿]/.test(it.stem)?'':'lang="en"'}>${esc(it.stem)}</h2>
+      <h2 class="lh-stem" ${/[฀-๿]/.test(it.stem)?'':'lang="en"'}>${stemHtml}</h2>
       ${c.pred&&a.pd&&a.pd!=='skip'?`<p class="lh-mini">${a.pok?'✓ ทายชนิดช่องว่างถูก':'ช่องนี้ต้องการ: '+esc((GAP_TH.find(x=>x[0]===c.pred)||['',''])[1])}</p>`:''}
+      ${toolsFold}
       <div class="lh-opts">${optsHtml}</div>${fb}`;
     body=`<div class="st-eyebrow">${c.pre?'ลองเดาก่อน · ไม่คิดคะแนน':esc(PART_TH[c.part]||'ฝึกโจทย์')} · ${esc(def.t||'')}${it.origin?' · '+esc(it.origin):''}</div>${notYet?'<p class="lh-mini">ข้อนี้เป็นเรื่องที่ยังไม่ได้เรียน (จะได้เรียนในบทหลัง) ลองเดาได้เลย ไม่นับเป็นจุดอ่อน</p>':''}
       ${isLongCtx?`<div class="lh-q-split"><div>${same?'<p class="lh-mini">บทเดิมจากข้อก่อนหน้า</p>':''}${ctxBox}</div><div>${qMain}</div></div>`:`${same?'<p class="lh-mini">บทเดิมจากข้อก่อนหน้า</p>':''}${ctxBox}${qMain}`}`;
@@ -2272,9 +2351,26 @@ function checklistHtml(){
     ${cardOpen?`<li class="${s.plan.card?'ok':''}"><span aria-hidden="true">${s.plan.card?'✓':'○'}</span>${s.plan.card?'พิมพ์บัตรที่นั่งสอบแล้ว':'พิมพ์บัตรที่นั่งสอบที่ mytcas.com (พิมพ์ได้ 7 ธ.ค. 2569 – 1 ก.พ. 2570) และดูสนามสอบ'}${s.plan.card?'':' <button type="button" class="lh-link" data-act="hub" data-fn="cardDone">พิมพ์แล้ว</button>'}</li>`:''}</ul>
     ${other.length?`<p class="lh-mini">บันทึกวันนี้ทั้งแอป: ${esc(other.join(' · '))}</p>`:'<p class="lh-mini">ยังไม่มีกิจกรรมวันนี้</p>'}<p class="lh-mini">เรียนมาแล้วรวม ${pi.studied} วัน</p></section>`;
 }
-function calendarHtml(){const cal=calendar();if(!cal.length)return '';const t=today();
+function calendarHtml(){
+  const V=W.TGAT1HubV57,t=today(),ex=examDate(),exTime=planInfo().examTime;
+  const exRow=`<li class="exam"><span>${esc(thDate(ex))}</span><b>วันสอบ TGAT · ${esc(exTime)} น.</b></li>`;
+  if(V&&typeof V.getAllChapters==='function'){
+    const units=st().units||{};
+    const rem=V.getAllChapters(W).filter(c=>!V.getDayProgress(c.n,units).passed);
+    let d=doneToday()?addDays(t,1):t;
+    const rows=[];
+    for(const c of rem){
+      if(ex&&d>=ex)break;
+      const cls=`${c.isBoss?'mock':''} ${d===t?'now':''}`.trim();
+      rows.push(`<li class="${cls}"><span>${esc(thDate(d))}</span><b>วันที่ ${c.n} · ${esc(c.title)}</b></li>`);
+      d=addDays(d,1);
+    }
+    return `<ol class="lh-cal">${rows.join('')}${exRow}</ol>`;
+  }
+  const cal=calendar();if(!cal.length)return '';
   const kind=e=>e.k==='chapter'?'':e.k==='mock'?'mock':e.k==='buffer'?'buf':e.k==='rest'?'rest':'rev';
-  return `<ol class="lh-cal">${cal.map(({e,d})=>`<li class="${kind(e)} ${d===t?'now':''}"><span>${esc(thDate(d))}</span><b>${esc(entryTitle(e))}</b></li>`).join('')}<li class="exam"><span>${esc(thDate(examDate()))}</span><b>วันสอบ TGAT · ${esc(planInfo().examTime)} น.</b></li></ol>`}
+  const rows=cal.map(({e,d})=>`<li class="${kind(e)} ${d===t?'now':''}"><span>${esc(thDate(d))}</span><b>${esc(entryTitle(e))}</b></li>`);
+  return `<ol class="lh-cal">${rows.join('')}${exRow}</ol>`}
 function libraryHtml(){
   const s=st();const rows=DAYS.map((d,i)=>({d,i})).filter(({d,i})=>i<s.pos&&(d.k==='chapter'||d.k==='mock'));
   return `<details class="st-card lh-card lh-lib"><summary><b>ห้องสมุดบทเรียน</b> <small>เปิดดูบทที่เรียนแล้ว ${rows.filter(x=>x.d.k==='chapter').length} บท</small></summary>
@@ -2365,7 +2461,7 @@ function renderHub(){
   const el=app();if(!el)return;chrome('Learning Hub · เรียนวันละบท');
   if(!cur()||!PD()){el.innerHTML=`<div class="st-card lh-card" role="alert">โหลดเนื้อหา Learning Hub ไม่สำเร็จ ลองรีเฟรชหน้า</div>`;return}
   ensureCorpusReady(null);
-  const s=st();if(s.pending)verifyPending();s.returnTo=false;recompute();save();updateBanner();
+  const s=st();if(s.pending)verifyPending();s.returnTo=false;s.returnDay=0;recompute();save();updateBanner();
   const a=nextAction(),pi=planInfo(),e=curDay();
   const ch=e&&e.k==='chapter'?unitDef(e.n):null;
   const curUnitNo=ch?ch.n:s.unit;
@@ -2383,24 +2479,41 @@ function renderHub(){
   const bridgeWordsList=(W.STUDIO_DATA&&Array.isArray(W.STUDIO_DATA.words))?W.STUDIO_DATA.words.filter(w=>w&&w.bridgeCore):[];
   const masterySum=opt?opt.summarizeMastery(bridgeWordsList.length?bridgeWordsList:Object.keys(s.words),s.words):{total:0,s0:0,s1:0,s2:0,s3:0,s4:0,fuzzy:fuzzyList.length,mastered:0,masteredPct:0};
 
-  const actBtn=a.k==='finished'?`<button type="button" class="st-btn lh-cta" data-act="hub" data-fn="open" disabled><span>เรียนครบแล้ว</span></button>`:wait?`<button type="button" class="st-btn lh-cta" data-act="hub" data-fn="open" disabled><span>วันนี้ครบแล้ว</span><small>พักผ่อนได้เลย</small></button>`:`<button type="button" class="st-btn lh-cta" data-act="hub" data-fn="continue" ${READONLY?'disabled':''}><span>เรียนต่อ</span><small>${esc(describe(a))}</small></button>`;
+  const AP=W.TGAT1HubAutopilot||null;
+  const apDay=AP?AP.getActiveDay(W):curUnitNo;
+  const apPlan=AP?AP.getDayPlan(apDay,W):null;
+  const apSub=apPlan&&apPlan.nextStep?apPlan.nextStep.short:'สรุป 1 นาที & ไปวันถัดไป';
+  const actBtn=a.k==='finished'
+    ?`<button type="button" class="st-btn lh-cta" data-act="hub" data-fn="open" disabled><span>เรียนครบแล้ว</span></button>`
+    :(AP&&!READONLY
+      ?`<button type="button" class="st-btn lh-cta" data-act="call" data-fn="TGAT1HubAutopilot.startNext" data-args="[${apDay}]"><span>กดเรียนเลย · วันที่ ${apDay}/30</span><small>${esc(apSub)}</small></button>`
+      :(wait
+        ?`<button type="button" class="st-btn lh-cta" data-act="hub" data-fn="open" disabled><span>วันนี้ครบแล้ว</span><small>พักผ่อนได้เลย</small></button>`
+        :`<button type="button" class="st-btn lh-cta" data-act="hub" data-fn="continue" ${READONLY?'disabled':''}><span>เรียนต่อ</span><small>${esc(describe(a))}</small></button>`));
 
   const V=W.TGAT1HubV57||null;
-  const v57St=V?V.getState():{track:'full28',worldFilter:'all',archetypeFilter:'all',chapterDone:{},labDone:{},boosterDone:{},nodeDone:{}};
+  const maxSpiral=(V&&V.TOTAL_CHAPTERS)||30;
+  const v57St=V?V.getState():{track:'full30',worldFilter:'all',archetypeFilter:'all',chapterDone:{},labDone:{},boosterDone:{},nodeDone:{},dayStars:{},streakFreezes:2};
+  const freezeInfo=(V&&typeof V.getStreakFreezeInfo==='function')?V.getStreakFreezeInfo():{left:2,max:2};
   const inv=V?V.computeResourceInventory(W):null;
   const dueVer=V?V.getDueVerifications(now(),s.units):[];
   const allSpiralCh=V?V.getAllChapters(W):[];
-  const isSpiralDone=(ch0)=>Boolean(
-    (v57St.chapterDone&&v57St.chapterDone[String(ch0.n)]&&v57St.chapterDone[String(ch0.n)].done)
-    ||(v57St.labDone&&v57St.labDone[String(ch0.n)]&&v57St.labDone[String(ch0.n)].done)
-    ||(ch0.coreUnit&&unitState(ch0.coreUnit).st==='done')
-  );
-  const done28=V?allSpiralCh.filter(isSpiralDone).length:doneCh;
+  const isSpiralDone=(ch0)=>{
+    if(V&&typeof V.getDayProgress==='function')return V.getDayProgress(ch0.n,s.units).passed;
+    return Boolean(
+      (v57St.chapterDone&&v57St.chapterDone[String(ch0.n)]&&v57St.chapterDone[String(ch0.n)].done)
+      ||(v57St.labDone&&v57St.labDone[String(ch0.n)]&&v57St.labDone[String(ch0.n)].done)
+      ||(ch0.coreUnit&&unitState(ch0.coreUnit).st==='done')
+    );
+  };
+  const done30=V?allSpiralCh.filter(isSpiralDone).length:doneCh;
+  const totalStars=V?allSpiralCh.reduce((acc,c)=>acc+((V.getDayProgress&&V.getDayProgress(c.n,s.units).stars)||0),0):0;
+  const certBannerHtml=(V&&done30>=maxSpiral)?`<section class="st-card lh-card lh-cert-box" aria-label="ใบรับรองจบคอร์ส 30 วัน"><div><div class="hc-kicker">🏆 พิชิตคอร์ส TGAT1 ครบ 30 วันแล้ว!</div><h2>รวมดาว ${totalStars} / ${maxSpiral*3} <span class="lh-day-stars">★</span></h2><p class="lh-mini">พร้อมลงสนามจริงแล้ว กดเปิดใบประกาศเก็บไว้หรือสั่งพิมพ์ได้ทันที</p></div><button type="button" class="st-btn small" data-act="hub" data-fn="openCertificate">เปิดใบรับรอง 30 วัน →</button></section>`:'';
 
   const tabBarHtml=`<nav class="st-card lh-card lh-subtabs" role="tablist" aria-label="หมวดหลักใน Learning Hub">
     ${[
-      ['today','วันนี้ & 28 บท'],
-      ['corpus','โจทย์ & เช็กพอยต์'+(fuzzyList.length?' ('+fuzzyList.length+')':'')],
+      ['today','วันนี้ & แผน 30 วัน'],
+      ['corpus','โจทย์ & เครื่องมือทั้งแอป'+(fuzzyList.length?' ('+fuzzyList.length+')':'')],
       ['library','คลังอ่าน & สำนวน'],
       ['stats','สถิติ & แผนสอบ']
     ].map(([id,label])=>`<button type="button" role="tab" aria-selected="${HUB_TAB===id?'true':'false'}" class="st-tab ${HUB_TAB===id?'active':''}" ${hubAct('setTab',id)}>${esc(label)}</button>`).join('')}
@@ -2409,19 +2522,20 @@ function renderHub(){
   const verifyBannerHtml=(dueVer.length&&W.TGAT1HubV57UI)?`<section class="st-card lh-card lh-v57-verify" aria-label="เช็กความจำหลัง 48 ชั่วโมง">
     <div>
       <div class="hc-kicker">เช็กความจำหลังครบ 48 ชั่วโมง</div>
-      <p class="lh-mini">ครบ 2 วันหลังจบบทที่ <b>${dueVer[0].unit}</b> แล้ว ลองทวนสั้นๆ 3 ข้อ (2 นาที) กันลืม${dueVer.length>1?' (รอเช็กทั้งหมด '+dueVer.length+' บท)':''}</p>
+      <p class="lh-mini">ครบ 2 วันหลังจบวันที่ <b>${dueVer[0].unit}</b> แล้ว ลองทวนสั้นๆ 3 ข้อ (2 นาที) กันลืม${dueVer.length>1?' (รอเช็กทั้งหมด '+dueVer.length+' วัน)':''}</p>
     </div>
-    <button type="button" class="st-btn small" data-act="call" data-fn="TGAT1HubV57UI.startVerification" data-args="[${dueVer[0].unit}]">เช็กความจำบทที่ ${dueVer[0].unit} (3 ข้อ)</button>
+    <button type="button" class="st-btn small" data-act="call" data-fn="TGAT1HubV57UI.startVerification" data-args="[${dueVer[0].unit}]">เช็กความจำวันที่ ${dueVer[0].unit} (3 ข้อ)</button>
   </section>`:'';
 
-  const weakCardHtml=weakRoute?`<section class="st-card lh-card lh-weak-ribbon" aria-labelledby="lhWeakT">
+  const showWeak=Boolean(weakRoute&&weakRoute.priority!=='phase-default');
+  const weakCardHtml=showWeak?`<section class="st-card lh-card lh-weak-ribbon" aria-labelledby="lhWeakT">
     <div class="lh-weak-ribbon-body">
       <div class="st-eyebrow">${esc(weakRoute.badge)}</div>
       <h2 id="lhWeakT" class="lh-weak-ribbon-title">${esc(weakRoute.title)}</h2>
       <p class="lh-mini">${esc(weakRoute.reason)}</p>
     </div>
     <div class="lh-actions">
-      <button type="button" class="st-btn small" data-act="call" data-fn="${esc(weakRoute.fn)}" data-args="${esc(JSON.stringify(weakRoute.args||[]))}">${esc(weakRoute.btnLabel)}</button>
+      <button type="button" class="st-btn small lh-nowrap" data-act="call" data-fn="${esc(weakRoute.fn)}" data-args="${esc(JSON.stringify(weakRoute.args||[]))}">${esc(weakRoute.btnLabel)}</button>
     </div>
   </section>`:'';
 
@@ -2438,24 +2552,11 @@ function renderHub(){
   let tabBody='';
   if(HUB_TAB==='today'){
     const phases=opt?opt.getAllPhases():[];
-    const curSpiralMeta0=V&&V.getChapterByCoreUnit?V.getChapterByCoreUnit(s.unit,W):null;
-    const curSpiralNo0=curSpiralMeta0?curSpiralMeta0.n:Math.min(28,s.unit||1);
-    const curBankSt=V&&typeof V.getChapterBankStats==='function'?V.getChapterBankStats(curSpiralNo0,W):null;
-    const continuousFlowBanner=`<section class="st-card lh-card lh-flow-focus">
-      <div class="hc-kicker">โฟกัสเดียวตอนนี้ · ทำต่อจากจุดเดิม</div>
-      <h2 class="u-mt-4">ลุยบทที่ ${curSpiralNo0} ชุดละ 15 ข้อ (อ่านง่าย · มีพักสายตาหลัง 10 ข้อ)</h2>
-      <p class="lh-mini">${curBankSt?`ทำแล้ว ${curBankSt.writtenDone}/${curBankSt.writtenTotal} ข้อ · เหลืออีก ${curBankSt.writtenLeft} ข้อใหม่ไม่ซ้ำ`:'กดปุ่มเดียวเพื่อทำโจทย์ต่อเนื่องจากเดิม 15 ข้อ หรือเปิดหน้าบทเพื่อเลือกโหมด'}</p>
-      <div class="lh-actions u-mt-10">
-        <button type="button" class="st-btn small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${curSpiralNo0},&quot;next&quot;,15]">ลุย 15 ข้อใหม่บทที่ ${curSpiralNo0} →</button>
-        <button type="button" class="st-btn secondary small" data-act="hub" data-fn="openSpiral" data-args="[${curSpiralNo0}]">เปิดหน้าบทที่ ${curSpiralNo0}</button>
-        ${curSpiralNo0<28?`<button type="button" class="st-btn ghost small" data-act="hub" data-fn="openSpiral" data-args="[${curSpiralNo0+1}]">ข้ามไปบทที่ ${curSpiralNo0+1} →</button>`:''}
-      </div>
-    </section>`;
     const smartStripHtml=(sc&&W.TGAT1HubLabs)?`<section class="st-card lh-card" aria-label="เครื่องมือช่วยวางแผนเรียน">
       <div class="st-grid two">
         <div class="st-clarity-box">
           <div class="st-clarity-head">วัดระดับก่อนเริ่ม (5 นาที)</div>
-          <p class="lh-mini">${placementRes?`ผลล่าสุด: <b>${esc(placementRes.cefr)}</b> (${placementRes.score}/${placementRes.total}) · แนะนำเริ่มบทที่ ${placementRes.startUnit}`:'ลองทำ 15 ข้อสั้นๆ เพื่อดูว่าควรเริ่มตรงไหนและข้ามเรื่องที่แม่นแล้วได้ไหม'}</p>
+          <p class="lh-mini">${placementRes?`ผลล่าสุด: <b>${esc(placementRes.cefr)}</b> (${placementRes.score}/${placementRes.total}) · แนะนำเริ่มวันที่ ${placementRes.startUnit}`:'ลองทำ 15 ข้อสั้นๆ เพื่อดูว่าควรเริ่มตรงไหนและข้ามเรื่องที่แม่นแล้วได้ไหม'}</p>
           <div class="lh-actions u-mt-8"><button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubLabs.startPlacement">${placementRes?'วัดระดับอีกครั้ง':'วัดระดับ 5 นาที (15 ข้อ)'}</button></div>
         </div>
         <div class="st-clarity-box">
@@ -2479,7 +2580,7 @@ function renderHub(){
         <div>
           <div class="hc-kicker">พี่ติวคอยปรับคิวให้ตามจุดที่พลาด</div>
           <h2 id="lhAgentT">จัดลำดับบทให้เรียบร้อย กด “เรียนต่อ” ด้านบนได้เลย</h2>
-          <p class="lh-mini">${coachPlan?`<b>โฟกัสล่าสุด:</b> ${esc(coachPlan.focus)}`:(apRx&&apRx.summaryText?esc(apRx.summaryText):'เวลาตอบผิดหรือลังเลจุดไหน ระบบจะช่วยหยิบคำศัพท์และแนวโจทย์นั้นกลับมาแทรกให้ทวนเอง')}</p>
+          <p class="lh-mini">${coachPlan?`<b>โฟกัสล่าสุด:</b> ${esc(coachPlan.focus)}`:(apRx&&apRx.summaryText?esc(apRx.summaryText):'เวลาตอบผิด ระบบจะแอบส่งข้อแนวเดิมและคำศัพท์กลับมาให้ในอีก 1–2 วันถัดไปอย่างเนียนๆ')}</p>
           ${apState&&apState.lastAutoReason?`<p class="lh-mini u-mt-4">จุดที่สังเกตเห็นล่าสุด: <b>${esc(apState.lastAutoReason.label)}</b>${apState.lastAutoReason.word?' (“'+esc(apState.lastAutoReason.word)+'”)':''} — ${esc(apState.lastAutoReason.detail||'')}</p>`:''}
         </div>
         ${W.TGAT1AskAI?`<div class="st-inline">
@@ -2488,10 +2589,10 @@ function renderHub(){
       </div>
     </section>`:'';
     const invStripHtml=inv?`<section class="st-card lh-card" aria-label="ทรัพยากรข้อสอบและคำศัพท์ทั้งหมดใน Learning Hub">
-      <div class="lh-v57-meta-line"><span>เส้นทางเรียน 28 บท (4 เฟส · 4 สัปดาห์)</span><span aria-hidden="true">·</span><span>กระจายโจทย์ครบ 100% ทุกบท (ไม่มีข้อทิ้ง)</span></div>
+      <div class="lh-v57-meta-line"><span>แผนพิชิต TGAT1 ใน 30 วัน (4 เฟส)</span><span aria-hidden="true">·</span><span>กระจายโจทย์ครบ 100% ทุกวัน (ไม่มีข้อทิ้ง)</span></div>
       <div class="lh-v57-inv-strip u-mt-8">
-        <div><b>${inv.chaptersTotal} บท</b><small>${inv.worldsTotal||4} เฟส · บทละครบ 4 ทักษะ</small></div>
-        <div><b>${inv.wordsTotal.toLocaleString()} คำ</b><small>ไล่ A1→B2+ · ${inv.phrasesTotal} วลี</small></div>
+        <div><b>${inv.chaptersTotal} วัน</b><small>${inv.worldsTotal||4} เฟส · วันละ ~2 ชม.</small></div>
+        <div><b>${inv.wordsTotal.toLocaleString()} คำ</b><small>ไล่ S→A→B→C · ${inv.phrasesTotal} วลี</small></div>
         <div><b>${(inv.totalAllQuestions||inv.totalQuestions).toLocaleString()}+ ข้อ</b><small>ข้อสอบจริง ${inv.totalQuestions.toLocaleString()} + โจทย์ศัพท์ ${(inv.corpusDrillQuestions||9600).toLocaleString()}</small></div>
         <div><b>${inv.passagesTotal} บทความ</b><small>6 แนวอ่าน + ${inv.idiomsTotal} สำนวนพูด</small></div>
       </div>
@@ -2502,7 +2603,7 @@ function renderHub(){
       <h2 id="lhCorpus9kT" class="u-mt-4">ฝึกโจทย์ศัพท์ วลี และคำเชื่อมแบบเลือกโหมดเอง</h2>
       <p class="lh-mini">ดึงจากคลัง ${inv?inv.wordsTotal.toLocaleString():'4,217'} คำ และ ${inv?inv.phrasesTotal:701} วลี มาฝึกทั้งแปลบริบทและเติมช่องว่าง</p>
       <div class="lh-actions u-mt-10">
-        <button type="button" class="st-btn small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startChapter" data-args="[${curUnitNo},&quot;all&quot;,15]">โจทย์ศัพท์ตรงบทปัจจุบัน (15 ข้อ)</button>
+        <button type="button" class="st-btn small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.startChapter" data-args="[${curUnitNo},&quot;all&quot;,15]">โจทย์ศัพท์ประจำวัน (15 ข้อ)</button>
         <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;all&quot;,25,&quot;mixed&quot;]">สุ่มคลังรวม 25 ข้อ</button>
         <button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;bridge&quot;,15,&quot;mixed&quot;]">ศัพท์พื้นฐานปราบเซียน</button>
         <button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.start" data-args="[&quot;polysemy&quot;,15,&quot;mixed&quot;]">คำหลายความหมาย</button>
@@ -2511,58 +2612,63 @@ function renderHub(){
       </div>
     </section>`:'';
 
-    const curTrack=v57St.track||'full28';
+    const curTrack=v57St.track||'full30';
+    const isFullTrack=(curTrack==='full30'||curTrack==='full28');
     const curFilter=v57St.worldFilter||v57St.archetypeFilter||'all';
     const orderedChapters=V?V.getOrderedChapters(curTrack,curFilter,W):[];
     const curSpiralMeta=V&&V.getChapterByCoreUnit?V.getChapterByCoreUnit(s.unit,W):null;
     const curSpiralN=curSpiralMeta?curSpiralMeta.n:1;
     const renderChapterCard=(ch0)=>{
-      const isDone=isSpiralDone(ch0);
-      const isCur=ch0.n===curSpiralN;
+      const prog=(V&&typeof V.getDayProgress==='function')?V.getDayProgress(ch0.n,s.units):{stars:0,bestPct:0,passed:isSpiralDone(ch0)};
+      const unlocked=(V&&typeof V.isDayUnlocked==='function')?V.isDayUnlocked(ch0.n,s.units):true;
+      const isDone=Boolean(prog.passed);
+      const isCur=unlocked&&ch0.n===curSpiralN;
+      const starStr=prog.stars>0?('★'.repeat(prog.stars)+'☆'.repeat(3-prog.stars)):'';
       const nDone=ch0.coreUnit?(v57St.nodeDone[String(ch0.coreUnit)]||{}):{};
       const nCnt=['A','B','C'].filter(k=>nDone[k]&&nDone[k].ok).length;
       const actionAttr=hubAct('openSpiral',ch0.n);
-      const statusTxt=isDone?'ผ่านแล้ว':(isCur?'บทปัจจุบัน':'พร้อมเรียน');
+      const statusTxt=isDone?'ผ่านแล้ว':(!unlocked?`🔒 ล็อก (ผ่านวันที่ ${ch0.n-1} ≥75% ก่อน)`:(isCur?'วันปัจจุบัน':'พร้อมเรียน'));
       const bpRec=v57St.bankProgress&&v57St.bankProgress[String(ch0.n)];
       const bpDone=bpRec&&bpRec.written?Object.keys(bpRec.written).length:0;
-      return `<button type="button" class="lh-v57-ch ${isDone?'is-done':(isCur?'is-now':'')} ${ch0.isBoss?'is-booster':''}" data-world="${esc(ch0.worldId||'')}" ${actionAttr} aria-label="บทที่ ${ch0.n}: ${esc(ch0.title)}">
+      return `<button type="button" class="lh-v57-ch ${isDone?'is-done':(isCur?'is-now':'')} ${!unlocked?'is-locked':''} ${ch0.isBoss?'is-booster':''}" data-world="${esc(ch0.worldId||'')}" aria-disabled="${!unlocked?'true':'false'}" ${actionAttr} aria-label="วันที่ ${ch0.n}: ${esc(ch0.title)}">
         <div class="lh-v57-meta-line">
-          <span>บทที่ ${ch0.n}</span><span aria-hidden="true">·</span>
-          <span>CEFR ${esc(ch0.cefr||'B1')}</span><span aria-hidden="true">·</span>
-          <span class="lh-v57-val">${esc(ch0.isBoss?'🏆 บอสเฟส':(ch0.scoreValue?ch0.scoreValue.label:''))}</span>
+          <span>วันที่ ${ch0.n}</span><span aria-hidden="true">·</span>
+          <span>CEFR ${esc(String(ch0.cefr||'B1').toUpperCase())}</span><span aria-hidden="true">·</span>
+          <span>2 ชม.</span>
+          ${starStr?`<span aria-hidden="true">·</span><span class="lh-day-stars">${starStr}</span>`:`<span aria-hidden="true">·</span><span class="lh-v57-val">${esc(ch0.isBoss?'🏆 บอสเฟส':(ch0.isRepairDay?'🔧 ซ่อมจุดอ่อน':(ch0.scoreValue?ch0.scoreValue.label:'')))}</span>`}
         </div>
         <div class="lh-v57-ch-t">${esc(ch0.title)}</div>
         <div class="lh-v57-meta-line">
           <span>${esc(statusTxt)}</span>
           ${bpDone?`<span aria-hidden="true">·</span><span>ฝึกแล้ว ${bpDone} ข้อ</span>`:''}
           ${nCnt?`<span aria-hidden="true">·</span><span>เรียนย่อย ${nCnt}/3</span>`:''}
-          ${ch0.fastTrack?`<span aria-hidden="true">·</span><span>คัด 14 บทหลัก</span>`:''}
+          ${ch0.fastTrack?`<span aria-hidden="true">·</span><span>คัด 14 วันหลัก</span>`:''}
           ${ch0.discourseSpine?`<span aria-hidden="true">·</span><span>แกนคำเชื่อม</span>`:''}
         </div>
       </button>`;
     };
     const activeWorldId=(curSpiralMeta&&curSpiralMeta.worldId)||('w'+(curPhase.phase||1));
-    const groupedWorldsHtml=(V&&curTrack==='full28'&&curFilter==='all'&&Array.isArray(V.WORLDS))
+    const groupedWorldsHtml=(V&&isFullTrack&&curFilter==='all'&&Array.isArray(V.WORLDS))
       ? V.WORLDS.map(wd=>{
           const wChs=orderedChapters.filter(c=>c.worldId===wd.id);
           const wDone=wChs.filter(isSpiralDone).length;
           return `<details class="lh-plan u-mt-10" data-world="${esc(wd.id)}" ${wd.id===activeWorldId?'open':''}>
-            <summary><b>${esc(wd.title)}</b> <small>CEFR ${esc(wd.cefr)} · ผ่านแล้ว ${wDone}/${wChs.length} บท</small></summary>
+            <summary><b>${esc(wd.title)}</b> <small>CEFR ${esc(wd.cefr)} · ผ่านแล้ว ${wDone}/${wChs.length} วัน</small></summary>
             <p class="lh-mini u-mt-4">${esc(wd.outcome)}</p>
             <div class="lh-v57-grid u-mt-8">${wChs.map(renderChapterCard).join('')}</div>
           </details>`;
         }).join('')
       : `<div class="lh-v57-grid">${orderedChapters.map(renderChapterCard).join('')}</div>`;
     const roadmapHtml=V?`<section class="st-card lh-card" aria-labelledby="lhLadderT">
-      <div class="hc-kicker">เส้นทางเรียน 28 บท · 4 เฟสไล่ระดับ ง่าย → ยาก</div>
-      <h2 id="lhLadderT">เลือกเข้าฝึกได้ทุกบททันที (เปิดเฉพาะเฟสปัจจุบันเพื่อไม่ให้ตาลาย)</h2>
-      <p class="lh-mini">ไล่ระดับ A1–A2 (พื้นฐาน) → A2+–B1 (ไวยากรณ์ &amp; Speaking) → B1+–B2 (คำเชื่อม &amp; Reading) → B2+ (สนามจริง)</p>
+      <div class="hc-kicker">แผนพิชิต TGAT1 ใน 30 วัน · วันละ ~2 ชม. (Speaking 50% / Cloze 25% / Reading 25%)</div>
+      <h2 id="lhLadderT">ไล่ระดับจากง่ายไปยาก · ผ่าน ≥ 75% เพื่อปลดล็อกวันถัดไป</h2>
+      <p class="lh-mini">ศัพท์ระดับ S→A (วันที่ 1–10) → B (วันที่ 11–24) → C (วันที่ 25–30) · พลาดจุดไหนระบบแอบนำมาทวนให้ใน 1–2 วันถัดไปอย่างเนียนๆ</p>
       <div class="lh-v57-toolbar">
         <div class="lh-v57-seg" role="group" aria-label="เลือกโหมดเส้นทางเรียน">
-          ${[['full28','ครบ 28 บท (4 เฟส)'],['pareto','เรียงตามคุ้มคะแนนก่อน'],['fast14','เร่งรัด 14 บทหลัก']].map(([k,lbl])=>`<button type="button" class="${curTrack===k?'is-on':''}" aria-pressed="${curTrack===k?'true':'false'}" ${hubAct('setTrack',k)}>${esc(lbl)}</button>`).join('')}
+          ${[['full30','ครบ 30 วัน (4 เฟส)'],['pareto','เรียงตามคุ้มคะแนนก่อน'],['fast14','เร่งรัด 14 วันหลัก']].map(([k,lbl])=>`<button type="button" class="${(k==='full30'?isFullTrack:curTrack===k)?'is-on':''}" aria-pressed="${(k==='full30'?isFullTrack:curTrack===k)?'true':'false'}" ${hubAct('setTrack',k)}>${esc(lbl)}</button>`).join('')}
         </div>
         <div class="lh-v57-seg" role="group" aria-label="กรองตามเฟสความยาก">
-          ${[['all','ทุกเฟส (28)'],['w1','เฟส 1 ปูฐาน'],['w2','เฟส 2 กลาง'],['w3','เฟส 3 ยาก'],['w4','เฟส 4 สนามจริง']].map(([k,lbl])=>`<button type="button" class="${curFilter===k?'is-on':''}" aria-pressed="${curFilter===k?'true':'false'}" ${hubAct('setArch',k)}>${esc(lbl)}</button>`).join('')}
+          ${[['all','ทุกเฟส (30)'],['w1','เฟส 1 (1–7)'],['w2','เฟส 2 (8–15)'],['w3','เฟส 3 (16–22)'],['w4','เฟส 4 (23–30)']].map(([k,lbl])=>`<button type="button" class="${curFilter===k?'is-on':''}" aria-pressed="${curFilter===k?'true':'false'}" ${hubAct('setArch',k)}>${esc(lbl)}</button>`).join('')}
         </div>
       </div>
       ${groupedWorldsHtml}
@@ -2581,9 +2687,12 @@ function renderHub(){
         return `<details class="lh-plan u-mt-10" ${ph.phase===curPhase.phase?'open':''}><summary><b>${esc(ph.title)}</b> <small>CEFR ${esc(ph.cefr)} · ${esc(ph.focus)}</small></summary><div class="lh-units u-mt-8">${chs.join('')}</div></details>`;
       }).join('')}
     </section>`:'');
-    const todayToolsDrawer=`<details class="st-card lh-card lh-plan"><summary><b>คลังโจทย์รวม ${inv?(inv.totalAllQuestions||inv.totalQuestions).toLocaleString():'12,140'} ข้อ · ฝึกศัพท์/วลี &amp; วัดระดับ</b> <small>เปิดเมื่อต้องการเลือกฝึกแยกหมวด</small></summary><div class="u-mt-10">${invStripHtml}${corpusDrillCardHtml}${smartStripHtml}</div></details>`;
     const todayDailyDrawer=`<details class="st-card lh-card lh-plan"><summary><b>เช็กลิสต์วันนี้ · พี่ติว &amp; สรุปไวยากรณ์ประจำบท</b> <small>แตะเพื่อดูรายละเอียดเพิ่มเติม</small></summary><div class="u-mt-10">${checklistHtml()}${aiAgentCardHtml}${ch?chapterCheatSheetHtml(ch,ch.n,{open:false}):''}</div></details>`;
-    tabBody=`${verifyBannerHtml}${continuousFlowBanner}${roadmapHtml}${todayToolsDrawer}${todayDailyDrawer}`;
+    const todayRadarHtml=AP?AP.renderUnifiedRadarHtml(curSpiralN,W):'';
+    const todayGamesStrip=W.TGAT1HubMiniGames?W.TGAT1HubMiniGames.renderTodayQuickStripHtml(curSpiralN):'';
+    const bentoHtml=(todayRadarHtml||todayGamesStrip)
+      ?`<div class="lh-bento">${todayRadarHtml}${todayGamesStrip}</div>`:'';
+    tabBody=`${verifyBannerHtml}${bentoHtml}${roadmapHtml}${todayDailyDrawer}`;
   }else if(HUB_TAB==='corpus'){
     const masteryHtml=`<section class="st-card lh-card" aria-labelledby="lhMasteryT">
       <div class="hc-kicker">ความแม่นยำคำศัพท์ 4 ระดับ</div>
@@ -2655,21 +2764,22 @@ function renderHub(){
       </div></section>`;
 
     const miniCheckpoints=V?V.getMiniCheckpoints(s):[];
+    const nextCpNo=(miniCheckpoints.find(c=>!c.passed)||{}).cp||0;
     const miniCpHtml=(V&&W.TGAT1HubV57UI&&miniCheckpoints.length)?`<section class="st-card lh-card" aria-labelledby="lhMiniCpT">
       <div class="hc-kicker">ด่านเช็กพอยต์ 15 นาที · ทุก 4 บท</div>
       <h2 id="lhMiniCpT">ซ้อมจับเวลาสเกลข้อสอบจริง (Speaking 7 + TC 4 + Reading 4)</h2>
       <p class="lh-mini">จำลองจังหวะสนามสอบสั้นๆ 15 ข้อ 15 นาที เพื่อเช็กความเร็วและดูคะแนนคาดการณ์เป็นระยะ</p>
-      <div class="st-grid two u-mt-10">
+      <div class="lh-cp-grid u-mt-10">
         ${miniCheckpoints.map(cp=>`<div class="st-card">
           <div class="lh-v57-meta-line">
             <span>Checkpoint ${cp.cp}/${miniCheckpoints.length}</span><span aria-hidden="true">·</span>
             <span>บทที่ ${cp.from}–${cp.to}</span><span aria-hidden="true">·</span>
-            <span class="lh-v57-val">${cp.attempts?'สูงสุด '+cp.bestScore+'/'+cp.totalQuestions+' ('+cp.projectedScore+'/100)':'15 ข้อ · 15:00 นาที'}</span>
+            <span class="lh-v57-val">${cp.attempts?'สูงสุด '+cp.bestScore+'/'+cp.totalQuestions+' ('+cp.projectedScore+'/100)':'15 ข้อ · 15:00'}</span>
           </div>
           <h3 class="u-mt-6">${esc(cp.title)}</h3>
-          <p class="lh-mini">Speaking 7 · Text Completion 4 · Reading 4 · จบบทในช่วงนี้แล้ว ${cp.doneInBlock}/4</p>
+          <p class="lh-mini">Speaking 7 · Text Completion 4 · Reading 4 · จบบท ${cp.doneInBlock}/4</p>
           <div class="lh-actions u-mt-8">
-            <button type="button" class="st-btn ${cp.passed?'secondary':''} small" data-act="call" data-fn="TGAT1HubV57UI.startMiniCheckpoint" data-args="[${cp.cp}]">${cp.attempts?'ทำ Checkpoint '+cp.cp+' อีกรอบ':'เริ่มจับเวลา 15 นาที →'}</button>
+            <button type="button" class="st-btn ${cp.cp===nextCpNo&&!cp.passed?'':'secondary '}small lh-nowrap" data-act="call" data-fn="TGAT1HubV57UI.startMiniCheckpoint" data-args="[${cp.cp}]">${cp.attempts?'ทำอีกรอบ':'เริ่มจับเวลา 15 นาที →'}</button>
           </div>
         </div>`).join('')}
       </div>
@@ -2725,7 +2835,8 @@ function renderHub(){
       <details class="st-card lh-card lh-plan"><summary><b>ด่านทบทวนสะสม 6 ช่วง &amp; คิวคำคุ้นแต่ไม่ชัวร์ (${fuzzyList.length})</b> <small>ทบทวนทุก 6 บท + เคลียร์คำไม่ชัวร์</small></summary><div class="u-mt-10">${fuzzyHtml}${bossHtml}</div></details>
       <details class="st-card lh-card lh-plan"><summary><b>ทางลัดเครื่องมือฝึกพาร์ทอื่น ๆ ทั้งหมด</b> <small>Grammar Clinic · Reading Trainer · คลังศัพท์ · ศูนย์สอบ · เกม</small></summary><div class="u-mt-10">${quickToolsHtml}</div></details>`;
 
-    tabBody=`${corpusDrillTopHtml}${miniCpHtml}${v57ArenasHtml}${secondaryDrawersHtml}`;
+    const toolboxHtml=AP?AP.renderAllInOneToolboxHtml(curUnitNo,W):'';
+    tabBody=`${corpusDrillTopHtml}${miniCpHtml}${v57ArenasHtml}${toolboxHtml}${secondaryDrawersHtml}`;
   }else if(HUB_TAB==='library'){
     tabBody=`${libraryHtml()}${idiomLibraryHtml()}${readingExtraHtml()}${sightHtml()}`;
   }else{
@@ -2793,41 +2904,85 @@ function renderHub(){
       <label class="lh-field">เวลาเรียนต่อวัน <select id="lhMin">${[60,90,120,150,180].map(m=>`<option value="${m}" ${m===pi.minutes?'selected':''}>${m} นาที</option>`).join('')}</select></label>
       <div class="lh-actions"><button type="button" class="st-btn small" data-act="hub" data-fn="savePlan">บันทึกแผน</button></div>
       ${W.TGAT1FX?`<p class="lh-mini">แอนิเมชัน (ตามระบบ = ตามการตั้งค่าลดการเคลื่อนไหวของเครื่อง)</p>${W.TGAT1FX.controlHtml()}`:''}
-      <p class="lh-mini">โครงสร้าง: 28 บทเรียน (4 เฟส × 7 บท) + สอบจำลองเต็มชุด 2 ครั้ง + 7 Mini-TGAT1 Checkpoints + วันเผื่อ 3 วัน · ช่วงท้ายจัดอัตโนมัติจากวันสอบ</p>
+      <p class="lh-mini">โครงสร้าง: แผน 30 วัน (4 เฟส · วันละ ~2 ชม. · Speaking 50% / Cloze 25% / Reading 25%) + สอบจำลองเต็มชุด + 7 Mini-TGAT1 Checkpoints · ช่วงท้ายจัดอัตโนมัติจากวันสอบ</p>
       <h3 class="lh-h3">ตารางจากวันนี้</h3><div class="lh-actions"><button type="button" class="st-btn ghost small" data-act="hub" data-fn="ics">เพิ่มตารางลงปฏิทินมือถือ (.ics มีแจ้งเตือน)</button></div>${calendarHtml()}</details>
     ${aiSettingsHtml()}`;
   }
 
-  const microBtn=(!wait&&a.k!=='finished'&&!READONLY)?`<button type="button" class="st-btn secondary small" ${hubAct('startMicro',curUnitNo)} title="เรียนรอบไว 10 นาที">รอบไว 10 นาที</button>`:'';
-  const hcBtns=W.TGAT1HumanCraft?`<button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1HumanCraft.startGentleFive">วันเหนื่อย 5 นาที</button><button type="button" class="st-btn ghost small" data-act="call" data-fn="TGAT1HumanCraft.openPlaybook">คู่มือห้องสอบจริง</button>`:'';
+  const microBtn=(!wait&&a.k!=='finished'&&!READONLY)?`<button type="button" class="st-btn ghost small lh-nowrap" ${hubAct('startMicro',curUnitNo)} title="เรียนรอบไว 10 นาที">รอบไว 10 นาที</button>`:'';
+  const dayOpenBtn=`<button type="button" class="st-btn ghost small lh-nowrap" ${hubAct('openSpiral',apDay)}>เปิดหน้าวันที่ ${apDay}</button>`;
+  const hcBtns=W.TGAT1HumanCraft?`<button type="button" class="st-btn ghost small lh-nowrap" data-act="call" data-fn="TGAT1HumanCraft.startGentleFive">วันเหนื่อย 5 นาที</button><button type="button" class="st-btn ghost small lh-nowrap" data-act="call" data-fn="TGAT1HumanCraft.openPlaybook">คู่มือห้องสอบ</button>`:'';
+  const heroTitle=wait?'วันนี้ทำครบแล้ว':(apPlan?`วันที่ ${apDay}: ${apPlan.title}`:(e?entryTitle(e):'เรียนครบทั้งเส้นทางแล้ว'));
+  const heroSteps=AP&&AP.renderMiniStepperHtml?AP.renderMiniStepperHtml(apDay,W):'';
+  const heroCefr=String((apPlan&&apPlan.cefr)||curPhase.cefr||'B1').toUpperCase();
+  const heroWorld=apPlan?`w${Math.min(4,Math.ceil(apDay/8))}`:'w1';
+
+  const nextMeta=(V&&apDay<maxSpiral&&V.getChapterMeta)?V.getChapterMeta(apDay+1,W):null;
+  const nextLbl=nextMeta?`วันที่ ${apDay+1} · ${nextMeta.title}`:(nx?entryTitle(nx):'');
 
   el.innerHTML=`
   ${NOTICE?`<div class="st-card lh-notice" role="status">${esc(NOTICE)}</div>`:''}
-  <section class="st-card lh-main lh-hero-compact" aria-labelledby="lhHeroTitle">
-    <div class="st-inline u-between">
-      <div class="hc-kicker">เรียนวันละบท · ${esc(curPhase.badge)}${roiData?' · คาดการณ์ ~'+roiData.projectedScore+'/100':''}</div>
-      <span class="st-tag blue lh-cefr-tag">CEFR ${esc(curPhase.cefr)}</span>
-    </div>
-    <h1 class="st-title" id="lhHeroTitle">${wait?'วันนี้ทำครบแล้ว':e?esc(entryTitle(e)):'เรียนครบทั้งเส้นทางแล้ว'}</h1>
-    <p class="st-subtitle">${ch?`Speaking: ${esc(ch.parts.s)} · Reading: ${esc(ch.parts.r)} · แบ่งเรียนได้ · รอบละ 10–15 นาที`:wait?'พรุ่งนี้: '+esc(e.label):''}</p>
-    <div class="lh-countdown"><b>อีก ${pi.daysLeft} วัน</b> ถึงวันสอบ (${esc(thDate(pi.exam))} · ${esc(pi.examTime)} น.) <button type="button" class="lh-link" data-act="hub" data-fn="editPlan">เปลี่ยนวันสอบ</button> · <span class="lh-mini">${esc(pi.status)}</span></div>
-    <div class="lh-progress-row"><span>ผ่านแล้ว <b>${done28}</b> / ${V?28:UNITS} บท · เรียนมาแล้ว ${pi.studied} วัน · ศัพท์ชัวร์แล้ว ${wordsLearned} คำ</span>${bar(done28/(V?28:UNITS)*100,'ความคืบหน้าบทเรียน 28 บท')}</div>
-    <div class="lh-hero-foot">
-      <div class="lh-next st-inline">${actBtn}${microBtn}${hcBtns}</div>
-      ${wait?`<p class="lh-mini">อยากทำต่อเลยก็ได้: <button type="button" class="lh-link" data-act="hub" data-fn="ahead">ทำของพรุ่งนี้ล่วงหน้า</button></p>`:(nx&&a.k!=='finished'?`<p class="lh-mini">ถัดไป: ${esc(entryTitle(nx))}</p>`:'')}
+  <section class="st-card lh-main lh-hero-compact" data-world="${heroWorld}" aria-labelledby="lhHeroTitle">
+    <div class="lh-hero-grid">
+      <div class="lh-hero-info">
+        <div class="lh-hero-top">
+          <div class="hc-kicker">วันที่ ${apDay}/${maxSpiral} · ${esc(curPhase.badge)}${roiData?' · คาดการณ์ ~'+roiData.projectedScore+'/100':''}</div>
+          <span class="st-tag blue lh-cefr-tag">CEFR ${esc(heroCefr)}</span>
+        </div>
+        <h1 class="st-title" id="lhHeroTitle">${esc(heroTitle)}</h1>
+        <p class="st-subtitle">${ch?`Speaking: ${esc(ch.parts.s)} · Reading: ${esc(ch.parts.r)}`:wait?'พรุ่งนี้: '+esc(e.label):'กดปุ่มขวาเพื่อเริ่มเรียนอัตโนมัติได้เลย'}</p>
+        <div class="lh-countdown"><b>อีก ${pi.daysLeft} วัน</b> ถึงวันสอบ (${esc(thDate(pi.exam))} · ${esc(pi.examTime)} น.) <button type="button" class="lh-link" data-act="hub" data-fn="editPlan">เปลี่ยนวันสอบ</button> · <span class="lh-mini">${esc(pi.status)}</span></div>
+        <div class="lh-progress-row"><span>ผ่านแล้ว <b>${done30}/${maxSpiral}</b> วัน · ⭐ ${totalStars}/${maxSpiral*3} · 🧊 ${freezeInfo.left}/${freezeInfo.max} · ศัพท์ชัวร์ ${wordsLearned} คำ</span>${bar(done30/maxSpiral*100,'ความคืบหน้าแผน 30 วัน')}</div>
+        ${heroSteps}
+      </div>
+      <div class="lh-hero-panel">
+        ${actBtn}
+        <div class="lh-quick-chips">${dayOpenBtn}${microBtn}${hcBtns}</div>
+        ${wait?`<p class="lh-mini lh-hero-subnote"><button type="button" class="lh-link" data-act="hub" data-fn="ahead">ทำของพรุ่งนี้ล่วงหน้า</button></p>`:(nextLbl&&a.k!=='finished'?`<p class="lh-mini lh-hero-subnote">ถัดไป: ${esc(nextLbl)}</p>`:'')}
+      </div>
     </div>
     ${e&&e.k==='buffer'&&!s.flow&&!wait?`<p class="lh-mini">วันนี้เป็นวันเผื่อ: ทบทวนสะสมหรือ <button type="button" class="lh-link" data-act="hub" data-fn="skipBuffer">ข้ามไปเรียนบทถัดไปเลย</button></p>`:''}
     ${a.k==='external'?`<p class="lh-mini">กำลังทำสอบจำลองในศูนย์สอบ ระบบจะนับเมื่อส่งข้อสอบ · <button type="button" class="lh-link" data-act="hub" data-fn="cancelPending">ยกเลิกไว้ก่อน</button></p>`:''}
   </section>
+  ${certBannerHtml}
   ${weakCardHtml}
   ${tabBarHtml}
   ${tabBody}`;
+}
+function openCertificate(){
+  const el=app(),V=W.TGAT1HubV57||null,s=st();
+  if(!el)return;
+  const maxSpiral=(V&&V.TOTAL_CHAPTERS)||30;
+  const allCh=V?V.getAllChapters(W):[];
+  const doneCnt=V?allCh.filter(c=>V.getDayProgress(c.n,s.units).passed).length:0;
+  const totalStars=V?allCh.reduce((acc,c)=>acc+(V.getDayProgress(c.n,s.units).stars||0),0):0;
+  const name=(profile()&&profile().name)||'ผู้พิชิต TGAT1';
+  chrome('ใบรับรอง 30 วัน');
+  el.innerHTML=`<div class="lh-top"><button type="button" class="st-btn ghost small" data-act="hub" data-fn="open">← กลับหน้าเรียน</button></div>
+  <section class="st-card lh-card lh-cert-box" role="document">
+    <div class="hc-kicker">CERTIFICATE OF COMPLETION · TGAT1 30-DAY BLUEPRINT</div>
+    <h1 class="st-title u-mt-6">🏆 ขอแสดงความยินดี</h1>
+    <p class="lh-p"><b>${esc(name)}</b> ได้ผ่านภารกิจแผนพิชิตข้อสอบ TGAT1 ครบ <b>${doneCnt}/${maxSpiral} วัน</b></p>
+    <div class="lh-kpis u-mt-10">
+      <div><b>${totalStars}/${maxSpiral*3} <span class="lh-day-stars">★</span></b><small>ดาวสะสมทั้งหมด</small></div>
+      <div><b>${s.stats.answered?Math.round(s.stats.correct/s.stats.answered*100)+'%':'—'}</b><small>ความแม่นยำรวม</small></div>
+      <div><b>${Object.values(s.words).filter(r=>isObj(r)&&r.k>0).length} คำ</b><small>ศัพท์ที่เรียนแล้ว</small></div>
+    </div>
+    <p class="lh-mini u-mt-10">ออกให้เมื่อวันที่ ${esc(thDate(today()))}</p>
+    <div class="lh-actions u-mt-12"><button type="button" class="st-btn small" data-act="hub" data-fn="open">กลับหน้า Learning Hub</button></div>
+  </section>`;
+  scrollTop();
 }
 function openDay(i){const d=DAYS[i];const s=st();if(!d)return;if(i>s.pos){toast('ยังไม่ถึงวันนี้ · ทำตามลำดับเพื่อให้ทบทวนได้ถูกจังหวะ');return}
   if(d.k==='chapter')return openUnit(d.n);if(d.k==='mock')return showMockDay(d);if(i===s.pos)return cont();toast('ทำวันนี้ไปแล้ว')}
 function openSpiral(spiralNo){
   const V=W.TGAT1HubV57||null;
-  const sn=Math.max(1,Math.min(28,Number(spiralNo)||1));
+  const maxSpiral=(V&&V.TOTAL_CHAPTERS)||30;
+  const sn=Math.max(1,Math.min(maxSpiral,Number(spiralNo)||1));
+  if(V&&typeof V.isDayUnlocked==='function'&&!V.isDayUnlocked(sn,st().units)){
+    toast('🔒 ต้องผ่านวันที่ '+(sn-1)+' (คะแนน ≥ 75%) ก่อนจึงจะปลดล็อกวันที่ '+sn);
+    return;
+  }
   const meta=V&&V.getChapterMeta?V.getChapterMeta(sn,W):null;
   const coreNo=(meta&&meta.coreUnit)?meta.coreUnit:Math.min(UNITS,sn);
   return openUnit(coreNo,true,sn);
@@ -2837,8 +2992,9 @@ function openUnit(n,allowFreeJump,spiralOverride){
   ensureCorpusReady(n);
   const el=app(),ch=unitDef(n),us=unitState(n);if(!el||!ch)return;
   const _vInit=W.TGAT1HubV57||null;
-  const _uDisp=spiralOverride?Math.max(1,Math.min(28,Number(spiralOverride)||1)):(_vInit&&_vInit.getChapterByCoreUnit?(_vInit.getChapterByCoreUnit(n,W)||{}).n||n:n);
-  chrome('บทที่ '+_uDisp+'/28');
+  const _maxSp=(_vInit&&_vInit.TOTAL_CHAPTERS)||30;
+  const _uDisp=spiralOverride?Math.max(1,Math.min(_maxSp,Number(spiralOverride)||1)):(_vInit&&_vInit.getChapterByCoreUnit?(_vInit.getChapterByCoreUnit(n,W)||{}).n||n:n);
+  chrome('วันที่ '+_uDisp+'/'+_maxSp);
   const ws=(ch.words||[]).map(wordObj).filter(Boolean);
   const opt=W.TGAT1HubOpt;
   const ph=opt?opt.getChapterPhase(n):{phase:1,cefr:'A1–A2+',badge:'เฟส 1 · A1–A2+',focus:''};
@@ -3004,26 +3160,45 @@ function openUnit(n,allowFreeJump,spiralOverride){
           ${W.TGAT1V65?`<button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1V65.startAltQuiz" data-args="[${_u28}]">🔄 โจทย์สำรองบทที่ ${_u28} (ไม่ซ้ำเดิม)</button>`:''}
           <button type="button" class="st-btn ghost small" ${hubAct('startMicro',n)}>เรียนรอบไว 10 นาที</button>
           ${us.st==='done'?`<button type="button" class="st-btn ghost small" ${hubAct('extra',n)}>ฝึกเพิ่ม 8 ข้อ</button>`:''}
-          ${_u28===28?`<button type="button" class="st-btn small" data-act="nav" data-arg="exam">⏱️ สอบจำลอง TGAT1 เต็มชุด 60 นาที →</button>`:''}
+          ${_u28===_maxSp?`<button type="button" class="st-btn small" data-act="nav" data-arg="exam">⏱️ สอบจำลอง TGAT1 เต็มชุด 60 นาที →</button>`:''}
         </div>
         ${us.att&&us.att.length?`<h2 class="lh-h">ประวัติแบบทดสอบ</h2><ul class="lh-list">${us.att.slice(-5).reverse().map(x=>`<li><span>${fmtDate(x.t)}</span><small>${x.k}/${x.n} · ${x.pct}% · ${x.pass?'ผ่าน':'ยังไม่ผ่าน'}</small></li>`).join('')}</ul>`:''}
       </div>
     </details>`;
 
+  const AP_U=W.TGAT1HubAutopilot||null;
+  const gameArenaHtml=W.TGAT1HubMiniGames
+    ?W.TGAT1HubMiniGames.renderDayGameArenaHtml(_u28,{embedded:true}):'';
+  const guidedRailHtml=AP_U?AP_U.renderDayGuidedRailHtml(_u28,W):'';
+  const manualPartsHtml=AP_U
+    ?`<details class="lh-plan u-mt-10"><summary><b>เลือกทำเองรายส่วน (คลังโจทย์เต็ม · 3 ช่วงย่อย · เกม 14 โหมด)</b> <small>แตะเมื่ออยากเลือกข้ามขั้นเอง</small></summary><div class="u-mt-8">${chapterBankHtml}${microNodesHtml}${gameArenaHtml}</div></details>`
+    :`${chapterBankHtml}${microNodesHtml}${gameArenaHtml}`;
+  const dayToolboxHtml=AP_U?AP_U.renderAllInOneToolboxHtml(_u28,W):'';
+
   el.innerHTML=`<div class="lh-top"><button type="button" class="st-btn ghost small" data-act="hub" data-fn="open">← กลับหน้าเรียน</button></div>
   <section class="st-card lh-card" data-world="${esc(vMeta?vMeta.worldId:'')}">
    <div class="lh-v57-meta-line">
-     <span>บทที่ ${_u28}/28</span><span aria-hidden="true">·</span>
+     <span>วันที่ ${_u28}/${_maxSp}</span><span aria-hidden="true">·</span>
      <span>${esc(vMeta?vMeta.worldShort:ph.badge)}</span><span aria-hidden="true">·</span>
-     <span>CEFR ${esc(displayCefr)}</span>
+     <span>CEFR ${esc(String(displayCefr||'B1').toUpperCase())}</span>
      ${vMeta&&vMeta.isBoss?`<span aria-hidden="true">·</span><span class="lh-v57-val">🏆 บอสประจำเฟส</span>`:(vMeta&&vMeta.scoreValue?`<span aria-hidden="true">·</span><span class="lh-v57-val">${esc(vMeta.scoreValue.label)}</span>`:'')}
    </div>
    <h1 class="st-title u-mt-6">${esc(displayTitle)}</h1><p class="st-subtitle">${esc(displayEn)}</p>
    ${hookHtml}
    ${morph?`<div class="lh-v57-callout"><b>${esc(morph.label)}</b> — ${esc(morph.reason)}</div>`:''}
    ${chMastery?`<p class="lh-mini">ความแม่นยำศัพท์บทนี้: ชัวร์ระดับสอบแล้ว <b>${chMastery.mastered}/${chMastery.total} คำ</b> (${chMastery.masteredPct}%)${chMastery.fuzzy?' · คุ้นแต่ไม่ชัวร์ '+chMastery.fuzzy+' คำ':''}</p>`:''}
-   ${chapterBankHtml}
-   ${microNodesHtml}
+   ${guidedRailHtml}
+   ${manualPartsHtml}
+   ${W.TGAT1Speaking30D?W.TGAT1Speaking30D.renderDecoderDrawerHtml(_u28):''}
+   ${_u28>=_maxSp-1?`<section class="st-card lh-card u-mt-12" data-endgame-panel="${_u28}">
+     <div class="hc-kicker">${_u28===_maxSp?'ไฟนอลบอสวันที่ 30':'โค้งสุดท้ายวันที่ 29'} · ปิดจ๊อบพิชิต TGAT1</div>
+     <div class="lh-actions u-mt-8">
+       ${W.TGAT1HubV57UI?`<button type="button" class="st-btn secondary small" data-act="call" data-fn="TGAT1HubV57UI.startChapterBank" data-args="[${_u28},&quot;wrong&quot;,15]">ซ่อมข้อที่ยังพลาด →</button>`:''}
+       ${W.TGAT1SpeakingTrainer?`<button type="button" class="st-btn small" data-act="call" data-fn="TGAT1SpeakingTrainer.startStaminaMock">สอบจำลองเต็ม 60 นาที →</button>`:''}
+       <button type="button" class="st-btn ghost small" data-act="hub" data-fn="openCertificate">ดูใบรับรอง 30 วัน 🏆</button>
+     </div>
+   </section>`:''}
+   ${dayToolboxHtml}
    ${chapterSecondaryDrawer}
   </section>${bossBanner}<details class="st-card lh-card lh-plan"><summary><b>กับดักแปลตรงตัวแบบไทย · คัดกรองคำก่อนเรียน &amp; สรุปไวยากรณ์</b> <small>แตะเพื่อเปิดอ่านเพิ่ม</small></summary><div class="u-mt-10">${l1ShieldHtml}${preCheckHtml}${W.TGAT1_CORPUS_DRILL&&W.TGAT1_CORPUS_DRILL.renderChapterHubBox?W.TGAT1_CORPUS_DRILL.renderChapterHubBox(n):''}${chapterCheatSheetHtml(ch,n,{open:false})}</div></details>`;scrollTop();
 }
@@ -3050,7 +3225,10 @@ function updateBanner(){
     el.setAttribute('role','region');
     el.setAttribute('aria-label','กลับไป Learning Hub');
     D.body.appendChild(el)}
-  const html=`<span>${s.pending?'กำลังทำสอบจำลองจาก Learning Hub':'บันทึกผลใน Learning Hub แล้ว'}</span><button type="button" data-act="hub" data-fn="open">กลับ Learning Hub</button>`;
+  const rd=s.returnDay&&!s.pending?Number(s.returnDay):0;
+  const html=rd
+    ?`<span>กำลังฝึกมินิเกมของวันที่ ${rd}/30</span><button type="button" data-act="call" data-fn="TGAT1Hub.returnFromGame">← กลับวันที่ ${rd}</button>`
+    :`<span>${s.pending?'กำลังทำสอบจำลองจาก Learning Hub':'บันทึกผลใน Learning Hub แล้ว'}</span><button type="button" data-act="hub" data-fn="open">กลับ Learning Hub</button>`;
   if(el.dataset.h!==html){el.innerHTML=html;el.dataset.h=html}
   if(el.hidden!==false)el.hidden=false;D.body.classList.add('lh-has-return');
 }
@@ -3059,7 +3237,7 @@ function homeCard(){
   const el=app();if(!el||page()!=='home'||!cur()||!PD()||el.querySelector('#lhHomeCard'))return;
   const s=st(),e=curDay(),a=nextAction(),pi=planInfo();
   const V=W.TGAT1HubV57||null;
-  const totalCh=V?28:UNITS;
+  const totalCh=V?(V.TOTAL_CHAPTERS||30):UNITS;
   const done=V?V.getAllChapters(W).filter(c=>{const vst=V.getState();return (vst.chapterDone&&vst.chapterDone[String(c.n)]&&vst.chapterDone[String(c.n)].done)||(vst.labDone&&vst.labDone[String(c.n)]&&vst.labDone[String(c.n)].done)||(c.coreUnit&&s.units[c.coreUnit]&&s.units[c.coreUnit].st==='done')}).length:Object.values(s.units).filter(x=>x.st==='done').length;
   const wait=a.k==='wait';
   const html=`<section class="st-card lh-homecard" id="lhHomeCard" aria-labelledby="lhHomeT"><div><div class="st-eyebrow">LEARNING HUB · อีก ${pi.daysLeft} วันถึงวันสอบ (${esc(thDate(pi.exam))})</div><h2 id="lhHomeT">${wait?'วันนี้ทำครบแล้ว':e?'วันนี้: '+esc(entryTitle(e)):'เรียนครบทั้งเส้นทางแล้ว'}</h2><p class="lh-mini">${esc(wait||!e||a.k==='step'?pi.status:describe(a))}</p>${bar(done/totalCh*100)}</div><div class="lh-homecard-actions"><button type="button" class="st-btn lh-cta" data-act="hub" data-fn="continue"><span>เรียนต่อ</span><small>ปุ่มเดียว เรียนทั้งแอป</small></button><button type="button" class="st-btn ghost small" data-act="hub" data-fn="open">ดูแผนและเส้นทาง</button></div></section>`;
@@ -3097,7 +3275,7 @@ function analyticsCard(){
      เพิ่มการนับจากหลักฐานจริง: มีผลทบทวน (res) หรือมีคำศัพท์ที่เรียนแล้วของบทนั้น */
   const s=st();
   const V=W.TGAT1HubV57||null;
-  const totalCh=V?28:UNITS;
+  const totalCh=V?(V.TOTAL_CHAPTERS||30):UNITS;
   let learned=0,passed=0;
   if(V){
     const vst=V.getState();
@@ -3190,8 +3368,63 @@ function install(){
 W.TGAT1Hub=Object.freeze({
   version:'3.0.0',schema:SCHEMA,key:KEY,
   /* ใช้โดยเทสต์เท่านั้น (tests/ops.test.mjs) — ไม่ใช่ API สำหรับหน้าจอ */
-  __test:{aiModelList,aiIsModelError,AI_PROVIDERS,conceptDef,bankPool,conceptPool,freshFor,taughtMap,unitDef,libUnit,cur},
+  __test:{aiModelList,aiIsModelError,AI_PROVIDERS,conceptDef,bankPool,conceptPool,freshFor,taughtMap,unitDef,libUnit,cur,curSpiralDay,weaveAdd,weaveSettle,weaveFor,weaveWordsFor},
   open(){if(page()!=='hub'&&typeof W.studioNav==='function'){W.studioNav('hub');return}renderHub()},
+  openCertificate,
+  recordStealthMiss(catOrWord,isWord,optWord){
+    try{
+      const d=curSpiralDay(st().unit);
+      if(isWord&&catOrWord)weaveAdd('w:'+String(catOrWord).trim().toLowerCase(),d,true);
+      else{
+        if(catOrWord&&catOrWord!=='vocab')weaveAdd(String(catOrWord),d,true);
+        if(optWord)weaveAdd('w:'+String(optWord).trim().toLowerCase(),d,true);
+      }
+      save();
+      return true;
+    }catch(_){return false}
+  },
+  getStealthWeavePool(dayNo,kind){
+    try{
+      const d=Number(dayNo)||curSpiralDay(st().unit);
+      const k=kind||'all';
+      const qPool=(k==='words')?{g:[],s:[],r:[]}:weaveFor(d);
+      const wPool=(k==='items')?[]:weaveWordsFor(d);
+      const raw=[].concat(qPool.g,qPool.s,qPool.r);
+      const items=raw.map(ref=>{
+        if(ref&&Array.isArray(ref.opts)&&ref.opts.length===4)return ref;
+        const h=typeof getItem==='function'?getItem(ref):null;
+        return h?{...h,c:ref.c||h.c,wv:ref.wv||ref.c||h.c,stealth:true}:null;
+      }).filter(Boolean);
+      return {items,words:wPool,dayNo:d};
+    }catch(_){return {items:[],words:[],dayNo:1}}
+  },
+  settleStealthHit(catOrWord,isWord){
+    try{
+      const raw=String(catOrWord||'').trim();
+      if(!raw)return false;
+      const key=isWord?('w:'+raw.toLowerCase()):raw;
+      weaveSettle(key,true);
+      save();
+      return true;
+    }catch(_){return false}
+  },
+  armReturnBanner(dayNo){
+    const s=st();
+    const d=clamp(Number(dayNo)||curSpiralDay(s.unit),1,30);
+    s.returnTo=true;s.returnDay=d;
+    save();updateBanner();
+    return d;
+  },
+  returnFromGame(){
+    const s=st();
+    const d=s.returnDay||curSpiralDay(s.unit);
+    s.returnTo=false;s.returnDay=0;
+    save();updateBanner();
+    if(page()!=='hub'&&typeof W.studioNav==='function'){
+      W.studioNav('hub');
+    }
+    return openSpiral(d);
+  },
   /* v48.31.0 — NOTICE (ข้อมูลอ่านไม่ได้ / ไม่พบขั้นตอนย้ายข้อมูล / อ่านอย่างเดียว) เดิมแสดงเฉพาะหน้า Hub
      ผู้ใช้ที่เปิดหน้าหลักเห็น "0 XP" เงียบ ๆ ไม่มีคำอธิบาย
      globalNotice() ให้หน้าอื่นเรียกไปแสดงได้ */

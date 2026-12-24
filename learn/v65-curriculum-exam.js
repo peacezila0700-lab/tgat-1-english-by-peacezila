@@ -189,7 +189,7 @@
     if (plState.idx >= PLACEMENT_QS.length) {
       var sc = plState.score, bs = plState.bySkill;
       var maxCh = getTotalChapters();
-      var recCh = maxCh === 28 ? (sc <= 3 ? 1 : (sc <= 6 ? 8 : 15)) : (sc <= 3 ? 1 : (sc <= 6 ? 10 : 19));
+      var recCh = (maxCh === 30 || maxCh === 28) ? (sc <= 3 ? 1 : (sc <= 6 ? 8 : 16)) : (sc <= 3 ? 1 : (sc <= 6 ? 10 : 19));
       var weakSkill = bs.grammar <= bs.speaking && bs.grammar <= bs.reading ? 'Grammar & Structure' : (bs.reading <= bs.speaking ? 'Reading Comprehension' : 'Speaking & Idioms');
       var level = sc <= 3 ? 'ปูพื้นฐานไล่ระดับ (เริ่มบทที่ ' + recCh + ')' : (sc <= 6 ? 'ระดับกลาง (เริ่มบทที่ ' + recCh + ')' : 'พร้อมลุยโจทย์เข้ม (เริ่มบทที่ ' + recCh + ')');
       lsSet(STORES.placement, { score: sc, total: PLACEMENT_QS.length, bySkill: bs, recCh: recCh, weakSkill: weakSkill, level: level, at: new Date().toISOString() });
@@ -228,7 +228,7 @@
       if (Array.isArray(list) && list.length) return list.length;
     }
     var pd = getPathData();
-    return (pd && Array.isArray(pd.chapters) && pd.chapters.length) || 28;
+    return (pd && Array.isArray(pd.chapters) && pd.chapters.length) || 30;
   }
   function resolveChapterInfo(chNo) {
     var total = getTotalChapters();

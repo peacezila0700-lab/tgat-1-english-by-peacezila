@@ -76,7 +76,12 @@
      #13 LANDSCAPE TABLET LEFT NAVIGATION RAIL TOGGLE
      ========================================================================= */
   function isRailOn() {
-    try { return localStorage.getItem(RAIL_KEY) === '1'; } catch (_) { return false; }
+    try {
+      var saved = localStorage.getItem(RAIL_KEY);
+      if (saved === '1') return true;
+      if (saved === '0') return false;
+      return Boolean((W.innerWidth || 0) >= 1024 && (W.innerWidth || 0) > (W.innerHeight || 0));
+    } catch (_) { return false; }
   }
   function applyRail(on) {
     if (on) H.setAttribute('data-nav-rail', '1');
@@ -1093,7 +1098,7 @@
         var tr = computeRecencyTrend();
         aBar.insertAdjacentHTML('afterend',
           '<div class="st-card u-mt-12" id="v63TrendCard">' +
-            '<div class="v60-sec-top"><b>📈 กราฟพัฒนาการคะแนน (ถ่วงน้ำหนักรอบล่าสุด)</b>' +
+            '<div class="v60-sec-top"><h2 class="u-h-sm-tight">📈 กราฟพัฒนาการคะแนน (ถ่วงน้ำหนักรอบล่าสุด)</h2>' +
             (tr.weighted != null ? '<span class="hc-tag">คะแนนล่าสุดถ่วงน้ำหนัก: ' + tr.weighted + '%</span>' : '') + '</div>' +
             renderTrendSvg(tr.hist) +
           '</div>'

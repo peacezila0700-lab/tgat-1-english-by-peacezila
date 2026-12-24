@@ -4,3 +4,5 @@ _qa_server.log
 .abacus.donotdelete
 .DS_Store
 node_modules/
+public/assets/aistudio/Screenshot_*
+**/Screenshot_*com.android.chrome*.jpg

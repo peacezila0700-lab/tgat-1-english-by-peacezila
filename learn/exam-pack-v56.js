@@ -4799,18 +4799,21 @@
 
   function setCorpusConf(level) {
     if (!CORPUS_RUN || CORPUS_RUN.answered) return;
+    CORPUS_RUN.toolsOpen = true;
     CORPUS_RUN.conf = (level === 'sure' || level === 'guess') ? level : 'unsure';
     renderCorpusDrill();
   }
 
   function toggleCorpusElimMode() {
     if (!CORPUS_RUN || CORPUS_RUN.answered) return;
+    CORPUS_RUN.toolsOpen = true;
     CORPUS_RUN.elimMode = !CORPUS_RUN.elimMode;
     renderCorpusDrill();
   }
 
   function toggleCorpusElim(idx) {
     if (!CORPUS_RUN || CORPUS_RUN.answered) return;
+    CORPUS_RUN.toolsOpen = true;
     var k = String(idx);
     CORPUS_RUN.eliminated = CORPUS_RUN.eliminated || {};
     if (CORPUS_RUN.eliminated[k]) delete CORPUS_RUN.eliminated[k];
@@ -4820,6 +4823,7 @@
 
   function toggleCorpusXRay() {
     if (!CORPUS_RUN) return;
+    CORPUS_RUN.toolsOpen = true;
     CORPUS_RUN.showXRay = !CORPUS_RUN.showXRay;
     renderCorpusDrill();
   }
@@ -4880,7 +4884,8 @@
     }).join('');
 
     var choicesHtml = q.options.map(function (opt, idx) {
-      var btnCls = 'st-btn secondary cd-choice';
+      var isElim = !!elimMap[String(idx)];
+      var btnCls = 'st-btn secondary cd-choice' + (isElim && !answered ? ' lh-opt-elim' : '');
       var mark = '';
       if (answered) {
         if (idx === q.answer) {
@@ -4892,15 +4897,37 @@
         } else {
           btnCls = 'st-btn ghost cd-choice';
         }
+      } else if (isElim) {
+        mark = '<span class="st-tag">ตัดออก</span>';
       }
-      return '<button type="button" class="' + btnCls + '" ' + (answered ? 'disabled' : '') + ' data-act="call" data-fn="TGAT1_CORPUS_DRILL.answer" data-args="[' + idx + ']">' +
+      var fnName = CORPUS_RUN.elimMode && !answered ? 'TGAT1_CORPUS_DRILL.toggleElim' : 'TGAT1_CORPUS_DRILL.answer';
+      return '<button type="button" class="' + btnCls + '" ' + (answered ? 'disabled' : '') + ' data-act="call" data-fn="' + fnName + '" data-args="[' + idx + ']">' +
         '<span class="cd-choice-l"><b>' + String.fromCharCode(65 + idx) + '.</b> ' + escHtml(opt) + '</span>' + mark +
       '</button>';
     }).join('');
 
-    var toolsHtml = '';
+    var toolsHtml = !answered ? (
+      '<details class="hc-tools lh-tools-fold u-mt-10"' + (CORPUS_RUN.toolsOpen ? ' open' : '') + '>' +
+        '<summary>ตัวช่วยทำข้อสอบ (ตัดช้อยส์ · โครงสร้างประโยค · ความมั่นใจ)</summary>' +
+        '<div class="hc-tools-body">' +
+          '<div class="st-inline">' +
+            '<span class="hc-muted">มั่นใจแค่ไหน:</span>' +
+            '<button type="button" class="st-btn ' + (conf === 'sure' ? '' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.setConf" data-args="[&quot;sure&quot;]">ชัวร์</button>' +
+            '<button type="button" class="st-btn ' + (conf === 'unsure' ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.setConf" data-args="[&quot;unsure&quot;]">ลังเล</button>' +
+            '<button type="button" class="st-btn ' + (conf === 'guess' ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.setConf" data-args="[&quot;guess&quot;]">เดา</button>' +
+          '</div>' +
+          '<div class="st-inline u-mt-8">' +
+            '<button type="button" class="st-btn ' + (CORPUS_RUN.elimMode ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.toggleElimMode">' + (CORPUS_RUN.elimMode ? '✓ ปิดโหมดตัดช้อยส์' : '✕ ตัดช้อยส์') + '</button>' +
+            '<button type="button" class="st-btn ' + (CORPUS_RUN.showXRay ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.toggleXRay">' + (CORPUS_RUN.showXRay ? '✓ ปิด X-Ray' : '🔍 X-Ray โครงสร้าง') + '</button>' +
+            '<button type="button" class="st-btn ' + (isFuzzyNow ? 'secondary' : 'ghost') + ' small" data-act="call" data-fn="TGAT1_CORPUS_DRILL.toggleFuzzyCurrent">' + (isFuzzyNow ? '★ ปักหมุดแล้ว' : '☆ ยังไม่ชัวร์') + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</details>'
+    ) : '';
 
-    var ctxHtml = escHtml(q.context);
+    var ctxHtml = (CORPUS_RUN.showXRay && W.TGAT1HubLabs && typeof W.TGAT1HubLabs.renderXRayHtml === 'function')
+      ? W.TGAT1HubLabs.renderXRayHtml(q.context)
+      : escHtml(q.context);
 
     var explainHtml = '';
     var nextDockHtml = '';
@@ -4921,9 +4948,16 @@
       }
 
       var cbmPaceBadges = '';
-      if (CORPUS_RUN.lastPace) {
-        var pcCls = CORPUS_RUN.lastPace.zone === 'slow' ? 'is-slow' : (CORPUS_RUN.lastPace.zone === 'warn' ? 'is-warn' : 'is-ok');
-        cbmPaceBadges = '<div class="st-inline u-mt-6"><span class="lh-pace-pill ' + pcCls + '">' + CORPUS_RUN.lastPace.sec + ' วิ</span></div>';
+      if (CORPUS_RUN.lastCbm || CORPUS_RUN.lastPace) {
+        var bParts = [];
+        if (CORPUS_RUN.lastCbm && CORPUS_RUN.lastCbm.code === 'danger_misconception') {
+          bParts.push('<span class="lh-pace-pill is-slow">มั่นใจแต่พลาด — เก็บไว้ทวนแล้ว</span>');
+        }
+        if (CORPUS_RUN.lastPace) {
+          var pcCls = CORPUS_RUN.lastPace.zone === 'slow' ? 'is-slow' : (CORPUS_RUN.lastPace.zone === 'warn' ? 'is-warn' : 'is-ok');
+          bParts.push('<span class="lh-pace-pill ' + pcCls + '">' + CORPUS_RUN.lastPace.sec + ' วิ</span>');
+        }
+        if (bParts.length) cbmPaceBadges = '<div class="st-inline u-mt-6">' + bParts.join('') + '</div>';
       }
 
       var fbMsg = (W.TGAT1HumanCraft && typeof W.TGAT1HumanCraft.pickHumanFeedback === 'function')
@@ -5043,6 +5077,9 @@
           CORPUS_RUN.lastCbm = cbmRes;
           CORPUS_RUN.lastPace = W.TGAT1HubScience.recordPace(hubCat, elapsedSec);
         }
+      }
+      if ((!isOk || (cbmRes && cbmRes.code === 'danger_misconception')) && W.TGAT1Hub && typeof W.TGAT1Hub.recordStealthMiss === 'function') {
+        W.TGAT1Hub.recordStealthMiss(hubCat, false, q.target ? q.target.w : '');
       }
     } catch (_) {}
 

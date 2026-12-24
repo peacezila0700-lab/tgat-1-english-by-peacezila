@@ -1030,7 +1030,7 @@
     }
     // Analytics entry: TCAS Score Predictor (0-100)
     if (pg === 'analytics' && !app.querySelector('#v60PredBar')) {
-      var headA = app.querySelector('.st-section-head, h1');
+      var headA = app.querySelector('.module-hero, .st-section-head, h1');
       if (headA) {
         headA.insertAdjacentHTML('afterend',
           '<div class="st-inline v60-lab-bar u-mt-10" id="v60PredBar">' +
