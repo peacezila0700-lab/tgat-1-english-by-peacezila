@@ -1054,7 +1054,7 @@ function buildLesson(n,opt){
   return addMini(cards);
 }
 const SPEAKING_DAY_UNITS={1:[31],5:[33],6:[32],11:[34,37],14:[35,36,39],20:[39,40],27:[38,40],29:[40]};
-const DAY_EXTRA_LEARN_UNITS={4:[18],6:[32],7:[59],19:[45],25:[64,43],26:[64,41],29:[68]};
+const DAY_EXTRA_LEARN_UNITS={4:[18],6:[14,15],7:[59],9:[46],19:[45],25:[64,43],26:[64,41],29:[68]};
 function pushLearnUnit(cards,uid,role,part,seen){
   if(seen&&seen.has(uid))return;
   const u=libUnit(uid);if(!u||!u.learn)return;
@@ -1076,19 +1076,25 @@ function srsReviewWordsForDay(dayNo,limit){
 }
 function buildNodeACards(ch,n,chMeta,V,cards,dayNoOverride){
   const dayNo=Number(dayNoOverride)||curSpiralDay(n),seen=new Set(),picks=[];
+  const learnedSet=new Set(Object.keys(st().words||{}).map(x=>String(x).trim().toLowerCase()));
   const rev=srsReviewWordsForDay(dayNo,6);
   const revSet=new Set(rev.map(w=>String(w).trim().toLowerCase()));
   const revKinds=['gap','reverse','meaning','trans'];
   rev.forEach((w,i)=>{const o=wordObj(w),g=o&&gameCard(revKinds[i%revKinds.length],o);if(g)cards.push({...g,part:'v',rv:1})});
-  const addW=w=>{const k=String(w||'').trim().toLowerCase();if(!k||picks.length>=14||seen.has(k)||revSet.has(k)||!wordObj(w))return;seen.add(k);picks.push(w)};
-  weaveWordsFor(dayNo).slice(0,2).forEach(wo=>addW(wo&&wo.w));
+  const addW=(w,allowSeen)=>{
+    const k=String(w||'').trim().toLowerCase();
+    if(!k||picks.length>=14||seen.has(k)||revSet.has(k)||(!allowSeen&&learnedSet.has(k))||!wordObj(w))return;
+    seen.add(k);picks.push(w);
+  };
+  weaveWordsFor(dayNo).slice(0,2).forEach(wo=>addW(wo&&wo.w,true));
   const gs=(V&&V.getChapterCuratedGradeS)?V.getChapterCuratedGradeS(dayNo,W):[];
-  gs.forEach(it=>{if(picks.length<9&&it&&it.w&&it.gradeKind!=='confused')addW(it.w)});
+  gs.forEach(it=>{if(picks.length<9&&it&&it.w&&it.gradeKind!=='confused')addW(it.w,false)});
   const primed=V?V.extractPrimedVocabForChapter(dayNo,W):[];
-  primed.forEach(x=>addW(x&&x.w));
-  (ch.words||[]).forEach(addW);
+  primed.forEach(x=>addW(x&&x.w,false));
+  (ch.words||[]).forEach(w=>addW(w,false));
   const alloc=V&&V.getChapterAllocatedWords?V.getChapterAllocatedWords(dayNo,W):[];
-  alloc.forEach(x=>addW(x&&x.w));
+  alloc.forEach(x=>addW(x&&x.w,false));
+  if(picks.length<14){(ch.words||[]).forEach(w=>addW(w,true));alloc.forEach(x=>addW(x&&x.w,true))}
   const gPlan=['gap','meaning','reverse','trans','typed','gap'];
   picks.forEach((w,i)=>{
     const o=wordObj(w);if(!o)return;

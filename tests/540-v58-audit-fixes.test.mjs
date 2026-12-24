@@ -341,26 +341,28 @@ test('TGAT1ClozeSprint pure pool builder and 5-second speed-bonus scoring work d
   assert.deepEqual({ ...S.scoreSprintAnswer(false, 2, 4) }, { points: 0, streak: 0, speedBonus: false });
 });
 
-test('100% Full-Pool 30-Day Partition covers ALL 2,542 written + 9,600+ vocab drill questions with smooth Easy→Hard progression and zero-repeat rounds', () => {
+test('100% Full-Pool 30-Day Partition covers 1,942 Hub written + 600 reserved Mock Sets 11-20 + 9,600+ vocab drill questions with smooth Easy→Hard progression and zero-repeat rounds', () => {
   const ctx = loadRealV58Env();
   const V = ctx.TGAT1HubV57;
   assert.ok(V && typeof V.getGlobalCoverageSummary === 'function', 'Full-pool coverage API available');
 
   const cov = V.getGlobalCoverageSummary(ctx);
   assert.equal(cov.chapters, 30);
-  assert.equal(cov.breakdown.vault, 1200, '100% of 1,200 VLT_BANK exam questions allocated across 30 days');
+  assert.equal(cov.breakdown.vault, 600, '600 VLT_BANK exam questions (Sets 1-10) allocated across 30 days');
+  assert.equal(cov.breakdown.reservedMockQuestions, 600, '600 VLT_BANK exam questions (Sets 11-20) reserved fresh for Mock exams');
   assert.equal(cov.breakdown.structure, 652, '100% of 652 Structure Extra + Extra Grammar questions allocated');
   assert.equal(cov.breakdown.curriculum, 364, '100% of 364 Curriculum items allocated');
   assert.equal(cov.breakdown.extra, 80, '100% of 80 Grammar Clinic extra items allocated');
   assert.equal(cov.breakdown.passages, 150, '100% of 150 Reading Passage questions allocated');
   assert.equal(cov.breakdown.idioms, 80, '100% of 80 Speaking Idiom drills allocated');
   assert.equal(cov.breakdown.traps, 16, '100% of 16 Thai-L1 Traps + Choice Clusters allocated');
-  assert.equal(cov.writtenTotal, 2542, `Exact 2,542/2,542 unique written questions allocated (got ${cov.writtenTotal})`);
+  assert.equal(cov.writtenTotal, 1942, `Exact 1,942 Hub written questions allocated (got ${cov.writtenTotal})`);
+  assert.equal(cov.writtenTotal + cov.breakdown.reservedMockQuestions, 2542, '1,942 Hub written + 600 reserved Mock = 2,542 total');
   const expectedVocabDrill = ((ctx.STUDIO_DATA.words || []).length + (ctx.STUDIO_DATA.phrases || []).length) * 2;
   assert.equal(cov.vocabTotal, expectedVocabDrill, `100% of all words + phrases allocated into vocab drill (got ${cov.vocabTotal}, expected ${expectedVocabDrill})`);
   assert.ok(cov.vocabTotal >= 9590, `Vocab+phrase drill capacity >= 9,590 (got ${cov.vocabTotal})`);
   assert.equal(cov.grandTotal, cov.writtenTotal + cov.vocabTotal, 'Grand total equals exact written + vocab drill total');
-  assert.ok(cov.grandTotal >= 12100, `Grand total playable in 30 days >= 12,100 (got ${cov.grandTotal})`);
+  assert.ok(cov.grandTotal >= 11500, `Grand total playable in 30 days >= 11,500 (got ${cov.grandTotal})`);
 
   // Verify 0 global duplicates across all 30 days & smooth Phase 1 -> Phase 4 difficulty ramp
   const globalIds = new Set();
@@ -368,7 +370,7 @@ test('100% Full-Pool 30-Day Partition covers ALL 2,542 written + 9,600+ vocab dr
   const phaseCounts = [0, 0, 0, 0];
   for (let u = 1; u <= 30; u++) {
     const pool = V.getChapterWrittenPool(u, ctx);
-    assert.ok(pool.length >= 60, `Day ${u} has >=60 unique written questions (got ${pool.length})`);
+    assert.ok(pool.length >= 50, `Day ${u} has >=50 unique written questions (got ${pool.length})`);
     const phIdx = u <= 7 ? 0 : (u <= 15 ? 1 : (u <= 22 ? 2 : 3));
     pool.forEach((it) => {
       assert.ok(!globalIds.has(it.id), `Written item ${it.id} is globally unique across all 30 days`);
