@@ -365,7 +365,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const PASSAGE_SEL='.vault-context,.vault-passage,.v382-passage-panel,.st-passage,.st-reading-passage,.st-reading-context';
   function attach(el){
     if(!el||el.nodeType!==1||el.dataset.tgatAudioV40==='1')return;
-    /* v48.38.6 — บทอ่าน: ห้ามมีปุ่มรายประโยคซ้อนกับปุ่มฟังระดับบทความ */
+    /* v48.38.6 + v66 — ไม่แทรกปุ่ม 🔊 แทรกกลางประโยคในบทอ่าน/บทสนทนา (ทำให้ระยะบรรทัดกระโดด) */
+    if(el.matches('.v60-dlg,.v60-read-body,.rt-passage-body,.lh-ctx,.vault-context')||el.closest('.v60-dlg,.v60-read-body,.rt-passage-body,.lh-ctx,.vault-context'))return;
     if(el.matches(PASSAGE_SEL)||el.closest('.vault-context,.v382-passage-panel')){
       if(el.querySelector('.st-audio-play'))return;
     }

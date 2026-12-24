@@ -207,29 +207,32 @@
     var lines = normalizeDialogueLines(text);
     if (!lines.length) return '';
     var speakers = [];
-    var idx = 0;
-    var rows = lines.map(function (ln) {
-      if (/^(?:situation|context|setting)\s*:/i.test(ln)) {
-        return '<div class="v60-dlg-sit">' + esc(ln) + '</div>';
-      }
+    var maxSpkLen = 0;
+    var parsed = lines.map(function (ln) {
+      if (/^(?:situation|context|setting)\s*:/i.test(ln)) return { meta: true, text: ln };
       var sm = ln.match(DLG_SPK_RE);
       var spk = sm ? sm[1].trim() : '';
       var say = sm ? sm[2].trim() : ln;
-      var sIdx = 0;
+      if (spk && spk.length > maxSpkLen) maxSpkLen = spk.length;
+      return { meta: false, spk: spk, say: say };
+    });
+    var idx = 0;
+    var rows = parsed.map(function (item) {
+      if (item.meta) return '<div class="v60-dlg-sit">' + esc(item.text) + '</div>';
+      var spk = item.spk, say = item.say, sIdx = 0;
       if (spk) {
         sIdx = speakers.indexOf(spk.toLowerCase());
         if (sIdx < 0) { speakers.push(spk.toLowerCase()); sIdx = speakers.length - 1; }
       }
       var hasTarget = !!(targetBlank && new RegExp('\\(' + targetBlank + '\\)\\s*_+').test(say));
       var spkSlot = sIdx % 2;
-      var cls = 'v60-turn v60-sh-line ' + (spkSlot === 1 ? 'is-s2' : 'is-s1') + (hasTarget ? ' is-target' : '');
-      var row = '<div class="' + cls + '" data-sh-idx="' + (idx++) + '">' +
+      var cls = 'v60-turn v60-sh-line ' + (spk ? (spkSlot === 1 ? 'is-s2' : 'is-s1') : 'is-nospk') + (hasTarget ? ' is-target' : '');
+      return '<div class="' + cls + '" data-sh-idx="' + (idx++) + '">' +
         (spk ? '<span class="v60-spk is-spk' + spkSlot + '">' + esc(spk) + '</span>' : '') +
         '<span class="v60-say">' + highlightBlanks(esc(say), targetBlank, filledMap) + '</span>' +
       '</div>';
-      return row;
     }).join('');
-    return '<div class="v60-dlg" lang="en">' + rows + '</div>';
+    return '<div class="v60-dlg' + (maxSpkLen >= 9 ? ' is-spk-wide' : '') + '" lang="en">' + rows + '</div>';
   }
 
   function formatReadingPassage(text, targetBlank, filledMap, spotTerms) {
@@ -604,16 +607,16 @@
           return 'ข้อนี้ถามหาข้อยกเว้น (NOT / EXCEPT) แต่ตัวเลือกนี้ “ตรงกับบทอ่านจริง” ตามประโยค “' + bestSent.slice(0, 140) + '” จึงห้ามเลือก';
         }
       }
-      if (/\b(all|every|always|never|only|must|completely|permanently|guarantee)\b/i.test(oLow)) {
-        return '“' + opt + '” ใช้คำเหมารวมสุดโต่ง (เช่น all / always / never / only) ซึ่งเกินจริงกว่าข้อมูลในบทอ่าน';
+      var extMatch = oLow.match(/\b(all|every|always|never|only|must|completely|permanently|guarantee|none|entirely|exclusively)\b/i);
+      if (extMatch) {
+        return '“' + opt + '” ใช้คำเหมารวมสุดโต่ง (“' + extMatch[1] + '”) ซึ่งเกินจริงหรือแคบกว่าข้อเท็จจริงที่บทอ่านระบุ (ข้อที่ตรงหลักฐานจริงคือ “' + ans + '”)';
       }
-      // Find whether key words in option contradict or are absent from passage
       var oToks = optionTokens(opt);
-      var missing = oToks.filter(function (t) { return ctxStr.toLowerCase().indexOf(t) < 0; }).slice(0, 3);
-      if (missing.length) {
-        return 'บทอ่านไม่ได้กล่าวถึงหรือยืนยันประเด็น “' + missing.join(', ') + '” ในตัวเลือกนี้ (คำตอบที่ตรงหลักฐานจริงคือ “' + ans + '”)';
+      var missing = oToks.filter(function (t) { return ctxStr.toLowerCase().indexOf(t) < 0; });
+      if (missing.length >= 2) {
+        return '“' + opt + '” เพิ่มรายละเอียดหรือข้อสรุปที่ไม่ได้มีหลักฐานรองรับในบทอ่าน (เนื้อหาจริงชี้ไปที่ “' + ans + '”)';
       }
-      return 'ตัวเลือกนี้หยิบคำจากบทอ่านมาสลับความหมายหรือสรุปผิดประเด็นจากที่โจทย์ถาม (ข้อที่ตรงหลักฐานคือ “' + ans + '”)';
+      return '“' + opt + '” หยิบคำจากบทอ่านมาสลับความหมายหรือสรุปผิดประเด็นจากที่โจทย์ถาม (ข้อที่ตรงหลักฐานคือ “' + ans + '”)';
     }
 
     // Short / Long conversation or vocab/idiom fallback: cite exact turn clue + gloss
@@ -636,7 +639,7 @@
     if (/\b(not my fault|your fault|blame|don’t blame|don't blame|should have known)\b/i.test(oLow)) {
       flaw = 'เป็นการปัดความรับผิดชอบหรือโยนความผิดให้คู่สนทนา ซึ่งโทนแข็งและเสียมารยาท';
     } else if (/\b(didn’t|didn't|never|wasn’t|wasn't|don’t|don't)\s+(touch|take|do|care|ask|want|need|know|bother)\b/i.test(oLow)) {
-      flaw = 'เป็นการปฏิเสธ/แก้ตัวตัดบท ซึ่งไม่เชื่อมกับเจตนาของบทสนทนา';
+      flaw = 'เป็นการปฏิเสธหรือแก้ตัวตัดบท ซึ่งไม่เชื่อมกับเจตนาของบทสนทนา';
     } else if (/\b(anyway|whatever|forget it|doesn’t matter|doesn't matter|none of your|never mind)\b/i.test(oLow)) {
       flaw = 'เป็นการเบี่ยงประเด็นหรือพูดตัดบท ไม่ได้ตอบรับเรื่องที่คู่สนทนากำลังคุยอยู่';
     } else if (/\b(sorry|apolog|my bad|forgive)\b/i.test(oLow) && !/\b(sorry|apolog|should have|my bad|excuse)\b/i.test(ans.toLowerCase())) {
@@ -644,29 +647,25 @@
     } else if (/\b(thank|appreciate|grateful)\b/i.test(oLow) && !/\b(thank|appreciate|grateful|kind)\b/i.test(ans.toLowerCase())) {
       flaw = 'เป็นการกล่าวขอบคุณ ทั้งที่บทพูดก่อนหน้ายังไม่ได้มีการช่วยเหลือหรือคำชมที่ต้องขอบคุณ';
     } else if (optIsQ && !ansIsQ) {
-      flaw = 'เป็นประโยคคำถาม แต่ตำแหน่งนี้ต้องการประโยคบอกเล่า/คำตอบรับที่ตรงประเด็น';
+      flaw = 'เป็นประโยคคำถาม แต่ตำแหน่งนี้ต้องการประโยคบอกเล่าหรือคำตอบรับที่ตรงประเด็น';
     } else if (!optIsQ && ansIsQ) {
       flaw = 'เป็นประโยคบอกเล่า แต่จากคำตอบรับของคู่สนทนา ช่องว่างนี้ควรเป็นประโยคคำถาม';
     } else if (/\b(yes|sure|of course|definitely|certainly|great idea)\b/i.test(oLow) && /\b(no|not|can’t|can't|sorry|afraid|unfortunately|busy)\b/i.test(ans.toLowerCase())) {
       flaw = 'เป็นการตอบตกลง/เห็นด้วย ซึ่งทิศทางตรงข้ามกับบริบทที่ควรปฏิเสธหรือแจ้งข้อจำกัด';
     } else if (/\b(no|can’t|can't|won’t|won't|refuse|impossible|too busy)\b/i.test(oLow) && /\b(yes|sure|glad|happy|of course|certainly|love to|sounds good)\b/i.test(ans.toLowerCase())) {
       flaw = 'เป็นการปฏิเสธ ซึ่งทิศทางตรงข้ามกับบริบทที่กำลังตอบรับอย่างสุภาพ';
+    } else if (/^(where|when|who|how much|how many|why|what time)\b/i.test(oLow)) {
+      flaw = 'ถามข้อมูลคนละประเด็นกับสิ่งที่คู่สนทนาตอบในประโยคถัดไป';
     } else {
-      // Highlight concrete lexical mismatch from the option itself
-      var optWords = optionTokens(opt).slice(0, 3);
-      if (optWords.length) {
-        flaw = 'พูดถึงประเด็น “' + optWords.join(' / ') + '” ซึ่งหลุดจากหัวข้อที่คู่สนทนากำลังสื่อสารกัน';
-      } else {
-        flaw = 'ความหมายและน้ำเสียงไม่เข้ากับบริบทของบทสนทนานี้';
-      }
+      flaw = 'เนื้อหาและน้ำเสียงหลุดจากหัวข้อที่คู่สนทนากำลังสื่อสารกัน';
     }
     if (replyLine) {
-      return 'ตัวเลือกนี้' + flaw + ' จึงขัดกับประโยคตอบรับถัดไป (“' + replyLine.slice(0, 110) + '”)';
+      return '“' + opt + '” ' + flaw + ' จึงขัดกับประโยคตอบรับถัดไป (“' + replyLine.slice(0, 110) + '”)';
     }
     if (prevLine) {
-      return 'ตัวเลือกนี้' + flaw + ' จึงไม่สอดรับกับสิ่งที่คู่สนทนาเพิ่งพูด (“' + prevLine.slice(0, 110) + '”)';
+      return '“' + opt + '” ' + flaw + ' จึงไม่สอดรับกับสิ่งที่คู่สนทนาเพิ่งพูด (“' + prevLine.slice(0, 110) + '”)';
     }
-    return 'ตัวเลือกนี้' + flaw + ' (คำตอบที่ลงตัวกับสถานการณ์จริงคือ “' + ans + '”)';
+    return '“' + opt + '” ' + flaw + ' (คำตอบที่ลงตัวกับสถานการณ์จริงคือ “' + ans + '”)';
   }
 
   function buildDeepExplainHtml(q, userAns) {
@@ -1527,6 +1526,7 @@
     if (typeof W.VLT_finish === 'function' && !W.VLT_finish.__v60) {
       var origFinish = W.VLT_finish;
       W.VLT_finish = function () {
+        if (typeof W.studioCloseModal === 'function') { try { W.studioCloseModal(); } catch (_) {} }
         var r = (typeof VLT_RUN !== 'undefined') ? VLT_RUN : null;
         var times = r && r.questionTimes ? Object.assign({}, r.questionTimes) : {};
         var flags = r && r.flagged ? Object.assign({}, r.flagged) : {};

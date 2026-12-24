@@ -905,13 +905,17 @@ function grammarRefs(ch,n){
     return out.slice(0,8)}
   return (ch.practice.g||[]).slice();
 }
+function appendMergedLearn(chMeta,cards){
+  const list=(chMeta&&Array.isArray(chMeta.extraLearnUnits))?chMeta.extraLearnUnits:[];
+  list.forEach(x=>{const u=libUnit(x.u);if(!u||!u.learn)return;cards.push({t:'learn',u:x.u,p:0,role:'g',part:'g'});const L=u.learn;if((L.rules&&L.rules.length)||(L.ex&&L.ex.length)||(L.traps&&L.traps.length))cards.push({t:'learn',u:x.u,p:1,role:'g',part:'g'})});
+}
 function buildLesson(n,opt){
   const ch=unitDef(n),cards=[];
   if(opt&&opt.remed)return buildRemed(n);
   if(opt&&opt.node)return buildNodeLesson(n,opt.node);
   const V=W.TGAT1HubV57||null;
   const morph=V?V.computeAdaptiveMorph(st()):null;
-  const chMeta=V?V.getChapterMeta(n,W):null;
+  const chMeta=V?(V.getChapterByCoreUnit?V.getChapterByCoreUnit(n,W):V.getChapterMeta(n,W)):null;
   cards.push({t:'open',part:'open',morph});
   // warm-up: words that are due (spaced retrieval of earlier chapters)
   const compress=!!(opt&&opt.compress);
@@ -927,6 +931,7 @@ function buildLesson(n,opt){
   cards.push({t:'part',p:'g',part:'g'});
   if(V&&chMeta&&chMeta.clozeFormula)cards.push({t:'cloze5',formula:chMeta.clozeFormula,part:'g'});
   learnCards(ch,'g',cards);
+  appendMergedLearn(chMeta,cards);
   // C3b: ยูนิตเสริมที่ผูกกับบทด้วย role x* (ชุดผสม/ข้อสอบจำลอง) ต้องถูกแสดงในส่วนไวยากรณ์ด้วย ไม่งั้นเนื้อหาสอนจะเข้าไม่ถึงผู้เรียน
   (ch.learn||[]).filter(l=>/^x/.test(String(l.role||''))).forEach(l=>{const before=cards.length;learnCards(ch,l.role,cards);for(let i=before;i<cards.length;i++){cards[i].part='g';cards[i].role='g'}});
   const gRefs=grammarRefs(ch,n).concat(wv.g);
@@ -1030,7 +1035,7 @@ function buildNodeLesson(n,nodeId){
   if(!ch)return cards;
   const nk=String(nodeId||'A').toUpperCase();
   const V=W.TGAT1HubV57||null;
-  const chMeta=V?V.getChapterMeta(n,W):null;
+  const chMeta=V?(V.getChapterByCoreUnit?V.getChapterByCoreUnit(n,W):V.getChapterMeta(n,W)):null;
   cards.push({t:'open',part:'open',node:nk});
   if(nk==='A'){
     // Node A: Pre-Passage Lexical Priming + Triple-Context Encounters + Exam Choice-Cluster + Match
@@ -1049,9 +1054,10 @@ function buildNodeLesson(n,nodeId){
       cards.push({t:'cluster',cluster:cl,opts:cl.opts.slice(),ans:cl.ans,part:'v'});
     }
   }else if(nk==='B'){
-    // Node B: 5-Sec Cloze Formula + Compact Rules + 4 Core Grammar Qs + Wrong-Choice Reverse Engineering
+    // Node B: 5-Sec Cloze Formula + Compact Rules + Merged Core Units + 4 Core Grammar Qs + Reverse Engineering
     if(V&&chMeta&&chMeta.clozeFormula)cards.push({t:'cloze5',formula:chMeta.clozeFormula,part:'g'});
     learnCards(ch,'g',cards);
+    appendMergedLearn(chMeta,cards);
     const gRefs=grammarRefs(ch,n).slice(0,4);
     gRefs.forEach(r=>cards.push({...qCard(r),part:'g'}));
     if(V&&gRefs[0]){

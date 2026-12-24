@@ -522,8 +522,8 @@ html:has(.lh-next-dock) #app {padding-bottom:calc(176px + env(safe-area-inset-bo
 .lh-subtabs{grid-template-columns:repeat(4,minmax(0,1fr));padding:6px}
 .lh-subtabs .st-tab{flex:none;margin:0;padding:8px 10px;border-radius:9px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(min-width:720px){[data-guided-rail] .lh-v57-nodes{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:900px){.lh-hero-grid{grid-template-columns:minmax(0,1.45fr) minmax(280px,.9fr);gap:18px;align-items:center}.lh-bento{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}}
-@media(min-width:1024px){.lh-v57-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.lh-dec-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){.lh-hero-grid{grid-template-columns:minmax(0,1.45fr) minmax(280px,.9fr);gap:18px;align-items:center}.lh-bento{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}.lh-flow:not(:has(.lh-ctx)){max-width:740px}}
+@media(min-width:1024px){.lh-v57-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.lh-dec-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.lh-subtabs,.lh-ap-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 :root[data-theme=dark] .lh-bar{background:#253652}
 :root[data-theme=dark] :is(.lh-hero-panel,.lh-ap-steps li){background:#111c30;border-color:#2b3d5c}

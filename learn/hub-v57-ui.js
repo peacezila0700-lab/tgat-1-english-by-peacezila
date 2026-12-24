@@ -616,10 +616,20 @@
           ? W.TGAT1HumanCraft.pickHumanFeedback({ ok: a.ok, streak: RUN.streak || 0, elapsedSec: a.elapsedSec || 0, seed: RUN.i + RUN.score })
           : (a.ok ? 'ถูกต้อง' : 'ยังไม่ถูก'))
       : '';
+    var wrongListHtml = (done && Array.isArray(it.wrong) && it.wrong.some(Boolean))
+      ? '<details class="v60-exp-others u-mt-8"><summary>ดูเหตุผลที่ตัวเลือกอื่นผิด</summary><ul>' +
+          (it.opts || []).map(function (o, idx) {
+            return (idx !== it.ans && it.wrong[idx])
+              ? '<li><b>' + String.fromCharCode(65 + idx) + '.</b> ' + esc(it.wrong[idx]) + '</li>'
+              : '';
+          }).join('') +
+        '</ul></details>'
+      : '';
     var fbHtml = done
       ? '<div class="lh-fb ' + (a.ok ? 'good' : 'bad') + '" role="status" id="lhV57Fb">' +
           '<b>' + esc(fbHeadline) + '</b>' +
           (it.why ? '<p>' + esc(it.why) + '</p>' : '') +
+          wrongListHtml +
           (!a.ok && a.autoCause ? '<p class="lh-mini u-mt-6">เก็บจุดนี้ไว้ทวนให้แล้ว: <b>' + esc(a.autoCause.label) + '</b></p>' : '') +
         '</div>'
       : '';

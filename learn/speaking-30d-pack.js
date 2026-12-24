@@ -849,10 +849,49 @@
   ]);
 
   /* ------------------------------------------------------------------ 5) Flattened 120-item pool & helpers */
+  function buildDistractorReasons(item) {
+    var opts = Array.isArray(item.opts) ? item.opts : [];
+    var ans = Number(item.ans) || 0;
+    var ansTxt = String(opts[ans] || '');
+    var ansIsQ = /\?\s*$/.test(ansTxt);
+    var isColloc = /^ACT30-/.test(String(item.id || ''));
+    return opts.map(function (o, idx) {
+      if (idx === ans) return '';
+      var t = String(o || '').trim();
+      var low = t.toLowerCase();
+      if (isColloc) {
+        return '“' + t + '” ใช้จับคู่ในสำนวน “' + (item.targetWord || ansTxt) + '” ไม่ได้ตามธรรมชาติของภาษาอังกฤษ (ต้องใช้ “' + ansTxt + '”)';
+      }
+      if (/\b(why didn|skip|cancel|never|blame|not my|don't care|whatever)\b/i.test(low)) {
+        return '“' + t + '” มีน้ำเสียงแข็ง ไม่สุภาพ หรือขัดกับเจตนาช่วยเหลือในบทสนทนานี้';
+      }
+      if (/\?\s*$/.test(t) && !ansIsQ) {
+        return '“' + t + '” เป็นคำถามเปลี่ยนเรื่อง ไม่ได้ตอบรับหรือให้ข้อมูลที่คู่สนทนาต้องการในช่องว่างนี้';
+      }
+      if (!/\?\s*$/.test(t) && ansIsQ) {
+        return '“' + t + '” เป็นประโยคบอกเล่า แต่จากประโยคตอบรับถัดไป ช่องนี้ต้องเป็นคำถามหรือคำขอร้อง';
+      }
+      if (item.afterClue) {
+        return '“' + t + '” ไม่เชื่อมโยงกับเบาะแสในประโยคถัดไป (' + item.afterClue.replace(/^ประโยคถัดไป:\s*/, '') + ')';
+      }
+      return '“' + t + '” ความหมายหรือระดับความสุภาพไม่ตรงกับสถานการณ์นี้ (คำตอบที่ลงตัวคือ “' + ansTxt + '”)';
+    });
+  }
+
+  function enrichItem(raw) {
+    var wrong = Array.isArray(raw.wrong) && raw.wrong.length ? raw.wrong : buildDistractorReasons(raw);
+    var baseWhy = String(raw.why || '').trim();
+    var extra = raw.afterClue && baseWhy.indexOf(raw.afterClue.slice(0, 24)) < 0
+      ? (' · หลักฐาน: ' + raw.afterClue)
+      : (raw.hint && baseWhy.length < 75 && baseWhy.indexOf(raw.hint.slice(0, 18)) < 0 ? (' · จุดสังเกต: ' + raw.hint) : '');
+    var fullWhy = baseWhy + extra + ' · ส่วนตัวเลือกอื่นหลุดบริบทหรือใช้โทน/คู่คำไม่ตรงกับประโยคนี้';
+    return Object.assign({}, raw, { why: fullWhy, wrong: wrong });
+  }
+
   var FLAT_DIALOGUE_ITEMS = [];
   LONG_DIALOGUES.forEach(function (dlg) {
     (dlg.blanks || []).forEach(function (bl) {
-      FLAT_DIALOGUE_ITEMS.push({
+      FLAT_DIALOGUE_ITEMS.push(enrichItem({
         id: bl.id,
         source: 'speaking30d',
         part: 'speaking',
@@ -873,12 +912,15 @@
         hint: bl.afterClue || bl.hint || '',
         afterClue: bl.afterClue || '',
         why: bl.why || ''
-      });
+      }));
     });
   });
 
   var allItems = Object.freeze(
-    FLAT_DIALOGUE_ITEMS.concat(SITUATIONAL_ITEMS, ACTIVE_COLLOC_ITEMS)
+    FLAT_DIALOGUE_ITEMS.concat(
+      SITUATIONAL_ITEMS.map(enrichItem),
+      ACTIVE_COLLOC_ITEMS.map(enrichItem)
+    )
   );
 
   function allowedTiers(maxTier) {

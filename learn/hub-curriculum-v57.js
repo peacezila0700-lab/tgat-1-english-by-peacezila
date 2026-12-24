@@ -925,17 +925,27 @@
     var concepts = [], cSeen = Object.create(null);
     var words = [], wSeen = Object.create(null);
     var phrases = [], pSeen = Object.create(null);
-    list.forEach(function (u) {
+    var extraLearnUnits = [], lSeen = Object.create(null);
+    (primary.learn || []).forEach(function (l) { if (l && l.u) lSeen[l.u] = 1; });
+    list.forEach(function (u, idx) {
       (u.concepts || []).forEach(function (c) { if (!cSeen[c]) { cSeen[c] = 1; concepts.push(c); } });
       (u.words || []).forEach(function (w) { var k = String(w).toLowerCase(); if (!wSeen[k]) { wSeen[k] = 1; words.push(w); } });
       (u.phrases || []).forEach(function (p) { var k = String(p).toLowerCase(); if (!pSeen[k]) { pSeen[k] = 1; phrases.push(p); } });
+      if (idx > 0) {
+        (u.learn || []).forEach(function (l) {
+          if (l && l.role === 'g' && l.u && !lSeen[l.u]) {
+            lSeen[l.u] = 1;
+            extraLearnUnits.push({ u: l.u, coreUnit: u.n, mode: l.mode || 'full' });
+          }
+        });
+      }
     });
     (slot.labIds || []).forEach(function (lid) {
       var sp = LAB_SPECS[lid];
       if (!sp) return;
       (sp.concepts || []).forEach(function (c) { if (!cSeen[c]) { cSeen[c] = 1; concepts.push(c); } });
     });
-    return { primary: primary, concepts: concepts, words: words, phrases: phrases };
+    return { primary: primary, concepts: concepts, words: words, phrases: phrases, extraLearnUnits: extraLearnUnits };
   }
 
   function getAllChapters(env) {
@@ -960,6 +970,7 @@
         concepts: merged.concepts,
         words: merged.words,
         phrases: merged.phrases,
+        extraLearnUnits: merged.extraLearnUnits,
         coreUnit: slot.coreUnit,
         coreUnits: (slot.coreUnits || [slot.coreUnit]).slice(),
         labIds: labIds,

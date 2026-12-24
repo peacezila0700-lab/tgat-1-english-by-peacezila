@@ -130,20 +130,47 @@ window.STG_answer=j=>{if(!gRun||gRun.locked)return;const q=grammar[gRun.topic].q
 window.STG_next=()=>{if(gRun.index<grammar[gRun.topic].qs.length-1){gRun.index++;gRun.locked=false;gRun.selected=null;STG_renderQ()}else{gState.done=Object.keys(gState.topics||{}).length;save(GKEY,gState);const t=grammar[gRun.topic],score=gRun.correct;document.getElementById('app').innerHTML=`<div class="st-card"><div class="st-eyebrow">TOPIC COMPLETE</div><h1 class="st-title">${esc(t.t)}</h1><div class="st-kpi-value">${score}/${t.qs.length}</div><p class="st-subtitle">${score===t.qs.length?'ยอดเยี่ยม!':score>=Math.ceil(t.qs.length*.7)?'ทำได้ดี ทบทวนข้อที่พลาดอีกครั้ง':'กลับไปอ่านกฎและตัวอย่าง แล้วลองใหม่อีกครั้ง'}</p><button class="st-btn" data-act="call" data-fn="renderGrammarBack">กลับ Grammar Clinic</button></div>`;gRun=null}};
 window.renderGrammarBack=()=>{gRun=null;renderGrammar()};
 
-function splitPassageSentences(text){
-  const raw=String(text||'').trim();
+function splitPassageBlocks(text){
+  const raw=String(text||'').replace(/\r\n?/g,'\n').trim();
   if(!raw)return [];
-  const parts=raw.match(/[^.!?\n]+[.!?]+(?:\s+|$)|[^.!?\n]+(?:\n+|$)/g);
-  return (parts||[raw]).map(s=>s.trim()).filter(Boolean);
+  const rawBlocks=raw.split(/\n{2,}/).map(b=>b.trim()).filter(Boolean);
+  const blocks=[];
+  let idx=0;
+  const splitSents=line=>{
+    const protectedText=line.replace(/([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})|(\b(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|vs|etc|No|Fig|Jan|Feb|Mar|Apr|Aug|Sep|Sept|Oct|Nov|Dec|a\.m|p\.m)\.)|(\d+\.\d+)/gi,m=>m.replace(/\./g,'\u2024'));
+    const parts=protectedText.match(/[^.!?]+[.!?]+["')\]]*(?=\s|$)|[^.!?]+$/g)||[protectedText];
+    return parts.map(s=>s.replace(/\u2024/g,'.').trim()).filter(Boolean);
+  };
+  rawBlocks.forEach(blk=>{
+    const lines=blk.split(/\n+/).map(l=>l.trim()).filter(Boolean);
+    const isMetaBlock=lines.length>1&&(lines.some(l=>/^(?:From|To|Subject|Date|Sent|Message\s*\d+|Venue|Time|Location|Fee|Note|Admission|Dear\b|Best regards|Sincerely|Warm regards)/i.test(l))||lines.every(l=>l.length<95));
+    if(isMetaBlock){
+      lines.forEach(ln=>{
+        const isHdr=/^(?:From|To|Subject|Date|Sent|Message\s*\d+|Venue|Time|Location|Fee|Admission)\s*[:—-]/i.test(ln);
+        const sents=isHdr?[ln]:splitSents(ln);
+        blocks.push({meta:isHdr,sents:sents.map(t=>({idx:idx++,text:t}))});
+      });
+    }else{
+      const joined=lines.join(' ');
+      const sents=splitSents(joined);
+      blocks.push({meta:false,sents:sents.map(t=>({idx:idx++,text:t}))});
+    }
+  });
+  return blocks;
+}
+function splitPassageSentences(text){
+  return splitPassageBlocks(text).flatMap(b=>b.sents.map(s=>s.text));
 }
 function findEvidenceIdx(sents,q){
   if(!sents.length||!q)return new Set();
-  const stop=new Set(['about','after','again','against','almost','also','although','always','among','another','because','before','being','between','could','does','doing','during','each','either','every','first','found','from','have','having','into','just','like','made','make','many','more','most','much','must','never','only','other','over','same','should','since','some','still','such','than','that','their','them','then','there','these','they','this','those','through','under','very','want','were','what','when','where','which','while','with','without','would','your','passage','writer','author','main','purpose','according','closest','meaning','refers','suggest','imply','attitude','best']);
+  const stop=new Set(['about','after','again','against','almost','also','although','always','among','another','because','before','being','between','could','does','doing','during','each','either','every','first','found','from','have','having','into','just','like','made','make','many','more','most','much','must','never','only','other','over','same','should','since','some','still','such','than','that','their','them','then','there','these','they','this','those','through','under','very','want','were','what','when','where','which','while','with','without','would','your','passage','writer','author','main','purpose','according','closest','meaning','refers','suggest','imply','attitude','best','email','office','international','affairs','coordinator']);
   const src=((q.options&&q.options[q.answer])||'')+' '+(q.explanation||q.why||'')+' '+(q.hint||'')+' '+(q.prompt||'');
   const toks=[...new Set((src.toLowerCase().match(/[a-z]{4,}/g)||[]).filter(w=>!stop.has(w)))];
   if(!toks.length)return new Set();
   let best=-1,bestScore=0;
   sents.forEach((s,idx)=>{
+    if(/^(?:From|To|Subject|Date|Sent|Dear\b|Best regards|Sincerely|Warm regards|Coordinator,|Kind regards)/i.test(s.trim()))return;
+    if(s.trim().length<24&&!/\d/.test(s))return;
     const low=s.toLowerCase();
     let sc=0;
     toks.forEach(tk=>{if(low.includes(tk))sc++});
@@ -223,19 +250,29 @@ function STR_renderQ(keepTimer){
   const q=rRun.qs[rRun.index],app=document.getElementById('app');
   STUDIO_PAGE='reading';studioUpdateChrome('reading');
   if(!keepTimer)startReadingTimer();
-  const sents=splitPassageSentences(q.context||'');
+  const blocks=splitPassageBlocks(q.context||'');
+  const sents=blocks.flatMap(b=>b.sents.map(s=>s.text));
   const evSet=rRun.locked?findEvidenceIdx(sents,q):new Set();
   const hlCount=Object.keys(rRun.hl||{}).length;
   const elapsed=rStartAt?Math.floor((Date.now()-rStartAt)/1000):0;
   const mm=Math.floor(elapsed/60),ss=elapsed%60;
-  const passageHtml=sents.length
-    ?sents.map((s,idx)=>{
-      const isUser=!!(rRun.hl&&rRun.hl[String(idx)]);
-      const isEv=evSet.has(idx);
-      const cls='rt-sent'+(isUser?' is-hl':'')+(isEv?' is-evidence':'');
-      return `<span class="${cls}" role="button" tabindex="0" ${__act('STR_toggleSent',idx)}>${esc(s)}</span> `;
+  const passageHtml=blocks.length
+    ?blocks.map(b=>{
+      const inner=b.sents.map(s=>{
+        const isUser=!!(rRun.hl&&rRun.hl[String(s.idx)]);
+        const isEv=evSet.has(s.idx);
+        const cls='rt-sent'+(isUser?' is-hl':'')+(isEv?' is-evidence':'');
+        return `<span class="${cls}" role="button" tabindex="0" ${__act('STR_toggleSent',s.idx)}>${esc(s.text)}</span>`;
+      }).join(' ');
+      return b.meta?`<div class="rt-meta-ln">${inner}</div>`:`<p class="v60-para">${inner}</p>`;
     }).join('')
     :'ไม่มีข้อความบทอ่านในข้อมูลข้อนี้';
+  const rPicked=rRun.answers[rRun.index];
+  const rOk=rPicked===q.answer;
+  const rExpPanel=rRun.locked&&typeof VLT_explainPanel==='function'?VLT_explainPanel({...q,category:'rc',userAnswer:rPicked}):'';
+  const rFbHtml=rRun.locked
+    ?(rExpPanel?`<div class="st-alert u-mt-14"><b>${rOk?'✓ ถูกต้อง!':'✕ ยังไม่ถูก'}</b></div>${rExpPanel}`:`<div class="st-alert u-mt-14"><b>${rOk?'✓ ถูกต้อง':'✕ ยังไม่ถูก'}</b><br>${esc(typeof VLT_learningExplanation==='function'?VLT_learningExplanation(q):(q.explanation||q.hint||''))}</div>`)
+    :'';
   app.innerHTML=`<div class="st-section-head"><div><div class="st-eyebrow">${esc(rRun.genre||'READING PASSAGE')} · QUESTION ${rRun.index+1}/${rRun.qs.length}${q.qType?' · '+esc(String(q.qType).replace('rc.','')):''}</div><h1 class="st-title">${esc(q.topic||rRun.title||'Reading comprehension')}</h1></div><div class="rt-head-tools"><span class="rt-timer" id="strTimerVal" title="เป้าหมาย TGAT1: ไม่เกิน 1:30 ต่อข้อ">${mm}:${ss<10?'0':''}${ss}</span><button class="st-btn ghost small" data-act="call" data-fn="renderReadingBack">ออก</button></div></div>
   <div class="rt-split">
     <section class="st-card rt-passage-pane${rRun.paneOpen?'':' is-collapsed'}${rState.sepia?' is-sepia':''}">
@@ -254,10 +291,10 @@ function STR_renderQ(keepTimer){
       <div class="st-eyebrow">QUESTION ${rRun.index+1} / ${rRun.qs.length}</div>
       <h2 style="font-size:19px;margin:8px 0 15px" lang="en">${esc(q.prompt)}</h2>
       ${!rRun.locked&&q.hint?`<p class="st-subtitle" style="margin:-6px 0 10px">💡 คำใบ้: ${esc(q.hint)}</p>`:''}
-      ${q.options.map((o,j)=>{const cls=rRun.locked&&j===q.answer?' st-opt-ok':(rRun.locked&&j===rRun.answers[rRun.index]?' st-opt-bad':'');return `<button class="st-action-card st-opt-btn${cls}" ${rRun.locked?'disabled':''} ${__act('STR_answer',j)}><b>${String.fromCharCode(65+j)}. <span lang="en">${esc(o)}</span></b></button>`}).join('')}
-      ${rRun.locked?`<div class="st-alert u-mt-14"><b>${rRun.answers[rRun.index]===q.answer?'✓ ถูกต้อง':'✕ ยังไม่ถูก'}</b><br>${esc(typeof VLT_learningExplanation==='function'?VLT_learningExplanation(q):(q.explanation||q.hint||''))}</div>${typeof VLT_explainPanel==='function'?VLT_explainPanel({...q,category:'rc'}):''}`:''}
+      ${q.options.map((o,j)=>{const cls=rRun.locked&&j===q.answer?' st-opt-ok':(rRun.locked&&j===rPicked?' st-opt-bad':'');return `<button class="st-action-card st-opt-btn${cls}" ${rRun.locked?'disabled':''} ${__act('STR_answer',j)}><b>${String.fromCharCode(65+j)}. <span lang="en">${esc(o)}</span></b></button>`}).join('')}
+      ${rFbHtml}
     </section>
-  </div>${rRun.locked?`<div class="lh-next-dock"><span class="lh-next-dock-msg ${rRun.answers[rRun.index]===q.answer?'is-ok':'is-bad'}">${rRun.answers[rRun.index]===q.answer?'✓ ถูกต้อง!':'✗ เฉลย: '+String.fromCharCode(65+q.answer)}</span><button class="st-btn" data-act="call" data-fn="STR_next">${rRun.index===rRun.qs.length-1?'สรุปผล':'ข้อต่อไป'} →</button></div>`:''}`;
+  </div>${rRun.locked?`<div class="lh-next-dock"><span class="lh-next-dock-msg ${rOk?'is-ok':'is-bad'}">${rOk?'✓ ถูกต้อง!':'✗ เฉลย: '+String.fromCharCode(65+q.answer)}</span><button class="st-btn" data-act="call" data-fn="STR_next">${rRun.index===rRun.qs.length-1?'สรุปผล':'ข้อต่อไป'} →</button></div>`:''}`;
 }
 window.STR_answer=j=>{if(!rRun||rRun.locked)return;const q=rRun.qs[rRun.index],ok=j===q.answer,id=String(q.id||('reading-'+rRun.i+'-'+rRun.index));rRun.answers[rRun.index]=j;rRun.locked=true;stopReadingTimer();rState.questions=rState.questions||{};const prev=rState.questions[id]||{};rState.questions[id]={id,topic:q.topic||'',prompt:q.prompt||'',context:q.context||rRun.context||'',options:q.options||[],answer:q.answer,explanation:typeof VLT_learningExplanation==='function'?VLT_learningExplanation(q):(q.explanation||q.hint||''),lastAnswer:j,correctCount:(prev.correctCount||0)+(ok?1:0),wrongCount:(prev.wrongCount||0)+(ok?0:1),attempts:(prev.attempts||0)+1,lastAt:Date.now(),lastResult:ok?'correct':'wrong'};rState.questionHistory=rState.questionHistory||[];rState.questionHistory.push({id,at:Date.now(),selected:j,answer:q.answer,correct:ok,passage:rRun.i});recordLearningActivity({at:Date.now(),module:'reading',topic:q.topic||'Reading',questionId:id,correct:ok});if(rState.questionHistory.length>3000)rState.questionHistory=rState.questionHistory.slice(-3000);save(RKEY,rState);STR_renderQ(true)};
 window.STR_review=id=>{const x=(rState.questions||{})[id];if(!x)return;const canonical=(VLT_BANK||[]).find(q=>q.id===id);if(canonical&&typeof VLT_learningExplanation==='function')x.explanation=VLT_learningExplanation(canonical);const app=document.getElementById('app');app.innerHTML=`<div class="st-section-head"><div><div class="st-eyebrow">READING ERROR REVIEW</div><h1 class="st-title">ทบทวนข้อที่เคยผิด</h1></div><button class="st-btn ghost" data-act="call" data-fn="renderReadingBack">กลับ</button></div><div class="st-card"><h2>${esc(x.topic||x.id)}</h2><p style="white-space:pre-wrap;line-height:1.8">${esc(x.context)}</p><h3>${esc(x.prompt)}</h3>${(x.options||[]).map((o,i)=>`<div class="st-row"><span>${String.fromCharCode(65+i)}. ${esc(o)}</span>${i===x.answer?'<span class="st-tag green">เฉลย</span>':''}${i===x.lastAnswer&&i!==x.answer?'<span class="st-tag">คำตอบล่าสุด</span>':''}</div>`).join('')}<div class="st-alert u-mt-12"><b>คำอธิบายเฉพาะข้อ</b><br>${esc(x.explanation||'ไม่มีคำอธิบายในข้อมูลต้นทาง')}</div>${typeof VLT_explainPanel==='function'?VLT_explainPanel({...x,category:'rc'}):''}<p class="st-subtitle">ทำทั้งหมด ${x.attempts||0} ครั้ง · ตอบถูก ${x.correctCount||0} · ตอบผิด ${x.wrongCount||0}</p></div>`};

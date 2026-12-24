@@ -281,7 +281,8 @@
   function currentVaultQ() {
     var r = currentVaultRun();
     if (!r || !Array.isArray(r.qs)) return null;
-    return r.qs[r.idx || 0] || null;
+    var i = Number.isInteger(r.index) ? r.index : (r.idx || 0);
+    return r.qs[i] || null;
   }
 
   function flushQTime() {
@@ -584,12 +585,22 @@
     var q = ADAPT.cur;
     var stars = ADAPT.lvl === 3 ? '⭐⭐⭐ ยาก' : (ADAPT.lvl === 2 ? '⭐⭐ กลาง' : '⭐ พื้นฐาน');
     var expHtml = (ADAPT.picked >= 0 && W.TGAT1V60 && W.TGAT1V60.explainQuestion) ? W.TGAT1V60.explainQuestion(q, ADAPT.picked) : '';
+    var v60 = W.TGAT1V60 || null;
+    var adaptCtxHtml = '';
+    if (q.context) {
+      var tBlk = (v60 && typeof v60.extractTargetBlank === 'function') ? v60.extractTargetBlank(q.prompt || '') : null;
+      var isDlg = q.category === 'short' || q.category === 'long' || /(?:^|\n)[A-Za-z][A-Za-z0-9 .'\-]{0,18}:\s/.test(String(q.context));
+      var inner = (isDlg && v60 && typeof v60.formatDialogue === 'function')
+        ? v60.formatDialogue(q.context, tBlk)
+        : (v60 && typeof v60.formatPassage === 'function' ? v60.formatPassage(q.context, tBlk) : esc(q.context).replace(/\n/g, '<br>'));
+      adaptCtxHtml = '<div class="vault-context" lang="en">' + inner + '</div>';
+    }
     app.innerHTML =
       '<div class="st-section-head u-mt-0"><div><div class="hc-kicker">ADAPTIVE MODE · ข้อ ' + (ADAPT.count + 1) + '/' + ADAPT.max + ' · ระดับ ' + stars + '</div>' +
       '<h1 class="st-title">🎯 ฝึกปรับความยากอัตโนมัติ</h1></div>' +
       '<button type="button" class="st-btn ghost small" data-act="nav" data-arg="exam">← ศูนย์สอบ</button></div>' +
       '<div class="st-card u-mt-12">' +
-        (q.context ? '<div class="vault-context" lang="en">' + esc(q.context).replace(/\n/g, '<br>') + '</div>' : '') +
+        adaptCtxHtml +
         '<p class="vault-prompt u-mt-10"><b>' + esc(q.prompt) + '</b></p>' +
         '<div class="hc-g5-opts u-mt-10">' + (q.options || []).map(function (opt, oi) {
           var cls = 'hc-opt';
@@ -671,9 +682,18 @@
       return;
     }
     var q = AI_QUIZ.qs[AI_QUIZ.i];
+    var v60a = W.TGAT1V60 || null;
+    var aiCtxHtml = '';
+    if (q.context) {
+      var isDlgA = /(?:^|\n)[A-Za-z][A-Za-z0-9 .'\-]{0,18}:\s/.test(String(q.context));
+      var innerA = (isDlgA && v60a && typeof v60a.formatDialogue === 'function')
+        ? v60a.formatDialogue(q.context, null)
+        : (v60a && typeof v60a.formatPassage === 'function' ? v60a.formatPassage(q.context, null) : esc(q.context).replace(/\n/g, '<br>'));
+      aiCtxHtml = '<div class="vault-context" lang="en">' + innerA + '</div>';
+    }
     app.innerHTML = '<div class="st-section-head u-mt-0"><div><div class="hc-kicker">' + esc(AI_QUIZ.title) + ' · ข้อ ' + (AI_QUIZ.i + 1) + '/' + AI_QUIZ.qs.length + '</div>' +
       '<h1 class="st-title">✨ ฝึกชุดข้อสอบสร้างใหม่</h1></div><button type="button" class="st-btn ghost small" data-v63-aigen="open">← คลัง AI</button></div>' +
-      '<div class="st-card u-mt-12">' + (q.context ? '<div class="vault-context" lang="en">' + esc(q.context) + '</div>' : '') +
+      '<div class="st-card u-mt-12">' + aiCtxHtml +
       '<p class="vault-prompt u-mt-8"><b>' + esc(q.prompt) + '</b></p><div class="hc-g5-opts u-mt-10">' +
       q.options.map(function (o, oi) {
         var cls = 'hc-opt' + (AI_QUIZ.picked >= 0 ? (oi === q.answer ? ' is-ok' : (oi === AI_QUIZ.picked ? ' is-bad' : '')) : '');
